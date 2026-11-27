@@ -121,6 +121,10 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
 .panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
 .panel h3{margin:0 0 6px;font-size:18px}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pvrow{display:grid;grid-template-columns:52px 1fr 70px;gap:8px;align-items:center;font-size:13px;font-weight:800;margin:6px 0}.pvbar{position:relative;height:16px;background:#e8eef4;border-radius:8px;overflow:hidden;display:flex}
+.pvbar i{display:block;height:100%;transition:width .3s}.pvbar b{position:absolute;top:0;bottom:0;width:2px;background:#22303b}.pvnum{font-size:13px;margin:4px 0}
 .weather{font-family:ui-monospace,Menlo,Consolas,monospace;background:linear-gradient(180deg,#1f2b33,#2c3d47);color:#cfeee0;border-radius:16px;padding:12px 14px;border:4px solid #6b7a86}
 .weather .big{font-size:30px;font-weight:800;color:#fff}.weather small{color:#9fc4b4}
 .bottle{display:inline-grid;place-items:center;width:88px;height:110px;border-radius:14px 14px 10px 10px;background:linear-gradient(180deg,#8a5a2b,#5b3a1a);color:#fff;font-weight:900;font-size:13px;text-align:center;border:3px solid #3a2410;line-height:1.2}
@@ -542,7 +546,7 @@ function renderTrials(){
  const sp=(t.step==='heat'&&t.L<0.45?'🐢 slow motion: watch closely':'⏩ sped up ×15')+(t.step==='heat'?' · '+liqWords(t.L)[0]:'');
  st.innerHTML=`<div class="toprow"><h2>⚗️ Run 4 trials</h2><span class="pill">Unknown ${S.unk}</span></div>${tabs}
  <div class="bench"><div>${ctl}</div>
- <div><div class="scene"><div class="scenebar"><span class="thermo" id="thermo">${T.toFixed(1)} °C</span><span class="speed" id="speed">${S.plate.on?sp:''}</span></div><div id="sceneSvg">${sceneSVG(t)}</div></div>
+ <div><div class="scene"><div class="scenebar"><span class="thermo" id="thermo">${T.toFixed(1)} °C</span><span class="speed" id="speed">${S.plate.on?sp:''}</span></div><div id="sceneSvg">${sceneSVG(t)}</div></div>${pvPanel()}
  <div class="panel"><label for="dial2" style="font-weight:800">Hot plate dial: <span id="dialV">${S.plate.dial}</span></label><input id="dial2" type="range" min="1" max="10" value="${S.plate.dial}" style="width:100%"><p class="tip">Water boils at about ${bpWater().toFixed(1)} °C at today’s pressure.</p></div></div></div>
  ${notebookHTML()}
  ${trialsDone()?fb('✅ All four trials done.','good')+nextBtn('water','Go to Station 3: flask volume'):''}
@@ -574,6 +578,7 @@ function renderTrials(){
  if(t.step==='weigh')wireBalance((raw)=>{t.massRec=raw;t.step='done';BAL.ctx=null;save();render();toast(`Trial ${i+1} recorded.`)});
  if($('nextT'))$('nextT').onclick=()=>{S.trials.push(newTrial());S.cur=S.trials.length-1;save();renderTrials()};
  if($('redoAll'))$('redoAll').onclick=()=>{if(confirm('Throw out all of your trials and start them over? (Your setup is kept.)')){S.trials=[];S.cur=0;S.restarts++;S.calc={v:{},ok:{},as:{},tried:{},fb:{},h:{}};save();render()}};
+ $('pvBox').ontoggle=()=>{S.pvClosed=!$('pvBox').open;save();if(!S.pvClosed)pvStart()};pvStart();
  $('dial2').oninput=()=>{$('dialV').textContent=$('dial2').value};$('dial2').onchange=()=>{setDial(+$('dial2').value);renderTrials()};
  wire();
 }
@@ -583,6 +588,84 @@ function notebookHTML(){const tr=[0,1,2,3].map(k=>S.trials[k]||{});
  <tr><td>Water temperature (°C)</td>${tr.map(x=>`<td>${esc(x.Trec||'')}</td>`).join('')}</tr>
  <tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(x=>`<td>${esc(x.massRec||'')}</td>`).join('')}</tr></table></div>
  Mass of flask, lid, and water (g): <b>${esc(S.water.rec)}</b></div>`}
+
+/* ---------- particle view: inside the flask vs. the room air ---------- */
+const PV={p:[],drops:0,key:null,acc:{},raf:0,lastT:0,lastUI:0};
+const PW=600,PH=300,FOIL=92,HOLE=[284,316],NREF=50,NROOM=22;
+function pvTargets(){const t=curTrial();const u=UNK[S.unk];const P=S.env.P*25.4/760;const room=S.env.room;
+ const inB=t&&t.tIn!=null&&t.tOut==null;let Tin=room,fv=0,phase='before',L=0;
+ if(!t||t.step==='add'||t.step==='lower'){L=t?t.L:0;fv=L>0?Math.min(0.45,pvap(u,room)/P*0.6):0}
+ else if(inB){Tin=bathT();L=t.L;const vap=P*S.env.V/1000*u.M/(0.082057*(Tin+273.15));const boiled=Math.max(0,((t.Lstart||t.L)-t.L)*u.rho);
+  fv=Math.min(0.995,1-Math.exp(-boiled/(vap*0.6)));if(L===0)fv=0.995;phase=L>0?(fv<0.9?'push':'almost'):'full'}
+ else{const c=t.cool||0;Tin=18+((t.Tout??room)-18)*Math.exp(-c/45);const fs=0.3+0.7*Math.exp(-c/40);fv=Math.min(0.995,fs*pvap(u,Tin)/P);L=t.Lrem||0;phase=t.step==='cool'&&!c?'out':t.step==='cool'?'cool':'after'}
+ const Nin=Math.round(NREF*(room+273.15)/(Tin+273.15)),nv=Math.round(Nin*fv);
+ return {Tin,fv,Nin,nv,na:Nin-nv,phase,P,room,L,u}}
+const pvPoolH=L=>L>0.15?Math.min(30,5+L*5):L>0?3:0;
+function pvSpeed(k,T){return 70*Math.sqrt((T+273.15)/300)*(k==='v'?Math.sqrt(29/UNK[S.unk].M):1)}
+function pvNew(k,zone,x,y,T,dir){const s=pvSpeed(k,T);const a=dir??Math.random()*Math.PI*2;return {k,zone,x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,leave:false,enter:false,fade:0}}
+function pvInit(g){PV.p=[];PV.drops=0;PV.acc={};
+ for(let i=0;i<NROOM;i++)PV.p.push(pvNew('a','room',10+Math.random()*(PW-20),8+Math.random()*(FOIL-20),g.room));
+ const bot=PH-pvPoolH(g.L)-8;for(let i=0;i<g.Nin;i++)PV.p.push(pvNew(i<g.nv?'v':'a','in',10+Math.random()*(PW-20),FOIL+12+Math.random()*(bot-FOIL-14),g.Tin))}
+function pvRate(name,perSec,dt){PV.acc[name]=(PV.acc[name]||0)+perSec*dt;if(PV.acc[name]>=1){PV.acc[name]-=1;return true}return false}
+function pvStep(dt,g){const bot=PH-pvPoolH(g.L)-5,hx=(HOLE[0]+HOLE[1])/2;
+ const ins=PV.p.filter(q=>q.zone==='in'&&!q.leave);const iv=ins.filter(q=>q.k==='v'),ia=ins.filter(q=>q.k==='a');
+ const condensing=['cool','after'].includes(g.phase);const extra=Math.max(0,ins.length-g.Nin),outR=5+6*extra;if(!condensing&&g.phase!=='out')PV.drops=0;
+ if(iv.length<g.nv&&(g.L>0||condensing)&&extra<3&&pvRate('evap',condensing?3:14,dt)){const x=60+Math.random()*(PW-120);PV.p.push(pvNew('v','in',x,bot-3,g.Tin,-Math.PI/2+(Math.random()-.5)))}
+ if(iv.length>g.nv){if(condensing){if(pvRate('cond',10,dt)){const q=iv[Math.floor(Math.random()*iv.length)];PV.p.splice(PV.p.indexOf(q),1);PV.drops++}}
+  else if(pvRate('vout',outR,dt)){iv.sort((a,b)=>a.y-b.y)[0].leave=true}}
+ if(ia.length>g.na&&pvRate('aout',outR,dt)){ia.sort((a,b)=>a.y-b.y)[0].leave=true}
+ if(ia.length<g.na&&pvRate('ain',condensing||g.phase==='out'?4:6,dt)){const q=pvNew('a','room',hx+(Math.random()-.5)*16,FOIL-14,g.room,Math.PI/2+(Math.random()-.5)*0.5);q.enter=true;PV.p.push(q)}
+ const roomAir=PV.p.filter(q=>q.zone==='room'&&q.k==='a'&&!q.fade&&!q.enter).length;
+ if(roomAir<NROOM&&pvRate('rin',3,dt)){const left=Math.random()<.5;PV.p.push(pvNew('a','room',left?8:PW-8,10+Math.random()*(FOIL-24),g.room,left?0:Math.PI))}
+ if(roomAir>NROOM+3){const q=PV.p.find(q=>q.zone==='room'&&q.k==='a'&&!q.fade&&!q.enter);if(q)q.fade=0.001}
+ for(const q of PV.p){const T=q.zone==='in'?g.Tin:g.room;const s=pvSpeed(q.k,T);
+  if(q.leave){const dx=hx-q.x,dy=FOIL-40-q.y,d=Math.hypot(dx,dy)||1;q.vx+=(dx/d*s-q.vx)*Math.min(1,dt*3);q.vy+=(dy/d*s-q.vy)*Math.min(1,dt*3)}
+  else{const cs=Math.hypot(q.vx,q.vy)||1;q.vx*=1+(s/cs-1)*Math.min(1,dt*2);q.vy*=1+(s/cs-1)*Math.min(1,dt*2)}
+  q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.fade)q.fade+=dt;
+  if(q.x<6){q.x=6;q.vx=Math.abs(q.vx)}if(q.x>PW-6){q.x=PW-6;q.vx=-Math.abs(q.vx)}
+  const inHole=q.x>HOLE[0]+3&&q.x<HOLE[1]-3;
+  if(q.zone==='in'){if(q.y>bot){q.y=bot;q.vy=-Math.abs(q.vy)}
+   if(q.y<FOIL+7){if(q.leave&&inHole){if(q.y<FOIL-6){q.zone='room';q.leave=false;q.fade=0.001;q.vy=-Math.abs(q.vy)}}else{q.y=FOIL+7;q.vy=Math.abs(q.vy)}}}
+  else{if(q.y<5){q.y=5;q.vy=Math.abs(q.vy)}
+   if(q.y>FOIL-7){if(q.enter&&inHole){if(q.y>FOIL+8){q.zone='in';q.enter=false;const a=Math.PI/2+(Math.random()-.5)*2.2,sp=Math.hypot(q.vx,q.vy);q.vx=Math.cos(a)*sp;q.vy=Math.sin(a)*sp}}else{q.y=FOIL-7;q.vy=-Math.abs(q.vy)}}}}
+ PV.p=PV.p.filter(q=>!(q.fade>(q.k==='v'?3:1.5)))}
+function pvDraw(cv,g){const c=cv.getContext('2d');const dpr=cv.width/PW;c.setTransform(dpr,0,0,dpr,0,0);
+ const hot=Math.max(0,Math.min(1,(g.Tin-g.room)/70));
+ c.fillStyle='#eef4fa';c.fillRect(0,0,PW,FOIL);
+ const gr=c.createLinearGradient(0,FOIL,0,PH);gr.addColorStop(0,`rgb(${250-hot*4},${248-hot*20},${246-hot*34})`);gr.addColorStop(1,`rgb(${252-hot*2},${250-hot*14},${248-hot*24})`);c.fillStyle=gr;c.fillRect(0,FOIL,PW,PH-FOIL);
+ const ph=pvPoolH(g.L);if(ph){c.fillStyle='#9fd6f5';c.fillRect(0,PH-ph,PW,ph);c.fillStyle='#4a9fd6';c.fillRect(0,PH-ph,PW,2)}
+ if(PV.drops){c.fillStyle='#8fd0f5';for(let i=0;i<PV.drops;i++){const x=(i*97+31)%(PW-30)+15,side=i%3===0;c.beginPath();if(side)c.ellipse(i%2?7:PW-7,FOIL+30+(i*41)%(PH-FOIL-60),3,4.5,0,0,7);else c.ellipse(x,PH-4,5,3,0,0,7);c.fill()}}
+ c.fillStyle='#b9c3cd';c.fillRect(0,FOIL-3,HOLE[0],8);c.fillRect(HOLE[1],FOIL-3,PW-HOLE[1],8);c.fillStyle='#8d99a6';c.fillRect(0,FOIL+4,HOLE[0],1);c.fillRect(HOLE[1],FOIL+4,PW-HOLE[1],1);
+  for(const q of PV.p){const a=q.fade?Math.max(0,1-q.fade/(q.k==='v'?3:1.5)):1;c.globalAlpha=a;c.fillStyle=q.k==='v'?'#f07f2e':'#4f86e8';c.beginPath();c.arc(q.x,q.y,q.k==='v'?5:3.4,0,7);c.fill()}
+ c.globalAlpha=1;
+ const tag=(txt,x,y,font)=>{c.font=font;const w=c.measureText(txt).width;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.roundRect?c.roundRect(x-4,y-13,w+8,18,6):c.rect(x-4,y-13,w+8,18);c.fill();c.fillStyle='#33414b';c.fillText(txt,x,y)};
+ tag(`Room air · ${g.room.toFixed(0)} °C`,10,20,'bold 13px system-ui');tag(`Inside the flask · ${g.Tin.toFixed(0)} °C`,10,FOIL+26,'bold 13px system-ui');tag('pin hole in the foil (magnified)',HOLE[1]+8,FOIL-10,'600 11px system-ui');
+ if(ph>4)tag('liquid unknown',10,PH-Math.max(4,ph/2-5),'bold 11px system-ui')}
+const PV_CAP={before:'Before heating: the flask is full of room air. A little of the unknown evaporates even at room temperature, but most of the gas inside is air.',
+ push:'The unknown is boiling. Its vapor molecules push the air out through the pin hole. The pressure inside never gets higher than the room’s, because extra gas just escapes.',
+ almost:'Almost all the air is gone. Extra vapor keeps leaving through the hole. Wait for the last drop.',
+ full:'The liquid is gone: the flask holds only the unknown’s vapor, at room pressure (P), bath temperature (T), and the flask’s volume (V). That fixes n = PV/RT. Take it out now!',
+ out:'Out of the bath and still hot: the flask is full of vapor. Cool it so the vapor condenses.',
+ cool:'Cooling: the vapor molecules slow down and condense into liquid on the glass. The pressure inside dips for a moment, so room air flows back in through the hole.',
+ after:'Now the flask holds the condensed liquid plus air again. The extra mass on the balance is the vapor that filled the flask in the bath.'};
+function pvUI(g){const bars=$('pvBars'),cap=$('pvCap');if(!bars)return;
+ const ins=PV.p.filter(q=>q.zone==='in'&&!q.leave),nv=ins.filter(q=>q.k==='v').length,na=ins.length-nv;
+ const Pin=g.P*ins.length/Math.max(1,g.Nin),Pv=Pin*nv/Math.max(1,ins.length),Pa=Pin-Pv,sc=x=>Math.min(100,x/(g.P*1.15)*100);
+ bars.innerHTML=`<div class="pvrow"><span>Inside</span><div class="pvbar"><i style="width:${sc(Pa)}%;background:#4f86e8"></i><i style="width:${sc(Pv)}%;background:#f07f2e"></i><b style="left:${sc(g.P)}%"></b></div><span>${Pin.toFixed(2)} atm</span></div>
+ <div class="pvrow"><span>Room</span><div class="pvbar"><i style="width:${sc(g.P)}%;background:#4f86e8"></i><b style="left:${sc(g.P)}%"></b></div><span>${g.P.toFixed(2)} atm</span></div>
+ <p class="pvnum">Inside: air <b>${Pa.toFixed(2)}</b> atm + vapor <b>${Pv.toFixed(2)}</b> atm (Dalton’s law). Molecules inside: <b>${ins.length}</b> ${g.Tin>g.room+3?`(only ${g.Nin} fit when hot; the cool flask holds ${NREF})`:''}</p>`;
+ let ph=g.phase;if((ph==='almost'||ph==='full')&&na/Math.max(1,ins.length)>0.1)ph='push';cap.textContent=PV_CAP[ph]}
+function pvLoop(ts){const cv=$('pcv');const det=$('pvBox');if(!cv||!det||!det.open||S.station!=='trials'){PV.raf=0;return}
+ const dt=Math.min(0.05,PV.lastT?(ts-PV.lastT)/1000:0.016);PV.lastT=ts;const g=pvTargets();
+ const key=S.cur+':'+S.trials.length;if(PV.key!==key){PV.key=key;pvInit(g)}
+ const w=Math.round(PW*Math.min(2,devicePixelRatio||1));if(cv.width!==w){cv.width=w;cv.height=Math.round(w*PH/PW)}
+ pvStep(dt,g);pvDraw(cv,g);if(ts-PV.lastUI>300){PV.lastUI=ts;pvUI(g)}
+ PV.raf=requestAnimationFrame(pvLoop)}
+function pvStart(){if(!PV.raf){PV.lastT=0;PV.raf=requestAnimationFrame(pvLoop)}}
+function pvPanel(){return `<details class="panel pv" id="pvBox" ${S.pvClosed?'':'open'}><summary><b>🔬 Particle view: inside the flask vs. the room</b></summary>
+ <canvas id="pcv" width="600" height="300" role="img" aria-label="Animated molecules: air and unknown vapor inside the flask and in the room, connected by the pin hole"></canvas>
+ <div class="pvleg"><span><i style="background:#4f86e8"></i>air (N₂, O₂)</span><span><i style="background:#f07f2e"></i>unknown vapor (heavier, so slower)</span></div>
+ <div id="pvBars"></div><p class="tip" id="pvCap" aria-live="polite"></p></details>`}
 
 /* the clock: sped-up time for the bath and evaporation */
 let lastTs=performance.now(),tickN=0;
