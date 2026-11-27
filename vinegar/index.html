@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Exp 5f Virtual Lab: Percent Acetic Acid in Vinegar, CHEM 1A make-up.
+     Matches the MyOpenMath report "Exp 5f - Percent Acetic Acid in Vinegar" (aid 23137772, cid 334694; questions 1343311 Part 1 Data,
+     1343390 Part 2 Data, 1343399 Part 1 Results, 1343402 Part 2 Results, 1343436/1343438/1343439 Discussion, 1343428 Conclusion,
+     + 2 PDF uploads): oxalic acid dihydrate 126.064 g/mol (student enters the molar mass used), 2 mol NaOH per mol H2C2O4·2H2O,
+     acetic acid 60.052 g/mol, vinegar density 1.006 g/mL, 2.000-mL pipet, unknowns A–H = 6.00, 4.00, 4.75, 5.25, 5.50, 5.75, 4.50, 4.25 %.
+     Rounding as MOM: net L 5 decimals; moles and molarity 6 sig figs (5 if mass < 0.1000 g); averages 6, s 4, suspect 5–6 sig figs;
+     Gcrit 1.463 and Gexp 3 decimals; final s 1 sig fig, final average to the same decimal place; % error 2 sig figs.
+     Buret handling (hold to open, drops, half drops, parallax reader) adapted from the Exp 5i virtual practical (ItsDrDan/virtualpractical).
+     Sources: FCC CHEM 1A Lab Manual Fall 2026 (Exp 5f, Titration Technique Notes, Appendix Table 1, Grubbs test). -->
+<title>Vinegar Titration Virtual Lab • ItsDrDan • CHEM 1A</title>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation}button,.chip,.btn,.mode,input,select,textarea,label,summary{touch-action:manipulation}.hidden{display:none!important}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}.mode:disabled{opacity:.5;cursor:not-allowed}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:16.5px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
+#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:26px;font-weight:900}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16.5px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
+.lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
+.tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
+.num{min-width:0;width:100%;min-height:50px;font-size:18px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px;background:#fff}
+.num.ok{border-color:#4fa36a;background:#f0faf3}.num.no{border-color:#d9776f;background:#fff6f5}
+.hintbox{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5;padding:12px 14px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.fb.info{border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 150px}
+.btnrow.mini{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.btnrow.mini:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:800;cursor:pointer;font-size:15.5px}
+.chip.on{background:#263840;color:#fff;border-color:#263840}.chip.done:not(.on){border-color:#4fa36a;background:#eef9f1}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0002}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#eef3f7}
+.pill.good{background:#e5f6ea;color:#2f7d4a}.pill.warn{background:#fff1d1;color:#8a5a00}.pill.bad{background:#fdecea;color:#a2433b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding:6px 8px;text-align:left;font-size:14.5px;vertical-align:top}th{background:#f3f7fa}
+.tablewrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene{background:linear-gradient(180deg,#232c3a,#3a4658);border-radius:18px;padding:8px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;background:#d7f0e4;color:#123;border-radius:10px;padding:6px 12px;text-align:right;border:3px solid #6b7a86}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{counter-reset:s;margin:6px 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;margin:4px 0;background:#f6f8fa;font-weight:700;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
+.steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
+.steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
+.graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
+.graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
+.ideas{list-style:none;padding:0;margin:8px 0}.ideas li{padding:3px 0;font-weight:600}
+.class{font-size:13.5px;background:#f4f1fb;border-radius:12px;padding:8px 10px;margin-top:8px}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
+.vidbtn.on{border:2px solid #c0645a}
+.vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+#report{display:none}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
+ .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h3{margin:0 0 6px;font-size:18px}
+.trialtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.trialtabs .pill{font-size:13px}
+.speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
+.liq{font-weight:800}
+.notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
+.notebook table td,.notebook table th{background:#fffef8}
+.ok-dot{color:#2f7d4a;font-weight:900}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline .btn{min-height:50px}
+.choice{display:grid;gap:8px;margin:8px 0}
+.choice .chip{border-radius:14px;text-align:left}
+.calcsec{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff;margin:10px 0}
+.calcsec h3{margin:0 0 8px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cgrid label,.crow label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:end;margin:6px 0}
+.crow .btn{min-height:50px;padding:6px}
+.cfb{grid-column:1/-1}
+.detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
+ #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
+ #report section{break-inside:avoid}
+}
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
+.benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.g{background:#f6f8fa;border-radius:12px;padding:6px 8px;text-align:center}.g small{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.g b{font-size:16px;display:flex;gap:6px;align-items:center;justify-content:center}
+.obs{margin-top:10px;border-radius:14px;padding:11px 14px;border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff);font-weight:600}
+.obs.ok{border-left-color:#4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}.obs.warn{border-left-color:#efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec)}.obs.bad{border-left-color:#d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.grp{font-weight:900;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 2px 2px}
+.ctl .btnrow{margin-top:6px}.ctl .btnrow .btn{flex:1 1 130px;font-size:15.5px;padding:9px 10px}
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold.on{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
+dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#0b1a2a88}
+.zoom{display:block;width:100%;max-width:280px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.eye{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.eye .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.nb th,.nb td{font-size:13.5px;white-space:nowrap}.nb td.x{text-decoration:line-through;color:#8a97a6}.nb td.rough{color:#6b7883;font-style:italic}
+.newtrial{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.pipzoom{max-width:240px}
+dialog .zoom{max-height:42vh;width:auto;max-width:100%}
+@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+</style></head><body>
+<div class="app">
+<header class="hero">
+ <div>
+  <span class="badge">🧪 Exp 5f • ItsDrDan • CHEM 1A</span>
+  <h1><span class="a">Vinegar</span> <span class="b">Titration Lab</span></h1>
+  <p class="subtitle">Standardize NaOH with oxalic acid, then titrate your vinegar unknown to find its percent acetic acid.</p>
+ </div>
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <rect x="46" y="4" width="8" height="52" rx="2" fill="#fff" stroke="#52677a" stroke-width="2.5"/><rect x="47.5" y="16" width="5" height="38" fill="#cfe8ff"/>
+  <rect x="40" y="56" width="20" height="5" rx="2" fill="#2563eb"/><path d="M48 61h4l-1 10h-2z" fill="#e2e8f0" stroke="#52677a" stroke-width="1.5"/>
+  <path d="M42 76h16v6l12 12q3 4 -3 4H33q-6 0 -3 -4l12-12z" fill="#fff" stroke="#52677a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M31 94l10 -10h18l10 10q2 3 -2 3H33q-4 0 -2 -3z" fill="#f9a8d4"/><circle cx="50" cy="76" r="2" fill="#f472b6"/>
+ </svg></div>
+</header>
+
+<details class="howto"><summary>📘 How to use this lab</summary><ul>
+ <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 5f.</li>
+ <li>You read the balance, the pipet, and the buret yourself, and you decide when you have reached the endpoint. Your calculations use <b>your</b> numbers.</li>
+ <li>Hold the stopcock button to let NaOH run. Near the endpoint, add 1 drop or ½ drop at a time and watch how long the pink lasts.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
+ <li>Station 6 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
+</ul></details>
+
+<div class="progress" aria-label="Lab progress"><div id="progBar" style="width:0"></div></div>
+<nav class="modes" id="modes" aria-label="Lab stations"></nav>
+
+<div class="main">
+ <section class="card" id="station" aria-live="polite"></section>
+ <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
+ <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
+ <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
+</div>
+<div id="report"></div>
+</div>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- constants (Lab Manual + MyOpenMath values) ---------- */
+const MM_OA=126.064, MM_AA=60.052, RHO_V=1.006, GCRIT=1.463, PAPER=0.2731;
+const UNKS=['A','B','C','D','E','F','G','H'], PCT=[6.00,4.00,4.75,5.25,5.50,5.75,4.50,4.25];
+const DROP=0.05, HALF=0.025, FAST=1.1, SLOW=0.16; /* mL, mL, mL/s, mL/s */
+const pctOf=u=>PCT[UNKS.indexOf(u)];
+
+/* ---------- state ---------- */
+const KEY='vinegarLab.v1';
+const qs=new URLSearchParams(location.search);
+const makeEnv=()=>({M:+(0.0965+Math.random()*0.007).toFixed(5)});
+const fresh=()=>{const u=(qs.get('u')||'').toUpperCase();return {v:1,station:'setup',name:'',email:'',
+ unk:UNKS.includes(u)?u:UNKS[Math.floor(Math.random()*8)],env:makeEnv(),started:new Date().toISOString(),clock:0,
+ setup:{goggles:false,di:0,cond:0},bur:{filled:false,r:0,conc:0,bubble:0,fills:0},
+ p1:{trials:[],cur:-1,rough:false},p2:{trials:[],cur:-1,rough:false,pipCond:0,pipWet:false},
+ calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},ans:['','','',''],ansAssist:[0,0,0,0],detective:false,sent:null}};
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+if(qs.has('reset'))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+/* ---------- number reading ---------- */
+function readNum(raw){
+ let s=String(raw||'').trim();if(!s)return {v:NaN,msg:'Type a number first.'};
+ if(/^-?\d+,\d{1,2}$/.test(s))return {v:NaN,msg:'Use a period for decimals (2.5, not 2,5).'};
+ s=s.replace(/,(?=\d{3}(\D|$))/g,'').replace(/\s+/g,'').replace(/[−–]/g,'-');
+ const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
+ s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
+ s=s.replace(/(g\/mol|mol\/L|mol|mL|L|M|g|%)$/i,'');
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+}
+function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
+const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const stdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const popsd=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);
+
+/* ---------- stations ---------- */
+const keptList=p=>S['p'+p].trials.filter(t=>t.status==='done'&&!t.rough);
+const kept=p=>keptList(p).slice(0,4);
+const setupDone=()=>!!(S.setup.goggles&&S.bur.filled&&!S.bur.bubble);
+const p1Done=()=>keptList(1).length>=4;
+const p2Done=()=>keptList(2).length>=4;
+const cdone=k=>!!S.calc.ok[k];
+const CALC_KEYS=()=>['mm',...[0,1,2,3].flatMap(i=>['n'+i,'L'+i,'M'+i]),'avg1','sd1','sus1','gc1','ge1','dec1','fa1','fs1','ua1',
+ ...[0,1,2,3].flatMap(i=>['V'+i,'a'+i,'g'+i,'mv'+i,'p'+i]),'avg2','sd2','sus2','gc2','ge2','dec2','fa2','fs2','perr'];
+const calcDone=()=>CALC_KEYS().every(cdone);
+const discDone=()=>S.ans.every(a=>a.trim().length>=15);
+const STATIONS=[
+ {id:'setup',icon:'🥽',title:'1. Set up the buret',short:'Goggles, clean, condition, fill',mb:'#fff1ea',ma:'#e0897a',done:setupDone,open:()=>true},
+ {id:'p1',icon:'⚖️',title:'2. Standardize NaOH',short:'Oxalic acid, 4 trials',mb:'#fff7df',ma:'#e0ad3a',done:p1Done,open:setupDone},
+ {id:'p2',icon:'🍶',title:'3. Titrate vinegar',short:'2-mL pipet, 4 trials',mb:'#fdeef6',ma:'#d06aa0',done:p2Done,open:p1Done},
+ {id:'calc',icon:'🧮',title:'4. Calculations',short:'Molarity, % acetic acid, Grubbs',mb:'#e9f6ff',ma:'#4a9fd6',done:calcDone,open:p2Done},
+ {id:'disc',icon:'💬',title:'5. Discussion',short:'What your results mean',mb:'#eefaf4',ma:'#43a98a',done:discDone,open:calcDone},
+ {id:'report',icon:'📄',title:'6. MyOpenMath & PDFs',short:'What to type in MOM, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
+function buildModes(){
+ $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
+ const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';
+}
+function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function render(){buildModes();({setup:renderSetup,p1:()=>renderBench(1),p2:()=>renderBench(2),calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
+function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
+function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
+let OBS={msg:'',cls:''};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
+function openDlg(html){$('dlgBody').innerHTML=html;const d=$('dlg');if(!d.open)d.showModal();const x=$('dlgX');if(x)x.onclick=closeDlg}
+function closeDlg(){const d=$('dlg');if(d.open)d.close()}
+
+/* =========================================================
+   CHEMISTRY OF ONE FLASK
+   ========================================================= */
+function newTrial(part,rough){return {part,rough:!!rough,status:'active',
+ w:{paper:false,tare:0,solid:0,rec:'',recOK:false,transferred:false,lost:0},
+ pip:{state:'empty',level:0,blown:false,rec:'',recOK:false,vol:0,dil:1},
+ fl:{water:0,ind:0,rinsed:false,swirled:false,undiss0:0,t0:0,added:0,mol:0,trueMl:0},
+ loc:'prep',initial:null,final:null,tI:null,tF:null,conc:0,bubbleJump:0,watched:false,end:null,flags:[],notes:[],flashD:0}}
+const cur=()=>{const P=S['p'+partNo()];return P?P.trials[P.cur]:null};
+const partNo=()=>S.station==='p2'?2:1;
+const clingFrac=()=>0.002*Math.max(0,3-S.setup.di); /* dirty buret: drops stay on the walls */
+function undiss(t){if(t.part!==1||t.fl.swirled||!t.fl.water)return 0;return t.fl.undiss0*Math.exp(-(S.clock-t.fl.t0)/12)}
+function eqTotal(t){return t.part===1?2*(t.w.solid-t.w.lost)/MM_OA:t.pip.vol*RHO_V*pctOf(S.unk)*t.pip.dil/100/MM_AA}
+const flVol=t=>t.fl.water+(t.part===2&&t.pip.state==='delivered'?t.pip.vol:0)+t.fl.added+t.fl.ind*0.05;
+function excess(t){return t.fl.mol-eqTotal(t)*(1-undiss(t))}
+function look(t){if(!t||!t.fl.water)return {k:0,label:t&&t.w.transferred?'dry solid':'empty',c:0};
+ const c=excess(t)/(flVol(t)/1000);
+ if(!t.fl.ind||c<=0)return {k:0,label:'colorless',c};
+ if(c<=2.2e-4)return {k:.13,label:'faint pink',c};
+ if(c<=6e-4)return {k:.3,label:'light pink',c};
+ if(c<=1.5e-3)return {k:.55,label:'pink',c};
+ return {k:.9,label:'hot pink',c}}
+let flashAt=0;
+function flashLeft(t){if(!t||!t.flashD)return 0;const f=1-(performance.now()-flashAt)/(t.flashD*1000);return f>0?f:0}
+function pinkLasted(t){if(!t||!t.flashD)return null;if(streaming)return t.flashD;const el=(performance.now()-flashAt)/1000;return Math.min(el,t.flashD)}
+function noteFlash(t){if(!t.fl.ind)return;const lk=look(t);if(lk.c>0)return;const f=t.fl.mol/Math.max(1e-9,eqTotal(t));
+ t.flashD=+(0.5+13*Math.pow(clamp((f-0.75)/0.25,0,1),2.2)).toFixed(1);flashAt=performance.now()}
+
+/* ---------- buret ---------- */
+let streaming=0,lastFrame=0;
+function underBuret(){const t=cur();return t&&t.status==='active'&&t.loc==='buret'&&t.final==null}
+function deliver(dv){const b=S.bur,t=cur();
+ if(!b.filled)return false;
+ if(b.r>=25.6){ranOut();return false}
+ dv=Math.min(dv,25.6-b.r);b.r+=dv;
+ if(underBuret()){const d=dv*(1-clingFrac());t.fl.added+=dv;t.fl.trueMl+=d;t.fl.mol+=d*b.conc/1000;noteFlash(t)}
+ if(b.r>=25.6)ranOut();return true}
+function ranOut(){const t=cur();stopStream();
+ if(underBuret()&&t.initial!=null){if(!t.flags.includes('ran out'))t.flags.push('ran out');say('The NaOH is now below the 25-mL mark, where the buret has no scale. You cannot read how much went in, so this trial cannot be used. Discard it, refill the buret, and start again.','bad')}
+ else say('The buret is empty below the 25-mL mark. Refill it.','warn')}
+function startStream(rate,e){if(e)e.preventDefault();const t=cur();if(!S.bur.filled){say('Fill the buret first.','warn');return}
+ if(!underBuret()){say('Put your flask under the buret first.','warn');return}
+ if(t.initial==null){say('Read and record the initial buret reading before you add any NaOH.','warn');return}
+ streaming=rate;lastFrame=performance.now();document.querySelectorAll('.hold').forEach(h=>h.classList.toggle('on',+h.dataset.rate===rate))}
+function stopStream(){if(!streaming)return;streaming=0;document.querySelectorAll('.hold').forEach(h=>h.classList.remove('on'));act()}
+function dropBtn(mL){const t=cur();if(!underBuret()){say('Put your flask under the buret first.','warn');return}
+ if(t.initial==null){say('Read and record the initial buret reading before you add any NaOH.','warn');return}
+ if(S.bur.r>=25.6){ranOut();return}
+ deliver(mL);S.clock+=1.5;dropAnim=performance.now();
+ if(mL<DROP)say('The half drop hung on the tip. You touched it to the inside wall of the flask and rinsed it down with a little DI water.','');
+ else say('One drop went in while you swirled.','');act()}
+let dropAnim=0;
+function watch15(){const t=cur();if(!underBuret())return;const before=look(t);S.clock+=15;t.watched=true;const lk=look(t);
+ if(!t.fl.ind)say('You watched for 15 seconds: still colorless. Is there any phenolphthalein in the flask?','warn');
+ else if(lk.c>0){t.lastWatch=lk.label;say(`After 15 seconds of swirling the flask is still <b>${lk.label}</b>.`+(lk.label==='faint pink'?' A faint pink that lasts 15 s is the endpoint. Read the final buret reading.':' The color stayed, but it is darker than a faint pink.'),lk.label==='faint pink'?'ok':'warn')}
+ else if(before.c>0)say('The pink faded while you swirled: a few crystals of oxalic acid on the bottom were still dissolving and used up the extra NaOH. Keep going, slowly.','warn');
+ else say('After 15 seconds the flask is colorless again. You are not at the endpoint yet.','');
+ act()}
+
+/* ---------- buret reader (eye level / parallax) ---------- */
+let eye=0;
+const EYE_TXT={'-2':'well above the liquid level','-1':'a little above the liquid level','0':'level with the liquid','1':'a little below the liquid level','2':'well below the liquid level'};
+function readerSVG(r){const lo=Math.max(-0.3,Math.floor((r-0.6)*10)/10),hi=lo+1.2,px=34,top=20,H=top*2+(hi-lo)*10*px;
+ const y=v=>top+(v-lo)*10*px,ry=Math.abs(eye)*5,off=eye*0.035;
+ const ring=(yy,front)=>{if(!ry)return front?`M100 ${yy} H190`:'';const sweep=(eye<0)===front?0:1;return `M100 ${yy} A45 ${ry} 0 0 ${sweep} 190 ${yy}`};
+ let s=`<svg class="zoom" viewBox="0 0 280 ${H}" role="img" aria-label="Close-up of the buret scale. Your eye is ${EYE_TXT[eye]}. Read the bottom of the curved liquid surface."><rect x="100" y="0" width="90" height="${H}" fill="#f8fbff" stroke="#94a3b8"/>`;
+ for(let k=Math.ceil(lo*10);k<=Math.floor(hi*10);k++)if(k%5===0&&ry)s+=`<path d="${ring(y(k/10),false)}" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 3" fill="none"/>`;
+ const yl=y(r+off);
+ s+=`<path d="M100 ${yl-9} Q145 ${yl+9} 190 ${yl-9} L190 ${H} L100 ${H} Z" fill="#cfe8ff" opacity=".75"/><path d="M100 ${yl-9} Q145 ${yl+9} 190 ${yl-9}" stroke="#1e293b" stroke-width="2.6" fill="none"/>`;
+ if(ry)s+=`<ellipse cx="145" cy="${yl-3}" rx="45" ry="${ry*0.8}" fill="none" stroke="#475569" stroke-width="1" opacity=".6"/>`;
+ for(let k=Math.ceil(lo*10);k<=Math.floor(hi*10);k++){const v=k/10,yy=y(v),major=k%10===0,mid=k%5===0;
+  if(mid)s+=`<path d="${ring(yy,true)}" stroke="#111" stroke-width="${major?2.2:1.6}" fill="none"/>`;
+  else s+=`<line x1="100" x2="124" y1="${yy}" y2="${yy}" stroke="#111" stroke-width="1.3"/>`;
+  if(major&&v>=0)s+=`<text x="88" y="${yy+6}" text-anchor="end" font-size="20" font-weight="700" fill="#111">${v.toFixed(0)}</text>`}
+ return s+`<text x="200" y="16" font-size="13" fill="#475569">mL</text></svg>`}
+function openReader(){const b=S.bur,t=cur();
+ if(!b.filled){say('The buret is empty. Fill it first.','warn');return}
+ const which=(S.station==="p1"||S.station==="p2")&&t&&t.status==='active'&&t.loc==='buret'?(t.initial==null?'initial':(t.final==null&&t.fl.added>0?'final':null)):null;
+ const r=b.r;eye=[-2,-1,-1,1,0][Math.floor(Math.random()*5)];
+ const eyeRow=()=>`<button class="btn lab" id="eyeUp">▲ Raise eye</button><button class="btn lab" id="eyeDn">▼ Lower eye</button><span role="status">Your eye is <b>${EYE_TXT[eye]}</b>.</span>`;
+ openDlg(`<h3 style="margin-top:0">🔍 Read the buret</h3><p class="tip" style="font-size:15px">Get your eye <b>level with the liquid</b>: the ring lines look flat, not like ovals. NaOH is clear, so read the <b>bottom of the curved surface</b> (the meniscus). Small lines are 0.1 mL; estimate one more digit.</p>
+  <div class="eye" id="eyeRow">${eyeRow()}</div>
+  <div class="inline"><div><label for="rd" style="font-weight:800;font-size:14px">📝 Reading (mL)</label><input id="rd" class="num" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="2 decimal places"></div>
+  ${which?`<button class="btn check" id="rdRec">Record ${which}</button>`:''}</div><div id="rdMsg" role="status"></div><div id="rdSvg">${readerSVG(r)}</div>
+  <p class="tip">${which?'':(t&&t.loc==='buret'?'(Look only. Add NaOH before you record a final reading.)':'(Look only. Record readings once your flask is under the buret.)')}</p>
+  <div class="btnrow"><button class="btn lab" id="dlgX">Close</button></div>`);
+ const wireE=()=>{$('eyeUp').onclick=()=>{eye=Math.max(-2,eye-1);redraw()};$('eyeDn').onclick=()=>{eye=Math.min(2,eye+1);redraw()}};
+ const redraw=()=>{$('rdSvg').innerHTML=readerSVG(r);$('eyeRow').innerHTML=eyeRow();wireE()};wireE();
+ $('rd').onkeydown=e=>{if(e.key==='Enter'&&which){e.preventDefault();$('rdRec').click()}};
+ if(which)$('rdRec').onclick=()=>{const v=$('rd').value.trim();const msg=m=>$('rdMsg').innerHTML=fb(m,'bad');
+  if(!/^\d*\.?\d+$/.test(v)){msg('Type the reading as a number, like the scale shows.');return}
+  const d=(v.split('.')[1]||'').length,val=+v,app=r+eye*0.035;
+  if(d!==2){msg('Record buret readings to <b>2 decimal places</b>: the small lines are 0.1 mL, and you estimate the next digit.');return}
+  if(Math.abs(val-r)>0.025&&Math.abs(val-app)>0.025){msg('Look again. Find the last numbered line above the meniscus, count the small lines (0.1 mL each) down to the bottom of the curve, then estimate the second decimal.');return}
+  const par=eye!==0&&Math.abs(val-r)>0.012;
+  if(which==='initial'){t.initial=v;t.tI=+r.toFixed(3);t.conc=b.conc;if(b.bubble){t.flags.push('air bubble in tip');}}
+  else{t.final=v;t.tF=+r.toFixed(3);t.end=look(t).label;if(!t.watched)t.notes.push('Final reading taken without waiting 15 s.')}
+  if(par){t.flags.push(which+' reading parallax');t.notes.push(`${which==='initial'?'Initial':'Final'} reading taken with the eye ${eye<0?'above':'below'} the liquid level.`)}
+  closeDlg();
+  if(which==='initial')say(`Initial reading recorded: <b>${v} mL</b>. ${par?'Your eye was not level with the liquid, so the reading is off a little (parallax). Next time move your eye until the ring lines look flat. ':''}Now open the stopcock and swirl. Slow down when the pink flashes start to last longer.`,par?'warn':'');
+  else finishMsg(t,par);
+  act()};
+}
+function finishMsg(t,par){const e=t.end;const pre=par?'Your eye was not level with the liquid for that reading (parallax). ':'';
+ const m={'faint pink':['✅ Final reading recorded. The flask is faint pink: a good endpoint.','ok'],'light pink':['Final reading recorded. The flask is light pink, a little past a faint pink endpoint. A darker pink means extra NaOH went in.','warn'],
+  'pink':['Final reading recorded. The flask is pink, past the endpoint: more NaOH went in than the acid needed.','warn'],'hot pink':['Final reading recorded. The flask is hot pink, well past the endpoint.','bad'],
+  colorless:['Final reading recorded, but the flask is colorless: you stopped before the endpoint.','bad']}[e]||['Final reading recorded.',''];
+ say(pre+m[0]+' Keep this trial or discard it.',m[1])}
+
+/* ---------- balance ---------- */
+const balRead=t=>t&&!t.w.transferred?(t.w.paper?PAPER:0)+t.w.solid-t.w.tare:0;
+function addSolid(t,g){t.w.solid=Math.max(0,+(t.w.solid+g).toFixed(4));if(t.w.recOK||t.w.rec){t.w.recOK=false;t.w.rec='';say('You changed the amount on the paper, so record the new mass.','warn')}}
+
+/* ---------- pipet ---------- */
+function pipetSVG(lv){/* neck close-up; lv = mL above (+) or below (−) the line */
+ const H=220,line=160,px=1400,yl=Math.max(14,line-lv*px);
+ let s=`<svg class="zoom pipzoom" viewBox="0 0 200 ${H}" role="img" aria-label="Close-up of the pipet neck and its calibration line"><rect x="80" y="0" width="40" height="${H}" fill="#f8fbff" stroke="#94a3b8" stroke-width="1.5"/>`;
+ s+=`<path d="M80 ${yl-7} Q100 ${yl+7} 120 ${yl-7} L120 ${H} L80 ${H} Z" fill="#fde68a" opacity=".55"/><path d="M80 ${yl-7} Q100 ${yl+7} 120 ${yl-7}" stroke="#1e293b" stroke-width="2.2" fill="none"/>`;
+ s+=`<line x1="62" x2="138" y1="${line}" y2="${line}" stroke="#b91c1c" stroke-width="2"/><text x="142" y="${line+4}" font-size="11" fill="#b91c1c" font-weight="700">line</text>`;
+ return s+`<text x="6" y="16" font-size="11" fill="#475569">2-mL pipet neck</text></svg>`}
+
+/* =========================================================
+   SCENE
+   ========================================================= */
+const BENCH=336;
+const mix=(a,b,t)=>{const p=x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)];const A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+const DEFS=`<defs><linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient>
+ <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f4652"/><stop offset=".12" stop-color="#2f3540"/><stop offset="1" stop-color="#1f242c"/></linearGradient>
+ <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbd5e1" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".25"/><stop offset=".7" stop-color="#e2e8f0" stop-opacity=".12"/><stop offset="1" stop-color="#94a3b8" stop-opacity=".45"/></linearGradient>
+ <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset=".45" stop-color="#cbd5e1"/><stop offset="1" stop-color="#475569"/></linearGradient>
+ <linearGradient id="gNaOH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#93c5fd" stop-opacity=".85"/><stop offset=".45" stop-color="#dbeafe" stop-opacity=".75"/><stop offset="1" stop-color="#93c5fd" stop-opacity=".9"/></linearGradient>
+ <radialGradient id="gSpot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#a78bfa" stop-opacity=".35"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient></defs>`;
+function flaskSVG(fx,fy,t){const id='fc'+Math.round(fx);
+ const P=`M${fx-9} ${fy-86} v22 L${fx-35} ${fy-11} q-3 11 7 11 h56 q10 0 7 -11 L${fx+9} ${fy-64} v-22 z`;
+ let s=`<clipPath id="${id}"><path d="${P}"/></clipPath><ellipse cx="${fx}" cy="${fy+1}" rx="40" ry="3.5" fill="#000" opacity=".18"/>`;
+ const vol=flVol(t);
+ if(vol>0.3){const lvl=fy-2-Math.min(60,3+vol*0.9),lk=look(t);
+  s+=`<g clip-path="url(#${id})"><rect x="${fx-45}" y="${lvl}" width="90" height="${fy-lvl+2}" fill="${mix('#cfe3fb','#ff2d95',lk.k)}" opacity=".92"/><ellipse cx="${fx}" cy="${lvl}" rx="34" ry="2.4" fill="#fff" opacity=".45"/>`;
+  const f=flashLeft(t);if(f>0&&lk.c<=0){const n=clamp(t.flashD/8,0.25,1);s+=`<ellipse cx="${fx}" cy="${lvl+7}" rx="${(6+18*n)*(0.6+0.4*(1-f))}" ry="${(3+6*n)*(0.6+0.4*(1-f))}" fill="#ec4899" opacity="${(0.75*f*(0.45+0.55*n)).toFixed(2)}"/>`}
+  const u=undiss(t);if(u>0.02)for(let i=0;i<Math.ceil(u*30);i++)s+=`<rect x="${fx-22+((i*13)%44)}" y="${fy-5-((i*7)%4)}" width="2.2" height="2.2" fill="#fff" stroke="#94a3b8" stroke-width=".4" transform="rotate(${i*31} ${fx-21+((i*13)%44)} ${fy-4})"/>`;
+  s+='</g>'}
+ else if(t.part===1&&t.w.transferred)s+=`<path d="M${fx-14} ${fy-3} q14 -8 28 0 z" fill="#fff" stroke="#cbd5e1"/>`;
+ s+=`<path d="${P}" fill="url(#gGlass)" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round"/><path d="M${fx-11} ${fy-86} h22" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>`;
+ for(const [ml,y] of [[25,14],[50,26],[75,38],[100,49]])s+=`<path d="M${fx+13} ${fy-y} h7" stroke="#64748b" stroke-width=".8"/><text x="${fx+22}" y="${fy-y+2.5}" font-size="5.5" fill="#64748b">${ml}</text>`;
+ s+=`<path d="M${fx-24} ${fy-28} q-4 10 -2 20" stroke="#fff" stroke-width="2.4" opacity=".6" fill="none" stroke-linecap="round"/>`;
+ return s}
+function draw(){const svg=$('scene');if(!svg)return;const t=cur(),b=S.bur,part=S.station==='setup'?0:partNo();
+ let s=DEFS+`<rect x="0" y="0" width="640" height="${BENCH}" fill="url(#gWall)"/>`;
+ for(let y=40;y<BENCH;y+=48)s+=`<line x1="0" x2="640" y1="${y}" y2="${y}" stroke="#e2e8f0"/>`;
+ s+=`<rect x="0" y="${BENCH}" width="640" height="40" fill="url(#gBench)"/><rect x="0" y="${BENCH}" width="640" height="3" fill="#5b6472"/>`;
+ const ph=t&&t.status==='active'?phase(t):'buret';const spot={weigh:[90,140],pipet:[90,140],prep:[330,120],buret:[505,120],finish:[505,120]}[part?ph:'buret'];
+ if(spot)s+=`<ellipse cx="${spot[0]}" cy="${BENCH}" rx="${spot[1]/1.4}" ry="10" fill="url(#gSpot)"/>`;
+ if(part===1){const rd=balRead(t);
+  s+=`<g><rect x="18" y="292" width="144" height="44" rx="7" fill="#e5e7eb" stroke="#94a3b8"/><rect x="42" y="304" width="96" height="22" rx="4" fill="#0b1220"/>
+   <text x="132" y="320" fill="#4ade80" font-family="ui-monospace,Menlo,monospace" font-size="14" text-anchor="end">${rd.toFixed(4)} g</text>
+   <rect x="26" y="196" width="128" height="96" rx="4" fill="#e0f2fe" fill-opacity=".35" stroke="#94a3b8"/><line x1="90" y1="196" x2="90" y2="292" stroke="#cbd5e1"/><rect x="26" y="192" width="128" height="6" rx="2" fill="#94a3b8"/>
+   <rect x="86" y="282" width="8" height="8" fill="#94a3b8"/><ellipse cx="90" cy="281" rx="38" ry="4.5" fill="url(#gMetal)"/>`;
+  if(t&&t.w.paper&&!t.w.transferred)s+=`<path d="M58 279 L90 273 L122 279 L90 284 Z" fill="#fff" stroke="#cbd5e1"/>`;
+  if(t&&t.w.solid>0&&!t.w.transferred){const h=Math.min(12,3+t.w.solid*60),r=6+h*1.1;s+=`<path d="M${90-r} 279 Q90 ${279-h*1.8} ${90+r} 279 Z" fill="#fff" stroke="#94a3b8" stroke-width=".8"/>`}
+  s+=`</g><text x="90" y="186" font-size="9" text-anchor="middle" fill="#475569">analytical balance</text>`}
+ if(part===2){/* small beaker of vinegar + 2-mL pipet */
+  s+=`<g><path d="M60 286 h60 v44 q0 6 -6 6 h-48 q-6 0 -6 -6 z" fill="url(#gGlass)" stroke="#64748b"/><rect x="62" y="304" width="56" height="30" fill="#fde68a" opacity=".5"/><text x="90" y="300" font-size="7" text-anchor="middle" fill="#475569">vinegar ${S.unk}</text></g>`;
+  const ps=t?t.pip.state:'empty';if(t&&(ps==='above'||ps==='set')){const lv=t.pip.level,yl=150-lv*120;
+   s+=`<g><rect x="86" y="80" width="8" height="120" rx="2" fill="#f8fafc" stroke="#64748b"/><ellipse cx="90" cy="222" rx="10" ry="22" fill="#f8fafc" stroke="#64748b"/><path d="M87 244 h6 l-2 70 h-2 z" fill="#f8fafc" stroke="#64748b" stroke-width=".8"/>
+    <rect x="87" y="${yl}" width="6" height="${200-yl}" fill="#fde68a" opacity=".8"/><ellipse cx="90" cy="222" rx="9" ry="21" fill="#fde68a" opacity=".8"/><path d="M88 244 h4 l-1.5 69 h-1 z" fill="#fde68a" opacity=".8"/>
+    <line x1="82" x2="98" y1="150" y2="150" stroke="#b91c1c" stroke-width="1.4"/><path d="M84 80 q6 -26 12 0 z" fill="#ef4444" stroke="#991b1b"/><ellipse cx="90" cy="62" rx="12" ry="14" fill="#ef4444" stroke="#991b1b"/></g>`}
+  else s+=`<g transform="rotate(-62 140 300)"><rect x="140" y="296" width="70" height="4" rx="2" fill="#f8fafc" stroke="#64748b" stroke-width=".8"/></g>`;
+  if(!(t&&(ps==='above'||ps==='set')))s+=`<text x="90" y="186" font-size="9" text-anchor="middle" fill="#475569">pipet station</text>`}
+ /* reagents */
+ s+=`<g><path d="M178 336 v-40 q0 -8 8 -8 h12 q8 0 8 8 v40 z" fill="#f8fafc" stroke="#94a3b8"/><path d="M192 288 v-8 q0 -4 6 -6 l14 -8" stroke="#94a3b8" stroke-width="3" fill="none"/><rect x="181" y="304" width="22" height="16" rx="2" fill="#dbeafe"/><text x="192" y="315" font-size="6.5" text-anchor="middle" fill="#1e3a8a">DI H₂O</text></g>`;
+ s+=`<g><rect x="216" y="304" width="20" height="32" rx="4" fill="#fdf2f8" stroke="#94a3b8"/><rect x="221" y="294" width="10" height="11" fill="#334155"/><ellipse cx="226" cy="292" rx="4" ry="3" fill="#111"/><text x="226" y="318" font-size="5" text-anchor="middle" fill="#111">phenol-</text><text x="226" y="324" font-size="5" text-anchor="middle" fill="#111">phthalein</text></g>`;
+ if(part===1)s+=`<g><rect x="244" y="308" width="28" height="28" rx="4" fill="#f1f5f9" stroke="#94a3b8"/><rect x="242" y="302" width="32" height="7" rx="2" fill="#0ea5e9"/><text x="258" y="320" font-size="5" text-anchor="middle" fill="#111">H₂C₂O₄</text><text x="258" y="327" font-size="5" text-anchor="middle" fill="#111">·2H₂O</text></g>`;
+ if(part===2)s+=`<g><rect x="246" y="290" width="24" height="46" rx="5" fill="#fef9c3" stroke="#a16207" stroke-opacity=".5"/><rect x="252" y="280" width="12" height="11" fill="#334155"/><rect x="248" y="306" width="20" height="18" fill="#fff"/><text x="258" y="314" font-size="5.5" text-anchor="middle" fill="#111">Vinegar</text><text x="258" y="321" font-size="6" font-weight="700" text-anchor="middle" fill="#111">${S.unk}</text></g>`;
+ s+=`<g><rect x="392" y="290" width="30" height="46" rx="8" fill="#f8fafc" stroke="#94a3b8"/><rect x="399" y="280" width="16" height="11" rx="2" fill="#2563eb"/><rect x="395" y="304" width="24" height="18" fill="#fff" stroke="#e2e8f0"/><text x="407" y="312" font-size="6" text-anchor="middle" fill="#111">NaOH</text><text x="407" y="319" font-size="5.2" text-anchor="middle" fill="#111">~0.1 M</text></g>`;
+ /* ring stand, buret */
+ const bx=505,top=12,y0=24,y25=184,yv=v=>y0+(v/25)*(y25-y0);
+ s+=`<rect x="548" y="330" width="80" height="7" rx="2" fill="#475569"/><rect x="584" y="26" width="7" height="306" fill="url(#gMetal)"/>
+  <rect x="${bx+12}" y="96" width="74" height="6" fill="#64748b"/><rect x="${bx-2}" y="92" width="18" height="14" rx="3" fill="#334155"/><rect x="${bx+9}" y="140" width="77" height="5" fill="#64748b"/><rect x="${bx-2}" y="136" width="18" height="12" rx="3" fill="#334155"/>
+  <rect x="${bx}" y="${top}" width="14" height="${y25-top+10}" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>`;
+ if(b.filled){const yl=Math.max(top+2,yv(Math.min(25.6,b.r)));s+=`<rect x="${bx+1.5}" y="${yl}" width="11" height="${y25+9-yl}" fill="url(#gNaOH)"/><path d="M${bx+1.5} ${yl-1.5} q5.5 4 11 0" stroke="#1e3a8a" stroke-width="1.4" fill="none"/>`}
+ s+=`<rect x="${bx}" y="${top}" width="14" height="${y25-top+10}" rx="3" fill="url(#gGlass)"/>`;
+ for(let v=0;v<=25;v++){const y=yv(v);s+=`<line x1="${bx}" x2="${bx+(v%5?4:8)}" y1="${y}" y2="${y}" stroke="#334155" stroke-width="${v%5?.5:1}"/>`;if(v%5===0)s+=`<text x="${bx-3}" y="${y+3}" font-size="8" text-anchor="end" fill="#334155">${v}</text>`}
+ const open=!!streaming;
+ s+=`<path d="M${bx+3} ${y25+10} h8 l-1 8 h-6 z" fill="#e2e8f0" stroke="#64748b" stroke-width=".8"/><rect x="${bx-4}" y="${y25+18}" width="22" height="7" rx="3" fill="#1d4ed8"/>`;
+ s+=`<rect x="${bx+(open?5:-10)}" y="${y25+(open?8:19)}" width="${open?4:34}" height="${open?24:5}" rx="2" fill="#2563eb"/>`;
+ s+=`<path d="M${bx+5} ${y25+25} h4 l-1 34 h-2 z" fill="#f1f5f9" stroke="#64748b" stroke-width=".8"/>`;
+ if(b.filled)s+=`<path d="M${bx+6} ${y25+25} h2 l-.5 33 h-1 z" fill="#bfdbfe"/>`;
+ if(b.bubble&&b.filled)s+=`<ellipse cx="${bx+7}" cy="${y25+40}" rx="1.6" ry="3" fill="#fff" stroke="#64748b" stroke-width=".6"/>`;
+ const tipY=y25+59,under=t&&t.status==='active'&&t.loc==='buret';
+ const liqTop=under?BENCH-6-Math.min(60,3+flVol(t)*0.9):BENCH-22;
+ if(open)s+=`<line x1="${bx+7}" y1="${tipY}" x2="${bx+7}" y2="${liqTop}" stroke="#93c5fd" stroke-width="${streaming>=FAST?2.2:1.2}"><animate attributeName="stroke-dasharray" values="5,2;2,5" dur=".25s" repeatCount="indefinite"/></line>`;
+ const dt=performance.now()-dropAnim;if(dt<450){const y=tipY+(liqTop-tipY)*(dt/450);s+=`<ellipse cx="${bx+7}" cy="${y}" rx="2" ry="2.8" fill="#93c5fd" stroke="#3b82f6" stroke-width=".5"/>`}
+ s+=`<rect x="${bx-40}" y="${BENCH-4}" width="94" height="5" rx="1" fill="#fff" stroke="#e5e7eb"/>`;
+ if(!under)s+=`<g><path d="M${bx-14} ${BENCH-40} h42 v34 q0 6 -6 6 h-30 q-6 0 -6 -6 z" fill="url(#gGlass)" stroke="#64748b"/><rect x="${bx-12}" y="${BENCH-16}" width="38" height="10" fill="#dbeafe" opacity=".6"/><text x="${bx+7}" y="${BENCH-22}" font-size="7" text-anchor="middle" fill="#475569">waste</text></g>`;
+ if(t&&t.status==='active'&&(t.fl.water||t.w.transferred||t.pip.state==='delivered'))s+=flaskSVG(under?bx+7:330,under?BENCH-4:BENCH-2,t);
+ else if(t&&t.status==='active')s+=flaskSVG(330,BENCH-2,t);
+ s+=`<g font-size="11" fill="#e5e7eb" text-anchor="middle"><text x="90" y="356">${part===2?'pipet':'balance'}</text><text x="226" y="356">reagents</text><text x="330" y="356">flask</text><text x="${bx+7}" y="356">buret on white paper</text></g>`;
+ svg.innerHTML=s;
+svg.setAttribute('viewBox',(!part||ph==='buret'||ph==='finish')?'400 0 240 370':ph==='prep'?'160 160 280 210':ph==='pipet'&&(t.pip.state==='above'||t.pip.state==='set')?'0 40 300 330':'0 150 300 220');
+ svg.setAttribute('aria-label','Lab bench. '+(t&&t.status==='active'?'Flask '+(under?'under the buret':'on the bench')+', '+look(t).label+'. ':'')+(b.filled?'Buret filled with NaOH.':'Buret empty.'));
+ gauges()}
+function gauges(){const t=cur();const a=$('gC'),p=$('gP');if(!a)return;const lk=t&&t.status==='active'?look(t):null;
+ const show=lk&&lk.label!=='empty';a.innerHTML=show?`<span class="sw" style="background:${mix('#cfe3fb','#ff2d95',lk.k)}"></span>${lk.label}`:'—';
+ const pl=t&&t.status==='active'?pinkLasted(t):null;p.textContent=lk&&lk.c>0&&t.fl.ind?'stays pink':pl!=null?pl.toFixed(1)+' s':'—'}
+
+/* ---------- animation loop ---------- */
+let lastDraw=0;
+function loop(now){const dt=Math.min(0.25,(now-lastFrame)/1000);lastFrame=now;
+ if(streaming){const t=cur();if(!underBuret()){streaming=0}else{deliver(streaming*dt);S.clock+=dt;
+  if(S.bur.bubble&&Math.random()<0.3*dt){const j=+rnd(0.08,0.2).toFixed(3);S.bur.r+=j;t.bubbleJump=(t.bubbleJump||0)+j;S.bur.bubble=0;t.flags.push('air bubble left the tip during the trial');t.notes.push('An air bubble shot out of the buret tip during this trial.');say('A small air bubble shot out of the buret tip. The reading jumped, but no extra NaOH went into the flask.','warn')}}}
+ const t=cur();if(streaming||flashLeft(t)>0||now-dropAnim<500||now-lastDraw>1000){if(S.station==='p1'||S.station==='p2'||S.station==='setup'){draw();lastDraw=now}}
+ requestAnimationFrame(loop)}
+addEventListener('pointerup',()=>stopStream());addEventListener('pointercancel',()=>stopStream());
+addEventListener('blur',()=>stopStream());
+
+/* =========================================================
+   STATION 1: set up the buret
+   ========================================================= */
+function renderSetup(){const st=$('station'),U=S.setup,b=S.bur;
+ const steps=[[U.goggles,'Put on goggles (NaOH is a strong base)'],[U.di>=3,`Rinse the buret with DI water, 3 times (${U.di}/3)`],[U.cond>=3,`Condition: rinse with NaOH, 3 times (${U.cond}/3)`],[b.filled,'Fill the buret with NaOH'],[b.filled&&!b.bubble,'Flush any air bubble out of the tip']];
+ const nowI=steps.findIndex(x=>!x[0]);
+ st.innerHTML=`<div class="toprow"><h2>🥽 Set up the buret</h2><span class="pill ${setupDone()?'good':''}">${setupDone()?'Ready':'Getting ready'}</span></div>
+ <p class="tip">Lab Manual: Titration Technique Notes, “Cleaning the buret”. The buret holds 25 mL of your ~0.1 M NaOH for both parts of the experiment.</p>
+ <div class="benchgrid"><div class="scene"><svg id="scene" viewBox="0 0 640 370" role="img"></svg></div>
+ <div class="ctl"><ol class="steps">${steps.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>
+ <div class="gauges hidden"><div class="g"><b id="gC"></b></div><div class="g"><b id="gP"></b></div></div>
+ <div class="btnrow"><button class="btn lab ${!U.goggles?'go':''}" id="sGog">${U.goggles?'🥽 Goggles on':'🥽 Put on goggles'}</button></div>
+ <div class="grp">Clean and condition</div>
+ <div class="btnrow"><button class="btn lab ${U.goggles&&U.di<3?'go':''}" id="sDI">💧 Rinse with DI water</button><button class="btn lab ${U.di>=3&&U.cond<3?'go':''}" id="sCond">Rinse with ~5 mL NaOH</button></div>
+ <div class="grp">Fill</div>
+ <div class="btnrow"><button class="btn lab ${U.cond>=3&&!b.filled?'go':''}" id="sFill">${b.filled?'Top up the buret':'Fill the buret (funnel, then remove it)'}</button>${b.filled&&b.bubble?`<button class="btn lab go" id="sFlush">Open the stopcock over the waste beaker</button>`:''}<button class="btn lab" id="sRead">🔍 Read buret</button></div>
+ <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||'Start with your goggles. NaOH is a strong base.'}</div>
+ <div class="btnrow"><button class="btn hint" id="sHint">💡 Hint</button></div>
+ </div></div>
+ ${setupDone()?fb('✅ Buret ready: clean, conditioned, filled, no bubble. Never start a titration at exactly 0.00 mL; just read where the level is.','good')+nextBtn('p1','Go to Part 1: standardize the NaOH'):''}`;
+ $('sGog').onclick=()=>{U.goggles=true;say('Goggles on. Keep them on for the whole lab.','ok');act()};
+ $('sDI').onclick=()=>{if(!U.goggles){say('Goggles first.','warn');return}if(b.filled){say('The buret already holds NaOH. Rinsing it with water now would dilute your titrant.','warn');return}
+  U.di++;say(U.di<3?`Rinse ${U.di}: you ran ~5 mL of DI water through the stopcock and rolled the buret to wet the walls. ${U.di===1?'A few drops still cling to the glass.':'It drains more cleanly.'}`:U.di===3?'Rinse 3: the water runs off the walls cleanly, with no drops left clinging. The buret is clean.':'It is already clean.','');act()};
+ $('sCond').onclick=()=>{if(!U.goggles){say('Goggles first.','warn');return}if(b.filled){say('Already filled.','');return}
+  U.cond++;say(U.cond<3?`NaOH rinse ${U.cond}: ~5 mL of NaOH rolled around the walls and out the tip into the waste beaker.${U.cond===1?' This first rinse mixes with leftover water.':''}`:U.cond===3?'NaOH rinse 3: the walls are now coated with NaOH instead of water, so your titrant will not be diluted.':'That is plenty of rinses.','');act()};
+ $('sFill').onclick=()=>{if(!U.goggles){say('Goggles first.','warn');return}fillBuret();act()};
+ if($('sFlush'))$('sFlush').onclick=()=>{b.r+=+rnd(0.25,0.55).toFixed(3);b.bubble=0;say('You opened the stopcock fully for a second. The bubble shot out into the waste beaker and the tip is full of liquid.','ok');act()};
+ $('sRead').onclick=openReader;
+ $('sHint').onclick=()=>say(['Goggles on first.','Rinse with DI water until it drains without drops clinging (3 rinses).','Rinse 3 times with small portions of NaOH so leftover water does not dilute it.','Fill the buret with NaOH through a funnel, then take the funnel out.','A bubble in the tip would come out during a trial and make the reading jump. Flush it into the waste beaker.','Ready. Go to Part 1.'][nowI<0?5:nowI],'warn');
+ draw();wire()}
+function fillBuret(){const b=S.bur,U=S.setup;
+ const dil=b.fills===0?1-0.01*Math.max(0,3-U.cond):1; /* water left in an unconditioned buret dilutes the first fill */
+ b.conc=+(S.env.M*dil).toFixed(6);b.r=+rnd(0.22,1.6).toFixed(3);b.bubble=Math.random()<(b.fills===0?0.6:0.3)?1:0;b.filled=true;b.fills++;
+ say(`Buret filled with NaOH. The level is near the top of the scale.${b.bubble?' There is an <b>air bubble</b> trapped in the tip.':''}${b.fills===1&&U.cond<3?' (You skipped some NaOH rinses.)':''}`,b.bubble?'warn':'')}
+
+/* =========================================================
+   STATIONS 2 & 3: the titration bench
+   ========================================================= */
+function phase(t){if(t.part===1){if(!t.w.transferred)return 'weigh'}else if(t.pip.state!=='delivered'||!t.pip.recOK)return 'pipet';
+ if(t.loc!=='buret')return 'prep';return t.final==null?'buret':'finish'}
+function trialLabel(P,t){if(t.rough)return 'Rough run';const k=P.trials.filter(x=>!x.rough&&x.status!=='discarded');const i=k.indexOf(t);return i>=0?'Trial '+(i+1):'Discarded'}
+function stepsFor(t){const p=t.part,w=t.w,f=t.fl,pp=t.pip;const L=[];
+ if(p===1){L.push([w.recOK,'Weigh 0.11–0.13 g of oxalic acid dihydrate (tare the paper)']);L.push([w.transferred,'Pour it into the flask, rinse the paper in']);}
+ else{L.push([pp.state==='set'||pp.state==='delivered','Pipet 2 mL of vinegar: bottom of meniscus on the line']);L.push([pp.recOK,'Deliver it into the flask and record the volume'])}
+ L.push([f.water>0,'Add ~10 mL DI water'+(p===1?' and swirl to dissolve':'')]);
+ L.push([f.ind>=2,'Add 2–3 drops of phenolphthalein']);
+ L.push([t.initial!=null,'Flask under the buret: record the initial reading']);
+ L.push([t.final!=null,'Titrate to a faint pink that lasts 15 s, then record the final reading']);
+ return L}
+function renderBench(part){const st=$('station'),P=S['p'+part];const t=P.trials[P.cur];const done=part===1?p1Done():p2Done();const nk=keptList(part).length;
+ const title=part===1?'⚖️ Part 1: Standardize the NaOH':'🍶 Part 2: % acetic acid in vinegar';
+ let body='';
+ if(!t||t.status!=='active'){
+  if(done)body=fb(`✅ ${part===1?'Four good standardization trials.':'Four good vinegar trials.'} Copy them into your notebook.`,'good')+nextBtn(part===1?'p2':'calc',part===1?'Go to Part 2: vinegar':'Go to the calculations');
+  else{const anyRec=P.trials.some(x=>!x.rough);
+   body=`<div class="qbox">${part===1?'<p style="margin-top:0">Each trial: weigh <b>0.11–0.13 g</b> of oxalic acid dihydrate into a clean 125-mL flask, add ~10 mL DI water and 2–3 drops of phenolphthalein, then titrate with NaOH until a faint pink lasts 15 seconds.</p>':`<p style="margin-top:0">Your vinegar is <b>Unknown ${S.unk}</b>. Each trial: pipet <b>2 mL</b> of vinegar into a clean 125-mL flask, add ~10 mL DI water and 2–3 drops of phenolphthalein, then titrate with the same NaOH.</p>`}
+   <p class="tip">The Lab Manual suggests a quick <b>rough run</b> first to see about how much NaOH a trial takes. It is not reported. You need <b>4 good trials</b> (${nk}/4 so far).</p>
+   <div class="newtrial">${!anyRec&&!P.rough?`<button class="btn lab" id="bRough">Start a rough run</button>`:''}<button class="btn dark" id="bNew">Start ${nk||P.trials.some(x=>!x.rough&&x.status==='discarded')?'the next trial':'Trial 1'} →</button></div></div>`}
+  body+=notebookHTML(part);
+  st.innerHTML=`<div class="toprow"><h2>${title}</h2><span class="pill ${done?'good':''}">${nk}/4 trials</span></div>${body}`;
+  if($('bRough'))$('bRough').onclick=()=>startTrial(part,true);if($('bNew'))$('bNew').onclick=()=>startTrial(part,false);
+  wire();return}
+ const ph=phase(t),b=S.bur,w=t.w,f=t.fl,pp=t.pip;const L=stepsFor(t);const nowI=L.findIndex(x=>!x[0]);
+ let ctl='';
+ if(ph==='weigh'){const rd=balRead(t);
+  ctl=`<div class="grp">Analytical balance</div><div class="btnrow"><button class="btn lab ${!w.paper?'go':''}" id="wPaper" ${w.paper?'disabled':''}>Place weigh paper</button><button class="btn lab ${w.paper&&Math.abs(rd)>0.00005&&!w.solid?'go':''}" id="wTare">0 Tare (zero)</button></div>
+  <div class="grp">Oxalic acid dihydrate</div><div class="btnrow"><button class="btn lab ${w.paper&&Math.abs(rd)<0.00005&&!w.solid?'go':''}" id="wScoop">Scoop some</button><button class="btn lab" id="wTap">Tap in a little</button><button class="btn lab" id="wLess">Take a little out</button></div>
+  <div class="inline" style="margin-top:8px"><div><label for="wRec" style="font-weight:800;font-size:14px">📝 Mass of H₂C₂O₄·2H₂O (g)</label><input class="num" id="wRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(w.rec)}"></div><button class="btn check" id="wRecB">Record</button></div>
+  <div class="btnrow"><button class="btn lab ${w.recOK?'go':''}" id="wPour" ${w.recOK?'':'disabled'}>Pour the solid into the flask</button></div>`}
+ if(ph==='pipet'){
+  if(pp.state==='empty')ctl=`<div class="grp">2-mL volumetric pipet and bulb</div><p class="tip">${S.p2.pipWet?'The pipet is wet with your vinegar from the last trial.':S.p2.pipCond?`You have rinsed the pipet with vinegar ${S.p2.pipCond} time${S.p2.pipCond>1?'s':''}.`:'The pipet is clean but still wet with DI water from washing.'}</p>
+   <div class="btnrow"><button class="btn lab ${!S.p2.pipWet&&S.p2.pipCond<2?'go':''}" id="pRinse">Rinse the pipet with a little vinegar</button><button class="btn lab ${S.p2.pipWet||S.p2.pipCond>=2?'go':''}" id="pDraw">Draw vinegar above the line</button></div>`;
+  else if(pp.state==='above')ctl=`<div class="grp">Set the meniscus on the line</div>${pipetSVG(pp.level)}<p class="tip">Ease your finger off the top to let vinegar out until the <b>bottom of the meniscus</b> sits on the line.</p>
+   <div class="btnrow"><button class="btn lab" id="pLot">Let out a little</button><button class="btn lab" id="pTiny">Let out a tiny bit</button></div><div class="btnrow"><button class="btn lab go" id="pSet">It's on the line ✓</button></div>`;
+  else if(pp.state==='set')ctl=`<div class="grp">Deliver into the flask</div>${pipetSVG(pp.level)}<p class="tip">Hold the tip against the inside of the flask and let the pipet drain.</p>
+   <div class="btnrow"><button class="btn lab go" id="pDrain">Let it drain, touch the tip to the wall</button><button class="btn lab" id="pBlow">Blow out the last drop with the bulb</button></div>`;
+  else ctl=`<div class="grp">Record</div><div class="inline"><div><label for="pRec" style="font-weight:800;font-size:14px">📝 Vinegar volume (mL)</label><input class="num" id="pRec" inputmode="decimal" autocomplete="off" placeholder="as precise as the pipet" value="${esc(pp.rec)}"></div><button class="btn check" id="pRecB">Record</button></div>
+   <p class="tip">How precise is a 2-mL volumetric pipet? See Table 1 in the Appendix (📋 References).</p>`}
+ if(ph==='prep'){ctl=`<div class="grp">Prepare the flask</div><div class="btnrow">${part===1?`<button class="btn lab ${!f.rinsed?'go':''}" id="fRinse" ${f.rinsed?'disabled':''}>Rinse the weigh paper into the flask</button>`:''}<button class="btn lab ${(part===2||f.rinsed)&&!f.water?'go':''}" id="fWater">Add ~10 mL DI water</button>${part===1?`<button class="btn lab ${f.water&&!f.swirled?'go':''}" id="fSwirl" ${f.water?'':'disabled'}>Swirl until it dissolves</button>`:''}</div>
+  <div class="btnrow"><button class="btn lab ${f.water&&f.ind<2&&(part===2||f.swirled)?'go':''}" id="fInd">Add 1 drop phenolphthalein (${f.ind})</button><button class="btn lab ${f.water&&f.ind>=2?'go':''}" id="fGo" ${f.water?'':'disabled'}>Set the flask under the buret →</button></div>`}
+ if(ph==='buret'||ph==='finish'){
+  ctl=`<div class="gauges"><div class="g"><small>Flask looks</small><b id="gC">—</b></div><div class="g"><small>Pink lasted</small><b id="gP">—</b></div></div>`;
+  if(ph==='buret'){const pre=t.initial==null;
+   ctl+=`<div class="grp">Buret</div><div class="btnrow">${pre?`<button class="btn lab" id="bFill">${b.filled?'Refill the buret':'Fill the buret'}</button>${b.bubble?`<button class="btn lab go" id="bFlush">Flush the bubble into waste</button>`:''}`:''}<button class="btn lab ${pre&&b.filled&&!b.bubble?'go':''}" id="bRead">🔍 Read buret${pre?'':' (final)'}</button></div>
+   <div class="grp">Stopcock (press and hold)</div><div class="btnrow"><button class="btn lab hold" data-rate="${FAST}" id="hFast" ${pre?'disabled':''}>Hold: open wide</button><button class="btn lab hold" data-rate="${SLOW}" id="hSlow" ${pre?'disabled':''}>Hold: barely open</button></div>
+   <div class="btnrow"><button class="btn lab" id="b1" ${pre?'disabled':''}>1 drop</button><button class="btn lab" id="bH" ${pre?'disabled':''}>½ drop</button><button class="btn lab" id="bW" ${pre||!f.added?'disabled':''}>Swirl & watch 15 s</button></div>`}
+  else ctl+=`<div class="btnrow"><button class="btn check" id="kKeep">${t.rough?'Done with the rough run':'Keep this trial'}</button>${t.rough?'':`<button class="btn lab" id="kDisc">Discard this trial</button>`}</div>`}
+ st.innerHTML=`<div class="toprow"><h2>${title}</h2><span class="pill">${trialLabel(P,t)} · ${nk}/4 kept</span></div>
+ <div class="benchgrid"><div class="scene"><svg id="scene" viewBox="0 0 640 370" role="img"></svg></div>
+ <div class="ctl"><ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>${ctl}
+ <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||'Follow the yellow step. The green-edged button is a good next move.'}</div>
+ <div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button>${ph!=='finish'?`<button class="btn lab" id="tDisc" style="flex:0 1 auto">Discard this trial</button>`:''}</div></div></div>
+ ${notebookHTML(part)}`;
+ wireBench(part,t);draw();wire()}
+function startTrial(part,rough){const P=S['p'+part];const t=newTrial(part,rough);P.trials.push(t);P.cur=P.trials.length-1;
+ OBS={msg:part===1?(rough?'Rough run: work quickly to see about how much NaOH it takes. ':'')+'Start at the balance: place a weigh paper and tare it.':(rough?'Rough run: work quickly to see about how much NaOH it takes. ':'')+'Start at the pipet station.',cls:''};save();render()}
+function endTrial(t,status){const P=S['p'+t.part];t.status=status;if(t.rough)P.rough=true;P.cur=-1;
+ if(status==='done'&&!t.rough&&t.part===1&&t.w.lost)t.notes.push('Weigh paper not rinsed into the flask.');
+ OBS={msg:status==='discarded'?'Trial discarded. The flask went to the aqueous waste. Its numbers stay in your notebook with a line through them.':t.rough?`Rough run done: it took about ${(+t.final-+t.initial).toFixed(1)} mL. Use that to know when to slow down.`:'Trial kept. The flask went to the aqueous waste.',cls:''};save();render()}
+function wireBench(part,t){const w=t.w,f=t.fl,pp=t.pip,b=S.bur;const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+ on('wPaper',()=>{w.paper=true;say('Weigh paper on the pan. The balance now reads the paper too. Tare it.','');act()});
+ on('wTare',()=>{w.tare=(w.paper?PAPER:0)+w.solid;if(w.solid){w.rec='';w.recOK=false;say('You tared with solid on the paper, so the balance ignores that solid. Take the solid off and start again, or keep adding and the reading will be wrong.','bad');}else say('Tared: the display reads 0.0000 g with the paper on.','ok');act()});
+ const needPaper=()=>{if(!w.paper){say('Put a weigh paper on the pan first.','warn');return false}return true};
+ on('wScoop',()=>{if(!needPaper())return;addSolid(t,rnd(0.03,0.055));say('You scooped some oxalic acid dihydrate onto the paper. Watch the display.','');act()});
+ on('wTap',()=>{if(!needPaper())return;addSolid(t,rnd(0.002,0.007));act()});
+ on('wLess',()=>{if(!w.solid)return;addSolid(t,-Math.min(w.solid,rnd(0.003,0.01)));act()});
+ const rec=$('wRec');if(rec)rec.oninput=()=>{w.rec=rec.value};
+ on('wRecB',()=>{const v=$('wRec').value.trim(),r=readNum(v),shown=balRead(t).toFixed(4);
+  if(isNaN(r.v)){say(r.msg,'bad');return}if(decs(r)!==4){say('Write down every digit the analytical balance shows: <b>4 decimal places</b>.','bad');return}
+  if(r.v.toFixed(4)!==shown){say('That is not what the balance shows. Copy the display exactly.','bad');return}
+  if(r.v<0.11||r.v>0.13){w.rec='';say(`The procedure asks for 0.11 to 0.13 g. ${r.v>0.2?'Is the paper tared? ':''}Add or take out a little, then record again.`,'warn');act();return}
+  w.rec=v;w.recOK=true;say(`Recorded <b>${v} g</b> in your notebook. Now pour it into the flask.`,'ok');act()});
+ on('wPour',()=>{w.transferred=true;w.lost=+rnd(0.0004,0.0012).toFixed(4);say('Most of the solid slid into the flask, but a few crystals are stuck to the weigh paper.','');act()});
+ on('fRinse',()=>{f.rinsed=true;w.lost=0;say('You held the paper over the flask and rinsed the last crystals in with the wash bottle.','ok');act()});
+ on('fWater',()=>{if(f.water){say('There is already about 10 mL of water in the flask. The exact amount does not matter.','');return}f.water=+rnd(9,11.5).toFixed(1);if(part===1){f.undiss0=0.3;f.t0=S.clock;say('About 10 mL of DI water added. Most of the oxalic acid crystals are still on the bottom.','')}else say('About 10 mL of DI water added.','');act()});
+ on('fSwirl',()=>{f.swirled=true;S.clock+=20;say('You swirled until every crystal dissolved. The solution is clear.','ok');act()});
+ on('fInd',()=>{if(!f.water){say('Add the water first.','warn');return}f.ind++;say(f.ind<=3?`${f.ind} drop${f.ind>1?'s':''} of phenolphthalein. It stays colorless in acid.`:'That is more indicator than you need (2–3 drops), but it will not hurt.','');act()});
+ on('fGo',()=>{if(part===1&&!f.rinsed&&w.lost)t.notes.push('Weigh paper not rinsed into the flask.');t.loc='buret';if(!f.ind)t.flags.push('no indicator');
+  say(!b.filled?'Fill the buret first.':b.bubble?'There is an air bubble in the buret tip. Flush it into the waste beaker before you record the initial reading.':'Flask on the white paper under the buret. Read and record the initial buret reading.','');act()});
+ on('bFill',()=>{fillBuret();act()});
+ on('bFlush',()=>{t.loc='prep';b.r+=+rnd(0.25,0.55).toFixed(3);b.bubble=0;t.loc='buret';say('You swapped the flask for the waste beaker and opened the stopcock fully for a second. The bubble is gone. Flask back under the buret: read the initial volume.','ok');act()});
+ on('bRead',openReader);
+ document.querySelectorAll('.hold').forEach(h=>{h.addEventListener('pointerdown',e=>startStream(+h.dataset.rate,e));h.addEventListener('contextmenu',e=>e.preventDefault());
+  h.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)startStream(+h.dataset.rate,e)});h.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stopStream()})});
+ on('b1',()=>dropBtn(DROP));on('bH',()=>dropBtn(HALF));on('bW',watch15);
+ on('kKeep',()=>endTrial(t,'done'));on('kDisc',()=>endTrial(t,'discarded'));
+ on('tDisc',()=>{if(confirm('Discard this trial? Its numbers stay in your notebook with a line through them.'))endTrial(t,'discarded')});
+ /* pipet */
+ on('pRinse',()=>{S.p2.pipCond++;say(`You drew a little vinegar into the pipet, tilted it to coat the inside, and let it drain into the waste. (${S.p2.pipCond} rinse${S.p2.pipCond>1?'s':''})`,'');act()});
+ on('pDraw',()=>{pp.dil=S.p2.pipWet||S.p2.pipCond>=1?1:0.975;pp.level=+rnd(0.03,0.08).toFixed(3);pp.state='above';say('With the bulb you drew vinegar above the line, then slipped your finger over the top.','');act()});
+ on('pLot',()=>{pp.level=+(pp.level-rnd(0.015,0.04)).toFixed(3);pipCheck();act()});
+ on('pTiny',()=>{pp.level=+(pp.level-rnd(0.003,0.007)).toFixed(3);pipCheck();act()});
+ function pipCheck(){if(pp.level<-0.004){pp.state='empty';say('The meniscus dropped below the line. Draw the vinegar back up above the line and try again.','warn')}else say(pp.level>0.006?'Still above the line.':'Very close. Check the bottom of the meniscus against the line.','')}
+ on('pSet',()=>{if(pp.level>0.006){say('Look again: the bottom of the meniscus is still above the line. Let out a little more.','warn');return}pp.state='set';say('Meniscus on the line. Now deliver it into the flask.','ok');act()});
+ const deliverPip=blow=>{pp.blown=blow;pp.vol=+(2.000+pp.level+(blow?0.016:0)+rnd(-0.002,0.002)).toFixed(4);pp.state='delivered';S.p2.pipWet=true;
+  if(blow)t.notes.push('Blew out the last drop of the pipet.');
+  say(blow?'You blew out the last drop. A volumetric pipet is marked “TD” (to deliver): it is calibrated to leave that drop in the tip, so a little extra vinegar went in.':'The pipet drained and you touched the tip to the wall. The small drop left in the tip is supposed to stay there (TD pipet).',blow?'warn':'ok');act()};
+ on('pDrain',()=>deliverPip(false));on('pBlow',()=>deliverPip(true));
+ const prc=$('pRec');if(prc)prc.oninput=()=>{pp.rec=prc.value};
+ on('pRecB',()=>{const v=$('pRec').value.trim(),r=readNum(v);if(isNaN(r.v)){say(r.msg,'bad');return}
+  if(Math.abs(r.v-2)>0.01){say('You used a 2-mL volumetric pipet. Record the volume it delivers.','bad');return}
+  if(decs(r)!==3){say('Record the volume to the precision of the pipet. Appendix Table 1 shows how many decimal places a 2-mL volumetric pipet has.','bad');return}
+  pp.rec=v;pp.recOK=true;say(`Recorded <b>${v} mL</b> of vinegar. Now add water and indicator.`,'ok');act()});
+ on('tHint',()=>say(hintFor(t),'warn'));
+}
+function hintFor(t){const ph=phase(t),w=t.w,f=t.fl,pp=t.pip,b=S.bur;
+ if(ph==='weigh'){if(!w.paper)return 'Place a weigh paper on the pan.';if(Math.abs(balRead(t))>0.00005&&!w.solid)return 'Tare the balance with only the paper on it so it reads 0.0000 g.';
+  if(!w.recOK)return 'Add oxalic acid until the display reads between 0.1100 and 0.1300 g, then type all 4 decimals exactly as shown.';return 'Pour the solid into the flask.'}
+ if(ph==='pipet'){if(pp.state==='empty')return S.p2.pipCond||S.p2.pipWet?'Draw vinegar above the line with the bulb.':'A wet pipet would dilute the vinegar. Rinse it with a little vinegar first.';
+  if(pp.state==='above')return 'Let vinegar out slowly until the bottom of the curved surface sits right on the line. Use “tiny bit” when you are close.';
+  if(pp.state==='set')return 'Let the pipet drain by itself and touch the tip to the wall. It is a TD pipet.';return 'A 2-mL volumetric pipet delivers 2 mL with a precision of ±0.005 mL (Appendix Table 1). Record it to that decimal place.'}
+ if(ph==='prep'){if(t.part===1&&!f.rinsed)return 'Rinse the weigh paper into the flask with the wash bottle so no crystals are lost.';if(!f.water)return 'Add about 10 mL of DI water.';
+  if(t.part===1&&!f.swirled)return 'Swirl until all the oxalic acid dissolves. Undissolved crystals keep reacting later and fool you at the endpoint.';if(f.ind<2)return 'Add 2–3 drops of phenolphthalein.';return 'Set the flask under the buret on the white paper.'}
+ if(ph==='buret'){if(!b.filled)return 'Fill the buret.';if(t.initial==null&&b.bubble)return 'Flush the air bubble out of the tip first.';
+  if(t.initial==null)return `Read the buret and record the initial reading.${b.r>8?' Make sure enough NaOH is left in the buret for a whole trial; refill before you start if not.':''}`;
+  const lk=look(t);if(lk.c>0)return 'The pink is staying. Swirl and watch 15 s; if it stays faint pink, read the final volume.';
+  const pl=pinkLasted(t)||0;return pl>6?'The pink flashes are lasting several seconds: you are close. Add 1 drop or ½ drop at a time, swirling between.':'Open the stopcock wide while you swirl. When the pink flashes start to last longer, slow down to drops.'}
+ return t.rough?'Note how much NaOH the rough run took, then finish it.':'If the end color is faint pink, keep the trial. If it is pink or colorless, think about discarding it.'}
+function notebookHTML(part){const P=S['p'+part];const L=P.trials;if(!L.length)return '';
+ const cls=t=>t.status==='discarded'?'x':t.rough?'rough':'';const cell=(t,v)=>`<td class="${cls(t)}">${esc(v??'')}</td>`;
+ return `<div class="panel"><h3>📓 Notebook: ${part===1?'Table 1. Standardization of sodium hydroxide':`Table 2. % acetic acid (Unknown ID: ${S.unk})`}</h3><div class="tablewrap"><table class="nb"><tr><th></th>${L.map(t=>`<th>${trialLabel(P,t)}</th>`).join('')}</tr>
+ <tr><td>${part===1?'Mass H₂C₂O₄·2H₂O (g)':'Vinegar volume (mL)'}</td>${L.map(t=>cell(t,part===1?t.w.rec:t.pip.rec)).join('')}</tr>
+ <tr><td>Initial buret reading (mL)</td>${L.map(t=>cell(t,t.initial)).join('')}</tr><tr><td>Final buret reading (mL)</td>${L.map(t=>cell(t,t.final)).join('')}</tr>
+ <tr><td>End color</td>${L.map(t=>cell(t,t.end||(t.status==='active'?'…':''))).join('')}</tr></table></div>
+ <p class="tip">Copy these into your paper notebook too. Rough runs and discarded trials are not reported.</p></div>`}
+
+/* =========================================================
+   STATION 4: calculations (MOM questions 2–5)
+   ========================================================= */
+const typedV=k=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?null:r.v};
+const net2=t=>Math.round((+t.final-+t.initial)*100)/100;
+function mmU(){return cdone('mm')&&typedV('mm')!=null?typedV('mm'):MM_OA}
+function d1(){const mm=mmU();return kept(1).map(t=>{const m=+t.w.rec,L=net2(t)/1000;return {m,Vi:t.initial,Vf:t.final,L,n:m/mm*2,M:m/mm*2/L,sf:m<0.1?5:6}})}
+const stu=(key,list)=>list.map((x,i)=>cdone(key+i)&&typedV(key+i)!=null?typedV(key+i):x);
+function grubbs(a,avgK,sdK){const avg=mean(a),sd=stdev(a);const s=[...a].sort((x,y)=>x-y);let sus=s[0],di=0;if(Math.abs(s[0]-avg)<Math.abs(s[3]-avg)){sus=s[3];di=3}
+ const ua=cdone(avgK)?typedV(avgK):avg,us=cdone(sdK)?typedV(sdK):sd;const gexp=Math.abs(sus-ua)/us;const rej=gexp>GCRIT;
+ const k=rej?s.filter((_,i)=>i!==di):s;const fsd=stdev(k);const fsd1=+sfmt(fsd,1);const place=Math.max(0,Math.ceil(-Math.log10(fsd1)-1e-9));
+ return {a,avg,sd,sus,gexp,rej,kept:k,fsd,fsd1,place,favg:mean(k)}}
+const g1=()=>grubbs(stu('M',d1().map(x=>x.M)),'avg1','sd1');
+function Mu(){return cdone('ua1')&&typedV('ua1')!=null?typedV('ua1'):g1().favg}
+function d2(){const M=Mu();return kept(2).map(t=>{const v=+t.pip.rec,L=net2(t)/1000,a=L*M,g=a*MM_AA,mv=v*RHO_V;return {v,Vi:t.initial,Vf:t.final,L,a,g,mv,p:g/mv*100}})}
+const g2=()=>grubbs(stu('p',d2().map(x=>x.p)),'avg2','sd2');
+const known=()=>pctOf(S.unk);
+const perrW=()=>{const a=+sfmt(g2().favg,6);return (a-known())/known()*100};
+const CALC={mm:{lab:'Molar mass of oxalic acid dihydrate (g/mol)',want:()=>MM_OA,tolAbs:0.1,
+ hints:()=>['H₂C₂O₄·2H₂O has 2 waters of hydration: add their mass too.','Count the atoms: H₂C₂O₄ plus 2 H₂O gives 6 H, 2 C, and 6 O.','Use the atomic masses from your yellow sheet (📋 References): 6(H) + 2(C) + 6(O).'],
+ wrong:v=>Math.abs(v-90.034)<0.3?'That is anhydrous oxalic acid. Add the 2 waters of hydration.':Math.abs(v-108.05)<0.3?'That has only 1 water of hydration. The formula has 2.':null}};
+[0,1,2,3].forEach(i=>{
+ CALC['n'+i]={lab:'Moles NaOH (mol)',want:()=>d1()[i].n,sf:()=>d1()[i].sf,tol:0.0006,
+  hints:()=>{const x=d1()[i];return ['Path: g H₂C₂O₄·2H₂O → mol H₂C₂O₄·2H₂O → mol NaOH. Equation (2): 1 mol oxalic acid reacts with 2 mol NaOH.',`${x.m.toFixed(4)} g ÷ (your molar mass) × 2 = …`,`Keep ${x.sf} sig figs (your mass has ${x.sf-2}, plus 2 extra).`]},
+  wrong:v=>{const x=d1()[i];return close(v,x.n/2,0.003)?'Multiply by 2: each oxalic acid uses 2 NaOH.':close(v,x.n/4,0.003)?'Multiply by 2, don’t divide.':close(v,x.m/90.034*2,0.003)?'Use the molar mass of the dihydrate (with the 2 waters).':null}};
+ CALC['L'+i]={lab:'Net NaOH volume (L)',want:()=>d1()[i].L,dec:5,
+  hints:()=>{const x=d1()[i];return ['Net volume = final reading − initial reading.',`(${x.Vf} − ${x.Vi}) mL ÷ 1000 = … L, written with 5 decimal places.`]},
+  wrong:v=>{const x=d1()[i];return close(v,x.L*1000,0.001)?'That is in mL. Divide by 1000 for liters.':close(v,-x.L,0.001)?'Subtract the other way: final − initial.':close(v,+x.Vf/1000,0.002)?'Subtract the initial reading first.':null}};
+ CALC['M'+i]={lab:'NaOH molarity (mol/L)',want:()=>d1()[i].M,sf:()=>d1()[i].sf,tol:0.00005,
+  hints:()=>['Molarity = moles NaOH ÷ liters of NaOH.','Use your unrounded moles and your net volume in liters.'],
+  wrong:v=>{const x=d1()[i];return close(v,x.M/1000,0.003)?'Use liters, not mL.':close(v,1/x.M,0.003)?'Flipped: moles ÷ liters.':close(v,x.M/2,0.003)?'Your moles must include the × 2 from the equation.':'Not quite. Use unrounded moles from the box before; MOM checks this one tightly.'}}});
+const statDefs=(p,key,unit,susSf)=>({
+ ['avg'+p]:{lab:`Average ${unit}`,want:()=>(p===1?g1():g2()).avg,sf:6,tol:0.00001,hints:()=>[`Add your four ${unit==='% acetic acid'?'percents':'molarities'} and divide by 4.`,'Use the values you typed in the table. Give 6 sig figs.']},
+ ['sd'+p]:{lab:'Standard deviation (sₓ)',want:()=>(p===1?g1():g2()).sd,sf:4,tol:p===1?0.0005:0.0001,hints:()=>['Use your calculator’s sample standard deviation, sₓ (divides by n − 1), on all 4 values.','Give 4 sig figs.'],
+  wrong:v=>{const a=(p===1?g1():g2()).a;return close(v,popsd(a),0.003)?'That is σₓ (divides by n). Use sₓ, which divides by n − 1.':null}},
+ ['sus'+p]:{lab:'Suspected outlier (x_suspect)',want:()=>(p===1?g1():g2()).sus,sf:susSf,tol:0.00001,hints:()=>['The suspect is the value farthest from the average: your largest or your smallest.','Compare |largest − average| with |smallest − average|.']},
+ ['gc'+p]:{lab:'G_crit',want:()=>GCRIT,dec:3,tolAbs:0.001,hints:()=>['Lab Manual Appendix, Grubbs test: critical value for 4 values.'],
+  wrong:v=>[1.672,1.822,1.938,2.032,2.110,2.176].some(x=>Math.abs(v-x)<0.001)?'That is for more values. You have 4.':null},
+ ['ge'+p]:{lab:'G_exp',want:()=>(p===1?g1():g2()).gexp,dec:3,tolAbs:0.001,hints:()=>['G_exp = |x_suspect − average| ÷ sₓ','Use your average and sₓ from above. Round to 3 decimal places.']},
+ ['dec'+p]:{lab:'Accept or reject the outlier?',choice:true,hints:()=>['If G_exp > G_crit, reject the suspect value. If not, keep it.']},
+ ['fa'+p]:{lab:`Final average ${unit}`,want:()=>(p===1?g1():g2()).favg,fin:true,hints:()=>{const s=p===1?g1():g2();return [s.rej?'You rejected the outlier: average only the other 3 values.':'You kept all 4 values: same average, now rounded.','Round your final sₓ to 1 significant figure. Then round the average to that same decimal place.']}},
+ ['fs'+p]:{lab:'Final standard deviation',want:()=>(p===1?g1():g2()).fsd,sf1:true,hints:()=>{const s=p===1?g1():g2();return [s.rej?'Recalculate sₓ with only the 3 values you kept.':'Same sₓ as before (no value rejected).','Round it to 1 significant figure.']}}});
+Object.assign(CALC,statDefs(1,'M','NaOH molarity (M)',[5,6]));
+CALC.ua1={lab:'Unrounded final average you will use (M)',want:()=>g1().favg,sf:6,tol:0.0001,hints:()=>['This is your final average molarity before rounding, with 2 extra digits, so Part 2 has no rounding error.','Give 6 sig figs.']};
+[0,1,2,3].forEach(i=>{
+ CALC['V'+i]={lab:'Net NaOH volume (L)',want:()=>d2()[i].L,dec:5,hints:()=>{const x=d2()[i];return ['Net volume = final − initial, in liters.',`(${x.Vf} − ${x.Vi}) mL ÷ 1000 = … L (5 decimal places)`]},
+  wrong:v=>{const x=d2()[i];return close(v,x.L*1000,0.001)?'That is in mL. Divide by 1000.':close(v,-x.L,0.001)?'Final − initial.':null}};
+ CALC['a'+i]={lab:'Moles of acetic acid (mol)',want:()=>d2()[i].a,sf:6,tol:0.0001,hints:()=>['Path: L NaOH → mol NaOH → mol HC₂H₃O₂. Equation (1) is 1 : 1.','(net liters) × (your unrounded NaOH molarity from Part 1) = …  Give 6 sig figs.'],
+  wrong:v=>{const x=d2()[i];return close(v,x.L*0.1,0.004)?'Use your standardized NaOH molarity, not 0.1 M.':close(v,x.a*1000,0.003)?'Use liters, not mL.':close(v,x.a*2,0.003)?'Acetic acid reacts 1 : 1 with NaOH.':null}};
+ CALC['g'+i]={lab:'Mass of acetic acid (g)',want:()=>d2()[i].g,sf:6,tol:0.0001,hints:()=>['grams = moles × molar mass of HC₂H₃O₂.','Molar mass of HC₂H₃O₂ = 60.052 g/mol (from your yellow sheet). Give 6 sig figs.']};
+ CALC['mv'+i]={lab:'Mass of vinegar added (g)',want:()=>d2()[i].mv,sf:4,tol:0.00001,hints:()=>{const x=d2()[i];return ['mass = volume × density. Vinegar density = 1.006 g/mL.',`${x.v.toFixed(3)} mL × 1.006 g/mL = …  (4 sig figs)`]},
+  wrong:v=>{const x=d2()[i];return close(v,x.v,0.0005)?'That is the volume. Multiply by the density, 1.006 g/mL.':null}};
+ CALC['p'+i]={lab:'% acetic acid (by mass)',want:()=>d2()[i].p,sf:6,tol:0.0001,hints:()=>['% = (mass of acetic acid ÷ mass of vinegar) × 100','Use your unrounded masses. Give 6 sig figs.'],
+  wrong:v=>{const x=d2()[i];return close(v,x.p/100,0.003)?'Multiply by 100 for a percent.':close(v,x.g/x.v*100,0.003)?'Divide by the mass of vinegar (g), not its volume (mL).':null}}});
+Object.assign(CALC,statDefs(2,'p','% acetic acid',6));
+CALC.perr={lab:'% error',want:perrW,sf:2,tol:0.05,hints:()=>['% error = (your final average − accepted) ÷ accepted × 100. Keep the sign.','Use your unrounded final average (6 sig figs) and the accepted percent above. Give 2 sig figs.'],
+ wrong:v=>{const w=perrW();return close(-v,w,0.05)&&Math.abs(w)>0.05?'Check the sign: (experimental − accepted). Negative means your value is lower than accepted.':null}};
+const SHOW_AFTER=3;
+function tryNote(k,typed){const c=S.calc;c.tries=c.tries||{};if(typed)c.tries[k]=(c.tries[k]||0)+1;
+ return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
+const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
+function decisionWant(k){return (k==='dec1'?g1():g2()).rej?'Rejected':'Accepted'}
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value;c.tried[k]=true;
+ if(def.choice){c.ok[k]=c.v[k]===decisionWant(k);c.fb[k]=c.ok[k]?fb(`✅ ${c.v[k]}.`,'good'):fb('Compare: if G_exp is bigger than G_crit, reject. Otherwise accept.'+tryNote(k,!!c.v[k]),'bad');return}
+ const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
+ const w=def.want();let ok=false,msg='';
+ if(def.sf1){ok=+sfmt(r.v,1)===+sfmt(w,1)&&sigFigs(r)===1;if(!ok&&+sfmt(r.v,1)===+sfmt(w,1))msg='Right value: round it to <b>1 significant figure</b>.'}
+ else if(def.fin){const s=k==='fa1'?g1():g2();ok=decs(r)===s.place&&r.v.toFixed(s.place)===w.toFixed(s.place);
+  if(!ok&&close(r.v,w,0.01))msg='Close: round to the same decimal place as your final sₓ (rounded to 1 significant figure).';
+  else if(!ok&&s.rej&&close(r.v,s.avg,0.002))msg='You rejected the outlier, so leave it out of the final average.'}
+ else if(def.dec!=null){const tol=def.tolAbs!=null?def.tolAbs:0.5*10**-def.dec;ok=Math.abs(r.v-w)<=tol+1e-12;if((ok||Math.abs(r.v-w)<=0.5*10**-decs(r)+1e-12)&&decs(r)!==def.dec){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.dec} decimal places</b> here.`}}
+ else if(def.tolAbs!=null){ok=Math.abs(r.v-w)<=def.tolAbs}
+ else{const want=[].concat(sfOf(def));const n=sigFigs(r);const valOK=Math.abs(r.v-w)<=Math.max((def.tol||0.0005)*Math.abs(w),halfUnit(w,Math.max(n,want[0]))*1.0001);
+  ok=valOK&&want.includes(n);if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>${want.join(' or ')} significant figures</b> in this box (yours has ${n}). Don’t round in the middle; round only the final answers.`}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
+ c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
+function answerFor(k){const def=CALC[k];if(def.choice)return decisionWant(k);const w=def.want();
+ if(def.sf1)return sfmt(w,1);if(def.fin)return w.toFixed((k==='fa1'?g1():g2()).place);if(def.dec!=null)return w.toFixed(def.dec);if(def.tolAbs!=null)return w.toFixed(3);return sfmt(w,[].concat(sfOf(def)).slice(-1)[0])}
+function cInput(k,short){const c=S.calc,def=CALC[k];const ok=c.ok[k];
+ const field=def.choice?`<select class="num ${ok?'ok':''}" id="c_${k}" ${ok?'disabled':''}><option value="">choose…</option>${['Accepted','Rejected'].map(o=>`<option ${c.v[k]===o?'selected':''}>${o}</option>`).join('')}</select>`
+  :`<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}>`;
+ return `<div class="crow"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${field}</div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&((c.tries||{})[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+const allOk=ks=>ks.every(cdone);
+const T1=()=>[0,1,2,3].flatMap(i=>['n'+i,'L'+i,'M'+i]),T2=()=>[0,1,2,3].flatMap(i=>['V'+i,'a'+i,'g'+i,'mv'+i,'p'+i]);
+const ST=p=>['avg'+p,'sd'+p,'sus'+p,'gc'+p,'ge'+p,'dec'+p];
+function calcPhase(){return [cdone('mm'),allOk(T1()),allOk(ST(1)),allOk(['fa1','fs1','ua1']),allOk(T2()),allOk(ST(2)),allOk(['fa2','fs2']),cdone('perr')].join()}
+function renderCalc(){const st=$('station');const k1=kept(1),k2=kept(2);
+ const tr1=i=>`<div class="calcsec"><h3>Trial ${i+1} <small class="tip">mass ${esc(k1[i].w.rec)} g · ${esc(k1[i].initial)} → ${esc(k1[i].final)} mL</small></h3><div class="cgrid">${cInput('n'+i)}${cInput('L'+i)}${cInput('M'+i)}</div></div>`;
+ const tr2=i=>`<div class="calcsec"><h3>Trial ${i+1} <small class="tip">${esc(k2[i].pip.rec)} mL vinegar · ${esc(k2[i].initial)} → ${esc(k2[i].final)} mL</small></h3><div class="cgrid">${cInput('V'+i)}${cInput('a'+i)}${cInput('g'+i)}${cInput('mv'+i)}${cInput('p'+i)}</div></div>`;
+ const n=CALC_KEYS().filter(cdone).length;
+ let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS().length}</span></div>
+ <p class="tip">Same boxes and rounding as the MyOpenMath Results pages. Keep 2 extra digits until the final answers (6 sig figs for moles, molarity, and percents). Every value comes from <b>your</b> notebook.</p>
+ <div class="calcsec"><h3>First, the molar mass you will use</h3><p class="tip">MyOpenMath asks for this before it shows your data table.</p><div class="cgrid">${cInput('mm','Molar mass of H₂C₂O₄·2H₂O (g/mol)')}</div></div>`;
+ if(cdone('mm')){h+=`<h3 style="margin:14px 0 0">Table 3. Standardization of sodium hydroxide</h3>${[0,1,2,3].map(tr1).join('')}`;
+  if(allOk(T1()))h+=`<div class="calcsec"><h3>Grubbs test: NaOH molarity</h3><div class="cgrid">${ST(1).map(k=>cInput(k)).join('')}</div></div>`;else h+=fb('Finish the four molarities to unlock the Grubbs test.','info');
+  if(allOk(ST(1)))h+=`<div class="calcsec"><h3>Final NaOH molarity</h3><div class="cgrid">${cInput('fa1')}${cInput('fs1')}${cInput('ua1')}</div><p class="tip">MyOpenMath wants the unrounded final average too, because Part 2 uses it.</p></div>`;
+  if(allOk(['fa1','fs1','ua1'])){h+=`<h3 style="margin:14px 0 0">Table 4. % acetic acid in vinegar (Unknown ${S.unk})</h3>${[0,1,2,3].map(tr2).join('')}`;
+   if(allOk(T2()))h+=`<div class="calcsec"><h3>Grubbs test: % acetic acid</h3><div class="cgrid">${ST(2).map(k=>cInput(k)).join('')}</div></div>`;else h+=fb('Finish the four percents to unlock the Grubbs test.','info');
+   if(allOk(ST(2)))h+=`<div class="calcsec"><h3>Final % acetic acid</h3><div class="cgrid">${cInput('fa2')}${cInput('fs2')}</div>
+    ${allOk(['fa2','fs2'])?fb(`🔓 MyOpenMath now tells you: <b>your unknown’s concentration was ${known().toFixed(2)} %.</b> Use it and your unrounded final average (${sfmt(g2().favg,6)} %) to find your percent error.`,'info')+`<div class="cgrid">${cInput('perr')}</div>`:''}</div>`}}
+ if(calcDone())h+=fb(`✅ All calculations done. NaOH: <b>${esc(S.calc.v.fa1)} ± ${esc(S.calc.v.fs1)} M</b>. Vinegar: <b>${esc(S.calc.v.fa2)} ± ${esc(S.calc.v.fs2)} %</b> acetic acid, ${esc(S.calc.v.perr)} % error.`,'good')+nextBtn('disc','Go to the discussion');
+ st.innerHTML=h;wireCalc(st);wire()}
+function wireCalc(root){
+ root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ck,'check'));
+ root.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ch,'hint'));
+ root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>calcAct(b.dataset.cs,'show'));
+ root.querySelectorAll('input.num,select.num').forEach(el=>{if(!el.id.startsWith('c_'))return;el.oninput=el.onchange=()=>{S.calc.v[el.id.slice(2)]=el.value;save()};
+  if(el.tagName==='INPUT')el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcAct(el.id.slice(2),'check',true)}}})}
+function calcAct(k,what,fromKey){const c=S.calc,ph=calcPhase();const el=$('c_'+k);if(el)c.v[k]=el.value;
+ if(what==='check')checkKey(k);
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ save();buildModes();
+ if(calcPhase()!==ph){const y=scrollY;renderCalc();scrollTo(0,y);return}
+ const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr);
+ const pill=$('station').querySelector('.toprow .pill');if(pill)pill.textContent=`${CALC_KEYS().filter(cdone).length}/${CALC_KEYS().length}`;
+ if(fromKey){if(c.ok[k]){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}else{const me=$('c_'+k);if(me)me.focus()}}}
+
+/* =========================================================
+   STATION 5: discussion (MOM questions 7–10)
+   ========================================================= */
+function QUESTIONS(){const v=S.calc.v;const pe=+v.perr,ape=Math.abs(pe);const fa=String(v.fa2||'');
+ const nsf=String(fa).replace('.','').replace(/^0+/,'').length;
+ return [
+ {t:'Discussion',q:'In your own words: Give your mass percent acetic acid and tell whether it is reasonable and why, or why not (see the Introduction to Exp 5f). Is your result precise? Tell whether your result is accurate (under ±2 % error is good, under ±5 % is acceptable). If your results are not good, what might have happened to cause that? (Do not say “human error.”)',
+  hint:`Four parts: reasonable? (commercial vinegar is at least 4 % acetic acid; 4–8 % for salad vinegar) · precise? (your final average ${fa} has ${nsf} sig figs after rounding to the place of ± ${v.fs2}; how many could your data give?) · accurate? (your % error is ${v.perr} %) · a real cause (use your notebook notes below).`,
+  ideas:[['Gives the percent and says if it is reasonable, and why',/reasonab|makes sense|realistic|fda|commercial|typical|4\s*%|8\s*%|range/i],['Talks about precision (standard deviation or sig figs)',/precis|standard deviation|s\s*x|sig|significant|spread|consistent|close together/i],['Talks about accuracy using your % error',/(accura|percent error|% error)[^]*\d|\d[^]*(%|percent)[^]*(accura|error)/i],['Names a specific cause (not “human error”)',/overshoot|past the endpoint|too (much|pink)|dark pink|bubble|pipet|meniscus|read|parallax|rinse|condition|dissolv|drop|stopcock|buret|weigh|balance|paper|crystal|indicator|swirl|dilut|carbon dioxide|co2/i]],
+  sample:`My vinegar was ${fa} ± ${v.fs2} % acetic acid by mass. That is reasonable, because commercial vinegar must be at least 4 % acetic acid and table vinegar is usually 4 to 8 %. After rounding to the decimal place of the standard deviation, my result kept ${nsf} significant figures, ${nsf<4?'fewer than the 4 my measurements could support, so my trials were not very precise':'as many as my measurements could support, so my trials were precise'}. My percent error was ${v.perr} %, ${ape<2?'under ±2 %, so the result is accurate':ape<5?'under ±5 %, so the result is acceptable':'more than ±5 %, so the result is not accurate'}; the ${pe<0?'negative sign means my value was lower':'positive sign means my value was higher'} than the accepted value. ${pe<0?'A low result can come from stopping before the endpoint, or from a pipet that was still wet with water and diluted the vinegar':'A high result can come from going past the endpoint (a darker pink), or from blowing out the last drop of the pipet so extra vinegar went in'}.`},
+ {t:'Discussion Q1',q:'Would it be better to use a volumetric pipet to measure out the 10 mL of DI water used in this experiment? Why or why not?',
+  hint:'Does the 10 mL of water appear anywhere in your calculations? Does it change how many moles of acid are in the flask?',
+  ideas:[['Says no (or not needed)',/\bno\b|not (be )?(needed|necessary|better|required)|doesn.?t matter|does not matter|unnecessary|wouldn.?t|would not/i],['Explains that the water does not change the moles of acid (it is not in the calculation)',/mole|amount of (acid|acetic|oxalic)|doesn.?t react|does not react|not (used|part|in) (in )?the calc|calculation|only dilut|dilut/i]],
+  sample:'No. The water only dilutes the acid so it is easy to swirl and see the color change. It does not add or remove any acid, so the moles of acid that react with NaOH stay the same, and the water volume is never used in the calculation. A rough measurement is fine.'},
+ {t:'Discussion Q2',q:'Would it be okay to use a graduated cylinder to measure out the 2 mL of vinegar in this experiment? Why or why not?',
+  hint:'The vinegar volume is used to find the mass of vinegar. Compare how precise a 2-mL volumetric pipet is (Appendix Table 1) with a small graduated cylinder.',
+  ideas:[['Says no',/\bno\b|not (be )?(okay|ok|good|a good idea)|wouldn.?t|would not|should not|shouldn.?t/i],['Explains that the vinegar volume is used in the calculation (mass of vinegar)',/calculat|mass of (the )?vinegar|density|percent|used to find|depends/i],['Compares precision (pipet vs. cylinder)',/precis|accura|decimal|±|0\.005|sig/i]],
+  sample:'No. The vinegar volume is used in the calculation: volume × density gives the mass of vinegar, and the percent acetic acid is divided by that mass. A 2-mL volumetric pipet is precise to ±0.005 mL, but a graduated cylinder can only be read to about ±0.1 mL, which is a 5 % uncertainty in 2 mL. That would make the percent much less precise.'},
+ {t:'Conclusion',q:'In your own words: Tell the method used to measure the concentration of acetic acid in vinegar (the technique, not how to calculate it). Give the correctly rounded average mass percent of acetic acid and the standard deviation that you found. Which unknown vinegar did you test and what was the percent error?',
+  hint:`Method (titration with NaOH that you standardized with oxalic acid, phenolphthalein indicator) · ${fa} ± ${v.fs2} % · Unknown ${S.unk} · ${v.perr} %.`,
+  ideas:[['The method (titration with standardized NaOH and phenolphthalein)',/titrat/i],['Your final average and standard deviation',new RegExp(fa&&v.fs2?fa.replace('.','\\.')+'[^]*'+String(v.fs2).replace('.','\\.'):'zzz')],[`Your unknown (${S.unk})`,new RegExp('unknown\\s*(vinegar\\s*)?'+S.unk+'\\b','i')],['Your percent error',/%\s*error|percent error|error/i]],
+  sample:`The percent acetic acid in vinegar Unknown ${S.unk} was found by titration: a sodium hydroxide solution was first standardized against oxalic acid dihydrate, then used to titrate 2-mL samples of the vinegar to a faint pink phenolphthalein endpoint. The average mass percent of acetic acid was ${fa} ± ${v.fs2} %, with a percent error of ${v.perr} %.`}]}
+const SAMPLE_WORDS=25;
+const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
+function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
+ const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
+function allNotes(){const out=[];[1,2].forEach(p=>kept(p).forEach((t,i)=>{const n=[...t.notes];if(t.end&&t.end!=='faint pink')n.unshift(`End color ${t.end}.`);out.push(`<li><b>${p===1?'Standardization':'Vinegar'} trial ${i+1}:</b> ${n.length?esc(n.join(' ')):'nothing unusual (faint pink endpoint).'}</li>`)}));return out.join('')}
+function detectiveHTML(){const row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+ const t1=kept(1),t2=kept(2),d=d1(),e=d2();
+ const ideal1=t1.map(t=>(2*(t.w.solid-t.w.lost)/MM_OA)/t.conc*1000);
+ const ideal2=t2.map(t=>(t.pip.vol*RHO_V*known()*t.pip.dil/100/MM_AA)/t.conc*1000);
+ return `<p class="tip">Now that your calculations are done, here is what really happened in each flask. Your NaOH was <b>${S.env.M.toFixed(4)} M</b>${S.bur.fills&&S.setup.cond<3?' (the first fill was a little diluted by water left in the buret)':''}.</p>
+ <div class="tablewrap"><table class="detect"><tr><th>Part 1</th>${t1.map((_,i)=>`<th>Trial ${i+1}</th>`).join('')}</tr>
+ ${row('Oxalic acid in the flask (g)',t1.map(t=>(t.w.solid-t.w.lost).toFixed(4)))}${row('NaOH needed to reach the equivalence point (mL)',ideal1.map(x=>x.toFixed(2)))}
+ ${row('NaOH that went in (mL)',t1.map(t=>t.fl.trueMl.toFixed(2)))}${row('Your net volume (mL)',t1.map(t=>net2(t).toFixed(2)))}${row('End color',t1.map(t=>esc(t.end)))}${row('<b>Your molarity</b>',d.map(x=>'<b>'+x.M.toFixed(5)+'</b>'))}</table></div>
+ <div class="tablewrap" style="margin-top:8px"><table class="detect"><tr><th>Part 2</th>${t2.map((_,i)=>`<th>Trial ${i+1}</th>`).join('')}</tr>
+ ${row('Vinegar the pipet delivered (mL)',t2.map(t=>t.pip.vol.toFixed(3)))}${row('NaOH needed to reach the equivalence point (mL)',ideal2.map(x=>x.toFixed(2)))}
+ ${row('NaOH that went in (mL)',t2.map(t=>t.fl.trueMl.toFixed(2)))}${row('Your net volume (mL)',t2.map(t=>net2(t).toFixed(2)))}${row('End color',t2.map(t=>esc(t.end)))}${row('<b>Your % acetic acid</b>',e.map(x=>'<b>'+x.p.toFixed(3)+'</b>'))}</table></div>
+ <p class="tip">Your Unknown ${S.unk} was ${known().toFixed(2)} % acetic acid. A faint pink endpoint is within about one drop of the equivalence point. Darker pink means extra NaOH; a reading taken with your eye above or below the liquid, an air bubble, a wet pipet, or a blown-out pipet all shift the numbers.</p>`}
+function renderDisc(){const st=$('station');const Q=QUESTIONS();
+ const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);const human=/human error/i.test(a);
+  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}">${esc(a)}</textarea>
+  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul>
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+ st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
+ <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
+ <p>NaOH: <b>${esc(S.calc.v.fa1)} ± ${esc(S.calc.v.fs1)} M</b> · Vinegar ${S.unk}: <b>${esc(S.calc.v.fa2)} ± ${esc(S.calc.v.fs2)} %</b> · accepted ${known().toFixed(2)} % · <b>${esc(S.calc.v.perr)} %</b> error</p></div>
+ ${Q.map((_,i)=>qBlock(i)).join('')}
+ <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: what really happened in each flask?</b></summary>${detectiveHTML()}</details>
+ <div id="discNext">${discDone()?fb('✅ All four answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
+ Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
+  ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
+   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
+   $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
+   $('discNext').innerHTML=discDone()?fb('✅ All four answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
+
+/* =========================================================
+   STATION 6: MyOpenMath sheet, PDFs, copy to Dr. Dan
+   ========================================================= */
+function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)}
+function helpNote(){const n=helpCount();const disc=[1,2].reduce((a,p)=>a+S['p'+p].trials.filter(t=>t.status==='discarded').length,0);
+ return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')+(disc?` Discarded trials: ${disc}.`:'')}
+const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+const cv=k=>esc(S.calc.v[k]||'');
+function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<section><h1>Exp 5f – Percent Acetic Acid in Vinegar: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
+ <small>Completed with the Vinegar Titration Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
+const tcells=(list,f)=>[0,1,2,3].map(i=>`<td>${list[i]?esc(f(list[i])):''}</td>`).join('');
+function dataRecordHTML(){const a=kept(1),b=kept(2);
+ const others=[1,2].flatMap(p=>S['p'+p].trials.filter(t=>t.rough||t.status==='discarded').map(t=>`<li>${p===1?'Part 1':'Part 2'} ${t.rough?'rough run':'discarded trial'}: ${esc(p===1?t.w.rec+' g':t.pip.rec+' mL')}, ${esc(t.initial??'—')} → ${esc(t.final??'—')} mL${t.end?', '+esc(t.end):''}</li>`)).join('');
+ return header('Data Record')+`<section><h2>DATA</h2><table><tr><th>Table 1. Standardization of NaOH</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Mass H₂C₂O₄·2H₂O (g)</td>${tcells(a,t=>t.w.rec)}</tr><tr><td>Initial buret reading (mL)</td>${tcells(a,t=>t.initial)}</tr><tr><td>Final buret reading (mL)</td>${tcells(a,t=>t.final)}</tr></table>
+ <p>Unknown ID: <b>${S.unk}</b></p><table><tr><th>Table 2. % acetic acid</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Vinegar volume (mL)</td>${tcells(b,t=>t.pip.rec)}</tr><tr><td>Initial buret reading (mL)</td>${tcells(b,t=>t.initial)}</tr><tr><td>Final buret reading (mL)</td>${tcells(b,t=>t.final)}</tr></table>
+ <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>
+ <section><h2>Notebook observations</h2><ul>${allNotes()}${others}</ul></section>`}
+function calcResultsHTML(){const a=d1(),b=d2(),t1=kept(1)[0],t2=kept(2)[0];
+ return header('Calculations & Results')+`<section><h2>CALCULATIONS (Trial 1)</h2><p><b>Standardization of sodium hydroxide</b><br>
+ Moles of NaOH: ${esc(t1.w.rec)} g H₂C₂O₄·2H₂O × (1 mol / ${cv('mm')} g) × (2 mol NaOH / 1 mol H₂C₂O₄·2H₂O) = <b>${cv('n0')} mol</b>${SA('n0')}<br>
+ Net volume of NaOH: (${esc(t1.final)} − ${esc(t1.initial)}) mL × (1 L / 1000 mL) = <b>${cv('L0')} L</b>${SA('L0')}<br>
+ NaOH molarity: ${cv('n0')} mol ÷ ${cv('L0')} L = <b>${cv('M0')} M</b>${SA('M0')}<br>
+ Grubbs test: G<sub>exp</sub> = |${cv('sus1')} − ${cv('avg1')}| ÷ ${cv('sd1')} = <b>${cv('ge1')}</b>; G<sub>crit</sub> = ${cv('gc1')} → <b>${cv('dec1')}</b></p>
+ <p><b>Determination of percent acetic acid</b><br>
+ Moles of acetic acid: ${cv('V0')} L NaOH × (${cv('ua1')} mol NaOH / 1 L) × (1 mol HC₂H₃O₂ / 1 mol NaOH) = <b>${cv('a0')} mol</b>${SA('a0')}<br>
+ Mass of acetic acid: ${cv('a0')} mol × 60.052 g/mol = <b>${cv('g0')} g</b>${SA('g0')}<br>
+ Mass of vinegar added: ${esc(t2.pip.rec)} mL × 1.006 g/mL = <b>${cv('mv0')} g</b>${SA('mv0')}<br>
+ % acetic acid: ${cv('g0')} g ÷ ${cv('mv0')} g × 100 = <b>${cv('p0')} %</b>${SA('p0')}<br>
+ Grubbs test: G<sub>exp</sub> = |${cv('sus2')} − ${cv('avg2')}| ÷ ${cv('sd2')} = <b>${cv('ge2')}</b>; G<sub>crit</sub> = ${cv('gc2')} → <b>${cv('dec2')}</b><br>
+ % error: (${sfmt(g2().favg,6)} − ${known().toFixed(2)}) ÷ ${known().toFixed(2)} × 100 = <b>${cv('perr')} %</b>${SA('perr')}</p></section>
+ <section><h2>RESULTS</h2><table><tr><th>Table 3. Standardization</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Mass of H₂C₂O₄·2H₂O (g)</td>${kept(1).map(t=>`<td>${esc(t.w.rec)}</td>`).join('')}</tr>
+ <tr><td>Moles NaOH (mol)</td>${[0,1,2,3].map(i=>`<td>${cv('n'+i)}${SA('n'+i)}</td>`).join('')}</tr><tr><td>Net NaOH volume (L)</td>${[0,1,2,3].map(i=>`<td>${cv('L'+i)}${SA('L'+i)}</td>`).join('')}</tr><tr><td>NaOH molarity (mol/L)</td>${[0,1,2,3].map(i=>`<td>${cv('M'+i)}${SA('M'+i)}</td>`).join('')}</tr></table>
+ <p>Average NaOH molarity = ${cv('avg1')}${SA('avg1')} &nbsp; s<sub>x</sub> = ${cv('sd1')}${SA('sd1')} &nbsp; x<sub>suspect</sub> = ${cv('sus1')}${SA('sus1')}<br>G<sub>crit</sub> = ${cv('gc1')} &nbsp; G<sub>exp</sub> = ${cv('ge1')}${SA('ge1')} → ${cv('dec1')}<br>
+ Final average molarity = <b>${cv('fa1')} M</b>${SA('fa1')} &nbsp; Final standard deviation = <b>${cv('fs1')}</b>${SA('fs1')} &nbsp; (unrounded: ${cv('ua1')}${SA('ua1')})</p>
+ <table><tr><th>Table 4. % acetic acid (Unknown ${S.unk})</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ ${[['V','Net NaOH volume (L)'],['a','Moles of acetic acid (mol)'],['g','Mass acetic acid (g)'],['mv','Mass of vinegar added (g)'],['p','% Acetic acid (by mass)']].map(([k,l])=>`<tr><td>${l}</td>${[0,1,2,3].map(i=>`<td>${cv(k+i)}${SA(k+i)}</td>`).join('')}</tr>`).join('')}</table>
+ <p>Average % acetic acid = ${cv('avg2')}${SA('avg2')} &nbsp; s<sub>x</sub> = ${cv('sd2')}${SA('sd2')} &nbsp; x<sub>suspect</sub> = ${cv('sus2')}${SA('sus2')}<br>G<sub>crit</sub> = ${cv('gc2')} &nbsp; G<sub>exp</sub> = ${cv('ge2')}${SA('ge2')} → ${cv('dec2')}<br>
+ Final average % = <b>${cv('fa2')} %</b>${SA('fa2')} &nbsp; Final standard deviation = <b>${cv('fs2')}</b>${SA('fs2')} &nbsp; % error = <b>${cv('perr')} %</b>${SA('perr')}</p></section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function momSheet(){const a=kept(1),b=kept(2);const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=(head,rows)=>`<div class="tablewrap"><table class="momtable" style="margin-top:6px"><tr><th>${head}</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>${rows}</table></div>`;
+ const tr=(l,f)=>`<tr><td>${l}</td>${[0,1,2,3].map(i=>`<td>${f(i)}</td>`).join('')}</tr>`;
+ return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
+ <h3 style="margin:14px 0 6px">Question 2: Part 1 Data</h3><div class="tablewrap"><table class="momtable">${row('Molar mass of oxalic acid dihydrate (g/mol)',cv('mm'))}</table></div><p class="tip">Submit the molar mass first; MOM then shows Table 1.</p>
+ ${T('Table 1',tr('Mass H₂C₂O₄·2H₂O (g)',i=>esc(a[i].w.rec))+tr('Initial buret reading',i=>esc(a[i].initial))+tr('Final buret reading',i=>esc(a[i].final)))}
+ <h3 style="margin:14px 0 6px">Question 3: Part 2 Data</h3><div class="tablewrap"><table class="momtable">${row('Unknown ID (drop-down)',S.unk)}</table></div>
+ ${T('Table 2',tr('Vinegar volume (mL)',i=>esc(b[i].pip.rec))+tr('Initial buret reading',i=>esc(b[i].initial))+tr('Final buret reading',i=>esc(b[i].final)))}
+ <h3 style="margin:14px 0 6px">Question 4: Part 1 Results</h3>${T('Table 3',tr('Moles NaOH (mol)',i=>cv('n'+i))+tr('Net NaOH volume (L)',i=>cv('L'+i))+tr('NaOH molarity (mol/L)',i=>cv('M'+i)))}
+ <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Average NaOH molarity',cv('avg1'))}${row('Standard deviation (sx)',cv('sd1'))}${row('Suspected outlier (xsuspect)',cv('sus1'))}${row('Gcrit',cv('gc1'))}${row('Gexp',cv('ge1'))}${row('Rejected / Accepted',cv('dec1'))}${row('Final average molarity',cv('fa1'))}${row('Final standard deviation',cv('fs1'))}${row('Unrounded final average you will use (M)',cv('ua1'))}</table></div>
+ <h3 style="margin:14px 0 6px">Question 5: Part 2 Results</h3>${T('Table 4',tr('Net NaOH volume (L)',i=>cv('V'+i))+tr('Moles of acetic acid (mol)',i=>cv('a'+i))+tr('Mass of acetic acid (g)',i=>cv('g'+i))+tr('Mass of vinegar added (g)',i=>cv('mv'+i))+tr('% Acetic acid (by mass)',i=>cv('p'+i)))}
+ <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Average % acetic acid',cv('avg2'))}${row('Standard deviation (sx)',cv('sd2'))}${row('Suspected outlier (xsuspect)',cv('sus2'))}${row('Gcrit',cv('gc2'))}${row('Gexp',cv('ge2'))}${row('Rejected / Accepted',cv('dec2'))}${row('Final average %',cv('fa2'))}${row('Final standard deviation',cv('fs2'))}${row('Percent error (%)',cv('perr'))}</table></div>
+ <p class="tip">Type the values exactly as shown: MOM checks the same sig figs this lab did.</p>
+ <h3 style="margin:14px 0 6px">Question 6: upload PDF 2 (Calculations & Results)</h3>
+ <h3 style="margin:14px 0 6px">Questions 7–10: Discussion, Q1, Q2, Conclusion</h3><p class="tip">Copy your four answers from Station 5.</p>`}
+function renderReport(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>📄 MyOpenMath & PDFs</h2></div>
+ <div class="qbox"><div class="two"><div><label for="nm">Your name</label><input class="num" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+  <div><label for="em">Your school email</label><input class="num" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(S.email)}"></div></div>
+  <p class="tip">Your name goes on both PDFs.</p>
+  <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
+  <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+ <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 5f - Percent Acetic Acid in Vinegar” and fill it in from this list, top to bottom.</p>
+ ${momSheet()}
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
+ $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
+ const pr=html=>{$('report').innerHTML=html;window.print()};
+ $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
+ if(REPORT_URL)$('send').onclick=sendCopy;
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
+async function sendCopy(){const f=$('sendFb');
+ if(!S.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){f.innerHTML=fb('Type your name and school email first.','bad');return}
+ const b=$('send');b.disabled=true;f.innerHTML=fb('Sending…','info');
+ const strip=t=>({rough:t.rough,status:t.status,mass:t.w.rec,vol:t.pip.rec,initial:t.initial,final:t.final,end:t.end,notes:t.notes,flags:t.flags,trueMl:+t.fl.trueMl.toFixed(3),pipVol:t.pip.vol,conc:t.conc});
+ const payload={kind:'vlab-report',lab:'Exp 5f Percent Acetic Acid in Vinegar',name:S.name.trim(),email:S.email,help:helpCount(),
+  summary:`NaOH ${S.calc.v.fa1} ± ${S.calc.v.fs1} M; Unknown ${S.unk}: ${S.calc.v.fa2} ± ${S.calc.v.fs2} %, ${S.calc.v.perr} % error`,
+  data:{unk:S.unk,env:S.env,setup:S.setup,p1:S.p1.trials.map(strip),p2:S.p2.trials.map(strip),calc:S.calc.v,as:S.calc.as,ans:S.ans,ansAssist:S.ansAssist,started:S.started},
+  html:dataRecordHTML()+calcResultsHTML()+answersHTML()};
+ try{const r=await fetch(REPORT_URL,{method:'POST',body:JSON.stringify(payload)});let ok=r.ok;try{const j=await r.json();ok=!!j.ok}catch(e){}
+  if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and type your answers into MyOpenMath.','good')}
+ catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
+ b.disabled=false}
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=p2Done()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
+function act(){save();if(streaming)return;render()}
+
+/* ---------- side panels ---------- */
+$('refBody').innerHTML=`<div class="refcard"><b>Equations (Lab Manual)</b><br>(1) HC₂H₃O₂ + NaOH → NaC₂H₃O₂ + H₂O<br>(2) H₂C₂O₄·2H₂O + 2 NaOH → Na₂C₂O₄ + 4 H₂O<br>Molarity = mol ÷ L<br>G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s<sub>x</sub><br>% error = (exp − accepted) ÷ accepted × 100</div>
+ <div class="refcard"><b>Yellow sheet atomic masses</b><br>H 1.008 · C 12.011 · O 15.999 · Na 22.990<br>Acetic acid HC₂H₃O₂: 60.052 g/mol<br>Density of vinegar: 1.006 g/mL</div>
+ <div class="refcard"><b>Appendix Table 1: precision</b><table><tr><th>2-mL volumetric pipet</th><td>2.000 ± 0.005 mL</td></tr><tr><th>25-mL buret</th><td>± 0.03 mL; read 2 decimals</td></tr><tr><th>Graduated devices</th><td>1 place past the marks</td></tr></table></div>
+ <div class="refcard"><b>Critical values for G (95 %)</b><table><tr><th># values</th><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>G<sub>crit</sub></th><td>1.463</td><td>1.672</td><td>1.822</td><td>1.938</td></tr></table>If G<sub>exp</sub> &gt; G<sub>crit</sub>, reject the outlier and recalculate. Round the final s<sub>x</sub> to 1 sig fig and the average to the same decimal place.</div>
+ <div class="refcard"><b>Rounding (MyOpenMath)</b><br>Net volume: 5 decimals (L) · moles, molarity, % acetic acid, averages: 6 sig figs · s<sub>x</sub>: 4 · mass of vinegar: 4 · G: 3 decimals · % error: 2 sig figs</div>`;
+$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 5f, the Titration Technique Notes, Appendix Table 1 and the Grubbs test, and the MyOpenMath report “Exp 5f - Percent Acetic Acid in Vinegar” (same unknowns, constants and rounding).</div>
+ <div class="refcard"><b>Physics behind the numbers:</b> every flask holds a real amount of acid, from your mass or the volume your pipet delivered. NaOH has a molarity near 0.1 M that you have to find. Phenolphthalein turns pink once there is extra hydroxide, and the shade depends on how much extra. Your technique decides the rest: rinsing, bubbles, how you read the scale, and where you stop.</div>
+ <div class="refcard"><b>Buret controls</b> adapted from Dr. Dan’s Exp 5i virtual lab practical.</div>`;
+const VIDEO={list:[
+  {id:'Ca7o0AjwhcY',t:0,lab:'Dr. Dan',title:'Acid-Base Titration Stoichiometry: How to find Molarity',for:['setup','p1','calc']},
+  {id:'-G1zjTVpkgU',t:0,lab:'Dr. Dan',title:'Solution Concentrations: Percent, Molarity, and Molality',for:['p2','disc']},
+  {id:'auELinUz1R4',t:0,lab:'Dr. Dan',title:'Solution Stoichiometry: Finding Molarity, Volume, and Mass',for:['report']}],
+ cur:null,
+ pickFor(st){const v=this.list.find(x=>x.for.includes(st))||this.list[0];if(this.cur!==v.id){this.cur=v.id;this.render(false)}},
+ render(play){const v=this.list.find(x=>x.id===this.cur);$('vidBody').innerHTML=`<div class="vwrap">${play?`<iframe src="https://www.youtube-nocookie.com/embed/${this.cur}?start=${v.t}&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  :`<button class="btn dark" id="vplay" style="position:absolute;inset:0;margin:auto;width:70%;height:56px">▶ Play: ${esc(v.title)}</button>`}</div>`+
+  this.list.map(x=>`<button class="vidbtn ${x.id===this.cur?'on':''}" data-v="${x.id}"><small>${x.lab}</small>${esc(x.title)}</button>`).join('');
+  const p=$('vplay');if(p)p.onclick=()=>this.render(true);
+  $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
+
+/* ---------- self check (run selfTest() in the console) ---------- */
+window.selfTest=function(){const out=[];
+ if(Math.abs(2*1.008*3+12.011*2+15.999*6-MM_OA)>0.002)out.push('MM oxalic');
+ if(Math.abs(1.008*4+12.011*2+15.999*2-MM_AA)>0.002)out.push('MM acetic');
+ const ex=[17.20,17.15,17.17,17.18,17.24,17.14,17.18,17.17,17.19,17.16];if(Math.abs(Math.abs(17.24-mean(ex))/stdev(ex)-2.198)>0.001)out.push('grubbs example');
+ [['0.0987421',6],['0.00190404',6],['2.012',4],['-1.9',2],['0.0003',1]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
+ /* with good technique, every trial lands within MOM's ±1.5 mL window (MOM assumes 0.1 M NaOH) */
+ [0.0965,0.1035].forEach(M=>{[0.11,0.13].forEach(m=>{const V=2*m/MM_OA/M*1000,exp=m/MM_OA*2/0.1*1000;if(Math.abs(V-exp)>1.5)out.push(`part1 window M=${M} m=${m}`);if(V+1.6>25)out.push('part1 fits buret')});
+  PCT.forEach(p=>{const V=2.000*RHO_V*p/100/MM_AA/M*1000,exp=2*1.006*p/100/MM_AA/0.1*1000;if(Math.abs(V-exp)>1.5)out.push(`part2 window M=${M} p=${p}`);if(V+1.6>25)out.push('part2 fits buret '+p)})});
+ /* one drop past the equivalence point still reads faint pink; three drops past does not */
+ const t=newTrial(2,false);t.pip={state:'delivered',vol:2,dil:1,recOK:true};t.fl.water=10;t.fl.ind=2;const keep=S.unk;S.unk='A';const eq=eqTotal(t);
+ t.fl.added=eq/0.1*1000+DROP;t.fl.mol=eq+DROP*0.1/1000;if(look(t).label!=='faint pink')out.push('one drop faint: '+look(t).label);
+ t.fl.added+=2*DROP;t.fl.mol+=2*DROP*0.1/1000;if(look(t).label==='faint pink')out.push('three drops still faint');
+ t.fl.mol=eq*0.999;if(look(t).label!=='colorless')out.push('before endpoint');S.unk=keep;
+ return out.length?out:'OK'};
+
+render();VIDEO.pickFor(S.station);lastFrame=performance.now();requestAnimationFrame(loop);
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>
