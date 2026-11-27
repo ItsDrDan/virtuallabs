@@ -122,6 +122,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 }
 button,.btn,.chip,input,select,label{touch-action:manipulation}
 .nocopy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@keyframes dropfall{from{transform:translateY(0px);opacity:1}to{transform:translateY(44px);opacity:0}}.dropfall{animation:dropfall .45s ease-in forwards}
 </style></head><body>
 <div class="app">
 <header class="hero">
@@ -326,7 +327,7 @@ function renderWeigh(){
  if(!(o.mmOK&&o.gOK)){area.innerHTML=`<div class="fb info">When your ${s.f} math is right, the balance for your flask opens here.</div>`;return}
  if(o.M){
   const allMath=SALTS.every(x=>S.sol[x.id]?.mmOK&&S.sol[x.id]?.gOK);
-  area.innerHTML=`<div class="qbox"><b>✅ Your flask is done.</b> You weighed <b>${o.mass.toFixed(4)} g</b> of ${s.f} and diluted to 100.00 mL: ${o.mass.toFixed(4)} g ÷ ${s.mm.toFixed(2)} g/mol ÷ 0.10000 L = <b>${o.M.toFixed(3)} M</b>.</div>
+  area.innerHTML=`${BAL.water===100&&BAL.step==='fill'?`<div class="scene" style="max-width:420px;margin:0 auto 10px">${flaskSVG(s)}</div>`:''}<div class="qbox"><b>✅ Your flask is done.</b> You weighed <b>${o.mass.toFixed(4)} g</b> of ${s.f} and diluted to 100.00 mL: ${o.mass.toFixed(4)} g ÷ ${s.mm.toFixed(2)} g/mol ÷ 0.10000 L = <b>${o.M.toFixed(3)} M</b>.</div>
   ${allMath?`<div class="fb good">Your table mates finished their flasks too. Time for flame tests!</div>${nextBtn('flame','Go to flame tests')}`:`<div class="fb info">Finish the other calculations above to complete this station.</div>`}
   <div class="btnrow"><button class="btn lab" id="redo">↺ Remake my flask</button></div>`;
   $('redo').onclick=()=>{delete o.M;delete o.mass;BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};save();render()};wireGo();return;
@@ -345,9 +346,9 @@ function renderWeigh(){
    <div class="btnrow"><button class="btn lab" data-add="0.01">Tap spatula (≈0.01 g)</button><button class="btn lab" data-add="-0.2">↩ Remove a little</button></div>
    <div class="btnrow"><button class="btn dark" id="transfer" ${inRange&&BAL.tared?'':'disabled'}>Transfer to flask →</button></div>
    <p class="tip">${!BAL.tared?'The empty weigh boat has mass. Tare first so the reading is only your salt.':inRange?'In range. Transfer it!':BAL.added<target?'Keep adding until the reading is close to your number. Smaller scoops as you get near.':'That is past your number. Remove a little.'}</p>`
-  :`<div class="readout" id="flaskRead">${BAL.water.toFixed(0)} mL</div>
-   <div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water (≈22 mL)</button><button class="btn lab" id="drop">💧 Dropwise (1 mL)</button></div>
-   <p class="tip">Swirl to dissolve as you go. Stop exactly at the 100 mL line: going past it means starting over.</p>`}
+  :`<div class="readout" id="flaskRead">${BAL.water>=ZOOM_AT?'🔍 Meniscus':'≈ '+BAL.water.toFixed(0)+' mL'}</div>
+   <div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water (≈22 mL)</button><button class="btn lab" id="drop">💧 ${BAL.water>=FINE_AT?'One drop':'Dropwise (≈1 mL)'}</button></div>
+   <p class="tip">${BAL.water>=ZOOM_AT?'Get down to eye level with the mark. Add one drop at a time and stop when the <b>bottom</b> of the curved meniscus sits on the line. One drop too many means starting over.':'Swirl to dissolve as you go. Stop exactly at the 100 mL line: going past it means starting over.'}</p>`}
  </div><div class="scene">${BAL.step==='weigh'?balanceSVG(s):flaskSVG(s)}</div></div>`;
  if(BAL.step==='weigh'){
   $('tare').onclick=()=>{BAL.tared=true;BAL.reading=0;BAL.added=0;renderWeigh()};
@@ -357,11 +358,11 @@ function renderWeigh(){
    BAL.added=Math.max(0,BAL.added+d);BAL.reading=BAL.added;renderWeigh()});
   $('transfer').onclick=()=>{BAL.step='fill';BAL.water=0;renderWeigh()};
  }else{
-  const fill=add=>{BAL.water+=add;
+  const fill=add=>{BAL.water=Math.round((BAL.water+add)*100)/100;BAL.dropped=add<5;
    if(BAL.water>100){toast('Overfilled! Past the line. Dump it and start over.');BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};renderWeigh();return}
-   if(BAL.water===100){const o2=S.sol[s.id];o2.mass=Math.round(BAL.added*1e4)/1e4;o2.M=o2.mass/s.mm/0.1;save();toast('Meniscus on the line. Stopper, invert, mix, label.');buildModes();renderWeigh();return}
+   if(Math.abs(BAL.water-100)<1e-6){BAL.water=100;const o2=S.sol[s.id];o2.mass=Math.round(BAL.added*1e4)/1e4;o2.M=o2.mass/s.mm/0.1;save();toast('Meniscus on the line. Stopper, invert, mix, label.');buildModes();renderWeigh();return}
    renderWeigh()};
-  $('pour').onclick=()=>fill(22);$('drop').onclick=()=>fill(1);
+  $('pour').onclick=()=>fill(22);$('drop').onclick=()=>fill(BAL.water>=FINE_AT?0.25:1);
  }
 }
 function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);const crystal=s.id==='CuCl2'?'#4fae9a':'#fbfbf7';
@@ -397,12 +398,33 @@ function flaskSVG(s){const f=Math.min(1,BAL.water/100);const tint=s.id==='CuCl2'
  ${f>0?`<g clip-path="url(#flaskIn)"><rect x="100" y="${lvl}" width="200" height="${280-lvl}" fill="${tint}" opacity=".75"/><ellipse cx="200" cy="${lvl}" rx="${lvl<yNeckBot?12:70}" ry="${lvl<yNeckBot?2.5:5}" fill="#fff" opacity=".35"/></g>`:''}
  <path d="${shape}" fill="url(#flaskShine)" stroke="#e8f1fa" stroke-width="3" stroke-linejoin="round"/>
  <ellipse cx="200" cy="${yMark}" rx="13" ry="3" fill="none" stroke="#ffd36b" stroke-width="2.5"/>
- <text x="222" y="${yMark+5}" fill="#ffd36b" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">100 mL mark</text>
+ ${BAL.water>=ZOOM_AT?'':`<text x="222" y="${yMark+5}" fill="#ffd36b" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">100 mL mark</text>`}
  <rect x="184" y="20" width="32" height="16" rx="5" fill="#2f8fd0"/><rect x="190" y="32" width="20" height="8" fill="#2a7ab4"/>
  <text x="200" y="228" text-anchor="middle" fill="#ffffff" opacity=".55" font-size="12" font-family="Inter,system-ui,sans-serif">100 mL ± 0.08</text>
  <path d="M150 196 C140 210 138 222 140 232" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
- <text x="330" y="160" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id}</text>
- <text x="330" y="180" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${BAL.added.toFixed(4)} g</text></svg>`}
+ ${BAL.water>=ZOOM_AT?meniscusZoom(tint):`<text x="330" y="160" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id}</text>
+ <text x="330" y="180" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${BAL.added.toFixed(4)} g</text>`}</svg>`}
+const ZOOM_AT=96,FINE_AT=98;
+function meniscusZoom(tint){
+ // magnified neck around the mark: 14 px per mL, mark at y=104
+ const cx=318,cy=104,r=66,yb=cy+(100-BAL.water)*14,on=BAL.water>=100;
+ const drop=BAL.dropped&&!on;BAL.dropped=false;
+ return `<defs><clipPath id="zoomC"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
+ <line x1="214" y1="74" x2="${cx-r+6}" y2="${cy-18}" stroke="#ffd36b" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>
+ <circle cx="200" cy="74" r="18" fill="none" stroke="#ffd36b" stroke-width="1.5" opacity=".7"/>
+ <g clip-path="url(#zoomC)">
+  <rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="#16222f"/>
+  <path d="M${cx-27} ${cy} A27 5 0 0 1 ${cx+27} ${cy}" fill="none" stroke="#ffd36b" stroke-width="2"/>
+  <path d="M${cx-24} ${yb-7} Q${cx} ${yb+7} ${cx+24} ${yb-7} L${cx+24} ${cy+r} L${cx-24} ${cy+r} Z" fill="${tint}" opacity=".7"/>
+  <rect x="${cx-30}" y="${cy-r}" width="6" height="${2*r}" fill="#e8f1fa" opacity=".55"/><rect x="${cx+24}" y="${cy-r}" width="6" height="${2*r}" fill="#e8f1fa" opacity=".55"/>
+  <path d="M${cx-27} ${cy} A27 5 0 0 0 ${cx+27} ${cy}" fill="none" stroke="#ffd36b" stroke-width="2.5"/>
+  <path d="M${cx-24} ${yb-7} Q${cx} ${yb+7} ${cx+24} ${yb-7}" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="${cx}" cy="${yb}" r="2.5" fill="#fff"/>
+  <path d="M${cx-4} ${cy-r} L${cx-4} ${cy-50} L${cx-1.5} ${cy-42} L${cx+1.5} ${cy-42} L${cx+4} ${cy-50} L${cx+4} ${cy-r} Z" fill="#dfeaf5" opacity=".85"/>
+  ${drop?`<circle class="dropfall" cx="${cx}" cy="${cy-38}" r="3.5" fill="${tint}"/>`:''}
+ </g>
+ <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffd36b" stroke-width="3"/>
+ <text x="${cx}" y="${cy+r+18}" text-anchor="middle" fill="${on?'#8fe3a8':'#cfe0ef'}" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">${on?'✓ On the line!':'🔍 Zoom on the mark'}</text>`}
 
 /* =========================================================
    STATION 2: flame tests (MOM Table 1)
