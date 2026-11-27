@@ -120,6 +120,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
 }
+button,.btn,.chip,input,select,label{touch-action:manipulation}
 </style></head><body>
 <div class="app">
 <header class="hero">
@@ -278,7 +279,7 @@ function renderPrep(){
   const box=(k,ok,ph,lab)=>`<div><label for="${k}_${s.id}">${lab}</label><input class="num ${ok?'ok':(o['t'+k]?'no':'')}" id="${k}_${s.id}" inputmode="decimal" autocomplete="off" value="${esc(o[k+'In']||'')}" ${ok?'readonly':''} placeholder="${ph}"></div>`;
   return `<div class="saltcard ${isMine?'mine':''}"><h3>${s.f} ${isMine?'<span class="pill warn">your flask</span>':'<span class="pill">table mate</span>'} ${all?'<span class="pill good">✓</span>':''}</h3>
    <div class="two">${box('mm',o.mmOK,'g/mol','Molar mass (g/mol)')}${box('g',o.gOK,'g','Mass for 100 mL (g)')}</div>
-   <div class="btnrow mini">${all?'':`<button class="btn check" data-chk="${s.id}">Check</button><button class="btn hint" data-hint="${s.id}" aria-label="Hint">💡</button><button class="btn show" data-show="${s.id}" aria-label="Show answer">👀</button>`}</div>
+   <div class="btnrow mini">${all?'':`<button class="btn check" data-chk="${s.id}">Check</button><button class="btn hint" data-hint="${s.id}" aria-label="Hint">💡</button>${(o.tries||0)>=SHOW_AFTER?`<button class="btn show" data-show="${s.id}" aria-label="Show answer">👀</button>`:''}`}</div>
    <div id="fb_${s.id}">${o.fb||''}</div></div>`}).join('');
  st.innerHTML=`<div class="toprow"><h2>⚖️ Make the 1 M solutions</h2><span class="pill">You make: ${mine.f}</span></div>
  <div class="qbox"><b>Step A. The math (MyOpenMath Table 3).</b> For each salt find the <b>molar mass</b> and the <b>grams needed for 100 mL of 1 M</b>. Use 2 decimal places for molar masses (📋 References has the atomic masses).</div>
@@ -293,6 +294,8 @@ function renderPrep(){
   o.fb=`<div class="fb info">👀 ${s.el} ${ATOM[s.el].toFixed(2)} + ${s.n}(35.45) = <b>${s.mm.toFixed(2)} g/mol</b>; 0.100 mol × ${s.mm.toFixed(2)} g/mol = <b>${s.grams.toFixed(2)} g</b>. (Marked as Show Answer in your report.)</div>`;save();renderPrep();buildModes()});
  renderWeigh();
 }
+const SHOW_AFTER=3;
+function myGrams(s){const v=readNum((S.sol[s.id]||{}).gIn||'').v;return isNaN(v)?s.grams:v}
 function checkPrep(id){
  const s=saltBy(id);const o=S.sol[id]=S.sol[id]||{};const msgs=[];
  o.mmIn=$('mm_'+id).value;o.gIn=$('g_'+id).value;
@@ -307,7 +310,10 @@ function checkPrep(id){
   else if(close(r.v,s.mm,0.02))msgs.push('Grams: that is a whole mole. 100 mL needs only 0.100 mol, so multiply the molar mass by 0.100.');
   else if(close(r.v,s.grams*10,0.02)||close(r.v,s.grams*1000,0.02))msgs.push('Grams: check the volume. 100 mL = 0.1000 L, so you need 0.100 mol.');
   else msgs.push('Grams: mol = 1.00 M × 0.1000 L, then × molar mass. Tap 💡.')}
- o.fb=(o.mmOK&&o.gOK)?`<div class="fb good">✅ Right. ${s.mm.toFixed(2)} g/mol × 0.100 mol = ${s.grams.toFixed(2)} g in 100 mL.</div>`:`<div class="fb bad">${msgs.join('<br>')}</div>`;
+ const typed=[o.mmOK?'':o.mmIn,o.gOK?'':o.gIn].some(x=>!isNaN(readNum(x||'').v));
+ if(!(o.mmOK&&o.gOK)&&typed)o.tries=(o.tries||0)+1;
+ const left=SHOW_AFTER-(o.tries||0);
+ o.fb=(o.mmOK&&o.gOK)?`<div class="fb good">✅ Both numbers check out. Write them in your notebook: this is your data.</div>`:`<div class="fb bad">${msgs.join('<br>')}${left>0?'':'<br><small>Still stuck? 👀 Show Answer is open now (your report will note it).</small>'}</div>`;
  save();renderPrep();buildModes();
 }
 function renderWeigh(){
@@ -320,11 +326,11 @@ function renderWeigh(){
   <div class="btnrow"><button class="btn lab" id="redo">↺ Remake my flask</button></div>`;
   $('redo').onclick=()=>{delete o.M;delete o.mass;BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};save();render()};wireGo();return;
  }
- const target=s.grams;const inRange=Math.abs(BAL.added-target)<=0.05;
+ const target=myGrams(s);const inRange=Math.abs(BAL.added-target)<=0.05;
  const steps=[['Put a weigh boat on the balance',true],['Press TARE so it reads 0.0000 g',BAL.tared],[`Add ${s.f} until you are within 0.05 g of ${target.toFixed(2)} g`,BAL.step!=='weigh'],
   ['Transfer to the 100 mL volumetric flask',BAL.step==='fill'],['Fill to the line: pour, then finish dropwise',false]];
  const nowIdx=steps.findIndex(x=>!x[1]);
- area.innerHTML=`<div class="qbox"><b>Step B. Make your ${s.f} flask.</b> Target: <b>${target.toFixed(2)} g</b> in 100.00 mL.</div>
+ area.innerHTML=`<div class="qbox"><b>Step B. Make your ${s.f} flask.</b> Weigh out <b>your</b> number: <b>${target.toFixed(2)} g</b> (from Step A) in 100.00 mL.</div>
  <div class="bench"><div>
   <ol class="steps">${steps.map((x,i)=>`<li class="${x[1]?'ok':(i===nowIdx?'now':'')}">${x[0]}</li>`).join('')}</ol>
   ${BAL.step==='weigh'?`
@@ -333,7 +339,7 @@ function renderWeigh(){
    <div class="btnrow"><button class="btn lab" data-add="1">🥄 Scoop (≈1 g)</button><button class="btn lab" data-add="0.1">Small scoop (≈0.1 g)</button></div>
    <div class="btnrow"><button class="btn lab" data-add="0.01">Tap spatula (≈0.01 g)</button><button class="btn lab" data-add="-0.2">↩ Remove a little</button></div>
    <div class="btnrow"><button class="btn dark" id="transfer" ${inRange&&BAL.tared?'':'disabled'}>Transfer to flask →</button></div>
-   <p class="tip">${!BAL.tared?'The empty weigh boat has mass. Tare first so the reading is only your salt.':inRange?'In range. Transfer it!':BAL.added<target?`Add about ${(target-BAL.added).toFixed(2)} g more.`:`You are over by ${(BAL.added-target).toFixed(2)} g. Remove a little.`}</p>`
+   <p class="tip">${!BAL.tared?'The empty weigh boat has mass. Tare first so the reading is only your salt.':inRange?'In range. Transfer it!':BAL.added<target?'Keep adding until the reading is close to your number. Smaller scoops as you get near.':'That is past your number. Remove a little.'}</p>`
   :`<div class="readout" id="flaskRead">${BAL.water.toFixed(0)} mL</div>
    <div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water (≈22 mL)</button><button class="btn lab" id="drop">💧 Dropwise (1 mL)</button></div>
    <p class="tip">Swirl to dissolve as you go. Stop exactly at the 100 mL line: going past it means starting over.</p>`}
@@ -372,7 +378,7 @@ function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);const crystal=s.
  <path d="M146 150 L254 150 L242 165 L158 165 Z" fill="#f7fafd" stroke="#9fb0c4" stroke-width="1.5" stroke-linejoin="round"/>
  ${pile>0?`<path d="M${200-18-pile*40} 151 Q200 ${148-pile*22} ${200+18+pile*40} 151 Z" fill="${crystal}" stroke="#c8ced8" stroke-width="1"/>`:''}
  <path d="M84 70 L110 70 L84 110 Z" fill="#fff" opacity=".12"/>
- <text x="200" y="30" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id} · target ${s.grams.toFixed(2)} g</text></svg>`}
+ <text x="200" y="30" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.f}</text></svg>`}
 function flaskSVG(s){const f=Math.min(1,BAL.water/100);const tint=s.id==='CuCl2'?'#5fc2d6':'#a9d4ff';
  // volumetric flask: flat-bottomed pear bulb, long narrow neck, ring mark at y=74
  const shape='M188 34 L188 140 C188 152 176 158 162 168 C130 190 118 214 122 236 C126 256 146 266 200 266 C254 266 274 256 278 236 C282 214 270 190 238 168 C224 158 212 152 212 140 L212 34 Z';
