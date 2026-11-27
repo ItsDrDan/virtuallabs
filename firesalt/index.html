@@ -224,7 +224,7 @@ function readNum(raw){
  const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
  s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
  s=s.replace(/(kJ\/mol|kj\/mol|g\/mol|Hz|hz|s-1|s\^-1|\/s|nm|J|g|M)$/,'');
- const v=Number(s);return isFinite(v)?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number. For powers of ten type 5.09E14 (that is how MyOpenMath wants it).'};
+ const v=Number(s);return isFinite(v)?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number. For powers of ten type 6.022E23 (that is how MyOpenMath wants it).'};
 }
 /* sig figs of what was typed (Dr. Dan's rule: trailing zeros without a decimal point are not significant) */
 function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
@@ -554,7 +554,7 @@ function renderCalc(){
  const st=$('station');
  st.innerHTML=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${SALTS.filter(s=>rowDone(s.id)).length}/${SALTS.length} rows done</span></div>
  <div class="qbox">Use <b>your</b> wavelength from Table 1. For each ion find (1) the <b>frequency</b> ν = c/λ, (2) the <b>energy of one photon</b> E = hν in J, (3) the <b>energy per mole of photons</b> = E × N<sub>A</sub> ÷ 1000 in kJ/mol.<br>
- <span class="tip">h = 6.626×10⁻³⁴ J·s, c = 2.998×10⁸ m/s, N<sub>A</sub> = 6.022×10²³ mol⁻¹, 1 nm = 10⁻⁹ m. Like MyOpenMath: at least <b>3 significant figures</b>, within 1%, and type powers of ten as <b>5.09E14</b>.</span></div>
+ <span class="tip">h = 6.626×10⁻³⁴ J·s, c = 2.998×10⁸ m/s, N<sub>A</sub> = 6.022×10²³ mol⁻¹, 1 nm = 10⁻⁹ m. Like MyOpenMath: at least <b>3 significant figures</b>, within 1%, and type powers of ten in E format: 6.022×10²³ is <b>6.022E23</b>.</span></div>
  ${SALTS.map(s=>calcRow(s)).join('')}
  ${calcDone()?`<div class="fb good">All rows are done. Now graph them.</div>${nextBtn('graph','Go to the graph')}`:''}`;
  SALTS.forEach(s=>{['nu','J','E'].forEach(k=>{const el=$(k+'_'+s.id);if(!el)return;el.oninput=()=>{(S.calc[s.id]=S.calc[s.id]||{ok:{},as:{}})[k]=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter')checkRow(s.id)}})});
@@ -567,8 +567,8 @@ function calcRow(s){
  const o=S.obs[s.id];const c=S.calc[s.id]=S.calc[s.id]||{ok:{},as:{}};const all=rowDone(s.id);
  const inp=(k,lab,ph)=>`<div><label for="${k}_${s.id}">${lab}</label><input class="num ${c.ok[k]?'ok':(c.tried&&c.tried[k]?'no':'')}" id="${k}_${s.id}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c[k]||'')}" ${c.ok[k]?'readonly':''} placeholder="${ph}"></div>`;
  return `<div class="saltcard" style="margin:10px 0"><h3>${s.ion} <span class="pill"><span class="sw" style="background:${colorInfo(o.color)[3]}"></span>${o.color}, λ = ${o.lam} nm</span> ${all?'<span class="pill good">✓ done</span>':''}</h3>
- <div class="calcgrid">${inp('nu','Frequency ν (s⁻¹)','e.g. 5.09E14')}${inp('J','Energy of one photon (J)','e.g. 3.37E-19')}${inp('E','Energy per mole (kJ/mol)','e.g. 203')}</div>
- ${all?'':`<div class="btnrow mini"><button class="btn check" data-crow="${s.id}">Check row</button><button class="btn hint" data-chint="${s.id}" aria-label="Hint">💡</button><button class="btn show" data-cshow="${s.id}" aria-label="Show answer">👀</button></div>`}
+ <div class="calcgrid">${inp('nu','Frequency ν (s⁻¹)','like 1.23E14')}${inp('J','Energy of one photon (J)','like 1.23E-19')}${inp('E','Energy per mole (kJ/mol)','kJ/mol')}</div>
+ ${all?'':`<div class="btnrow mini"><button class="btn check" data-crow="${s.id}">Check row</button><button class="btn hint" data-chint="${s.id}" aria-label="Hint">💡</button>${(c.tries||0)>=SHOW_AFTER?`<button class="btn show" data-cshow="${s.id}" aria-label="Show answer">👀</button>`:''}</div>`}
  <div id="cfb_${s.id}">${c.fb||''}</div></div>`}
 function want(id){const nm=lamOf(id);return {lam:nm,nu:nuOf(nm),J:JOf(nm),E:EOf(nm)}}
 function checkRow(id){
@@ -577,13 +577,13 @@ function checkRow(id){
  const sf=(r,k,label)=>{if(sigFigs(r)<3){msgs.push(`${label}: the value is right, but MyOpenMath wants at least 3 significant figures.`);return false}return true};
  if(!c.ok.nu){if(!c.nu)msgs.push('ν: fill in the frequency.');else{const r=readNum(c.nu);c.tried.nu=true;
   if(isNaN(r.v))msgs.push('ν: '+r.msg);
-  else if(close(r.v,w.nu,0.01)){if(!r.sci)msgs.push('ν: right value, but MyOpenMath needs scientific notation, like '+eform(w.nu)+'.');else if(sf(r,'nu','ν'))c.ok.nu=true}
+  else if(close(r.v,w.nu,0.01)){if(!r.sci)msgs.push('ν: right value, but MyOpenMath needs scientific notation: type it like 6.02E23 (number, E, power of ten).');else if(sf(r,'nu','ν'))c.ok.nu=true}
   else if(close(r.v,w.nu*1e-9,0.02)||close(r.v,w.nu*1e9,0.02)||close(r.v,C/w.lam,0.02))msgs.push('ν: convert nm to meters first (1 nm = 1×10⁻⁹ m), then divide c by λ.');
   else if(close(r.v,w.lam*1e-9/C,0.02))msgs.push('ν: you divided upside down. ν = c ÷ λ.');
   else msgs.push(`ν: not quite. ν = (2.998×10⁸ m/s) ÷ (${w.lam}×10⁻⁹ m). Tap 💡.`)}}
  if(!c.ok.J){if(!c.J)msgs.push('E (J): fill in the energy of one photon.');else{const r=readNum(c.J);c.tried.J=true;
   if(isNaN(r.v))msgs.push('E (J): '+r.msg);
-  else if(close(r.v,w.J,0.01)){if(!r.sci)msgs.push('E (J): right value, but type it in scientific notation, like '+eform(w.J)+'.');else if(sf(r,'J','E (J)'))c.ok.J=true}
+  else if(close(r.v,w.J,0.01)){if(!r.sci)msgs.push('E (J): right value, but type it in scientific notation, like 6.02E-23 (number, E, power of ten).');else if(sf(r,'J','E (J)'))c.ok.J=true}
   else if(close(r.v,w.E,0.02)||close(r.v,w.E*1000,0.02))msgs.push('E (J): this box is for <b>one</b> photon, before Avogadro’s number. E = hν.');
   else msgs.push('E (J): E = h × ν = 6.626×10⁻³⁴ J·s × your frequency. Tap 💡.')}}
  if(!c.ok.E){if(!c.E)msgs.push('kJ/mol: fill in the energy per mole.');else{const r=readNum(c.E);c.tried.E=true;
@@ -593,15 +593,17 @@ function checkRow(id){
   else if(close(r.v,w.E*1000,0.02))msgs.push('kJ/mol: that is J/mol. Divide by 1000 for kJ/mol.');
   else if(close(r.v,w.J/1000,0.02))msgs.push('kJ/mol: you forgot Avogadro’s number (photons → moles of photons).');
   else msgs.push('kJ/mol: E(one photon) × 6.022×10²³ ÷ 1000. Tap 💡.')}}
- c.fb=rowDone(id)?`<div class="fb good">✅ Row done. ν = 2.998×10⁸ ÷ ${w.lam}×10⁻⁹ = ${sci(w.nu)} s⁻¹; E = 6.626×10⁻³⁴ × ${sci(w.nu)} = ${sci(w.J)} J; × 6.022×10²³ ÷ 1000 = <b>${w.E.toFixed(1)} kJ/mol</b>.</div>`
-  :`<div class="fb bad">${msgs.join('<br>')}${(c.ok.nu||c.ok.J||c.ok.E)?'<br><small>Green boxes are correct and locked.</small>':''}</div>`;
+ const typed=['nu','J','E'].some(k=>!c.ok[k]&&c[k]&&!isNaN(readNum(c[k]).v));
+ if(!rowDone(id)&&typed)c.tries=(c.tries||0)+1;
+ c.fb=rowDone(id)?`<div class="fb good">✅ Row done. All three numbers check out: copy them into your notebook.</div>`
+  :`<div class="fb bad">${msgs.join('<br>')}${(c.ok.nu||c.ok.J||c.ok.E)?'<br><small>Green boxes are correct and locked.</small>':''}${(c.tries||0)>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show Answer is open now (your report will note it).</small>':''}</div>`;
  save();renderCalc();buildModes();
 }
 function hintRow(id){const c=S.calc[id];const w=want(id);c.h=(c.h||0)+1;
- const steps=[`ν = c ÷ λ = (2.998×10⁸ m/s) ÷ (${w.lam}×10⁻⁹ m) = (2.998 ÷ ${w.lam}) × 10<sup>17</sup> = ${(2.998/w.lam).toFixed(5)} × 10<sup>17</sup>. Move the decimal so the front number is between 1 and 10.`,
+ const steps=[`ν = c ÷ λ = (2.998×10⁸ m/s) ÷ (${w.lam}×10⁻⁹ m). Divide the front numbers, subtract the exponents, then move the decimal so the front number is between 1 and 10.`,
   `One photon: E = hν = 6.626×10⁻³⁴ J·s × ν. Multiply the front numbers, add the exponents.`,
   `Per mole: E × 6.022×10²³ gives J/mol; ÷ 1000 gives kJ/mol.`,
-  `Shortcut check: kJ/mol ≈ 119,600 ÷ λ(nm) = about ${Math.round(119625/w.lam)} kJ/mol here.`];
+  `Shortcut check: kJ/mol ≈ 119,600 ÷ λ(nm). Do that division and compare it with your answer.`];
  c.fb=`<div class="hintbox">${steps.slice(0,Math.min(c.h,4)).join('<br>')}${c.h<4?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`;save();renderCalc()}
 function showRow(id){const c=S.calc[id];const w=want(id);
  [['nu',eform(w.nu,4)],['J',eform(w.J,4)],['E',w.E.toFixed(1)]].forEach(([k,v])=>{if(!c.ok[k]){c.as[k]=true;c.ok[k]=true;c[k]=v}});
@@ -657,7 +659,7 @@ function renderGraph(){
  <div class="qbox"><b>4.</b> A flame test produces light with a wavelength of <b>${dq.lam} nm</b>. Calculate the energy of this light in kJ per mole of photons.
   <p class="tip">Your MyOpenMath version may use a different wavelength; the steps are the same. MOM wants 3–4 sig figs.</p>
   <div class="two"><div><label for="dq4">Energy (kJ/mol)</label><input class="num ${dq.ok?'ok':''}" id="dq4" inputmode="decimal" autocomplete="off" value="${esc(dq.v)}" ${dq.ok?'readonly':''}></div><div></div></div>
-  ${dq.ok?'':`<div class="btnrow mini"><button class="btn check" id="dq4c">Check</button><button class="btn hint" id="dq4h" aria-label="Hint">💡</button><button class="btn show" id="dq4s" aria-label="Show answer">👀</button></div>`}<div id="dq4fb">${dq.fb||''}</div></div>
+  ${dq.ok?'':`<div class="btnrow mini"><button class="btn check" id="dq4c">Check</button><button class="btn hint" id="dq4h" aria-label="Hint">💡</button>${(dq.tries||0)>=SHOW_AFTER?`<button class="btn show" id="dq4s" aria-label="Show answer">👀</button>`:''}</div>`}<div id="dq4fb">${dq.fb||''}</div></div>
  ${qBlock(4)}
  <h3 style="margin:22px 0 4px">Conclusion</h3>${qBlock(5)}
  ${plotDone()&&qDone()?`<div class="fb good">Graph and discussion done!</div>${nextBtn('report','Go to MyOpenMath & PDFs')}`:'<p class="tip">To finish: plot every point, answer each question with at least a sentence, and get #4 right.</p>'}`;
@@ -677,13 +679,14 @@ function renderGraph(){
   $('dq4').oninput=()=>{dq.v=$('dq4').value;save()};
   $('dq4c').onclick=()=>{const r=readNum($('dq4').value);dq.v=$('dq4').value;
    if(isNaN(r.v))dq.fb=`<div class="fb bad">${r.msg}</div>`;
-   else if(close(r.v,dqE,0.02)){const f=sigFigs(r);if(f<3||f>4)dq.fb='<div class="fb bad">Right value, but MyOpenMath wants 3 or 4 significant figures.</div>';else{dq.ok=true;dq.fb=`<div class="fb good">✅ E = 6.626×10⁻³⁴ × 2.998×10⁸ ÷ ${dq.lam}×10⁻⁹ m = ${sci(JOf(dq.lam),4)} J; × 6.022×10²³ ÷ 1000 = <b>${dqE.toFixed(1)} kJ/mol</b>.</div>`}}
+   else if(close(r.v,dqE,0.02)){const f=sigFigs(r);if(f<3||f>4)dq.fb='<div class="fb bad">Right value, but MyOpenMath wants 3 or 4 significant figures.</div>';else{dq.ok=true;dq.fb=`<div class="fb good">✅ Right! Use the same steps with the wavelength MyOpenMath gives you.</div>`}}
    else if(close(r.v,JOf(dq.lam),0.02))dq.fb='<div class="fb bad">That is one photon in J. Multiply by 6.022×10²³ and divide by 1000.</div>';
    else if(close(r.v,dqE*1000,0.02))dq.fb='<div class="fb bad">That is J/mol. Divide by 1000.</div>';
    else dq.fb='<div class="fb bad">Not quite. E = hc/λ (λ in meters) for one photon, then × N<sub>A</sub> ÷ 1000. Tap 💡.</div>';
+   if(!dq.ok&&!isNaN(r.v)){dq.tries=(dq.tries||0)+1;if(dq.tries>=SHOW_AFTER)dq.fb=dq.fb.replace(/<\/div>$/,'<br><small>Still stuck? 👀 Show Answer is open now (your report will note it).</small></div>')}
    save();renderGraph();buildModes()};
-  $('dq4h').onclick=()=>{$('dq4fb').innerHTML=`<div class="hintbox">E (one photon) = (6.626×10⁻³⁴ J·s)(2.998×10⁸ m/s) ÷ (${dq.lam}×10⁻⁹ m). Then × 6.022×10²³ /mol ÷ 1000. Check: 119,600 ÷ ${dq.lam} ≈ ${Math.round(119625/dq.lam)}.</div>`};
-  $('dq4s').onclick=()=>{dq.ok=true;dq.as=true;dq.v=dqE.toFixed(1);dq.fb=`<div class="fb info">👀 ${sci(JOf(dq.lam),4)} J × 6.022×10²³ ÷ 1000 = <b>${dqE.toFixed(1)} kJ/mol</b>. (Marked as Show Answer.)</div>`;save();renderGraph();buildModes()};
+  $('dq4h').onclick=()=>{$('dq4fb').innerHTML=`<div class="hintbox">E (one photon) = (6.626×10⁻³⁴ J·s)(2.998×10⁸ m/s) ÷ (${dq.lam}×10⁻⁹ m). Then × 6.022×10²³ /mol ÷ 1000. Check yourself: 119,600 ÷ λ(nm) should come out close.</div>`};
+  if($('dq4s'))$('dq4s').onclick=()=>{dq.ok=true;dq.as=true;dq.v=dqE.toFixed(1);dq.fb=`<div class="fb info">👀 ${sci(JOf(dq.lam),4)} J × 6.022×10²³ ÷ 1000 = <b>${dqE.toFixed(1)} kJ/mol</b>. (Marked as Show Answer.)</div>`;save();renderGraph();buildModes()};
  }
  wireGo();
 }
