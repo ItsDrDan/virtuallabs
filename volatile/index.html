@@ -157,6 +157,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
 }
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style></head><body>
 <div class="app">
 <header class="hero">
@@ -178,7 +179,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 6a.</li>
  <li>The hot plate and your trials run in sped-up time. When the liquid is almost gone, time slows down so you can catch the last drop.</li>
  <li>Write down what the instruments show, the way you would in your notebook. Your calculations use <b>your</b> numbers.</li>
- <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> works too, but your report will say you used it.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
  <li>Station 6 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
 
@@ -730,10 +731,10 @@ function stats(){const a=stuM();const avg=cdone('avg')?typedV('avg'):mean(a),sd=
  return {a,avg,sd,mean:m,sus,gexp,rej,kept,fsd,fsd1,place,favg,acc,perr:(fU-acc)/acc*100}}
 const CALC={
  P:{lab:'Pressure of gas (atm)',want:()=>data().atm,sf:6,
-  hints:d=>[`Convert in. Hg → mm Hg → atm: 1 in = 25.4 mm, and 760 mm Hg = 1 atm.`,`${d.P} in Hg × 25.4 mm/in = ${(d.P*25.4).toFixed(3)} mm Hg`,`${(d.P*25.4).toFixed(3)} mm Hg ÷ 760 mm Hg/atm = … Give 6 sig figs.`],
+  hints:d=>[`Convert in. Hg → mm Hg → atm: 1 in = 25.4 mm, and 760 mm Hg = 1 atm.`,`${d.P} in Hg × 25.4 mm/in = … mm Hg`,`Then (your mm Hg) ÷ 760 mm Hg/atm = … atm. Give 6 sig figs.`],
   wrong:(v,d)=>close(v,d.P*25.4,0.003)?'That’s mm Hg. Divide by 760 to get atm.':close(v,d.P,0.003)?'That’s still in inches of Hg. Multiply by 25.4, then divide by 760.':close(v,d.P/760,0.01)?'Convert inches to mm first (× 25.4), then ÷ 760.':null},
  V:{lab:'Volume of gas (L)',want:()=>data().V,sf:6,
-  hints:d=>[`The vapor filled the flask, and the water tells you the flask’s volume.`,`Mass of water = ${d.Wm} g − ${d.E} g = ${(d.Wm-d.E).toFixed(4)} g`,`Volume = mass ÷ density = ${(d.Wm-d.E).toFixed(4)} g ÷ 0.99777 g/mL, then ÷ 1000 for liters. Give 6 sig figs.`],
+  hints:d=>[`The vapor filled the flask, and the water tells you the flask’s volume.`,`Mass of water = ${d.Wm} g − ${d.E} g = … g`,`Volume = (your water mass) ÷ 0.99777 g/mL, then ÷ 1000 for liters. Give 6 sig figs.`],
   wrong:(v,d)=>close(v,(d.Wm-d.E)/RHO_W,0.003)?'That’s in mL. Divide by 1000 for liters.':close(v,d.Wm/RHO_W/1000,0.003)?'Subtract the empty flask + lid first: you want only the water.':close(v,(d.Wm-d.E)/1000,0.0003)?'Divide the water mass by the density (0.99777 g/mL) too.':close(v,(d.Wm-d.E)*RHO_W/1000,0.0003)?'Divide by the density, don’t multiply: mL = g ÷ (g/mL).':null},
  TK:{lab:'Temperature of gas, Trial 1 (K)',want:()=>data().tr[0].T,tolAbs:0.051,
   hints:d=>[`K = °C + 273.15`,`${d.tr[0].Tc} + 273.15 = …`],wrong:(v,d)=>close(v,d.tr[0].Tc+273,0.00002)?'Use 273.15, not 273.':null}};
@@ -753,25 +754,28 @@ Object.assign(CALC,{
   wrong:v=>Math.abs(v-GCRIT)<0.01?'Copy all 3 decimals from the table: 1.463.':[1.672,1.822,1.938,2.032,2.110,2.176].some(x=>Math.abs(v-x)<0.001)?'That’s the value for more trials. You have 4 values.':null},
  gexp:{lab:'G_exp',want:()=>{const s=stats();return Math.abs(s.sus-s.avg)/s.sd},dec:3,tol:0.0015,
   hints:()=>{const s=stats();return [`G_exp = |x_suspect − average| ÷ sₓ`,`|${sfmt(s.sus,6)} − ${sfmt(s.avg,6)}| ÷ ${sfmt(s.sd,6)} = …  Round to 3 decimal places.`]}},
- dec:{lab:'Accept or reject the outlier?',choice:true,hints:()=>{const s=stats();return [`If G_exp > G_crit, reject the outlier. If G_exp < G_crit, keep it.`,`Your G_exp = ${s.gexp.toFixed(3)} and G_crit = 1.463.`]}},
+ dec:{lab:'Accept or reject the outlier?',choice:true,hints:()=>{const s=stats();return [`If G_exp > G_crit, reject the outlier. If G_exp < G_crit, keep it.`,`Compare your G_exp with G_crit = 1.463.`]}},
  favg:{lab:'Final average molar mass (g/mol)',want:()=>stats().favg,tol:0.02,
-  hints:()=>{const s=stats();return [s.rej?'You rejected the outlier: average only the other 3 values.':'You kept every value: the final average is the same average, just rounded.',`Round the final sₓ to 1 sig fig (${sfmt(s.fsd,6)} → ${s.fsd1}), then round the average to that same decimal place (${s.place} decimal place${s.place===1?'':'s'}).`]}},
+  hints:()=>{const s=stats();return [s.rej?'You rejected the outlier: average only the other 3 values.':'You kept every value: the final average is the same average, just rounded.',`Round your final sₓ to 1 significant figure, then round the average to that same decimal place.`]}},
  fsd:{lab:'Final standard deviation, sₓ',want:()=>stats().fsd,sf1:true,hints:()=>{const s=stats();return [s.rej?'Recalculate sₓ with only the 3 values you kept.':'Same sₓ as before (no value rejected).',`Round it to 1 significant figure.`]}},
  perr:{lab:'% error for molar mass',want:()=>stats().perr,sf:2,tol:0.02,
   hints:()=>{const s=stats();return [`% error = (your final average − accepted) ÷ accepted × 100. Keep the sign.`,`(${S.calc.v.favg||'your final average'} − ${s.acc}) ÷ ${s.acc} × 100 = …  Give 2 sig figs.`]},
   wrong:v=>{const s=stats();return close(-v,s.perr,0.02)&&Math.abs(s.perr)>0.05?'Check the sign: (experimental − accepted). Negative means your value is lower than accepted.':null}}});
 function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value;c.tried[k]=true;const d=data();
- if(def.choice){c.ok[k]=c.v[k]===(stats().rej?'Rejected':'Accepted');c.fb[k]=c.ok[k]?fb(`✅ ${c.v[k]}. G_exp ${stats().gexp.toFixed(3)} ${stats().rej?'>':'<'} G_crit 1.463.`,'good'):fb('Compare: if G_exp is bigger than G_crit, reject. Otherwise accept.','bad');return}
+ if(def.choice){c.ok[k]=c.v[k]===(stats().rej?'Rejected':'Accepted');c.fb[k]=c.ok[k]?fb(`✅ ${c.v[k]}.`,'good'):fb('Compare: if G_exp is bigger than G_crit, reject. Otherwise accept.'+tryNote(k,!!c.v[k]),'bad');return}
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
  if(def.sf1){ok=+sfmt(r.v,1)===+sfmt(w,1)&&sigFigs(r)===1;if(!ok&&+sfmt(r.v,1)===+sfmt(w,1))msg='Right value: round it to <b>1 significant figure</b>.'}
  else if(def.tolAbs){ok=Math.abs(r.v-w)<=def.tolAbs}
  else if(def.dec!=null&&k!=='favg'){const tol=def.tol?Math.abs(w)*def.tol:0.5*10**-def.dec+1e-9;ok=Math.abs(r.v-w)<=tol;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.dec} decimal places</b> here.`}}
- else if(k==='favg'){const s=stats();ok=close(r.v,w,0.02)&&decs(r)===s.place;if(close(r.v,w,0.02)&&!ok)msg=`Close: round to <b>${s.place} decimal place${s.place===1?'':'s'}</b>, the same place as your rounded sₓ (${s.fsd1}).`;
+ else if(k==='favg'){const s=stats();ok=close(r.v,w,0.02)&&decs(r)===s.place;if(close(r.v,w,0.02)&&!ok)msg=`Close: round to the same decimal place as your final sₓ rounded to 1 significant figure.`;
   else if(!ok&&s.rej&&close(r.v,mean(s.a),0.005))msg='You rejected the outlier, so leave it out of the final average.'}
  else{ok=close(r.v,w,def.tol||0.0005);if(ok&&def.sf&&sigFigs(r)!==def.sf){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.sf} significant figures</b> in this box (yours has ${sigFigs(r)}). Don’t round in the middle; round only the final answers.`}}
  if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v,d))||'Not quite. Tap 💡 for the next step.';
- c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg,'bad')}
+ c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
+const SHOW_AFTER=3;
+function tryNote(k,typed){const c=S.calc;c.tries=c.tries||{};if(typed)c.tries[k]=(c.tries[k]||0)+1;
+ return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
 function answerFor(k){const def=CALC[k],w=def.choice?null:def.want();if(def.choice)return stats().rej?'Rejected':'Accepted';
  if(def.sf1)return sfmt(w,1);if(def.tolAbs)return w.toFixed(2);if(k==='favg')return w.toFixed(stats().place);if(def.dec!=null)return w.toFixed(def.dec);return sfmt(w,def.sf)}
 function cInput(k,short){const c=S.calc,def=CALC[k];const ok=c.ok[k];
@@ -779,7 +783,7 @@ function cInput(k,short){const c=S.calc,def=CALC[k];const ok=c.ok[k];
   :`<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}>`;
  return `<div class="crow"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${field}</div>
  ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
- <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.h[k]||0)>=def.hints(data()).length?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&((c.tries||{})[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 function renderCalc(){const st=$('station');const d=data();const s=stats();
  const grp=(i)=>`<div class="calcsec"><h3>Trial ${i+1} <small class="tip">T = ${esc(S.trials[i].Trec)} °C, mass = ${esc(S.trials[i].massRec)} g</small></h3><div class="cgrid">${cInput('m'+i,'Liquid mass (g)')}${cInput('n'+i,'Moles of gas')}${cInput('M'+i,'Molar mass (g/mol)')}</div></div>`;
  const statsOpen=[0,1,2,3].every(i=>cdone('M'+i));const finalOpen=['avg','sd','sus','gcrit','gexp','dec'].every(cdone);
@@ -831,23 +835,33 @@ function detectiveHTML(){const u=UNK[S.unk];const d=data();const g=x=>Math.abs(x
  ${rows.filter(([k])=>S.trials.some(t=>Math.abs(t.parts[k])>0.00005)).map(([k,l])=>`<tr><td>${l}</td>${S.trials.map(t=>`<td>${k==='ideal'?t.parts[k].toFixed(4):g(t.parts[k])}</td>`).join('')}</tr>`).join('')}
  <tr><td><b>Your molar mass</b></td>${d.tr.map(x=>`<td><b>${x.M.toFixed(2)}</b></td>`).join('')}</tr></table></div>
  <p class="tip">Your unknown ${S.unk} was <b>${u.name}</b>, ${u.f}, ${u.M} g/mol (boiling point ${u.bp} °C). The first two rows happen even with perfect technique; they are why most classes see results a few percent off. Everything else came from technique.</p>`}
+const SAMPLE_WORDS=25;
+const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
+function sampleBtn(i,hits){return sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:''}
+function sampleNote(i,hits){return sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`}
+function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
+ const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const obs=S.trials.map((t,i)=>t.notes.length?`<li><b>Trial ${i+1}:</b> ${t.notes.join(' ')}</li>`:`<li><b>Trial ${i+1}:</b> nothing unusual.</li>`).join('');
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);const human=/human error/i.test(a);
   return `<div class="qbox"><label for="ans${i}"><b>${q.q}</b></label><textarea id="ans${i}">${esc(a)}</textarea>
   <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul>
-  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><button class="btn show" data-qs="${i}">👀 Sample</button></div><div id="qfb${i}"></div></div>`};
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
  <div class="panel"><h3>📓 Notebook observations</h3><ul style="margin:0;padding-left:20px">${obs}</ul>
  <p>Final: <b>${esc(S.calc.v.favg)} ± ${esc(S.calc.v.fsd)} g/mol</b> · accepted ${UNK[S.unk].M} g/mol · <b>${esc(S.calc.v.perr)} %</b> error</p></div>
  ${qBlock(0)}${qBlock(1)}
  <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: where did the error come from?</b></summary>${detectiveHTML()}</details>
  <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
- [0,1].forEach(i=>{$('ans'+i).oninput=()=>{S.ans[i]=$('ans'+i).value;save();const q=Q[i],a=S.ans[i];
+ [0,1].forEach(i=>{$('ans'+i).onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};$('ans'+i).ondrop=e=>e.preventDefault();$('ans'+i).oninput=()=>{S.ans[i]=$('ans'+i).value;save();const q=Q[i],a=S.ans[i];
   $('ideas'+i).innerHTML=q.ideas.map(([l,re])=>`<li>${re.test(a)?'✅':'⬜'} ${l}</li>`).join('')+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
+  const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);$('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
   $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
  st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
- st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML=fb('<b>Sample answer</b> (write your own version; your report notes that you viewed this):<br>'+esc(Q[i].sample),'info')});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ wireSample();
  $('det').ontoggle=()=>{S.detective=$('det').open;save()};
  wire();
 }
@@ -888,7 +902,7 @@ function calcResultsHTML(){const d=data(),t=d.tr[0];
  Suspected outlier = ${cv('sus')}${SA('sus')} &nbsp; G<sub>crit</sub> = ${cv('gcrit')} &nbsp; G<sub>exp</sub> = ${cv('gexp')} → ${cv('dec')}<br>
  Final average molar mass = <b>${cv('favg')} g/mol</b>${SA('favg')} &nbsp; Final standard deviation = <b>${cv('fsd')}</b>${SA('fsd')}<br>
  % error for molar mass = <b>${cv('perr')} %</b>${SA('perr')}</p></section>`}
-function answersHTML(){const Q=['Discussion','Conclusion'];return `<section><h2>Discussion and conclusion</h2>${[0,1].map(i=>`<p><b>${Q[i]}</b>${S.ansAssist[i]?' <i>(viewed sample answer)</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=['Discussion','Conclusion'];return `<section><h2>Discussion and conclusion</h2>${[0,1].map(i=>`<p><b>${Q[i]}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){const tr=S.trials;const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
  <h3 style="margin:14px 0 6px">Question 2: Data</h3><div class="tablewrap"><table class="momtable">${row('Unknown ID (drop-down)',S.unk)}${row('Mass of empty flask and lid (g)',esc(S.empty_rec))}${row('Atmospheric pressure (in.Hg)',esc(S.P_rec))}</table></div>
