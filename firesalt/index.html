@@ -129,11 +129,19 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
   <p class="subtitle">Make 1 M solutions, run flame tests, and turn each color into a frequency and an energy.</p>
  </div>
  <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
-  <defs><linearGradient id="lg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#43b6a8"/><stop offset=".5" stop-color="#f7c968"/><stop offset="1" stop-color="#e0675a"/></linearGradient></defs>
-  <rect x="40" y="62" width="20" height="30" rx="3" fill="#9fb0c8"/><rect x="28" y="88" width="44" height="8" rx="3" fill="#6b7a86"/>
-  <path d="M50 8 C66 28 70 40 62 54 C58 61 42 61 38 54 C30 40 36 26 50 8Z" fill="url(#lg1)"/>
-  <path d="M50 30 C57 40 57 48 53 54 C51 57 49 57 47 54 C43 48 44 40 50 30Z" fill="#7fb6ff"/>
-  <path d="M8 40 L36 44" stroke="#c9cfe0" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="44.5" r="4" fill="none" stroke="#ffb26b" stroke-width="2.2"/>
+  <defs><linearGradient id="lgF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#43b6a8"/><stop offset=".45" stop-color="#f7c968"/><stop offset="1" stop-color="#e0675a"/></linearGradient>
+   <linearGradient id="lgM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8794aa"/><stop offset=".4" stop-color="#eef2f7"/><stop offset="1" stop-color="#7d8aa0"/></linearGradient>
+   <radialGradient id="lgG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f7c968" stop-opacity=".45"/><stop offset="1" stop-color="#f7c968" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="50" cy="50" r="48" fill="#fff6ee" stroke="#f1dccd" stroke-width="2"/>
+  <circle cx="50" cy="36" r="30" fill="url(#lgG)"/>
+  <path d="M50 8 C62 22 67 33 64 44 C62 51 56 55 50 55 C44 55 38 51 36 44 C33 33 38 22 50 8Z" fill="url(#lgF)"/>
+  <path d="M50 28 C55 35 56 42 53 48 C52 50 48 50 47 48 C44 42 45 35 50 28Z" fill="#5b93ff"/>
+  <rect x="45" y="55" width="10" height="24" rx="2" fill="url(#lgM)"/>
+  <rect x="43" y="68" width="14" height="5" rx="2" fill="#9aa7b8"/>
+  <path d="M32 86 L68 86 L64 79 Q63 78 61 78 L39 78 Q37 78 36 79 Z" fill="#4b5566"/>
+  <line x1="10" y1="56" x2="26" y2="50" stroke="#3d4655" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="26" y1="50" x2="37" y2="46" stroke="#ff7a2b" stroke-width="1.6"/>
+  <circle cx="40" cy="45" r="3.2" fill="none" stroke="#ff7a2b" stroke-width="1.8"/>
  </svg></div>
 </header>
 
@@ -161,7 +169,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts. Paste the /exec URL of the Virtual Lab Reports Apps Script here.
    Left empty, the send box stays hidden and everything else still works. */
-const REPORT_URL='';
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -345,23 +353,45 @@ function renderWeigh(){
   $('pour').onclick=()=>fill(22);$('drop').onclick=()=>fill(1);
  }
 }
-function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);
+function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);const crystal=s.id==='CuCl2'?'#4fae9a':'#fbfbf7';
  return `<svg viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${BAL.reading.toFixed(4)} grams">
- <rect x="40" y="200" width="320" height="70" rx="12" fill="#e6ebf1"/><rect x="70" y="220" width="160" height="34" rx="6" fill="#123"/>
- <text x="220" y="245" fill="#7cf2b0" font-family="monospace" font-size="22" text-anchor="end">${BAL.reading.toFixed(4)} g</text>
- <rect x="250" y="224" width="80" height="26" rx="6" fill="${BAL.tared?'#9fb0c8':'#43b6a8'}"/><text x="290" y="242" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">TARE</text>
- <rect x="110" y="182" width="180" height="16" rx="4" fill="#b8c2cf"/><rect x="190" y="160" width="20" height="24" fill="#b8c2cf"/>
- <path d="M130 160 L270 160 L255 182 L145 182Z" fill="#f4f7fb" stroke="#9fb0c8" stroke-width="2"/>
- ${pile>0?`<ellipse cx="200" cy="${162-pile*14}" rx="${20+pile*45}" ry="${4+pile*14}" fill="${s.id==='CuCl2'?'#4fae9a':'#fbfbf7'}" stroke="#ccd"/>`:''}
- <text x="200" y="28" text-anchor="middle" fill="#cfe0ef" font-size="14">${s.id} · target ${s.grams.toFixed(2)} g</text></svg>`}
-function flaskSVG(s){const f=Math.min(1,BAL.water/100);const tint=s.id==='CuCl2'?'#5fc2d6':'#cfe8ff';const yBulbTop=170,yMark=78;let liquid='';
- if(f>0){const lvl=f<0.9?270-(f/0.9)*(270-yBulbTop):yBulbTop-((f-0.9)/0.1)*(yBulbTop-yMark);
-  liquid=lvl>=yBulbTop?`<clipPath id="cb"><path d="M140 170 Q120 175 112 215 Q105 265 160 272 L240 272 Q295 265 288 215 Q280 175 260 170Z"/></clipPath><rect x="100" y="${lvl}" width="200" height="${280-lvl}" fill="${tint}" clip-path="url(#cb)"/>`
-  :`<path d="M140 170 Q120 175 112 215 Q105 265 160 272 L240 272 Q295 265 288 215 Q280 175 260 170Z" fill="${tint}"/><rect x="188" y="${lvl}" width="24" height="${172-lvl}" fill="${tint}"/>`}
+ <defs><linearGradient id="balBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#d5dde8"/></linearGradient>
+  <linearGradient id="balGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#cfe6ff" stop-opacity=".08"/><stop offset="1" stop-color="#ffffff" stop-opacity=".18"/></linearGradient>
+  <radialGradient id="balPan" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f2f5f9"/><stop offset="1" stop-color="#a9b5c4"/></radialGradient></defs>
+ <rect x="0" y="272" width="400" height="28" fill="#4a3a2e"/><rect x="0" y="270" width="400" height="4" fill="#7a6250"/>
+ <ellipse cx="200" cy="270" rx="150" ry="6" fill="#000" opacity=".25"/>
+ <rect x="60" y="196" width="280" height="72" rx="14" fill="url(#balBody)" stroke="#b9c4d2" stroke-width="2"/>
+ <rect x="76" y="210" width="156" height="42" rx="8" fill="#0f1c24" stroke="#33424d" stroke-width="2"/>
+ <text x="222" y="239" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="21" font-weight="700" text-anchor="end">${BAL.reading.toFixed(4)} g</text>
+ <rect x="246" y="214" width="78" height="34" rx="8" fill="${BAL.tared?'#a9b6c6':'#43b6a8'}"/><text x="285" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>
+ <rect x="76" y="62" width="248" height="134" rx="6" fill="url(#balGlass)" stroke="#e8f1fa" stroke-opacity=".55" stroke-width="2"/>
+ <line x1="200" y1="64" x2="200" y2="194" stroke="#e8f1fa" stroke-opacity=".35" stroke-width="2"/>
+ <rect x="166" y="54" width="68" height="10" rx="5" fill="#c9d3df"/>
+ <rect x="194" y="168" width="12" height="26" fill="#9aa7b8"/>
+ <ellipse cx="200" cy="168" rx="66" ry="9" fill="url(#balPan)" stroke="#8c99aa" stroke-width="1.5"/>
+ <path d="M146 150 L254 150 L242 165 L158 165 Z" fill="#f7fafd" stroke="#9fb0c4" stroke-width="1.5" stroke-linejoin="round"/>
+ ${pile>0?`<path d="M${200-18-pile*40} 151 Q200 ${148-pile*22} ${200+18+pile*40} 151 Z" fill="${crystal}" stroke="#c8ced8" stroke-width="1"/>`:''}
+ <path d="M84 70 L110 70 L84 110 Z" fill="#fff" opacity=".12"/>
+ <text x="200" y="30" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id} · target ${s.grams.toFixed(2)} g</text></svg>`}
+function flaskSVG(s){const f=Math.min(1,BAL.water/100);const tint=s.id==='CuCl2'?'#5fc2d6':'#a9d4ff';
+ // volumetric flask: flat-bottomed pear bulb, long narrow neck, ring mark at y=74
+ const shape='M188 34 L188 140 C188 152 176 158 162 168 C130 190 118 214 122 236 C126 256 146 266 200 266 C254 266 274 256 278 236 C282 214 270 190 238 168 C224 158 212 152 212 140 L212 34 Z';
+ const yBot=264,yNeckBot=146,yMark=74;
+ const lvl=f<=0?yBot:(f<0.92?yBot-(f/0.92)*(yBot-yNeckBot):yNeckBot-((f-0.92)/0.08)*(yNeckBot-yMark));
  return `<svg viewBox="0 0 400 300" role="img" aria-label="Volumetric flask with ${BAL.water} mL">
- ${liquid}<path d="M186 48 L186 170 Q120 172 110 215 Q102 268 160 275 L240 275 Q298 268 290 215 Q280 172 214 170 L214 48" fill="none" stroke="#e8f1fa" stroke-width="4"/>
- <line x1="178" y1="${yMark}" x2="222" y2="${yMark}" stroke="#ffd36b" stroke-width="3"/><text x="228" y="${yMark+5}" fill="#ffd36b" font-size="14">100 mL</text>
- <text x="200" y="295" text-anchor="middle" fill="#cfe0ef" font-size="14">${s.id} · ${BAL.added.toFixed(4)} g</text></svg>`}
+ <defs><clipPath id="flaskIn"><path d="${shape}"/></clipPath>
+  <linearGradient id="flaskShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs>
+ <rect x="0" y="272" width="400" height="28" fill="#4a3a2e"/><rect x="0" y="270" width="400" height="4" fill="#7a6250"/>
+ <ellipse cx="200" cy="268" rx="86" ry="5" fill="#000" opacity=".3"/>
+ ${f>0?`<g clip-path="url(#flaskIn)"><rect x="100" y="${lvl}" width="200" height="${280-lvl}" fill="${tint}" opacity=".75"/><ellipse cx="200" cy="${lvl}" rx="${lvl<yNeckBot?12:70}" ry="${lvl<yNeckBot?2.5:5}" fill="#fff" opacity=".35"/></g>`:''}
+ <path d="${shape}" fill="url(#flaskShine)" stroke="#e8f1fa" stroke-width="3" stroke-linejoin="round"/>
+ <ellipse cx="200" cy="${yMark}" rx="13" ry="3" fill="none" stroke="#ffd36b" stroke-width="2.5"/>
+ <text x="222" y="${yMark+5}" fill="#ffd36b" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">100 mL mark</text>
+ <rect x="184" y="20" width="32" height="16" rx="5" fill="#2f8fd0"/><rect x="190" y="32" width="20" height="8" fill="#2a7ab4"/>
+ <text x="200" y="228" text-anchor="middle" fill="#ffffff" opacity=".55" font-size="12" font-family="Inter,system-ui,sans-serif">100 mL ± 0.08</text>
+ <path d="M150 196 C140 210 138 222 140 232" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <text x="330" y="160" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id}</text>
+ <text x="330" y="180" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${BAL.added.toFixed(4)} g</text></svg>`}
 
 /* =========================================================
    STATION 2: flame tests (MOM Table 1)
@@ -400,25 +430,52 @@ function obsTable(){
 function benchSVG(mode){
  const salt=S.flameNow&&S.flameNow!=='UNK'?saltBy(S.flameNow):(S.flameNow==='UNK'?saltBy(S.unknown.id):null);
  const mix=S.flameMix?saltBy(S.flameMix==='UNK'?S.unknown.id:S.flameMix):null;
- let outer='#7fb6ff',edge='#b9d6ff',op=.55;
- if(mode==='flame'&&salt){outer=salt.flame;edge=mix?mix.flame:salt.edge;op=salt.op}
- if(mode==='clean'&&S.loop.residue){const r=saltBy(S.loop.residue==='UNK'?S.unknown.id:S.loop.residue);outer=r.flame;edge='#7fb6ff';op=.5}
- const pos={rest:'translate(0,0)',flame:'translate(118,-58)',clean:'translate(118,-58)',cool:'translate(212,58)',dip:'translate(-48,52)'}[mode||'rest'];
- const loopCol=(mode==='clean'||mode==='flame')?'#ff6b2b':(S.loop.hot?'#ff9a5c':'#c9cfe0');
- const wetDrop=S.loop.wet?`<circle cx="98" cy="196" r="5" fill="${S.loop.wet==='CuCl2'?'#6fd0e0':'#dff1ff'}"/>`:'';
+ let outer='#6fa8ff',edge='#b9d6ff',op=.5,glow=false;
+ if(mode==='flame'&&salt){outer=salt.flame;edge=mix?mix.flame:salt.edge;op=salt.op;glow=true}
+ if(mode==='clean'&&S.loop.residue){const r=saltBy(S.loop.residue==='UNK'?S.unknown.id:S.loop.residue);outer=r.flame;edge='#9cc4ff';op=.5;glow=true}
+ /* CSS px in an SVG transform are user units, so these line up with the drawing */
+ const pos={rest:'translate(0px,0px)',flame:'translate(116px,-62px)',clean:'translate(116px,-62px)',cool:'translate(212px,52px)',dip:'translate(-46px,48px)'}[mode||'rest'];
+ const hot=mode==='clean'||mode==='flame';const wire=hot?'#ff7a2b':(S.loop.hot?'#ff9f66':'#c9cfe0');
+ const wet=S.loop.wet?`<circle cx="98" cy="196" r="4.5" fill="${S.loop.wet==='CuCl2'?'#6fd0e0':'#e6f4ff'}" stroke="#fff" stroke-opacity=".6"/>`:'';
+ const tube=(x,c)=>`<path d="M${x} 190 L${x} 246 a7 7 0 0 0 14 0 L${x+14} 190" fill="#ffffff14" stroke="#e6f1fb" stroke-width="2"/><path d="M${x+2} 226 L${x+2} 246 a5 5 0 0 0 10 0 L${x+12} 226 Z" fill="${c}" opacity=".85"/><rect x="${x-2}" y="187" width="18" height="4" rx="2" fill="#e6f1fb"/>`;
  return `<svg viewBox="0 0 400 300" role="img" aria-label="Bunsen burner bench${salt&&mode==='flame'?', flame is lit and colored':''}">
- <defs><radialGradient id="fg" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="${edge}" stop-opacity="${op}"/><stop offset=".7" stop-color="${outer}" stop-opacity="${op}"/><stop offset="1" stop-color="${outer}" stop-opacity="0"/></radialGradient></defs>
- <rect x="0" y="262" width="400" height="38" fill="#55606f"/>
- <rect x="186" y="170" width="28" height="86" rx="4" fill="#9fb0c8"/><rect x="160" y="252" width="80" height="12" rx="4" fill="#6b7a86"/><rect x="180" y="226" width="40" height="10" rx="3" fill="#7d8a99"/>
- <g class="flick"><path d="M200 40 C238 90 246 130 230 160 C222 172 178 172 170 160 C154 130 162 90 200 40Z" fill="url(#fg)"/>
- <path d="M200 112 C214 130 216 150 208 166 C204 170 196 170 192 166 C184 150 186 130 200 112Z" fill="#3d7bff" opacity=".85"/></g>
- <path d="M300 200 L300 262 L370 262 L370 200" fill="#bfe1ff55" stroke="#e8f1fa" stroke-width="3"/><rect x="302" y="222" width="66" height="38" fill="#7fc3ff66"/><text x="335" y="282" text-anchor="middle" fill="#dfe7ef" font-size="12">water</text>
- <rect x="20" y="214" width="90" height="10" rx="3" fill="#a3826a"/>${[0,1,2,3].map(i=>`<rect x="${28+i*20}" y="196" width="12" height="62" rx="6" fill="#e8f4ff55" stroke="#e8f1fa"/><rect x="${29+i*20}" y="232" width="10" height="24" rx="5" fill="${i===3?'#5fc2d6':'#dff1ff'}" opacity=".8"/>`).join('')}
- <text x="65" y="282" text-anchor="middle" fill="#dfe7ef" font-size="12">solutions</text>
- <g id="loopG" style="transform:${pos}"><line x1="0" y1="170" x2="70" y2="188" stroke="#7b5b3f" stroke-width="9" stroke-linecap="round"/><line x1="70" y1="188" x2="94" y2="194" stroke="${loopCol}" stroke-width="2.5"/><circle cx="98" cy="195" r="6" fill="none" stroke="${loopCol}" stroke-width="2.5"/>${wetDrop}</g>
- ${mode==='cool'?'<text x="335" y="190" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">tssss…</text>':''}
+ <defs>
+  <linearGradient id="fgr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${edge}" stop-opacity="${op}"/><stop offset=".55" stop-color="${outer}" stop-opacity="${op}"/><stop offset="1" stop-color="${outer}" stop-opacity="0"/></linearGradient>
+  <radialGradient id="glw" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="${outer}" stop-opacity=".45"/><stop offset="1" stop-color="${outer}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mtl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d8aa0"/><stop offset=".35" stop-color="#e9eef5"/><stop offset=".65" stop-color="#b4bfcd"/><stop offset="1" stop-color="#6f7c92"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a6b"/><stop offset="1" stop-color="#a87b4f"/></linearGradient>
+ </defs>
+ <rect x="0" y="266" width="400" height="34" fill="#4a3a2e"/><rect x="0" y="264" width="400" height="4" fill="#7a6250"/>
+ ${glow?'<ellipse cx="200" cy="118" rx="80" ry="96" fill="url(#glw)"/>':''}
+ <g class="flick"><path d="M200 34 C228 76 238 114 229 146 C224 164 212 174 200 174 C188 174 176 164 171 146 C162 114 172 76 200 34Z" fill="url(#fgr)"/>
+  <path d="M200 104 C211 124 213 146 207 162 C204 169 196 169 193 162 C187 146 189 124 200 104Z" fill="#4f8dff" opacity=".9"/>
+  <path d="M200 132 C205 142 206 154 203 162 C201 165 199 165 197 162 C194 154 195 142 200 132Z" fill="#cfe2ff" opacity=".7"/></g>
+ <path d="M230 240 C262 240 268 266 300 266" stroke="#e0673c" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <rect x="210" y="236" width="24" height="8" rx="3" fill="url(#mtl)"/>
+ <rect x="189" y="174" width="22" height="80" rx="3" fill="url(#mtl)"/>
+ <rect x="185" y="222" width="30" height="13" rx="4" fill="#9aa7b8" stroke="#7d8aa0"/><ellipse cx="200" cy="228.5" rx="5" ry="3" fill="#2b3440"/>
+ <path d="M156 266 L244 266 L236 250 Q234 247 230 247 L170 247 Q166 247 164 250 Z" fill="#4b5566"/>
+ <ellipse cx="200" cy="264" rx="48" ry="3" fill="#000" opacity=".3"/>
+ <path d="M296 200 L296 258 Q296 266 304 266 L362 266 Q370 266 370 258 L370 200" fill="#ffffff10" stroke="#e6f1fb" stroke-width="2.5"/>
+ <path d="M292 198 L299 201" stroke="#e6f1fb" stroke-width="2.5" stroke-linecap="round"/>
+ <rect x="298" y="222" width="70" height="42" fill="#5aa8ff" opacity=".38"/><ellipse cx="333" cy="222" rx="35" ry="3" fill="#bfe0ff" opacity=".5"/>
+ ${[212,232,252].map(y=>`<line x1="300" y1="${y}" x2="310" y2="${y}" stroke="#e6f1fb" stroke-opacity=".6" stroke-width="1.5"/>`).join('')}
+ <rect x="16" y="210" width="102" height="9" rx="3" fill="url(#wood)"/><rect x="16" y="252" width="102" height="14" rx="3" fill="url(#wood)"/>
+ <rect x="18" y="210" width="6" height="54" fill="#a87b4f"/><rect x="110" y="210" width="6" height="54" fill="#a87b4f"/>
+ ${tube(30,'#dff1ff')}${tube(50,'#dff1ff')}${tube(70,'#e9f7ff')}${tube(90,'#5fc2d6')}
+ <g id="loopG" style="transform:${pos}">
+  <line x1="4" y1="168" x2="58" y2="182" stroke="#3d4655" stroke-width="10" stroke-linecap="round"/>
+  <line x1="56" y1="181.5" x2="66" y2="184" stroke="#b4bfcd" stroke-width="6" stroke-linecap="round"/>
+  <line x1="66" y1="184" x2="92" y2="193" stroke="${wire}" stroke-width="2.2"/>
+  <circle cx="98" cy="195" r="6" fill="none" stroke="${wire}" stroke-width="2.4"/>${wet}</g>
+ ${mode==='cool'?'<text x="333" y="190" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="Inter,system-ui,sans-serif">tssss…</text>':''}
+ <text x="67" y="288" text-anchor="middle" fill="#e9dccf" font-size="12" font-family="Inter,system-ui,sans-serif">solutions</text>
+ <text x="333" y="288" text-anchor="middle" fill="#e9dccf" font-size="12" font-family="Inter,system-ui,sans-serif">water</text>
  </svg>`}
-function setScene(mode){const sc=$('scene');if(sc)sc.innerHTML=benchSVG(mode)}
+/* redraw the bench, then slide the loop from where it was to its new spot */
+let LAST_POS='translate(0px,0px)';
+function setScene(mode){const sc=$('scene');if(!sc)return;sc.innerHTML=benchSVG(mode);const g=sc.querySelector('#loopG');if(!g)return;
+ const to=g.style.transform;if(to===LAST_POS)return;g.style.transition='none';g.style.transform=LAST_POS;g.getBoundingClientRect();g.style.transition='';g.style.transform=to;LAST_POS=to}
 const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(ms,150):ms));
 function fb(html,kind='info'){$('flameFb').innerHTML=`<div class="fb ${kind}">${html}</div>`}
 function lock(on){BUSY=on;$('station').querySelectorAll('#bClean,#bCool,#bDip,#bFlame').forEach(b=>b.disabled=on||(b.id==='bDip'&&!SEL))}

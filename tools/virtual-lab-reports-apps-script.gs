@@ -11,13 +11,15 @@
  *
  * Install (about 5 minutes, in the itsdrdantv@gmail.com account):
  *   1. Create a new Google Sheet named "Virtual Lab Reports".
- *   2. Extensions → Apps Script. Delete the sample code, paste this whole file, Save.
+ *   2. Extensions → Apps Script (or, if that errors with several Google accounts signed in, a new standalone project at
+ *      script.google.com with SHEET_ID below set to the sheet's ID). Delete the sample code, paste this whole file, Save.
  *   3. Deploy → New deployment → type "Web app". Execute as: Me. Who has access: Anyone. Deploy.
  *      Google asks you to authorize the script (Sheets + Drive). That approval is yours to click.
  *   4. Copy the Web app URL (ends in /exec). Open it in a browser: it should say {"ok":true,"service":"virtual-lab-reports"}.
  *   5. Paste that URL into REPORT_URL near the top of the lab's <script> (or give it to Claude to do it).
  *   Later edits: Deploy → Manage deployments → pencil → Version: New version, so the URL stays the same.
  */
+var SHEET_ID = '1Lo_LMBLEU9dMFzIL59vMxRGLRKM16di6zJiyltXW2oA';   // the "Virtual Lab Reports" sheet (itsdrdantv); empty = bound script
 var REPORTS_TAB = 'Reports';
 var ROOT_FOLDER = 'Virtual Lab Reports';
 
@@ -60,7 +62,7 @@ function doPost(e) {
 }
 
 function tab_() {
-  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var book = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   var sh = book.getSheetByName(REPORTS_TAB);
   if (!sh) {
     sh = book.insertSheet(REPORTS_TAB);
