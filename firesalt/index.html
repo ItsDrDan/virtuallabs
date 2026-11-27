@@ -121,6 +121,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  #report section{break-inside:avoid}
 }
 button,.btn,.chip,input,select,label{touch-action:manipulation}
+.nocopy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style></head><body>
 <div class="app">
 <header class="hero">
@@ -295,6 +296,10 @@ function renderPrep(){
  renderWeigh();
 }
 const SHOW_AFTER=3;
+function sampleOpen(i){return ((S.qTries||[])[i]||0)>=SHOW_AFTER||!!(S.qAll||[])[i]||!!S.ansAssist[i]}
+function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
+ const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
 function myGrams(s){const v=readNum((S.sol[s.id]||{}).gIn||'').v;return isNaN(v)?s.grams:v}
 function checkPrep(id){
  const s=saltBy(id);const o=S.sol[id]=S.sol[id]||{};const msgs=[];
@@ -647,7 +652,7 @@ function renderGraph(){
  if(!PSEL||S.plot[PSEL]?.ok)PSEL=(SALTS.find(s=>!S.plot[s.id]?.ok)||{}).id||null;
  const dq=S.dq4;const dqE=EOf(dq.lam);
  const qBlock=(i)=>{const q=Q[i];return `<div class="qbox"><label for="ans${i}"><b>${i===5?'Conclusion':(i+1)+'.'} </b>${i===5?q.q.replace(/^Conclusion: /,''):q.q}</label><textarea id="ans${i}">${esc(S.ans[i])}</textarea>
-  <div class="btnrow"><button class="btn check" data-qc="${i}">Check my ideas</button><button class="btn hint" data-qh="${i}">💡 Hint</button><button class="btn show" data-qs="${i}">👀 Sample answer</button></div><div id="qfb${i}"></div></div>`};
+  <div class="btnrow"><button class="btn check" data-qc="${i}">Check my ideas</button><button class="btn hint" data-qh="${i}">💡 Hint</button>${sampleOpen(i)?`<button class="btn show" data-qs="${i}">👀 Sample answer</button>`:''}</div><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>📈 Graph & discussion</h2><span class="pill">${n}/${SALTS.length} points plotted</span></div>
  <div class="qbox"><b>Plot wavelength (x) vs. energy per mole of photons (y)</b> (lab manual graph). Pick an ion, then tap the graph where its point goes. ${PSEL?`<br>Now plotting <b>${saltBy(PSEL).ion}</b>: λ = ${want(PSEL).lam} nm, E = ${want(PSEL).E.toFixed(1)} kJ/mol.`:''}</div>
  <div class="chips">${SALTS.map(s=>`<button class="chip ${PSEL===s.id?'on':''} ${S.plot[s.id]?.ok?'done':''}" data-ps="${s.id}">${s.ion}</button>`).join('')}</div>
@@ -668,13 +673,17 @@ function renderGraph(){
  $('gHint').onclick=()=>{$('gfb').innerHTML=`<div class="hintbox">Find the wavelength on the bottom axis first (gridlines every 50 nm), go straight up to the energy on the left axis (gridlines every 20 kJ/mol), and tap there.${PSEL?` For ${saltBy(PSEL).ion}: x = ${want(PSEL).lam} nm, y ≈ ${Math.round(want(PSEL).E)} kJ/mol.`:''}</div>`};
  $('gShow').onclick=()=>{if(!PSEL)return;const w=want(PSEL);S.plot[PSEL]={x:w.lam,y:w.E,ok:true,assist:true};save();renderGraph();buildModes()};
  const gc=$('gCurve');if(gc)gc.onclick=()=>{SHOWCURVE=!SHOWCURVE;renderGraph()};
- [0,1,2,4,5].forEach(i=>{const ta=$('ans'+i);ta.oninput=()=>{const was=qDone();S.ans[i]=ta.value;save();if(qDone()!==was)buildModes()}});
+ [0,1,2,4,5].forEach(i=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();ta.oninput=()=>{const was=qDone();S.ans[i]=ta.value;save();if(qDone()!==was)buildModes()}});
  st.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qc,q=Q[i],t=S.ans[i]||'';
   if(t.trim().length<15){$('qfb'+i).innerHTML='<div class="fb bad">Write at least a full sentence first.</div>';return}
   const got=q.ideas.map(([d,re])=>[d,re.test(t)]);const all=got.every(g=>g[1]);
-  $('qfb'+i).innerHTML=`<div class="fb ${all?'good':'info'}">${all?'✅ You covered every key idea. Nice explanation!':'Good start. Key ideas to include:'}<ul class="ideas">${got.map(([d,ok])=>`<li>${ok?'✅':'⬜'} ${d}</li>`).join('')}</ul>${all?'':'<small>This check looks for key words, so it can miss a good answer. Dr. Dan reads the real thing.</small>'}</div>`});
+  S.qTries=S.qTries||[];S.qAll=S.qAll||[];const wasOpen=sampleOpen(i);if(all)S.qAll[i]=1;else S.qTries[i]=(S.qTries[i]||0)+1;save();
+  const copied=S.ansAssist[i]&&nearSample(i);
+  const fb=`<div class="fb ${all&&!copied?'good':'info'}">${copied?'⚠️ This is very close to the sample answer. Rewrite it in your own words: your report flags answers that match the sample.<br>':''}${all?'✅ You covered every key idea. Nice explanation!':'Good start. Key ideas to include:'}<ul class="ideas">${got.map(([d,ok])=>`<li>${ok?'✅':'⬜'} ${d}</li>`).join('')}</ul>${all?'':'<small>This check looks for key words, so it can miss a good answer. Dr. Dan reads the real thing.</small>'}${!wasOpen&&sampleOpen(i)?'<br><small>👀 A sample answer is open now to compare with (your report will note it).</small>':''}</div>`;
+  if(!wasOpen&&sampleOpen(i)){const y=scrollY;renderGraph();scrollTo(0,y)}
+  $('qfb'+i).innerHTML=fb});
  st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh;$('qfb'+i).innerHTML=`<div class="hintbox">${Q[i].hint}</div>`});
- st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML=`<div class="fb info"><b>Sample answer</b> (read it, then write it in <i>your own</i> words; your report notes that you viewed it):<br>${Q[i].sample}</div>`});
+ st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML=`<div class="fb info nocopy" oncopy="return false" oncontextmenu="return false"><b>Sample answer</b> (read it, then write it in <i>your own</i> words; your report notes that you viewed it):<br>${Q[i].sample}</div>`});
  if(!dq.ok){
   $('dq4').oninput=()=>{dq.v=$('dq4').value;save()};
   $('dq4c').onclick=()=>{const r=readNum($('dq4').value);dq.v=$('dq4').value;
@@ -741,7 +750,7 @@ function calcResultsHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};const 
  <p>Discussion #4 (λ = ${S.dq4.lam} nm): E = ${sci(JOf(S.dq4.lam),4)} J × 6.022×10²³ ÷ 1000 = <b>${esc(S.dq4.v)||'—'} kJ/mol</b>${SA(S.dq4.as)}</p></section>
  <section><h2>Graph: wavelength vs. energy</h2><svg viewBox="0 0 620 380" style="width:100%;max-width:520px" role="img" aria-label="Graph of my data">${graphSVG(true)}</svg>
  ${SALTS.some(s=>(S.plot[s.id]||{}).assist)?'<p><small>Placed with “Plot it for me”: '+SALTS.filter(s=>(S.plot[s.id]||{}).assist).map(s=>s.ion).join(', ')+'</small></p>':''}</section>`}
-function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${[0,1,2,4,5].map(i=>`<p><b>${i===5?'Conclusion':(i+1)+'.'}</b>${S.ansAssist[i]?' <i>(viewed sample answer)</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${[0,1,2,4,5].map(i=>`<p><b>${i===5?'Conclusion':(i+1)+'.'}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){
  const row=(lab,vals)=>`<tr><td>${lab}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
  return `<h3 style="margin:14px 0 6px">Page 1: Data</h3><p class="tip">Upload 1 = your <b>Data Record PDF</b> (button above). Then Table 1:</p>
