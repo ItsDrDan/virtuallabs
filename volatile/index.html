@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Exp 6a Virtual Lab: Molar Mass of a Volatile Liquid (Dumas method), CHEM 1A.
+     Matches the MyOpenMath report "Exp 6a - Molar Mass of a Volatile Liquid" (aid 23137771; questions 1333809 Data,
+     1333811 Results, + Discussion, Conclusion, 2 PDF uploads): unknowns A/B/C, P = inHg × 25.4/760, V = (water − empty)/0.99777,
+     R = 0.08206, 6 sig figs for P, V, n, M, avg, s; liquid mass 4 decimals; Gcrit 1.463; Gexp 3 decimals; final s 1 sig fig;
+     % error 2 sig figs. Sources: FCC CHEM 1A Lab Manual Fall 2026 (Exp 6a, Grubbs test); OpenStax Chemistry 2e §9.3, §9.6, §10.3
+     (CC BY 4.0); Dr. Dan's Ch 6 Gases lecture; anonymous class data ranges from MOM (FA26 M/W). -->
+<title>Volatile Liquid Virtual Lab • ItsDrDan • CHEM 1A</title>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation}button,.chip,.btn,.mode,input,select,textarea,label,summary{touch-action:manipulation}.hidden{display:none!important}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}.mode:disabled{opacity:.5;cursor:not-allowed}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:16.5px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
+#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:26px;font-weight:900}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16.5px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
+.lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
+.tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
+.num{min-width:0;width:100%;min-height:50px;font-size:18px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px;background:#fff}
+.num.ok{border-color:#4fa36a;background:#f0faf3}.num.no{border-color:#d9776f;background:#fff6f5}
+.hintbox{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5;padding:12px 14px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.fb.info{border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 150px}
+.btnrow.mini{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.btnrow.mini:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:800;cursor:pointer;font-size:15.5px}
+.chip.on{background:#263840;color:#fff;border-color:#263840}.chip.done:not(.on){border-color:#4fa36a;background:#eef9f1}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0002}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#eef3f7}
+.pill.good{background:#e5f6ea;color:#2f7d4a}.pill.warn{background:#fff1d1;color:#8a5a00}.pill.bad{background:#fdecea;color:#a2433b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding:6px 8px;text-align:left;font-size:14.5px;vertical-align:top}th{background:#f3f7fa}
+.tablewrap{overflow-x:auto}
+.salts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.saltcard{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff}
+.saltcard.mine{border-color:#f2b8a6;background:#fff8f5}
+.saltcard h3{margin:0 0 6px;font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene{background:linear-gradient(180deg,#232c3a,#3a4658);border-radius:18px;padding:8px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;background:#d7f0e4;color:#123;border-radius:10px;padding:6px 12px;text-align:right;border:3px solid #6b7a86}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{counter-reset:s;margin:6px 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;margin:4px 0;background:#f6f8fa;font-weight:700;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
+.steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
+.steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
+.spec{height:18px;border-radius:9px;position:relative;margin:8px 0 2px;background:linear-gradient(90deg,#7a3cff 0%,#3d5bff 22%,#1fb0d0 33%,#2fd06a 42%,#b6e03a 56%,#ffd21f 62%,#ff8a1f 70%,#ff2a2a 82%,#a3001a 100%)}
+.spec .win{position:absolute;top:-4px;bottom:-4px;border:3px solid #223;border-radius:6px;background:#fff3}
+.speclab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
+.graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
+.ideas{list-style:none;padding:0;margin:8px 0}.ideas li{padding:3px 0;font-weight:600}
+.class{font-size:13.5px;background:#f4f1fb;border-radius:12px;padding:8px 10px;margin-top:8px}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
+.vidbtn.on{border:2px solid #c0645a}
+.vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+@keyframes flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.04,.97)}60%{transform:scale(.97,1.04)}}
+.flick{transform-origin:200px 250px;animation:flick .35s infinite}
+#loopG{transition:transform .6s ease}
+#report{display:none}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
+ .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h3{margin:0 0 6px;font-size:18px}
+.weather{font-family:ui-monospace,Menlo,Consolas,monospace;background:linear-gradient(180deg,#1f2b33,#2c3d47);color:#cfeee0;border-radius:16px;padding:12px 14px;border:4px solid #6b7a86}
+.weather .big{font-size:30px;font-weight:800;color:#fff}.weather small{color:#9fc4b4}
+.bottle{display:inline-grid;place-items:center;width:88px;height:110px;border-radius:14px 14px 10px 10px;background:linear-gradient(180deg,#8a5a2b,#5b3a1a);color:#fff;font-weight:900;font-size:13px;text-align:center;border:3px solid #3a2410;line-height:1.2}
+.bottle b{font-size:30px;display:block}
+.trialtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.trialtabs .pill{font-size:13px}
+.thermo{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:800;background:#111b22;color:#ff9b7a;border-radius:10px;padding:4px 12px;display:inline-block;border:3px solid #6b7a86}
+.speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
+.liq{font-weight:800}
+.notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
+.notebook table td,.notebook table th{background:#fffef8}
+.ok-dot{color:#2f7d4a;font-weight:900}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline .btn{min-height:50px}
+.choice{display:grid;gap:8px;margin:8px 0}
+.choice .chip{border-radius:14px;text-align:left}
+.calcsec{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff;margin:10px 0}
+.calcsec h3{margin:0 0 8px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cgrid label,.crow label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:end;margin:6px 0}
+.crow .btn{min-height:50px;padding:6px}
+.cfb{grid-column:1/-1}
+.detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
+ #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
+ #report section{break-inside:avoid}
+}
+</style></head><body>
+<div class="app">
+<header class="hero">
+ <div>
+  <span class="badge">⚗️ Exp 6a • ItsDrDan • CHEM 1A</span>
+  <h1><span class="a">Volatile Liquid</span> <span class="b">Virtual Lab</span></h1>
+  <p class="subtitle">Boil an unknown liquid into a flask, trap the vapor, and use PV = nRT to find its molar mass.</p>
+ </div>
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <rect x="10" y="66" width="80" height="26" rx="5" fill="#9fd3f0"/><rect x="10" y="88" width="80" height="8" rx="3" fill="#6b7a86"/>
+  <path d="M44 14 h12 v18 l18 40 q2 6 -5 6 h-38 q-7 0 -5 -6 l18 -40z" fill="#fff" stroke="#52677a" stroke-width="3"/>
+  <rect x="41" y="9" width="18" height="7" rx="2" fill="#c9d1da" stroke="#7b8794" stroke-width="1.5"/>
+  <ellipse cx="50" cy="72" rx="14" ry="3" fill="#7fc8ff"/>
+  <path d="M46 58 q-4 -6 0 -12 M54 56 q4 -6 0 -12" stroke="#e0675a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ </svg></div>
+</header>
+
+<details class="howto"><summary>📘 How to use this lab</summary><ul>
+ <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 6a.</li>
+ <li>The hot plate and your trials run in sped-up time. When the liquid is almost gone, time slows down so you can catch the last drop.</li>
+ <li>Write down what the instruments show, the way you would in your notebook. Your calculations use <b>your</b> numbers.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> works too, but your report will say you used it.</li>
+ <li>Station 6 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
+</ul></details>
+
+<div class="progress" aria-label="Lab progress"><div id="progBar" style="width:0"></div></div>
+<nav class="modes" id="modes" aria-label="Lab stations"></nav>
+
+<div class="main">
+ <section class="card" id="station" aria-live="polite"></section>
+ <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
+ <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
+ <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
+</div>
+<div id="report"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
+const REPORT_URL='';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- constants (Lab Manual + MyOpenMath values) ---------- */
+const R=0.08206, RHO_W=0.99777, GCRIT=1.463, AIR=28.97, CAP_ANA=210;
+/* MOM: A = hexane 86.18, B = dichloromethane 84.93, C = acetone 58.08 (bp 69, 39.6, 56 °C).
+   ant = Antoine constants (mmHg, °C); Bv = second virial coefficient near 90 °C (cm³/mol) for the small real-gas effect. */
+const UNK={
+ A:{name:'hexane',f:'C₆H₁₄',M:86.18,bp:69,rho:0.659,ant:[6.87601,1171.17,224.41],Bv:-1300},
+ B:{name:'dichloromethane',f:'CH₂Cl₂',M:84.93,bp:39.6,rho:1.326,ant:[7.0803,1138.91,231.45],Bv:-560},
+ C:{name:'acetone',f:'C₃H₆O',M:58.08,bp:56,rho:0.784,ant:[7.02447,1161.0,224.0],Bv:-1000}};
+const pvap=(u,Tc)=>Math.pow(10,u.ant[0]-u.ant[1]/(u.ant[2]+Tc))/760; /* atm */
+
+/* ---------- state ---------- */
+const KEY='volatileLab.v1';
+const qs=new URLSearchParams(location.search);
+function makeEnv(){return {P:+(29.80+Math.random()*0.18).toFixed(2),empty:+(68.5+Math.random()*24).toFixed(4),V:+(146+Math.random()*6.5).toFixed(2),
+ drift:+(0.0004+Math.random()*0.0007).toFixed(4),room:+(21.6+Math.random()*1.4).toFixed(1)}}
+const fresh=()=>{const env=makeEnv();const u=(qs.get('u')||'').toUpperCase();return {v:1,station:'setup',name:'',email:'',
+ unk:['A','B','C'].includes(u)?u:['A','B','C'][Math.floor(Math.random()*3)],env,started:new Date().toISOString(),
+ heat:null,therm:null,stir:null,plate:{on:false,dial:9,t0:0,T0:env.room},clock:0,
+ P_rec:'',unk_rec:'',foil:null,empty_rec:'',hole:false,trials:[],cur:0,restarts:0,
+ water:{waste:null,fill:null,lid:false,dried:false,bal:null,rec:'',plate:null},
+ calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{}},ans:['',''],ansAssist:[0,0],detective:false,sent:null}};
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+if(qs.has('reset')){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+/* ---------- number reading ---------- */
+function readNum(raw){
+ let s=String(raw||'').trim();if(!s)return {v:NaN,msg:'Type a number first.'};
+ if(/^-?\d+,\d{1,2}$/.test(s))return {v:NaN,msg:'Use a period for decimals (2.5, not 2,5).'};
+ s=s.replace(/,(?=\d{3}(\D|$))/g,'').replace(/\s+/g,'').replace(/[−–]/g,'-');
+ const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
+ s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
+ s=s.replace(/(g\/mol|mol|atm|inHg|in\.?Hg|mL|L|K|°C|C|g|%)$/i,'');
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+}
+/* sig figs as typed (trailing zeros without a decimal point are not significant) */
+function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
+const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const stdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const popsd=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+
+/* ---------- the bath: hot plate, thermometer ---------- */
+const bpWater=()=>{const mm=S.env.P*25.4;return 100+0.0367*(mm-760)};
+const tset=()=>Math.min(bpWater(),S.env.room+7.8*S.plate.dial);
+const curTrial=()=>S.trials[S.cur];
+function bathT(at=S.clock){const p=S.plate;let T=p.on?tset()-(tset()-p.T0)*Math.exp(-(at-p.t0)/240):p.T0;
+ const t=curTrial();if(p.on&&t&&t.tIn!=null&&(t.tOut==null||at<t.tOut))T-=1.6*Math.exp(-(at-t.tIn)/70);
+ return Math.min(bpWater(),T+(p.on?0.12*Math.sin(at/41):0))}
+function setDial(d){S.plate.T0=bathT();S.plate.t0=S.clock;S.plate.dial=d;save()}
+const RECENT={temp:[],bal:[]};
+function thermoRead(){const T=bathT();const off=S.therm==='bottom'&&S.plate.on?2.4*Math.min(1,(T-22)/60):0;
+ const noise=(S.stir==='off'?0.7:0.1)*(Math.random()*2-1);const v=Math.round((T+off+noise)*10)/10;
+ RECENT.temp.push(v);if(RECENT.temp.length>48)RECENT.temp.shift();return v}
+let THERMO=null;
+
+/* ---------- stations ---------- */
+const setupDone=()=>S.heat==='plate'&&S.plate.on&&S.therm&&S.stir&&S.P_OK&&S.foil&&S.empty_OK&&S.unk_OK;
+const trialsDone=()=>S.trials.length===4&&S.trials.every(t=>t.step==='done');
+const waterDone=()=>!!(S.water.waste==='halo'&&S.water.recOK&&S.water.plate==='bench');
+const cdone=k=>!!S.calc.ok[k];
+const CALC_KEYS=()=>['P','V','TK','m0','m1','m2','m3','n0','n1','n2','n3','M0','M1','M2','M3','avg','sd','sus','gcrit','gexp','dec','favg','fsd','perr'];
+const calcDone=()=>CALC_KEYS().every(cdone);
+const discDone=()=>S.ans.every(a=>a.trim().length>=15);
+const STATIONS=[
+ {id:'setup',icon:'🔥',title:'1. Set up',short:'Hot plate, pressure, foil lid, empty flask',mb:'#fff1ea',ma:'#e0897a',done:setupDone,open:()=>true},
+ {id:'trials',icon:'⚗️',title:'2. Run 4 trials',short:'Fill, boil off, cool, weigh',mb:'#fff7df',ma:'#e0ad3a',done:trialsDone,open:setupDone},
+ {id:'water',icon:'💧',title:'3. Flask volume',short:'Waste, fill with water, weigh',mb:'#e9fbff',ma:'#3fb0c9',done:waterDone,open:trialsDone},
+ {id:'calc',icon:'🧮',title:'4. Calculations',short:'PV = nRT, molar mass, Grubbs, % error',mb:'#e9f6ff',ma:'#4a9fd6',done:calcDone,open:waterDone},
+ {id:'disc',icon:'💬',title:'5. Discussion',short:'What your results mean',mb:'#eefaf4',ma:'#43a98a',done:discDone,open:calcDone},
+ {id:'report',icon:'📄',title:'6. MyOpenMath & PDFs',short:'What to type in MOM, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
+function buildModes(){
+ $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
+ const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';
+}
+function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function render(){buildModes();BAL.ctx=null;({setup:renderSetup,trials:renderTrials,water:renderWater,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
+function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
+function wire(){const st=$('station');st.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
+
+/* =========================================================
+   BALANCES (analytical 4 decimals, 210 g max; top-loader 2 decimals)
+   ========================================================= */
+let BAL={ctx:null,type:'ana',on:false,zeroed:false,doors:'open',placed:0,item:0,warm:0};
+function balSetup(ctx,type,item,warm=0){if(BAL.ctx!==ctx){BAL={ctx,type,on:false,zeroed:false,doors:type==='ana'?'open':'none',placed:0,item,warm};RECENT.bal=[]}else{BAL.item=item;BAL.warm=warm;BAL.type=type}}
+function balValue(){if(!BAL.on)return BAL.zeroed?0:(BAL.type==='ana'?S.env.drift:0);
+ let v=BAL.item+(BAL.zeroed?0:(BAL.type==='ana'?S.env.drift:0.01));
+ if(BAL.warm){const age=(performance.now()-BAL.placed)/1000;v+=BAL.warm*Math.exp(-age/40)}
+ if(BAL.type==='ana'){v+=(BAL.doors==='open'?0.0006:0.00006)*(Math.random()*2-1)}
+ return v}
+function balText(){const v=balValue();if(BAL.type==='ana'&&v>CAP_ANA)return 'OL';return BAL.type==='ana'?v.toFixed(4):v.toFixed(2)}
+function balTick(){const el=$('balRead');if(!el)return;const t=balText();el.textContent=t+(t==='OL'?'':' g');if(BAL.on&&t!=='OL'){RECENT.bal.push(+t);if(RECENT.bal.length>14)RECENT.bal.shift()}}
+setInterval(balTick,650);
+function balanceHTML(label){const ana=BAL.type==='ana';
+ return `<div class="panel"><h3>${ana?'⚖️ Analytical balance (0.0001 g, max 210 g)':'⚖️ Top-loading balance (0.01 g)'}</h3>
+ <div class="readout" id="balRead">${balText()} g</div>
+ <div class="status">${ana?`<span class="pill ${BAL.doors==='closed'?'good':'warn'}">${BAL.doors==='closed'?'🚪 Doors closed':'🚪 Doors open'}</span>`:''}
+  <span class="pill ${BAL.zeroed?'good':'warn'}">${BAL.zeroed?'0 Zeroed':'Not zeroed yet'}</span><span class="pill">${BAL.on?'Flask on the pan':'Pan empty'}</span></div>
+ <div class="btnrow"><button class="btn lab" id="bZero">0 Zero (tare)</button>${ana?`<button class="btn lab" id="bDoors">${BAL.doors==='closed'?'Open doors':'Close doors'}</button>`:''}
+  <button class="btn lab go" id="bPan">${BAL.on?'Take flask off':'Put flask on'}</button></div>
+ <div class="inline" style="margin-top:10px"><div><label for="balRec" style="font-weight:800;font-size:14px">📝 ${label} (g)</label>
+  <input class="num" id="balRec" inputmode="decimal" autocomplete="off" placeholder="${ana?'all 4 decimals, e.g. 81.0347':'2 decimals, e.g. 231.47'}"></div>
+  <button class="btn check" id="bRec">Record</button></div><div id="balFb"></div></div>`}
+function wireBalance(onRecord){
+ $('bZero').onclick=()=>{if(BAL.on){BAL.zeroed=false;BAL.item=BAL.item;$('balFb').innerHTML=fb('You zeroed it <b>with the flask on</b>, so it would read 0 g. Zero with the pan <b>empty</b>, then put the flask on. (I undid that for you.)','bad');return}
+  BAL.zeroed=true;RECENT.bal=[];refreshBal()};
+ if($('bDoors'))$('bDoors').onclick=()=>{BAL.doors=BAL.doors==='closed'?'open':'closed';RECENT.bal=[];refreshBal()};
+ $('bPan').onclick=()=>{BAL.on=!BAL.on;BAL.placed=performance.now();RECENT.bal=[];refreshBal();
+  if(BAL.on&&!BAL.zeroed)$('balFb').innerHTML=fb('Tip: the balance wasn’t zeroed. Take the flask off, tap <b>Zero</b>, then put it back on.','info');
+  if(BAL.on&&BAL.type==='ana'&&BAL.doors==='open')$('balFb').innerHTML+=fb('The last digit keeps jumping: air currents. Close the doors for a steady reading.','info')};
+ $('bRec').onclick=()=>{const raw=$('balRec').value;const r=readNum(raw);const f=$('balFb');
+  if(!BAL.on){f.innerHTML=fb('Put the flask on the pan first.','bad');return}
+  if(balText()==='OL'){f.innerHTML=fb('<b>OL</b> means overload: the flask is heavier than this balance can weigh (210 g max). Use the <b>top-loading</b> balance, like the manual says.','bad');return}
+  if(isNaN(r.v)){f.innerHTML=fb(r.msg,'bad');return}
+  const need=BAL.type==='ana'?4:2;
+  if(decs(r)!==need){f.innerHTML=fb(`Write down every digit the balance shows: <b>${need} decimal places</b>.`,'bad');return}
+  const lo=Math.min(...RECENT.bal)-0.00015,hi=Math.max(...RECENT.bal)+0.00015;
+  if(!RECENT.bal.length||r.v<lo||r.v>hi){f.innerHTML=fb('That isn’t what the balance shows. Copy the number on the display exactly.','bad');return}
+  onRecord(raw.trim(),r.v)}}
+function refreshBal(){const el=$('balRead');if(!el)return;S.station==='trials'?renderTrials():S.station==='setup'?renderSetup():renderWater()}
+
+/* =========================================================
+   STATION 1: set up
+   ========================================================= */
+function chipRow(name,opts,cur){return `<div class="chips">${opts.map(([v,l])=>`<button class="chip ${cur===v?'on':''}" data-${name}="${v}">${l}</button>`).join('')}</div>`}
+function renderSetup(){
+ const st=$('station');const steps=[
+  ['Choose a safe heat source',S.heat==='plate'],['Start the water bath',S.plate.on&&S.therm&&S.stir],['Record the air pressure',!!S.P_OK],
+  ['Make a foil lid',!!S.foil],['Weigh the empty flask + lid',!!S.empty_OK],['Get your unknown',!!S.unk_OK]];
+ const now=steps.findIndex(s=>!s[1]);
+ let body='';
+ body+=`<div class="panel"><h3>1. Heat source</h3><p class="tip">Hazard (Lab Manual): the unknown liquids are <b>flammable</b>. Goggles on.</p>
+  ${chipRow('heat',[['burner','🔥 Bunsen burner'],['plate','♨️ Hot plate']],S.heat)}
+  ${S.heat==='burner'?fb('No: the unknowns are flammable, so <b>no open flames</b>. Their vapors could catch fire. Use a hot plate.','bad'):S.heat==='plate'?fb('✅ Right. Flammable liquid, so no open flames: a hot plate heats the water bath.','good'):''}</div>`;
+ if(S.heat==='plate'){
+  const T=S.plate.on?THERMO??thermoRead():S.env.room;
+  body+=`<div class="panel"><h3>2. Water bath</h3><p class="tip">A 600-mL beaker about ⅔ full of water and a stir bar sit on the hot plate. Turn it on first so it heats while you work (manual step 1).</p>
+  <label style="font-weight:800">Thermometer clamp: where does the tip go?</label>${chipRow('therm',[['ok','In the water, not touching the glass'],['bottom','Resting on the bottom of the beaker']],S.therm)}
+  ${S.therm==='bottom'?fb('Careful: the bottom glass sits right on the hot plate, so the thermometer reads hotter than the water around your flask. Move it up?','bad'):S.therm==='ok'?fb('✅ Good: it measures the water around the flask.','good'):''}
+  <label style="font-weight:800">Stirrer</label>${chipRow('stir',[['on','Stir bar spinning'],['off','No stirring']],S.stir)}
+  ${S.stir==='off'?fb('Without stirring, the water has hot and cool spots, so the temperature jumps around. Turn it on?','bad'):S.stir==='on'?fb('✅ Stirring keeps the whole bath at one temperature.','good'):''}
+  <label for="dial" style="font-weight:800">Hot plate dial: <span id="dialV">${S.plate.dial}</span></label>
+  <input id="dial" type="range" min="1" max="10" step="1" value="${S.plate.dial}" style="width:100%">
+  <div class="btnrow"><button class="btn ${S.plate.on?'lab':'dark'}" id="plateBtn">${S.plate.on?'♨️ Hot plate is ON':'Turn on hot plate + stirrer'}</button></div>
+  <p>Bath thermometer: <span class="thermo" id="thermo">${S.plate.on?T.toFixed(1):S.env.room.toFixed(1)} °C</span> <span class="tip">You need at least 85 °C before the flask goes in.</span></p></div>`}
+ if(S.plate.on&&S.therm&&S.stir){
+  body+=`<div class="panel"><h3>3. Weather station</h3><div class="weather"><small>CLASSROOM WEATHER STATION</small><div class="big">${S.env.P.toFixed(2)} inHg</div><small>Barometer · steady</small><br>Indoor ${S.env.room.toFixed(1)} °C · Humidity 41%</div>
+  <div class="inline" style="margin-top:8px"><div><label for="pRec" style="font-weight:800;font-size:14px">📝 Atmospheric pressure (in. Hg)</label><input class="num ${S.P_OK?'ok':''}" id="pRec" inputmode="decimal" value="${esc(S.P_rec)}" ${S.P_OK?'readonly':''}></div>
+  ${S.P_OK?'<span class="ok-dot">✓</span>':'<button class="btn check" id="pBtn">Record</button>'}</div><div id="pFb"></div></div>`}
+ if(S.P_OK){
+  body+=`<div class="panel"><h3>4. Foil lid</h3><p class="tip">The flask must be dry. Make a lid from aluminum foil.</p>
+  ${chipRow('foil',[['cap','A small cap, like a bottle cap'],['skirt','A big lid folded far down the sides']],S.foil)}
+  ${S.foil==='skirt'?fb('The manual says keep the lid as small as possible: foil that hangs down the sides can dip into the bath, get wet, and add mass. Make a small cap?','bad'):S.foil==='cap'?fb('✅ Small and snug, like a bottle cap.','good'):''}</div>`}
+ if(S.foil){
+  balSetup('empty','ana',S.env.empty);
+  body+=S.empty_OK?`<div class="panel"><h3>5. Empty flask + foil lid</h3><p>✅ Recorded: <b>${esc(S.empty_rec)} g</b></p></div>`
+   :`<div class="panel"><h3>5. Weigh the empty, dry flask with its foil lid</h3>${balanceHTML('Mass of empty flask and lid')}</div>`}
+ if(S.empty_OK){
+  body+=`<div class="panel"><h3>6. Your unknown</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="bottle" aria-label="Unknown bottle ${S.unk}">UNKNOWN<b>${S.unk}</b>FLAMMABLE</div>
+  <div><p class="tip">Record the unknown letter in your notebook. Its glass Pasteur pipet holds about 1 mL.</p><label style="font-weight:800">📝 Unknown ID</label>${chipRow('unk',[['A','A'],['B','B'],['C','C']],S.unk_rec)}</div></div>
+  ${S.unk_rec&&!S.unk_OK?fb('Check the label on the bottle again.','bad'):S.unk_OK?fb('✅ Unknown '+S.unk+' recorded.','good'):''}</div>`}
+ st.innerHTML=`<div class="toprow"><h2>🔥 Set up</h2><span class="pill">${steps.filter(s=>s[1]).length}/6 done</span></div>
+ <ol class="steps">${steps.map((s,i)=>`<li class="${s[1]?'ok':i===now?'now':''}">${s[0]}</li>`).join('')}</ol>${body}
+ ${setupDone()?fb('✅ Setup done. The bath keeps heating while you start Trial 1.','good')+nextBtn('trials','Go to the trials'):''}`;
+ st.querySelectorAll('[data-heat]').forEach(b=>b.onclick=()=>{S.heat=b.dataset.heat;save();renderSetup()});
+ st.querySelectorAll('[data-therm]').forEach(b=>b.onclick=()=>{S.therm=b.dataset.therm;save();renderSetup()});
+ st.querySelectorAll('[data-stir]').forEach(b=>b.onclick=()=>{S.stir=b.dataset.stir;save();renderSetup()});
+ st.querySelectorAll('[data-foil]').forEach(b=>b.onclick=()=>{S.foil=b.dataset.foil;save();renderSetup()});
+ st.querySelectorAll('[data-unk]').forEach(b=>b.onclick=()=>{S.unk_rec=b.dataset.unk;S.unk_OK=S.unk_rec===S.unk;save();render()});
+ if($('dial')){$('dial').oninput=()=>{$('dialV').textContent=$('dial').value};$('dial').onchange=()=>{setDial(+$('dial').value);renderSetup()}}
+ if($('plateBtn'))$('plateBtn').onclick=()=>{if(S.plate.on){toast('Leave it on: you need the hot bath for the trials.');return}
+  if(!S.therm||!S.stir){toast('Choose the thermometer spot and the stirrer first.');return}
+  S.plate.on=true;S.plate.T0=bathT();S.plate.t0=S.clock;save();renderSetup()};
+ if($('pBtn'))$('pBtn').onclick=()=>{const raw=$('pRec').value;const r=readNum(raw);S.P_rec=raw.trim();
+  if(isNaN(r.v)){$('pFb').innerHTML=fb(r.msg,'bad');return}
+  if(Math.abs(r.v-S.env.P)>0.001){$('pFb').innerHTML=fb(Math.abs(r.v*25.4/760-1)<0.05&&r.v<2?'Record the reading in inches of mercury, exactly as the station shows it. You convert later.':'Copy the barometer reading exactly as the weather station shows it.','bad');return}
+  if(sigFigs(r)<4){$('pFb').innerHTML=fb('Keep every digit the station shows (4 significant figures).','bad');return}
+  S.P_OK=true;save();render()};
+ if(S.foil&&!S.empty_OK)wireBalance((raw,v)=>{S.empty_rec=raw;S.empty_OK=true;BAL.ctx=null;save();render();toast('Empty flask + lid recorded.')});
+ wire();
+}
+
+/* =========================================================
+   STATION 2: four trials
+   ========================================================= */
+const DEPTH={low:'Shallow: half the flask above the water',good:'Deep: water up the neck, just below the foil',deep:'All the way: water touches the foil'};
+const COOL={30:'30 seconds',60:'1 minute',120:'2 minutes',180:'3 minutes'};
+function newTrial(){const prev=S.trials[S.trials.length-1];return {step:'add',pumps:0,L:prev?Math.max(0,prev.condMass||0)/UNK[S.unk].rho:0,depth:null,tIn:null,tGone:null,tOut:null,
+ Lrem:null,Tout:null,Trec:'',TrecL:null,cool:null,dried:false,massRec:'',parts:null,notes:[]}}
+function liqWords(L){return L>2?['a pool of liquid','warn']:L>0.6?['a small puddle','warn']:L>0.15?['a few drops','warn']:L>0?['the last drop','bad']:['no liquid visible: all vapor','good']}
+function sceneSVG(t){
+ const T=bathT();const boil=S.plate.on&&T>bpWater()-0.25;const inB=t&&t.tIn!=null&&t.tOut==null;
+ const depth=t?.depth||'good';const baseY=inB?{low:246,good:292,deep:292}[depth]:166;
+ const waterTop=inB?{low:170,good:164,deep:136}[depth]:182;
+ const L=t?t.L:0;const top=baseY-150;const neckB=top+38;
+ const flask=`M${190} ${top} h20 v38 l50 ${baseY-neckB-12} q4 12 -10 12 h-100 q-14 0 -10 -12 l50 ${-(baseY-neckB-12)}z`;
+ const poolW=L>0?Math.min(92,18+Math.sqrt(L)*36):0;
+ const cap=S.foil==='skirt'?`<path d="M184 ${top-6} h32 l6 30 h-44z" fill="#cfd6de" stroke="#8a96a3"/>`:`<rect x="185" y="${top-7}" width="30" height="11" rx="3" fill="#cfd6de" stroke="#8a96a3"/>`;
+ const wet=inB&&(depth==='deep'||(S.foil==='skirt'&&depth!=='low'))?`<circle cx="190" cy="${top+2}" r="2.5" fill="#7fc8ff"/><circle cx="210" cy="${top+6}" r="2" fill="#7fc8ff"/>`:'';
+ const neckDrops=inB&&depth==='low'&&t.L<t.Lstart?`<circle cx="194" cy="${top+20}" r="2" fill="#bfe3ff"/><circle cx="206" cy="${top+28}" r="2.4" fill="#bfe3ff"/><circle cx="200" cy="${top+48}" r="2" fill="#bfe3ff"/>`:'';
+ const vapor=inB&&t.L>0?`<path d="${flask}" fill="#ffd8c8" opacity=".35"/>`:'';
+ const bubbles=boil?[120,150,250,275].map((x,i)=>`<circle cx="${x}" cy="${250-i*18}" r="${3+i%2}" fill="#fff" opacity=".8"/>`).join(''):'';
+ const hot=S.plate.on?'#ff7a4d':'#9aa6b2';
+ return `<svg viewBox="0 0 400 360" role="img" aria-label="Water bath with the flask ${inB?'in':'above'} the bath">
+ <rect x="0" y="330" width="400" height="30" fill="#5a4636"/>
+ <rect x="340" y="40" width="7" height="292" fill="#9aa6b2"/><rect x="310" y="322" width="80" height="10" rx="3" fill="#6b7a86"/>
+ <rect x="70" y="302" width="230" height="28" rx="6" fill="#d9dee4" stroke="#8a96a3"/><rect x="80" y="298" width="210" height="6" rx="3" fill="${hot}"/>
+ <circle cx="96" cy="316" r="7" fill="#fff" stroke="#6b7a86"/><text x="112" y="320" font-size="11" fill="#33414b">dial ${S.plate.dial}</text>
+ <rect x="95" y="${waterTop}" width="180" height="${298-waterTop}" fill="#9fd3f0" opacity=".85"/>
+ <path d="M92 150 v146 q0 4 4 4 h178 q4 0 4 -4 v-146" fill="none" stroke="#e9f3fb" stroke-width="5"/>
+ <rect x="170" y="290" width="22" height="5" rx="2" fill="#fff"/>
+ ${bubbles}
+ <path d="${flask}" fill="#ffffff22" stroke="#e9f3fb" stroke-width="4"/>${vapor}
+ ${poolW?`<ellipse cx="200" cy="${baseY-5}" rx="${poolW/2}" ry="${Math.max(2,poolW/12)}" fill="#bde7ff" stroke="#7fbfe8"/>`:''}
+ ${cap}<circle cx="200" cy="${top-3}" r="1.6" fill="#33414b"/>${wet}${neckDrops}
+ <path d="M347 ${top+14} H214" stroke="#7b8794" stroke-width="6"/><rect x="206" y="${top+6}" width="12" height="18" rx="3" fill="#b6612e"/>
+ <path d="M347 70 H266" stroke="#7b8794" stroke-width="4"/><rect x="263" y="66" width="7" height="${S.therm==='bottom'?230:210}" rx="3" fill="#eef2f5" stroke="#8a96a3"/>
+ ${inB?'':`<text x="20" y="40" font-size="13" fill="#e9f3fb">flask raised</text>`}
+ </svg>`}
+function noteFor(t){const n=[];const u=UNK[S.unk];
+ if(t.pumps<4)n.push(`Only about ${t.pumps} mL of unknown was added (the manual says 4–5 mL).`);
+ if(t.depth==='low')n.push('Much of the flask stuck out of the water, and droplets condensed on the cool neck.');
+ if(t.depth==='deep')n.push('The water touched the foil lid, and it was wet afterward.');
+ if(t.depth!=='deep'&&S.foil==='skirt')n.push('The long foil skirt dipped into the bath and got wet.');
+ if(t.Lrem>0)n.push(`Liquid was still in the flask when it came out (${liqWords(t.Lrem)[0]}).`);
+ if(t.Lrem===0&&t.wait>30)n.push(`The flask stayed in the bath about ${Math.round(t.wait)} s after the last drop was gone.`);
+ if(t.TrecL!=null&&t.TrecL>1.5)n.push('The temperature was written down early, while there was still a lot of liquid.');
+ if(t.cool<120)n.push('The flask was cooled for less than 2 minutes and still felt warm on the balance; the reading crept up.');
+ if(!t.dried)n.push('Water drops were still on the outside of the flask when it was weighed.');
+ return n}
+function computeParts(t){const u=UNK[S.unk],P=S.env.P*25.4/760,V=S.env.V/1000,Tk=t.Tout+273.15;
+ const Z=1+u.Bv*Math.pow(363.15/Tk,2.5)*P/(82.057*Tk);const ideal=P*V*u.M/(0.082057*Tk);const mvap=ideal/Z;
+ const Tf=18+(t.Tout-18)*Math.exp(-t.cool/45),fsat=0.3+0.7*Math.exp(-t.cool/40);
+ const air=-fsat*Math.min(P,pvap(u,Tf))*V*AIR/(0.082057*(Tf+273.15));
+ const flush=t.pumps>=3?0:-mvap*(3-t.pumps)*0.07*(1-AIR/u.M);
+ const diff=t.Lrem>0?0:-mvap*Math.min(0.05,t.wait*0.00015);
+ const parts={ideal,nonideal:mvap-ideal,air,flush,diff,left:t.Lrem*u.rho,neck:t.depth==='low'?rnd(0.05,0.09):0,
+  wet:(t.depth==='deep'?rnd(0.06,0.14):0)+(S.foil==='skirt'?(t.depth==='deep'?0.04:t.depth==='good'?rnd(0.02,0.05):0):0),outside:t.dried?0:rnd(0.04,0.1)};
+ parts.warm=Tf>23?-0.0008*(Tf-22):0;parts.Tf=Tf;
+ t.condMass=Object.entries(parts).filter(([k])=>!['warm','Tf'].includes(k)).reduce((a,[,v])=>a+v,0);
+ t.parts=parts;t.trueMass=S.env.empty+t.condMass}
+function renderTrials(){
+ const st=$('station');if(!S.trials.length)S.trials.push(newTrial());if(S.cur>=S.trials.length)S.cur=S.trials.length-1;
+ const t=curTrial();const i=S.cur;const u=UNK[S.unk];
+ const T=THERMO??thermoRead();
+ let ctl='';
+ const tabs=`<div class="trialtabs">${[0,1,2,3].map(k=>{const x=S.trials[k];return `<span class="pill ${x&&x.step==='done'?'good':k===i?'warn':''}">Trial ${k+1}${x&&x.step==='done'?' ✓':''}</span>`}).join('')}</div>`;
+ if(t.step==='add'){
+  ctl=`<div class="panel"><h3>Trial ${i+1}: add the unknown</h3>
+  ${i>0?'<p class="tip">Don’t rinse the flask between trials: same liquid, just add more.</p>':''}
+  ${!S.hole?`<p class="tip">First, gently poke a small hole in the foil with the pipet tip. Use the same hole every time.</p><div class="btnrow"><button class="btn dark" id="hole">📌 Poke a small hole</button></div>`
+  :`<p>Pipets added: <b>${t.pumps}</b> (≈ ${t.pumps} mL). The manual says 4–5 mL.</p>
+   <div class="btnrow"><button class="btn lab go" id="pump" ${t.pumps>=6?'disabled':''}>💧 Add one pipet (≈1 mL)</button><button class="btn dark" id="addDone" ${t.pumps<1?'disabled':''}>Done adding →</button></div>
+   <div id="addFb"></div>`}</div>`}
+ else if(t.step==='lower'){
+  ctl=`<div class="panel"><h3>Trial ${i+1}: clamp the flask into the bath</h3><p class="tip">Use the three-finger clamp on the neck. Keep the foil dry, but don’t leave much of the flask above the water.</p>
+  <div class="choice">${Object.entries(DEPTH).map(([k,l])=>`<button class="chip ${t.depth===k?'on':''}" data-depth="${k}">${l}</button>`).join('')}</div>
+  <p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p>
+  <div class="btnrow"><button class="btn dark" id="lower" ${t.depth?'':'disabled'}>⬇️ Lower the flask into the bath</button></div><div id="lowFb"></div></div>`}
+ else if(t.step==='heat'){
+  const [w,k]=liqWords(t.L);
+  ctl=`<div class="panel"><h3>Trial ${i+1}: watch the liquid boil away</h3>
+  <p>In the flask: <span class="pill ${k} liq" id="liq">${w}</span></p>
+  <p class="tip">When the liquid is <b>nearly</b> gone, record the bath temperature. When the <b>last drop</b> disappears, pull the flask out right away.</p>
+  <p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p>
+  ${t.Trec?`<p>📝 Temperature recorded: <b>${esc(t.Trec)} °C</b></p>`:`<div class="inline"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 Water temperature (°C)</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off" placeholder="e.g. 96.4"></div><button class="btn check" id="tBtn">Record</button></div>`}
+  <div class="btnrow"><button class="btn dark" id="remove">🧲 Remove the flask now</button></div><div id="heatFb"></div></div>`}
+ else if(t.step==='cool'){
+  ctl=`<div class="panel"><h3>Trial ${i+1}: cool, then dry</h3>
+  ${t.Lrem>0?fb('You took it out with liquid still inside. That liquid will be weighed as if it were vapor.','bad'):fb('Out of the bath. The vapor will condense as it cools.','info')}
+  ${t.Trec?'':`<div class="inline"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 You still need the water temperature (°C): read the bath now</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off"></div><button class="btn check" id="tBtn">Record</button></div><p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p><div id="heatFb"></div>`}
+  <p class="tip">Run cold water over the sides (or dip it in a cold-water bath). <b>Keep the foil lid dry.</b> How long?</p>
+  ${chipRow('cool',Object.entries(COOL),t.cool==null?null:String(t.cool))}
+  <label style="display:flex;gap:10px;align-items:center;font-weight:800;margin:8px 0;min-height:44px"><input type="checkbox" id="dry" ${t.dried?'checked':''} style="width:24px;height:24px"> Dry the outside of the flask with a paper towel</label>
+  <div class="btnrow"><button class="btn dark" id="toBal" ${t.cool!=null&&t.Trec?'':'disabled'}>Take it to the balance →</button></div></div>`}
+ else if(t.step==='weigh'){
+  balSetup('trial'+i,'ana',t.trueMass,t.parts.warm);
+  ctl=`<div class="panel"><h3>Trial ${i+1}: weigh the flask, lid, and condensed liquid</h3>${t.cool<120?fb('The flask still feels warm.','info'):''}${balanceHTML('Mass of flask, lid, and condensed liquid')}</div>`}
+ else if(t.step==='done'){
+  ctl=`<div class="panel"><h3>Trial ${i+1} done ✓</h3><p>T = <b>${esc(t.Trec)} °C</b>, mass = <b>${esc(t.massRec)} g</b> → liquid ≈ ${(+t.massRec-+S.empty_rec).toFixed(4)} g</p>
+  ${S.trials.length<4?`<div class="btnrow"><button class="btn dark" id="nextT">Start Trial ${S.trials.length+1} →</button></div>`:''}</div>`}
+ const sp=(t.step==='heat'&&t.L<0.45?'🐢 slow motion: watch closely':'⏩ sped up ×15')+(t.step==='heat'?' · '+liqWords(t.L)[0]:'');
+ st.innerHTML=`<div class="toprow"><h2>⚗️ Run 4 trials</h2><span class="pill">Unknown ${S.unk}</span></div>${tabs}
+ <div class="bench"><div>${ctl}</div>
+ <div><div class="scene"><div class="scenebar"><span class="thermo" id="thermo">${T.toFixed(1)} °C</span><span class="speed" id="speed">${S.plate.on?sp:''}</span></div><div id="sceneSvg">${sceneSVG(t)}</div></div>
+ <div class="panel"><label for="dial2" style="font-weight:800">Hot plate dial: <span id="dialV">${S.plate.dial}</span></label><input id="dial2" type="range" min="1" max="10" value="${S.plate.dial}" style="width:100%"><p class="tip">Water boils at about ${bpWater().toFixed(1)} °C at today’s pressure.</p></div></div></div>
+ ${notebookHTML()}
+ ${trialsDone()?fb('✅ All four trials done.','good')+nextBtn('water','Go to Station 3: flask volume'):''}
+ ${S.trials.some(x=>x.step==='done')?`<div class="btnrow"><button class="btn lab" id="redoAll">↺ Throw out my trials and start them over</button></div>`:''}`;
+ if($('hole'))$('hole').onclick=()=>{S.hole=true;save();renderTrials()};
+ if($('pump'))$('pump').onclick=()=>{t.pumps++;t.L+=rnd(0.9,1.1);save();renderTrials();if(t.pumps>5)$('addFb').innerHTML=fb('That’s more than you need. Extra liquid just takes longer to boil off.','info')};
+ if($('addDone'))$('addDone').onclick=()=>{if(t.pumps<4&&!t.warned){t.warned=true;$('addFb').innerHTML=fb('The manual says 4–5 mL (4–5 pipets). With too little, the liquid can run out before all the air is pushed out of the flask. Add more, or tap Done again to go on anyway.','bad');return}
+  t.step='lower';t.Lstart=t.L;save();renderTrials()};
+ st.querySelectorAll('[data-depth]').forEach(b=>b.onclick=()=>{t.depth=b.dataset.depth;save();renderTrials();
+  const m={low:'Too much flask above the water: vapor will condense on the cool glass up top and stay there as liquid.',deep:'If water touches the foil, the lid gets wet and that water gets weighed too.',good:'✅ That’s the spot: flask deep in the bath, foil dry.'}[t.depth];$('lowFb').innerHTML=fb(m,t.depth==='good'?'good':'bad')});
+ if($('lower'))$('lower').onclick=()=>{const r=THERMO??thermoRead();if(r<85){$('lowFb').innerHTML=fb(`Not yet: the bath is ${r.toFixed(1)} °C. The manual says wait until it reaches at least <b>85 °C</b>.${tset()<85?' At this dial setting it will never get there: turn the dial up.':''}`,'bad');return}
+  t.tIn=S.clock;t.step='heat';save();renderTrials()};
+ if($('tBtn'))$('tBtn').onclick=()=>{const raw=$('tRec').value,r=readNum(raw);const f=$('heatFb');
+  if(isNaN(r.v)){f.innerHTML=fb(r.msg,'bad');return}
+  if(decs(r)!==1){f.innerHTML=fb('Record the temperature to the tenths place, the way the thermometer shows it (e.g. 96.4).','bad');return}
+  if(!RECENT.temp.some(x=>Math.abs(x-r.v)<0.051)){f.innerHTML=fb('That’s not what the thermometer shows right now. Copy the reading.','bad');return}
+  t.Trec=raw.trim();t.TrecL=t.step==='heat'?t.L:0;save();renderTrials();if(t.step==='heat'&&t.L>1.5)toast('Recorded. Tip: the manual says to record it when the liquid is nearly gone.')};
+ if($('remove'))$('remove').onclick=()=>{t.tOut=S.clock;t.Lrem=t.L;t.Tout=bathT(t.tOut-0.01);t.wait=t.L>0?0:Math.max(0,S.clock-t.tGone);t.step='cool';save();renderTrials()};
+ st.querySelectorAll('[data-cool]').forEach(b=>b.onclick=()=>{t.cool=+b.dataset.cool;save();renderTrials()});
+ if($('dry'))$('dry').onchange=()=>{t.dried=$('dry').checked;save()};
+ if($('toBal'))$('toBal').onclick=()=>{t.dried=$('dry').checked;computeParts(t);t.notes=noteFor(t);t.step='weigh';save();renderTrials()};
+ if(t.step==='weigh')wireBalance((raw)=>{t.massRec=raw;t.step='done';BAL.ctx=null;save();render();toast(`Trial ${i+1} recorded.`)});
+ if($('nextT'))$('nextT').onclick=()=>{S.trials.push(newTrial());S.cur=S.trials.length-1;save();renderTrials()};
+ if($('redoAll'))$('redoAll').onclick=()=>{if(confirm('Throw out all of your trials and start them over? (Your setup is kept.)')){S.trials=[];S.cur=0;S.restarts++;S.calc={v:{},ok:{},as:{},tried:{},fb:{},h:{}};save();render()}};
+ $('dial2').oninput=()=>{$('dialV').textContent=$('dial2').value};$('dial2').onchange=()=>{setDial(+$('dial2').value);renderTrials()};
+ wire();
+}
+function notebookHTML(){const tr=[0,1,2,3].map(k=>S.trials[k]||{});
+ return `<div class="notebook" style="margin-top:12px"><b>📓 My notebook: Data</b><br>Unknown ID: <b>${esc(S.unk_OK?S.unk:'')}</b> · Mass of empty flask and lid (g): <b>${esc(S.empty_rec)}</b> · Atmospheric pressure (in. Hg): <b>${esc(S.P_rec)}</b>
+ <div class="tablewrap"><table style="margin-top:6px"><tr><th>Table 1. Data</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Water temperature (°C)</td>${tr.map(x=>`<td>${esc(x.Trec||'')}</td>`).join('')}</tr>
+ <tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(x=>`<td>${esc(x.massRec||'')}</td>`).join('')}</tr></table></div>
+ Mass of flask, lid, and water (g): <b>${esc(S.water.rec)}</b></div>`}
+
+/* the clock: sped-up time for the bath and evaporation */
+let lastTs=performance.now(),tickN=0;
+setInterval(()=>{const now=performance.now();const dt=Math.min(1,(now-lastTs)/1000);lastTs=now;
+ if(document.hidden||!S.plate.on||!['setup','trials'].includes(S.station))return;
+ const t=curTrial();const watching=S.station==='trials'&&t&&t.step==='heat';
+ const sp=watching&&t.L<0.45?2:15;const dS=dt*sp;
+ if(watching){const r=4.8e-4*Math.max(0,bathT()-UNK[S.unk].bp+8);t.L=Math.max(0,t.L-r*dS);if(t.L===0&&t.tGone==null)t.tGone=S.clock+dS}
+ S.clock+=dS;THERMO=thermoRead();
+ ['thermo','thermo2'].forEach(id=>{const el=$(id);if(el)el.textContent=THERMO.toFixed(1)+' °C'});
+ if(S.station==='trials'){const sv=$('sceneSvg');if(sv)sv.innerHTML=sceneSVG(t);const lq=$('liq');if(lq&&t){const [w,k]=liqWords(t.L);lq.textContent=w;lq.className='pill liq '+k}
+  const spd=$('speed');if(spd)spd.textContent=(watching&&t.L<0.45?'🐢 slow motion: watch closely':'⏩ sped up ×15')+(watching?' · '+liqWords(t.L)[0]:'')}
+ if(++tickN%8===0)save()},250);
+
+/* =========================================================
+   STATION 3: flask volume, waste, hot plate
+   ========================================================= */
+const FILL={brim:'All the way to the top (no air left)',neck:'Up to where the neck starts',mark:'To the 125-mL mark on the side'};
+function waterTrue(){const W=S.water;const V={brim:S.env.V,neck:S.env.V-5.5,mark:125}[W.fill];return S.env.empty+V*RHO_W+(W.dried?0:rnd(0.15,0.35))}
+function renderWater(){const st=$('station');const W=S.water;let body='';
+ body+=`<div class="panel"><h3>1. Empty the leftover unknown</h3>${chipRow('waste',[['sink','Down the sink'],['nonhalo','Non-halogenated organic waste'],['halo','Halogenated organic waste']],W.waste)}
+ ${W.waste==='sink'?fb('Never: organic liquids don’t go down the drain.','bad'):W.waste==='nonhalo'?fb('The Lab Manual says the <b>halogenated</b> organic waste container for this lab: you don’t know your unknown, and one of them contains chlorine.','bad'):W.waste==='halo'?fb('✅ Halogenated organic waste, as the manual says.','good'):''}</div>`;
+ if(W.waste==='halo'){
+  body+=`<div class="panel"><h3>2. Fill the flask with deionized water</h3><p class="tip">The water tells you the flask’s volume, which is the volume your vapor filled.</p>
+  <div class="choice">${Object.entries(FILL).map(([k,l])=>`<button class="chip ${W.fill===k?'on':''}" data-fill="${k}">${l}</button>`).join('')}</div>
+  ${W.fill==='brim'?fb('✅ “Yes, all the way to the top.” The vapor filled the whole flask, so the water has to as well.','good'):W.fill?fb('The vapor filled the <b>whole</b> flask, up to the foil. Fill it to the very top.','bad'):''}
+  ${W.fill==='brim'?`<label style="display:flex;gap:10px;align-items:center;font-weight:800;margin:8px 0;min-height:44px"><input type="checkbox" id="lid" ${W.lid?'checked':''} style="width:24px;height:24px"> Put the foil lid back on (weigh it with the lid)</label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:800;margin:8px 0;min-height:44px"><input type="checkbox" id="wdry" ${W.dried?'checked':''} style="width:24px;height:24px"> Dry the outside of the flask</label>`:''}</div>`}
+ if(W.fill==='brim'&&W.lid){
+  if(!W.recOK){
+   body+=`<div class="panel"><h3>3. Weigh it</h3>${chipRow('bal',[['ana','Analytical balance'],['top','Top-loading balance']],W.bal)}</div>`;
+   if(W.bal){if(W.trueM==null)W.trueM=waterTrue();balSetup('water-'+W.bal,W.bal,W.trueM);body+=balanceHTML('Mass of flask, lid, and water')}}
+  else body+=`<div class="panel"><h3>3. Weigh it</h3><p>✅ Recorded: <b>${esc(W.rec)} g</b></p></div>`}
+ if(W.recOK){
+  body+=`<div class="panel"><h3>4. Clean up the hot plate</h3>${chipRow('plate',[['shelf','Turn it off and put it back on the shelf'],['bench','Turn it off and leave it in the middle of the bench to cool']],W.plate)}
+  ${W.plate==='shelf'?fb('Too soon: a hot plate stays hot long after it’s off. Leave it in the middle of the bench until it’s cool to the touch.','bad'):''}</div>`}
+ st.innerHTML=`<div class="toprow"><h2>💧 Flask volume and cleanup</h2></div>${body}${notebookHTML()}
+ ${waterDone()?fb('✅ Data collection is done! Sign and date your data page (your PDF does it for you).','good')+nextBtn('calc','Go to the calculations'):''}`;
+ st.querySelectorAll('[data-waste]').forEach(b=>b.onclick=()=>{W.waste=b.dataset.waste;save();renderWater()});
+ st.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{W.fill=b.dataset.fill;W.trueM=null;save();renderWater()});
+ st.querySelectorAll('[data-bal]').forEach(b=>b.onclick=()=>{W.bal=b.dataset.bal;save();renderWater()});
+ st.querySelectorAll('[data-plate]').forEach(b=>b.onclick=()=>{W.plate=b.dataset.plate;if(W.plate==='bench'){S.plate.T0=bathT();S.plate.on=false}save();render()});
+ if($('lid'))$('lid').onchange=()=>{W.lid=$('lid').checked;save();renderWater()};
+ if($('wdry'))$('wdry').onchange=()=>{W.dried=$('wdry').checked;W.trueM=null;save()};
+ if(W.bal&&!W.recOK&&W.fill==='brim'&&W.lid)wireBalance((raw)=>{W.rec=raw;W.recOK=true;BAL.ctx=null;save();render();toast('Mass with water recorded.')});
+ wire();
+}
+
+/* =========================================================
+   STATION 4: calculations (same boxes and rules as MOM)
+   ========================================================= */
+function data(){const E=+S.empty_rec,P=+S.P_rec,Wm=+S.water.rec;const atm=P*25.4/760,V=(Wm-E)/RHO_W/1000;
+ const tr=S.trials.map(t=>{const m=+t.massRec-E,T=+t.Trec+273.15,n=atm*V/(R*T);return {m,T,Tc:+t.Trec,n,M:m/n,mass:+t.massRec}});return {E,P,Wm,atm,V,tr}}
+const typedV=k=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?null:r.v};
+function stuM(){const d=data();return [0,1,2,3].map(i=>cdone('M'+i)&&typedV('M'+i)!=null?typedV('M'+i):d.tr[i].M)}
+function stats(){const a=stuM();const avg=cdone('avg')?typedV('avg'):mean(a),sd=cdone('sd')?typedV('sd'):stdev(a);
+ const m=mean(a);const sorted=[...a].sort((x,y)=>x-y);let sus=sorted[0];if(Math.abs(sorted[0]-m)<Math.abs(sorted[3]-m))sus=sorted[3];
+ const susU=cdone('sus')?typedV('sus'):sus;const gexp=Math.abs(susU-avg)/sd;const rej=gexp>GCRIT;
+ const kept=rej?(()=>{const b=[...a];b.splice(b.indexOf(sus),1);return b})():a;const fsd=stdev(kept);const fsd1=+sfmt(fsd,1);
+ const place=Math.max(Math.ceil(-Math.log10(fsd1)),0);const favg=mean(kept);
+ const acc=UNK[S.unk].M;const fU=cdone('favg')?typedV('favg'):+favg.toFixed(place);
+ return {a,avg,sd,mean:m,sus,gexp,rej,kept,fsd,fsd1,place,favg,acc,perr:(fU-acc)/acc*100}}
+const CALC={
+ P:{lab:'Pressure of gas (atm)',want:()=>data().atm,sf:6,
+  hints:d=>[`Convert in. Hg → mm Hg → atm: 1 in = 25.4 mm, and 760 mm Hg = 1 atm.`,`${d.P} in Hg × 25.4 mm/in = ${(d.P*25.4).toFixed(3)} mm Hg`,`${(d.P*25.4).toFixed(3)} mm Hg ÷ 760 mm Hg/atm = … Give 6 sig figs.`],
+  wrong:(v,d)=>close(v,d.P*25.4,0.003)?'That’s mm Hg. Divide by 760 to get atm.':close(v,d.P,0.003)?'That’s still in inches of Hg. Multiply by 25.4, then divide by 760.':close(v,d.P/760,0.01)?'Convert inches to mm first (× 25.4), then ÷ 760.':null},
+ V:{lab:'Volume of gas (L)',want:()=>data().V,sf:6,
+  hints:d=>[`The vapor filled the flask, and the water tells you the flask’s volume.`,`Mass of water = ${d.Wm} g − ${d.E} g = ${(d.Wm-d.E).toFixed(4)} g`,`Volume = mass ÷ density = ${(d.Wm-d.E).toFixed(4)} g ÷ 0.99777 g/mL, then ÷ 1000 for liters. Give 6 sig figs.`],
+  wrong:(v,d)=>close(v,(d.Wm-d.E)/RHO_W,0.003)?'That’s in mL. Divide by 1000 for liters.':close(v,d.Wm/RHO_W/1000,0.003)?'Subtract the empty flask + lid first: you want only the water.':close(v,(d.Wm-d.E)/1000,0.0003)?'Divide the water mass by the density (0.99777 g/mL) too.':close(v,(d.Wm-d.E)*RHO_W/1000,0.0003)?'Divide by the density, don’t multiply: mL = g ÷ (g/mL).':null},
+ TK:{lab:'Temperature of gas, Trial 1 (K)',want:()=>data().tr[0].T,tolAbs:0.051,
+  hints:d=>[`K = °C + 273.15`,`${d.tr[0].Tc} + 273.15 = …`],wrong:(v,d)=>close(v,d.tr[0].Tc+273,0.00002)?'Use 273.15, not 273.':null}};
+[0,1,2,3].forEach(i=>{
+ CALC['m'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].m,dec:4,hints:d=>[`Condensed liquid = (flask + lid + liquid) − (empty flask + lid)`,`${d.tr[i].mass.toFixed(4)} g − ${d.E.toFixed(4)} g = …  (4 decimal places)`],
+  wrong:(v,d)=>close(v,d.tr[i].mass,0.001)?'Subtract the empty flask + lid mass.':close(v,-d.tr[i].m,0.001)?'Subtract the other way: (flask + liquid) − (empty).':null};
+ CALC['n'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].n,sf:6,hints:d=>[`PV = nRT, so n = PV ÷ RT. Use P in atm, V in L, T in K, R = 0.08206 L·atm/(mol·K).`,`n = (${sfmt(d.atm,6)} atm × ${sfmt(d.V,6)} L) ÷ (0.08206 × ${d.tr[i].T.toFixed(2)} K)`,`Don’t round P or V before this step. Give 6 sig figs.`],
+  wrong:(v,d)=>{const t=d.tr[i];return close(v,d.atm*d.V/(R*t.Tc),0.003)?'T must be in kelvin (°C + 273.15).':close(v,d.atm*d.V*1000/(R*t.T),0.003)?'V must be in liters.':close(v,d.atm*d.V/(8.314*t.T),0.003)?'Use R = 0.08206 L·atm/(mol·K) with atm and L.':close(v,R*t.T/(d.atm*d.V),0.003)?'Flipped: n = PV ÷ RT.':null}};
+ CALC['M'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].M,sf:6,hints:d=>[`Molar mass = grams ÷ moles`,`${d.tr[i].m.toFixed(4)} g ÷ ${sfmt(d.tr[i].n,6)} mol = …  (6 sig figs)`],
+  wrong:(v,d)=>close(v,d.tr[i].n/d.tr[i].m,0.003)?'Flipped: grams ÷ moles.':close(v,d.tr[i].mass/d.tr[i].n,0.003)?'Use the condensed liquid mass, not the flask mass.':null}});
+Object.assign(CALC,{
+ avg:{lab:'Average molar mass (g/mol)',want:()=>mean(stuM()),sf:6,hints:()=>[`Add your four molar masses and divide by 4.`,`(${stuM().map(x=>sfmt(x,6)).join(' + ')}) ÷ 4 = …  (6 sig figs)`]},
+ sd:{lab:'Standard deviation, sₓ',want:()=>stdev(stuM()),sf:6,hints:()=>[`Use your calculator’s sample standard deviation (sₓ, divides by n − 1).`,`Each value minus the average, squared, added up, ÷ 3, then √. Use all 4 trials.`],
+  wrong:v=>close(v,popsd(stuM()),0.003)?'That’s σₓ (÷ n). Use sₓ, the sample standard deviation (÷ n − 1).':null},
+ sus:{lab:'Suspected outlier, x_suspect',want:()=>stats().sus,sf:6,hints:()=>[`The suspect is the value farthest from the average: either your largest or your smallest.`,`Compare |largest − average| and |smallest − average|. Pick the bigger one.`]},
+ gcrit:{lab:'G_crit (4 values, 95 %)',want:()=>GCRIT,dec:3,hints:()=>[`Look up Table 2 (Critical Values for G) in the Lab Manual: 4 values.`],
+  wrong:v=>Math.abs(v-GCRIT)<0.01?'Copy all 3 decimals from the table: 1.463.':[1.672,1.822,1.938,2.032,2.110,2.176].some(x=>Math.abs(v-x)<0.001)?'That’s the value for more trials. You have 4 values.':null},
+ gexp:{lab:'G_exp',want:()=>{const s=stats();return Math.abs(s.sus-s.avg)/s.sd},dec:3,tol:0.0015,
+  hints:()=>{const s=stats();return [`G_exp = |x_suspect − average| ÷ sₓ`,`|${sfmt(s.sus,6)} − ${sfmt(s.avg,6)}| ÷ ${sfmt(s.sd,6)} = …  Round to 3 decimal places.`]}},
+ dec:{lab:'Accept or reject the outlier?',choice:true,hints:()=>{const s=stats();return [`If G_exp > G_crit, reject the outlier. If G_exp < G_crit, keep it.`,`Your G_exp = ${s.gexp.toFixed(3)} and G_crit = 1.463.`]}},
+ favg:{lab:'Final average molar mass (g/mol)',want:()=>stats().favg,tol:0.02,
+  hints:()=>{const s=stats();return [s.rej?'You rejected the outlier: average only the other 3 values.':'You kept every value: the final average is the same average, just rounded.',`Round the final sₓ to 1 sig fig (${sfmt(s.fsd,6)} → ${s.fsd1}), then round the average to that same decimal place (${s.place} decimal place${s.place===1?'':'s'}).`]}},
+ fsd:{lab:'Final standard deviation, sₓ',want:()=>stats().fsd,sf1:true,hints:()=>{const s=stats();return [s.rej?'Recalculate sₓ with only the 3 values you kept.':'Same sₓ as before (no value rejected).',`Round it to 1 significant figure.`]}},
+ perr:{lab:'% error for molar mass',want:()=>stats().perr,sf:2,tol:0.02,
+  hints:()=>{const s=stats();return [`% error = (your final average − accepted) ÷ accepted × 100. Keep the sign.`,`(${S.calc.v.favg||'your final average'} − ${s.acc}) ÷ ${s.acc} × 100 = …  Give 2 sig figs.`]},
+  wrong:v=>{const s=stats();return close(-v,s.perr,0.02)&&Math.abs(s.perr)>0.05?'Check the sign: (experimental − accepted). Negative means your value is lower than accepted.':null}}});
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value;c.tried[k]=true;const d=data();
+ if(def.choice){c.ok[k]=c.v[k]===(stats().rej?'Rejected':'Accepted');c.fb[k]=c.ok[k]?fb(`✅ ${c.v[k]}. G_exp ${stats().gexp.toFixed(3)} ${stats().rej?'>':'<'} G_crit 1.463.`,'good'):fb('Compare: if G_exp is bigger than G_crit, reject. Otherwise accept.','bad');return}
+ const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
+ const w=def.want();let ok=false,msg='';
+ if(def.sf1){ok=+sfmt(r.v,1)===+sfmt(w,1)&&sigFigs(r)===1;if(!ok&&+sfmt(r.v,1)===+sfmt(w,1))msg='Right value: round it to <b>1 significant figure</b>.'}
+ else if(def.tolAbs){ok=Math.abs(r.v-w)<=def.tolAbs}
+ else if(def.dec!=null&&k!=='favg'){const tol=def.tol?Math.abs(w)*def.tol:0.5*10**-def.dec+1e-9;ok=Math.abs(r.v-w)<=tol;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.dec} decimal places</b> here.`}}
+ else if(k==='favg'){const s=stats();ok=close(r.v,w,0.02)&&decs(r)===s.place;if(close(r.v,w,0.02)&&!ok)msg=`Close: round to <b>${s.place} decimal place${s.place===1?'':'s'}</b>, the same place as your rounded sₓ (${s.fsd1}).`;
+  else if(!ok&&s.rej&&close(r.v,mean(s.a),0.005))msg='You rejected the outlier, so leave it out of the final average.'}
+ else{ok=close(r.v,w,def.tol||0.0005);if(ok&&def.sf&&sigFigs(r)!==def.sf){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.sf} significant figures</b> in this box (yours has ${sigFigs(r)}). Don’t round in the middle; round only the final answers.`}}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v,d))||'Not quite. Tap 💡 for the next step.';
+ c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg,'bad')}
+function answerFor(k){const def=CALC[k],w=def.choice?null:def.want();if(def.choice)return stats().rej?'Rejected':'Accepted';
+ if(def.sf1)return sfmt(w,1);if(def.tolAbs)return w.toFixed(2);if(k==='favg')return w.toFixed(stats().place);if(def.dec!=null)return w.toFixed(def.dec);return sfmt(w,def.sf)}
+function cInput(k,short){const c=S.calc,def=CALC[k];const ok=c.ok[k];
+ const field=def.choice?`<select class="num ${ok?'ok':''}" id="c_${k}" ${ok?'disabled':''}><option value="">choose…</option>${['Accepted','Rejected'].map(o=>`<option ${c.v[k]===o?'selected':''}>${o}</option>`).join('')}</select>`
+  :`<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}>`;
+ return `<div class="crow"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${field}</div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.h[k]||0)>=def.hints(data()).length?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+function renderCalc(){const st=$('station');const d=data();const s=stats();
+ const grp=(i)=>`<div class="calcsec"><h3>Trial ${i+1} <small class="tip">T = ${esc(S.trials[i].Trec)} °C, mass = ${esc(S.trials[i].massRec)} g</small></h3><div class="cgrid">${cInput('m'+i,'Liquid mass (g)')}${cInput('n'+i,'Moles of gas')}${cInput('M'+i,'Molar mass (g/mol)')}</div></div>`;
+ const statsOpen=[0,1,2,3].every(i=>cdone('M'+i));const finalOpen=['avg','sd','sus','gcrit','gexp','dec'].every(cdone);
+ st.innerHTML=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${CALC_KEYS().filter(cdone).length}/${CALC_KEYS().length}</span></div>
+ <p class="tip">Same boxes and rounding as the MyOpenMath Results page. MOM wants <b>6 significant figures</b> for P, V, moles, and molar masses: don’t round until the final answers. Every value comes from <b>your</b> notebook data.</p>
+ <div class="calcsec"><h3>The flask</h3><div class="cgrid">${cInput('P')}${cInput('V')}${cInput('TK')}</div></div>
+ <h3 style="margin:12px 0 0">Table 2. Results</h3>${[0,1,2,3].map(grp).join('')}
+ ${statsOpen?`<div class="calcsec"><h3>Grubbs test (Lab Manual)</h3><div class="cgrid">${cInput('avg')}${cInput('sd')}${cInput('sus')}${cInput('gcrit')}${cInput('gexp')}${cInput('dec')}</div></div>`:fb('Finish the four molar masses to unlock the Grubbs test.','info')}
+ ${finalOpen?`<div class="calcsec"><h3>Final result</h3><div class="cgrid">${cInput('favg')}${cInput('fsd')}</div>
+  ${cdone('favg')&&cdone('fsd')?`${fb(`🔓 MyOpenMath now tells you: <b>your unknown had a molar mass of ${s.acc} g/mol.</b> Use it, and your final average, to find your percent error.`,'info')}<div class="cgrid">${cInput('perr')}</div>`:''}</div>`:''}
+ ${calcDone()?fb(`✅ All calculations done. Final: <b>${esc(S.calc.v.favg)} ± ${esc(S.calc.v.fsd)} g/mol</b>, ${esc(S.calc.v.perr)} % error.`,'good')+nextBtn('disc','Go to the discussion'):''}`;
+ wireCalc(st);wire();
+}
+function phase(){return [[0,1,2,3].every(i=>cdone('M'+i)),['avg','sd','sus','gcrit','gexp','dec'].every(cdone),cdone('favg')&&cdone('fsd'),calcDone()].join()}
+function wireCalc(root){
+ root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ck,'check'));
+ root.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ch,'hint'));
+ root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>calcAct(b.dataset.cs,'show'));
+ root.querySelectorAll('input.num,select.num').forEach(el=>{el.oninput=el.onchange=()=>{S.calc.v[el.id.slice(2)]=el.value;save()};
+  if(el.tagName==='INPUT')el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcAct(el.id.slice(2),'check',true)}}})}
+/* update one row in place (keeps the phone keyboard open); full redraw only when a new section unlocks */
+function calcAct(k,what,fromKey){const c=S.calc,ph=phase();const el=$('c_'+k);if(el)c.v[k]=el.value;
+ if(what==='check')checkKey(k);
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints(data());c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ save();buildModes();
+ if(phase()!==ph){renderCalc();const f=$('f_'+k);if(f)f.scrollIntoView({block:'nearest'});return}
+ const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr);
+ const pill=$('station').querySelector('.toprow .pill');if(pill)pill.textContent=`${CALC_KEYS().filter(cdone).length}/${CALC_KEYS().length}`;
+ if(fromKey){if(c.ok[k]){const all=[...$('station').querySelectorAll('input.num:not([readonly])')];const nx=all[0];if(nx)nx.focus()}else{const me=$('c_'+k);if(me)me.focus()}}
+}
+
+/* =========================================================
+   STATION 5: discussion + conclusion (MOM questions 5 and 6)
+   ========================================================= */
+function QUESTIONS(){const s=stats();const v=S.calc.v;const pe=+v.perr;
+ return [
+ {q:'Discussion. In your own words: Tell whether your molar mass is reasonable and why, or why not. Is your result precise? Tell whether your result is accurate. If your results are not good, what might have happened to cause that? (Do not say “human error.”)',
+  hint:`Four parts: reasonable? (positive, bigger than hydrogen’s 1.008 g/mol, small enough to be volatile) · precise? (look at ± ${v.fsd} and the sig figs) · accurate? (your % error is ${v.perr} %; under ±10 % is good) · a real cause (use your notebook observations below).`,
+  ideas:[['Says if the molar mass is reasonable, and why',/reasonab|makes sense|realistic|volatile|hydrogen|positive/i],['Talks about precision (standard deviation or sig figs)',/precis|standard deviation|s\s*x|sig|significant|spread|consistent|close together/i],['Talks about accuracy using your % error',/(accura|percent error|% error)[^]*\d|\d[^]*(%|percent)/i],['Names a specific cause (not “human error”)',/liquid|drop|evaporat|condens|foil|wet|cool|warm|temperatur|air|vapor|dry|neck|balance|thermometer|volume|ideal|pressure/i]],
+  sample:`My final molar mass, ${v.favg} ± ${v.fsd} g/mol, is reasonable: it is positive, larger than the molar mass of hydrogen, and small enough for a liquid that evaporates easily. Rounding to the decimal place of the standard deviation gave ${v.favg}, which ${(()=>{const n=String(v.favg).replace('.','').replace(/^0+/,'').length;return n<4?'has fewer sig figs than the 4 my data could give, so my precision was limited':'keeps the sig figs my data could give, so my trials were precise'})()}. My percent error was ${v.perr} %, ${Math.abs(pe)<=10?'which is within ±10 %, so my result is accurate':'which is outside ±10 %, so my result is not very accurate'}; ${pe<0?'the negative sign means my value was lower than the accepted value':'the positive sign means my value was higher than the accepted value'}. ${pe<0?'A low result can happen when some of the vapor doesn’t condense when the flask cools: that vapor takes up space air would fill, so the flask weighs less':'A high result can happen when extra mass gets weighed, such as liquid left in the flask, vapor condensed on the neck above the water, or a wet foil lid'}.`},
+ {q:'Conclusion. Tell the method used to determine the molar mass (the technique, not how to calculate it). Give the rounded final average molar mass and standard deviation that you found. Tell which unknown you tested and what your percent error was.',
+  hint:`Method (vaporize the liquid in a flask with a foil lid in a boiling-water bath; trap the vapor at known P, V, T) · ${v.favg} ± ${v.fsd} g/mol · Unknown ${S.unk} · ${v.perr} %.`,
+  ideas:[['The method (vaporizing the liquid in a flask in a hot-water bath, Dumas method)',/vapor|vapori|dumas|boil|evaporat|water bath|hot water/i],['Your final average and standard deviation',new RegExp(String(v.favg||'zzz').replace('.','\\.'))],[`Your unknown (${S.unk})`,new RegExp('unknown\\s*'+S.unk+'\\b|\\b'+S.unk+'\\b')],['Your percent error',/%|percent/i]],
+  sample:`The molar mass of volatile liquid Unknown ${S.unk} was determined with the Dumas method: the liquid was vaporized in a foil-capped flask in a hot-water bath so its vapor filled the flask at a known pressure, volume, and temperature, then the vapor was condensed and weighed, and the ideal gas law gave the moles. The final average molar mass was ${v.favg} ± ${v.fsd} g/mol, with a percent error of ${v.perr} %.`}]}
+function detectiveHTML(){const u=UNK[S.unk];const d=data();const g=x=>Math.abs(x)<0.00005?'—':(x>=0?'+':'')+x.toFixed(4);
+ const rows=[['ideal','Vapor that filled the flask (ideal gas)'],['nonideal','Real gas: vapor molecules attract, so a bit more fits'],['air','Some vapor stays as vapor after cooling, so less air comes back'],['left','Liquid left in the flask'],['neck','Liquid condensed on the neck above the water'],['wet','Water on the foil lid'],['outside','Water on the outside of the flask'],['diff','Vapor lost after the last drop (waited)'],['flush','Too little liquid: air not all pushed out'],['warm','Warm flask on the balance (reads light)']];
+ return `<div class="tablewrap"><table class="detect"><tr><th>What went into the mass (g)</th>${S.trials.map((t,i)=>`<th>Trial ${i+1}</th>`).join('')}</tr>
+ ${rows.filter(([k])=>S.trials.some(t=>Math.abs(t.parts[k])>0.00005)).map(([k,l])=>`<tr><td>${l}</td>${S.trials.map(t=>`<td>${k==='ideal'?t.parts[k].toFixed(4):g(t.parts[k])}</td>`).join('')}</tr>`).join('')}
+ <tr><td><b>Your molar mass</b></td>${d.tr.map(x=>`<td><b>${x.M.toFixed(2)}</b></td>`).join('')}</tr></table></div>
+ <p class="tip">Your unknown ${S.unk} was <b>${u.name}</b>, ${u.f}, ${u.M} g/mol (boiling point ${u.bp} °C). The first two rows happen even with perfect technique; they are why most classes see results a few percent off. Everything else came from technique.</p>`}
+function renderDisc(){const st=$('station');const Q=QUESTIONS();
+ const obs=S.trials.map((t,i)=>t.notes.length?`<li><b>Trial ${i+1}:</b> ${t.notes.join(' ')}</li>`:`<li><b>Trial ${i+1}:</b> nothing unusual.</li>`).join('');
+ const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);const human=/human error/i.test(a);
+  return `<div class="qbox"><label for="ans${i}"><b>${q.q}</b></label><textarea id="ans${i}">${esc(a)}</textarea>
+  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul>
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><button class="btn show" data-qs="${i}">👀 Sample</button></div><div id="qfb${i}"></div></div>`};
+ st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
+ <div class="panel"><h3>📓 Notebook observations</h3><ul style="margin:0;padding-left:20px">${obs}</ul>
+ <p>Final: <b>${esc(S.calc.v.favg)} ± ${esc(S.calc.v.fsd)} g/mol</b> · accepted ${UNK[S.unk].M} g/mol · <b>${esc(S.calc.v.perr)} %</b> error</p></div>
+ ${qBlock(0)}${qBlock(1)}
+ <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: where did the error come from?</b></summary>${detectiveHTML()}</details>
+ <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
+ [0,1].forEach(i=>{$('ans'+i).oninput=()=>{S.ans[i]=$('ans'+i).value;save();const q=Q[i],a=S.ans[i];
+  $('ideas'+i).innerHTML=q.ideas.map(([l,re])=>`<li>${re.test(a)?'✅':'⬜'} ${l}</li>`).join('')+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
+  $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
+ st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML=fb('<b>Sample answer</b> (write your own version; your report notes that you viewed this):<br>'+esc(Q[i].sample),'info')});
+ $('det').ontoggle=()=>{S.detective=$('det').open;save()};
+ wire();
+}
+
+/* =========================================================
+   STATION 6: MyOpenMath sheet, PDFs, copy to Dr. Dan
+   ========================================================= */
+function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')+(S.restarts?` Trials restarted ${S.restarts} time(s).`:'')}
+const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+const cv=k=>esc(S.calc.v[k]||'');
+function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<section><h1>Exp 6a – Molar Mass of a Volatile Liquid: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
+ <small>Completed with the Volatile Liquid Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
+function dataRecordHTML(){const tr=[0,1,2,3].map(k=>S.trials[k]||{});
+ return header('Data Record')+`<section><h2>DATA</h2><p>Unknown ID: <b>${S.unk}</b><br>Mass of empty flask and lid (g): <b>${esc(S.empty_rec)}</b><br>Atmospheric pressure (in. Hg): <b>${esc(S.P_rec)}</b></p>
+ <table><tr><th>Table 1. Data</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Water temperature (°C)</td>${tr.map(x=>`<td>${esc(x.Trec||'')}</td>`).join('')}</tr>
+ <tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(x=>`<td>${esc(x.massRec||'')}</td>`).join('')}</tr></table>
+ <p>Mass of flask, lid, and water (g): <b>${esc(S.water.rec)}</b></p>
+ <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>
+ <section><h2>Notebook observations</h2><ul>${S.trials.map((t,i)=>`<li>Trial ${i+1}: ${t.notes.length?esc(t.notes.join(' ')):'nothing unusual.'}</li>`).join('')}</ul></section>`}
+function calcResultsHTML(){const d=data(),t=d.tr[0];
+ return header('Calculations & Results')+`<section><h2>CALCULATIONS (Trial 1)</h2><p>
+ Condensed liquid mass: ${d.tr[0].mass.toFixed(4)} g − ${d.E.toFixed(4)} g = <b>${cv('m0')} g</b>${SA('m0')}<br>
+ Pressure of gas: ${d.P} in Hg × (25.4 mm / 1 in) × (1 atm / 760 mm Hg) = <b>${cv('P')} atm</b>${SA('P')}<br>
+ Volume of gas: (${d.Wm} g − ${d.E.toFixed(4)} g) ÷ 0.99777 g/mL × (1 L / 1000 mL) = <b>${cv('V')} L</b>${SA('V')}<br>
+ Temperature of gas: ${t.Tc} °C + 273.15 = <b>${cv('TK')} K</b>${SA('TK')}<br>
+ Moles of gas: n = PV/RT = (${cv('P')} atm)(${cv('V')} L) ÷ [(0.08206 L·atm/mol·K)(${cv('TK')} K)] = <b>${cv('n0')} mol</b>${SA('n0')}<br>
+ Molar mass: ${cv('m0')} g ÷ ${cv('n0')} mol = <b>${cv('M0')} g/mol</b>${SA('M0')}<br>
+ Grubbs test: G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s<sub>x</sub> = |${cv('sus')} − ${cv('avg')}| ÷ ${cv('sd')} = <b>${cv('gexp')}</b>${SA('gexp')}; G<sub>crit</sub> (4 values) = ${cv('gcrit')} → <b>${cv('dec')}</b><br>
+ Percent error: (${cv('favg')} − ${UNK[S.unk].M}) ÷ ${UNK[S.unk].M} × 100 = <b>${cv('perr')} %</b>${SA('perr')}</p></section>
+ <section><h2>RESULTS</h2><table><tr><th>Table 2. Results</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Condensed liquid mass (g)</td>${[0,1,2,3].map(i=>`<td>${cv('m'+i)}${SA('m'+i)}</td>`).join('')}</tr>
+ <tr><td>Moles of gas</td>${[0,1,2,3].map(i=>`<td>${cv('n'+i)}${SA('n'+i)}</td>`).join('')}</tr>
+ <tr><td>Molar mass (g/mol)</td>${[0,1,2,3].map(i=>`<td>${cv('M'+i)}${SA('M'+i)}</td>`).join('')}</tr></table>
+ <p>Average molar mass = ${cv('avg')} g/mol${SA('avg')} &nbsp; Standard deviation (s<sub>x</sub>) = ${cv('sd')}${SA('sd')}<br>
+ Suspected outlier = ${cv('sus')}${SA('sus')} &nbsp; G<sub>crit</sub> = ${cv('gcrit')} &nbsp; G<sub>exp</sub> = ${cv('gexp')} → ${cv('dec')}<br>
+ Final average molar mass = <b>${cv('favg')} g/mol</b>${SA('favg')} &nbsp; Final standard deviation = <b>${cv('fsd')}</b>${SA('fsd')}<br>
+ % error for molar mass = <b>${cv('perr')} %</b>${SA('perr')}</p></section>`}
+function answersHTML(){const Q=['Discussion','Conclusion'];return `<section><h2>Discussion and conclusion</h2>${[0,1].map(i=>`<p><b>${Q[i]}</b>${S.ansAssist[i]?' <i>(viewed sample answer)</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function momSheet(){const tr=S.trials;const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;
+ return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
+ <h3 style="margin:14px 0 6px">Question 2: Data</h3><div class="tablewrap"><table class="momtable">${row('Unknown ID (drop-down)',S.unk)}${row('Mass of empty flask and lid (g)',esc(S.empty_rec))}${row('Atmospheric pressure (in.Hg)',esc(S.P_rec))}</table></div>
+ <div class="tablewrap"><table class="momtable" style="margin-top:6px"><tr><th>Table 1</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Water temperature (°C)</td>${tr.map(t=>`<td>${esc(t.Trec)}</td>`).join('')}</tr><tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(t=>`<td>${esc(t.massRec)}</td>`).join('')}</tr></table></div>
+ <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Mass of flask, lid and water (g)',esc(S.water.rec))}</table></div>
+ <h3 style="margin:14px 0 6px">Question 3: Results</h3><div class="tablewrap"><table class="momtable">${row('Pressure of gas (atm)',cv('P'))}${row('Volume of gas (L)',cv('V'))}</table></div>
+ <div class="tablewrap"><table class="momtable" style="margin-top:6px"><tr><th>Table 2</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <tr><td>Condensed liquid mass (g)</td>${[0,1,2,3].map(i=>`<td>${cv('m'+i)}</td>`).join('')}</tr><tr><td>Moles of gas</td>${[0,1,2,3].map(i=>`<td>${cv('n'+i)}</td>`).join('')}</tr><tr><td>Molar mass (g/mol)</td>${[0,1,2,3].map(i=>`<td>${cv('M'+i)}</td>`).join('')}</tr></table></div>
+ <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Average molar mass (g/mol)',cv('avg'))}${row('Standard deviation (sx)',cv('sd'))}${row('Suspected outlier (xsuspect)',cv('sus'))}${row('Gcrit',cv('gcrit'))}${row('Gexp',cv('gexp'))}${row('Accepted / Rejected',cv('dec'))}${row('Final average molar mass',cv('favg'))}${row('Final standard deviation (sx)',cv('fsd'))}${row('Percent error for molar mass (%)',cv('perr'))}</table></div>
+ <p class="tip">MOM tells you the accepted molar mass (${UNK[S.unk].M} g/mol) after you enter the final average. Type the values exactly as shown: MOM checks the same sig figs this lab did.</p>
+ <h3 style="margin:14px 0 6px">Question 4: upload PDF 2 (Calculations & Results)</h3>
+ <h3 style="margin:14px 0 6px">Questions 5 and 6: Discussion, Conclusion</h3><p class="tip">Copy your two answers from Station 5.</p>`}
+function renderReport(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>📄 MyOpenMath & PDFs</h2></div>
+ <div class="qbox"><div class="two"><div><label for="nm">Your name</label><input class="num" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+  <div><label for="em">Your school email</label><input class="num" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(S.email)}"></div></div>
+  <p class="tip">Your name goes on both PDFs.</p>
+  <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
+  <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+ <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 6a - Molar Mass of a Volatile Liquid” and fill it in from this list, top to bottom.</p>
+ ${momSheet()}
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
+ $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
+ const pr=html=>{$('report').innerHTML=html;window.print()};
+ $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
+ if(REPORT_URL)$('send').onclick=sendCopy;
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();render()}};
+}
+async function sendCopy(){const f=$('sendFb');
+ if(!S.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){f.innerHTML=fb('Type your name and school email first.','bad');return}
+ const b=$('send');b.disabled=true;f.innerHTML=fb('Sending…','info');
+ const payload={kind:'vlab-report',lab:'Exp 6a Molar Mass of a Volatile Liquid',name:S.name.trim(),email:S.email,help:helpCount(),
+  summary:`Unknown ${S.unk}: ${S.calc.v.favg} ± ${S.calc.v.fsd} g/mol, ${S.calc.v.perr} % error`,
+  data:{unk:S.unk,env:S.env,P:S.P_rec,empty:S.empty_rec,water:S.water.rec,trials:S.trials.map(t=>({T:t.Trec,m:t.massRec,notes:t.notes})),calc:S.calc.v,as:S.calc.as,ans:S.ans,ansAssist:S.ansAssist,restarts:S.restarts,started:S.started},
+  html:dataRecordHTML()+calcResultsHTML()+answersHTML()};
+ try{const r=await fetch(REPORT_URL,{method:'POST',body:JSON.stringify(payload)});let ok=r.ok;try{const j=await r.json();ok=!!j.ok}catch(e){}
+  if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and type your answers into MyOpenMath.','good')}
+ catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
+ b.disabled=false}
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=trialsDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
+
+/* ---------- side panels ---------- */
+$('refBody').innerHTML=`<div class="refcard"><b>Equations (Lab Manual)</b><br>(1) PV = nRT → n = PV ÷ RT<br>(2) Molar mass = grams ÷ moles<br>G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s<sub>x</sub><br>% error = (exp − accepted) ÷ accepted × 100</div>
+ <div class="refcard"><b>Constants and conversions</b><br>R = 0.08206 L·atm/(mol·K)<br>1 in = 25.4 mm · 760 mm Hg = 1 atm<br>K = °C + 273.15<br>Density of water = 0.99777 g/mL<br>1 L = 1000 mL</div>
+ <div class="refcard"><b>Critical values for G (95 %)</b><table><tr><th># values</th><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>G<sub>crit</sub></th><td>1.463</td><td>1.672</td><td>1.822</td><td>1.938</td></tr></table>If G<sub>exp</sub> &gt; G<sub>crit</sub>, reject the outlier and recalculate. Round the final s<sub>x</sub> to 1 sig fig and the average to the same decimal place.</div>
+ <div class="refcard"><b>Rounding (MyOpenMath)</b><br>P, V, moles, molar masses, average, s<sub>x</sub>, suspect: 6 sig figs · liquid mass: 4 decimals · G: 3 decimals · % error: 2 sig figs</div>`;
+$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 6a and the Grubbs test section, and the MyOpenMath report “Exp 6a - Molar Mass of a Volatile Liquid” (same unknowns, conversions, and rounding).</div>
+ <div class="refcard"><b>Method:</b> OpenStax <i>Chemistry 2e</i> §9.3, Example “Determining the Molar Mass of a Volatile Liquid” (the Dumas method). Real-gas behavior: §9.6. Vapor pressure: §10.3. OpenStax content is CC BY 4.0, openstax.org.</div>
+ <div class="refcard"><b>Physics behind the numbers:</b> each trial’s mass comes from PV = nRT at your bath temperature, plus the real effects a lab has: small non-ideal behavior of the vapor, vapor that stays uncondensed when the flask cools (from each liquid’s vapor pressure), and whatever your technique added.</div>
+ <div class="refcard"><b>Realistic ranges:</b> pressure, flask masses, and flask volumes match the ranges in anonymous CHEM 1A MyOpenMath reports (Fall 2026). No names are stored in this lab.</div>`;
+const VIDEO={list:[
+  {id:'T0fOuTmNY6g',t:55,lab:'Dr. Dan',title:'Introduction to the Ideal Gas Law',for:['calc']},
+  {id:'efgNeWjlsGY',t:0,lab:'Dr. Dan',title:'Tips and tricks for gas law problems',for:['setup','trials','water']},
+  {id:'mvdjSfWFdaU',t:0,lab:'Dr. Dan',title:'How to calculate molar mass',for:['disc','report']}],
+ cur:null,
+ pickFor(st){const v=this.list.find(x=>x.for.includes(st))||this.list[0];if(this.cur!==v.id){this.cur=v.id;this.render(false)}},
+ render(play){const v=this.list.find(x=>x.id===this.cur);$('vidBody').innerHTML=`<div class="vwrap">${play?`<iframe src="https://www.youtube-nocookie.com/embed/${this.cur}?start=${v.t}&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  :`<button class="btn dark" id="vplay" style="position:absolute;inset:0;margin:auto;width:70%;height:56px">▶ Play: ${esc(v.title)}</button>`}</div>`+
+  this.list.map(x=>`<button class="vidbtn ${x.id===this.cur?'on':''}" data-v="${x.id}"><small>${x.lab}</small>${esc(x.title)}</button>`).join('');
+  const p=$('vplay');if(p)p.onclick=()=>this.render(true);
+  $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
+
+/* ---------- self check (run selfTest() in the console) ---------- */
+window.selfTest=function(){const out=[];
+ if(Math.abs(29.88*25.4/760-0.998621)>2e-6)out.push('atm');
+ const ex=[17.20,17.15,17.17,17.18,17.24,17.14,17.18,17.17,17.19,17.16];if(Math.abs(Math.abs(17.24-mean(ex))/stdev(ex)-2.198)>0.001)out.push('grubbs example');
+ [['A',151],['B',436],['C',230]].forEach(([k,mm])=>{if(Math.abs(pvap(UNK[k],25)*760-mm)>4)out.push('pvap '+k)});
+ [['84.9321',6],['0.00512340',6],['80.',2],['2',1],['-3.4',2]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
+ /* perfect technique lands within ±8 % for every unknown; bad technique moves the right way */
+ const keep=S.unk,env=S.env;S.env={P:29.88,empty:80,V:150,drift:0,room:22};
+ ['A','B','C'].forEach(k=>{S.unk=k;const t={pumps:5,depth:'good',Lrem:0,wait:5,Tout:96,cool:150,dried:true};computeParts(t);
+  const n=(29.88*25.4/760)*0.150/(R*(96+273.15));const M=t.condMass/n;const pe=(M-UNK[k].M)/UNK[k].M*100;if(Math.abs(pe)>8)out.push('perfect '+k+' '+pe.toFixed(1));
+  const b={...t,Lrem:0.1,wait:0};computeParts(b);if(!(b.condMass>t.condMass))out.push('leftover '+k);
+  const w={...t,cool:30};computeParts(w);if(!(w.condMass<t.condMass))out.push('warm '+k)});
+ S.unk=keep;S.env=env;
+ return out.length?out:'OK'};
+
+render();VIDEO.pickFor(S.station);
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>
