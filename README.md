@@ -1,9 +1,9 @@
-# CHEM 1A Virtual Labs (ItsDrDan)
+# CHEM 1A Make-up Experiments (ItsDrDan)
 
 Interactive make-up labs for CHEM 1A students who can't be in the lab. Each lab follows the FCC CHEM 1A Lab Manual and matches its MyOpenMath report.
 
-- Labs: https://itsdrdan.github.io/virtuallabs/
-- Fire Salt Activity: https://itsdrdan.github.io/virtuallabs/firesalt/ (Current version: v2, 2026-11-27)
+- Make-up Experiments home page: https://itsdrdan.github.io/virtuallabs/ (how a make-up works, one card per experiment)
+- Fire Salt Activity: https://itsdrdan.github.io/virtuallabs/firesalt/ (v3, 2026-11-27: answers hidden until 3 tries, meniscus zoom)
 - Exp 6a Molar Mass of a Volatile Liquid: https://itsdrdan.github.io/virtuallabs/volatile/ (v1, 2026-11-27). Instructors can fix the unknown with `?u=A`, `?u=B` or `?u=C`; `?reset=1` starts over. `selfTest()` in the console checks the math.
 
 Saved copies ("Send a copy to Dr. Dan") go to the Apps Script in `tools/virtual-lab-reports-apps-script.gs`.
