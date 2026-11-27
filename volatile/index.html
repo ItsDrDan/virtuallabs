@@ -393,38 +393,84 @@ function renderSetup(){
    STATION 2: four trials
    ========================================================= */
 const DEPTH={low:'Shallow: half the flask above the water',good:'Deep: water up the neck, just below the foil',deep:'All the way: water touches the foil'};
-const COOL={30:'30 seconds',60:'1 minute',120:'2 minutes',180:'3 minutes'};
+const COOL={30:'+30 s',60:'+1 min',120:'+2 min'};
+const fmtCool=c=>!c?'0 s':c<60?c+' s':(c%60?(c/60).toFixed(1):c/60)+' min';
 function newTrial(){const prev=S.trials[S.trials.length-1];return {step:'add',pumps:0,L:prev?Math.max(0,prev.condMass||0)/UNK[S.unk].rho:0,depth:null,tIn:null,tGone:null,tOut:null,
  Lrem:null,Tout:null,Trec:'',TrecL:null,cool:null,dried:false,massRec:'',parts:null,notes:[]}}
 function liqWords(L){return L>2?['a pool of liquid','warn']:L>0.6?['a small puddle','warn']:L>0.15?['a few drops','warn']:L>0?['the last drop','bad']:['no liquid visible: all vapor','good']}
 function sceneSVG(t){
- const T=bathT();const boil=S.plate.on&&T>bpWater()-0.25;const inB=t&&t.tIn!=null&&t.tOut==null;
+ const T=bathT();const bp=bpWater();const boil=S.plate.on&&T>bp-0.25,simmer=S.plate.on&&T>bp-7;
+ const inB=t&&t.tIn!=null&&t.tOut==null;const post=t&&['cool','weigh'].includes(t.step);
  const depth=t?.depth||'good';const baseY=inB?{low:246,good:292,deep:292}[depth]:166;
  const waterTop=inB?{low:170,good:164,deep:136}[depth]:182;
- const L=t?t.L:0;const top=baseY-150;const neckB=top+38;
- const flask=`M${190} ${top} h20 v38 l50 ${baseY-neckB-12} q4 12 -10 12 h-100 q-14 0 -10 -12 l50 ${-(baseY-neckB-12)}z`;
- const poolW=L>0?Math.min(92,18+Math.sqrt(L)*36):0;
- const cap=S.foil==='skirt'?`<path d="M184 ${top-6} h32 l6 30 h-44z" fill="#cfd6de" stroke="#8a96a3"/>`:`<rect x="185" y="${top-7}" width="30" height="11" rx="3" fill="#cfd6de" stroke="#8a96a3"/>`;
- const wet=inB&&(depth==='deep'||(S.foil==='skirt'&&depth!=='low'))?`<circle cx="190" cy="${top+2}" r="2.5" fill="#7fc8ff"/><circle cx="210" cy="${top+6}" r="2" fill="#7fc8ff"/>`:'';
- const neckDrops=inB&&depth==='low'&&t.L<t.Lstart?`<circle cx="194" cy="${top+20}" r="2" fill="#bfe3ff"/><circle cx="206" cy="${top+28}" r="2.4" fill="#bfe3ff"/><circle cx="200" cy="${top+48}" r="2" fill="#bfe3ff"/>`:'';
- const vapor=inB&&t.L>0?`<path d="${flask}" fill="#ffd8c8" opacity=".35"/>`:'';
- const bubbles=boil?[120,150,250,275].map((x,i)=>`<circle cx="${x}" cy="${250-i*18}" r="${3+i%2}" fill="#fff" opacity=".8"/>`).join(''):'';
- const hot=S.plate.on?'#ff7a4d':'#9aa6b2';
+ const top=baseY-150,neckB=top+38,clk=S.clock||0;
+ /* after it comes out, the vapor condenses back into a small puddle */
+ const L=t?(post?(t.Lrem||0)+0.35*Math.min(1,0.25+(t.cool||0)/60):t.L):0;
+ const fl=`M189 ${top+3} V${neckB} C189 ${neckB+9} 185 ${neckB+14} 181 ${neckB+20} L144 ${baseY-14} Q139 ${baseY-1} 153 ${baseY} H247 Q261 ${baseY-1} 256 ${baseY-14} L219 ${neckB+20} C215 ${neckB+14} 211 ${neckB+9} 211 ${neckB} V${top+3}Z`;
+ const wallX=y=>256-37*((baseY-14)-y)/78;
+ const grads=[[34,'50'],[58,'75'],[80,'100']].map(([dy,l])=>{const y=baseY-dy,x=wallX(y);return `<path d="M${x-15} ${y}H${x-5}" stroke="#fff" stroke-width="1.2" opacity=".55"/><text x="${x-30}" y="${y+3}" font-size="7" fill="#fff" opacity=".55">${l}</text>`}).join('');
+ const h=L>0.15?Math.min(16,4.5+L*2.8):0;
+ const pool=h?`<g clip-path="url(#fclip)"><rect x="130" y="${baseY-h}" width="140" height="${h+2}" fill="url(#liqG)" opacity=".85"/><path d="M130 ${baseY-h} H270" stroke="#fff" stroke-width="2"/>
+  ${inB&&T>UNK[S.unk].bp?[0,1,2,3].map(i=>`<circle cx="${160+((i*23+clk*9)%80)}" cy="${baseY-1-((clk*7+i*5)%Math.max(2,h-1))}" r="${1+i%2}" fill="#fff" opacity=".8"/>`).join(''):''}</g>`
+  :L>0?`<ellipse cx="200" cy="${baseY-2}" rx="${3+L*20}" ry="1.8" fill="#cdeeff" stroke="#9fd4f2" stroke-width=".8"/>`:'';
+ const vapor=inB&&t.L>0?`<path d="${fl}" fill="url(#vap)"/><g clip-path="url(#fclip)" opacity=".35">${[0,1,2].map(i=>{const y=baseY-30-((clk*4+i*40)%100);return `<path d="M${165+i*18} ${y} q6 -6 0 -12 q-6 -6 0 -12" stroke="#ffe7dc" stroke-width="2" fill="none"/>`}).join('')}</g>`:'';
+ const foil=S.foil==='skirt'
+  ?`<path d="M181 ${top+31} L185 ${top-5} Q200 ${top-11} 215 ${top-5} L219 ${top+31} Q212 ${top+26} 206 ${top+32} Q199 ${top+27} 193 ${top+32} Q187 ${top+27} 181 ${top+31}Z" fill="url(#foil)" stroke="#8d99a6"/>`
+  :`<path d="M184 ${top+6} L185 ${top-5} Q200 ${top-11} 215 ${top-5} L216 ${top+6} Q208 ${top+3} 200 ${top+7} Q192 ${top+3} 184 ${top+6}Z" fill="url(#foil)" stroke="#8d99a6"/>`;
+ const wrinkles=`<path d="M190 ${top-4} l4 6 M205 ${top-5} l-3 7 M211 ${top-3} l2 5" stroke="#fff" stroke-width=".8" opacity=".7"/>`;
+ const hole=S.hole?`<ellipse cx="200" cy="${top-7}" rx="1.6" ry="1" fill="#2b333d"/>`:'';
+ const wet=inB&&(depth==='deep'||(S.foil==='skirt'&&depth!=='low'))?`<circle cx="190" cy="${top+3}" r="2.5" fill="#7fc8ff"/><circle cx="210" cy="${top+7}" r="2" fill="#7fc8ff"/>`:'';
+ const neckDrops=inB&&depth==='low'&&t.L<t.Lstart?`<g fill="#d9f0ff" opacity=".9"><circle cx="194" cy="${top+20}" r="1.8"/><circle cx="206" cy="${top+28}" r="2.2"/><circle cx="200" cy="${top+50}" r="1.8"/><circle cx="188" cy="${top+64}" r="2"/></g>`:'';
+ const outsideWet=post&&!t.dried?`<g fill="#bfe6ff" opacity=".85">${[[160,baseY-30],[236,baseY-48],[172,baseY-62],[244,baseY-20],[150,baseY-12]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.8" ry="2.6"/>`).join('')}</g>`:'';
+ const bubbles=boil?Array.from({length:12},(_,i)=>{const x=100+(i*37)%172,y=296-((clk*14+i*29)%(296-waterTop));return `<circle cx="${x}" cy="${y}" r="${1.4+i%3}" fill="none" stroke="#fff" stroke-width="1" opacity=".75"/>`}).join('')
+  :simmer?Array.from({length:7},(_,i)=>`<circle cx="${104+i*25}" cy="${295-(i%2)}" r="1.3" fill="#fff" opacity=".6"/>`).join(''):'';
+ const steamOp=S.plate.on?Math.max(0,Math.min(.55,(T-60)/60)):0;
+ const steam=steamOp>0?`<g opacity="${steamOp}" fill="none" stroke="#e8eef5" stroke-width="3" stroke-linecap="round">${[110,150,248].map((x,i)=>{const d=(clk*3+i*17)%30;return `<path d="M${x} ${waterTop-6-d} q-7 -9 0 -18 q7 -9 0 -18" opacity="${1-d/30}"/>`}).join('')}</g>`:'';
+ const stirOn=S.stir&&S.stir!=='off';const sw=stirOn?3+11*Math.abs(Math.cos(clk*2.3)):12;
+ const Tr=THERMO??thermoRead();const tb=S.therm==='bottom'?293:273;
+ const z=tb-14,colTop=z-(Math.max(0,Math.min(110,Tr))/110)*(z-84);
+ const ticks=Array.from({length:12},(_,k)=>{const y=z-k*(z-84)/11;return `<path d="M270 ${y}h${k%5===0?4:2.5}" stroke="#1f2a35" stroke-width=".7"/>`}).join('');
+ const knob=-135+S.plate.dial*27;
+ const bk='M84 135 Q90 136 92 143 V291 Q92 299 100 299 H270 Q278 299 278 291 V143 Q280 137 287 135';
  return `<svg viewBox="0 0 400 360" role="img" aria-label="Water bath with the flask ${inB?'in':'above'} the bath">
- <rect x="0" y="330" width="400" height="30" fill="#5a4636"/>
- <rect x="340" y="40" width="7" height="292" fill="#9aa6b2"/><rect x="310" y="322" width="80" height="10" rx="3" fill="#6b7a86"/>
- <rect x="70" y="302" width="230" height="28" rx="6" fill="#d9dee4" stroke="#8a96a3"/><rect x="80" y="298" width="210" height="6" rx="3" fill="${hot}"/>
- <circle cx="96" cy="316" r="7" fill="#fff" stroke="#6b7a86"/><text x="112" y="320" font-size="11" fill="#33414b">dial ${S.plate.dial}</text>
- <rect x="95" y="${waterTop}" width="180" height="${298-waterTop}" fill="#9fd3f0" opacity=".85"/>
- <path d="M92 150 v146 q0 4 4 4 h178 q4 0 4 -4 v-146" fill="none" stroke="#e9f3fb" stroke-width="5"/>
- <rect x="170" y="290" width="22" height="5" rx="2" fill="#fff"/>
- ${bubbles}
- <path d="${flask}" fill="#ffffff22" stroke="#e9f3fb" stroke-width="4"/>${vapor}
- ${poolW?`<ellipse cx="200" cy="${baseY-5}" rx="${poolW/2}" ry="${Math.max(2,poolW/12)}" fill="#bde7ff" stroke="#7fbfe8"/>`:''}
- ${cap}<circle cx="200" cy="${top-3}" r="1.6" fill="#33414b"/>${wet}${neckDrops}
- <path d="M347 ${top+14} H214" stroke="#7b8794" stroke-width="6"/><rect x="206" y="${top+6}" width="12" height="18" rx="3" fill="#b6612e"/>
- <path d="M347 70 H266" stroke="#7b8794" stroke-width="4"/><rect x="263" y="66" width="7" height="${S.therm==='bottom'?230:210}" rx="3" fill="#eef2f5" stroke="#8a96a3"/>
- ${inB?'':`<text x="20" y="40" font-size="13" fill="#e9f3fb">flask raised</text>`}
+ <defs>
+  <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity=".1"/><stop offset=".75" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/></linearGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#3f97d1"/></linearGradient>
+  <linearGradient id="liqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f6ff"/><stop offset="1" stop-color="#a8dcf7"/></linearGradient>
+  <radialGradient id="vap" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#ffd9c6" stop-opacity=".45"/><stop offset="1" stop-color="#ffd9c6" stop-opacity=".08"/></radialGradient>
+  <linearGradient id="foil" x1="0" x2="1"><stop offset="0" stop-color="#aab5c0"/><stop offset=".35" stop-color="#f4f7fa"/><stop offset=".6" stop-color="#c3ccd5"/><stop offset="1" stop-color="#e6ebf0"/></linearGradient>
+  <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#7d8894"/><stop offset=".45" stop-color="#e2e8ee"/><stop offset="1" stop-color="#6c7682"/></linearGradient>
+  <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f6"/><stop offset="1" stop-color="#b9c2cb"/></linearGradient>
+  <linearGradient id="hotTop" x1="0" x2="1"><stop offset="0" stop-color="#c9ced4"/><stop offset=".5" stop-color="#ff8a5c"/><stop offset="1" stop-color="#c9ced4"/></linearGradient>
+  <clipPath id="fclip"><path d="${fl}"/></clipPath><clipPath id="bclip"><path d="M92 143 V291 Q92 299 100 299 H270 Q278 299 278 291 V143Z"/></clipPath>
+ </defs>
+ <rect x="0" y="332" width="400" height="28" fill="#5a4636"/><rect x="0" y="332" width="400" height="3" fill="#6e5846"/>
+ <rect x="300" y="322" width="92" height="11" rx="3" fill="#4f5a64"/><rect x="340" y="36" width="7" height="288" rx="2" fill="url(#metal)"/>
+ <rect x="64" y="304" width="242" height="29" rx="7" fill="url(#plate)" stroke="#7d8996"/>
+ <rect x="74" y="298" width="222" height="7" rx="3" fill="${S.plate.on?'url(#hotTop)':'#c4ccd4'}" stroke="#9aa5b0" stroke-width=".8"/>
+ <circle cx="88" cy="319" r="8.5" fill="#39434d"/><path d="M88 319 l0 -7" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(${knob} 88 319)"/>
+ <circle cx="106" cy="319" r="3" fill="${S.plate.on?'#ff4d2e':'#58626c'}"/><text x="114" y="322" font-size="10" fill="#33414b" font-weight="700">HEAT ${S.plate.dial}</text>
+ <circle cx="282" cy="319" r="8.5" fill="#39434d"/><path d="M282 319 l0 -7" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(${stirOn?45:-135} 282 319)"/><text x="240" y="322" font-size="10" fill="#33414b" font-weight="700">STIR</text>
+ <path d="M92 143 V291 Q92 299 100 299 H270 Q278 299 278 291 V143Z" fill="#ffffff0c"/>
+ <rect x="${200-sw}" y="293" width="${2*sw}" height="4" rx="2" fill="#f5f5f5" stroke="#b9c2cb" stroke-width=".6"/>
+ <path d="${fl}" fill="url(#glass)" stroke="#dcecf7" stroke-width="2.2" stroke-linejoin="round"/>${vapor}
+ <path d="M185.5 ${neckB+24} L150 ${baseY-18}" stroke="#fff" stroke-width="3" opacity=".32" stroke-linecap="round"/><path d="M192.5 ${top+9} V${neckB-2}" stroke="#fff" stroke-width="2" opacity=".42" stroke-linecap="round"/>
+ ${grads}<rect x="186.5" y="${top-1}" width="27" height="6" rx="3" fill="url(#glass)" stroke="#dcecf7" stroke-width="1.6"/>
+ ${foil}${wrinkles}${hole}${wet}${neckDrops}${outsideWet}
+ <g clip-path="url(#bclip)"><rect x="90" y="${waterTop}" width="190" height="${302-waterTop}" fill="url(#water)" opacity=".58"/></g>${pool}
+ <path d="M93 ${waterTop-1.5} Q96 ${waterTop+1} 104 ${waterTop+1} H266 Q274 ${waterTop+1} 277 ${waterTop-1.5}" stroke="#e8f7ff" stroke-width="1.6" fill="none" opacity=".9"/>
+ ${bubbles}${steam}
+ <path d="${bk}" fill="none" stroke="#e3f0f9" stroke-width="3.2" stroke-linejoin="round" opacity=".9"/>
+ <path d="M99 150 V288" stroke="#fff" stroke-width="5" opacity=".14" stroke-linecap="round"/>
+ ${[[279,'100'],[251,'200'],[223,'300'],[195,'400'],[167,'500']].map(([y,l])=>`<path d="M92 ${y}h10" stroke="#fff" stroke-width="1.2" opacity=".6"/><text x="105" y="${y+3}" font-size="7.5" fill="#fff" opacity=".6">${l}</text>`).join('')}
+ <text x="104" y="155" font-size="8" fill="#fff" opacity=".55">600 mL</text>
+ <path d="M340 ${top+14} H219" stroke="#aeb8c2" stroke-width="5"/><path d="M340 ${top+12.6} H219" stroke="#e8edf2" stroke-width="1.2"/><rect x="333" y="${top+8}" width="20" height="12" rx="2" fill="#5d6873"/>
+ <rect x="182" y="${top+8}" width="8" height="14" rx="3" fill="#7b2d1f"/><rect x="210" y="${top+8}" width="8" height="14" rx="3" fill="#7b2d1f"/><rect x="189" y="${top+11}" width="22" height="3" fill="#5d6873"/>
+ <path d="M340 72 H271" stroke="#aeb8c2" stroke-width="4"/><path d="M340 70.8 H271" stroke="#e8edf2" stroke-width="1"/><rect x="333" y="66" width="20" height="11" rx="2" fill="#5d6873"/>
+ <rect x="262.5" y="58" width="8" height="${tb-60}" rx="4" fill="#f3f7fa" fill-opacity=".9" stroke="#8a96a3" stroke-width=".8"/>${ticks}
+ <rect x="265.3" y="${colTop}" width="2.4" height="${tb-colTop}" fill="#e2312a"/><ellipse cx="266.5" cy="${tb}" rx="4.6" ry="6.5" fill="#e2312a" stroke="#a51f1a" stroke-width=".8"/><ellipse cx="265" cy="${tb-2}" rx="1.2" ry="2" fill="#fff" opacity=".6"/>
+ <rect x="263.5" y="66" width="6" height="12" rx="1.5" fill="#3d4650"/>
+ ${inB?'':`<text x="16" y="36" font-size="13" fill="#e9f3fb" font-weight="700">${post?'flask out of the bath':'flask raised'}</text>`}
  </svg>`}
 function noteFor(t){const n=[];const u=UNK[S.unk];
  if(t.pumps<4)n.push(`Only about ${t.pumps} mL of unknown was added (the manual says 4–5 mL).`);
@@ -434,6 +480,7 @@ function noteFor(t){const n=[];const u=UNK[S.unk];
  if(t.Lrem>0)n.push(`Liquid was still in the flask when it came out (${liqWords(t.Lrem)[0]}).`);
  if(t.Lrem===0&&t.wait>30)n.push(`The flask stayed in the bath about ${Math.round(t.wait)} s after the last drop was gone.`);
  if(t.TrecL!=null&&t.TrecL>1.5)n.push('The temperature was written down early, while there was still a lot of liquid.');
+ if(t.resub)n.push(`The flask was put back into the bath ${t.resub===1?'once':t.resub+' times'} before it was weighed.`);
  if(t.cool<120)n.push('The flask was cooled for less than 2 minutes and still felt warm on the balance; the reading crept up.');
  if(!t.dried)n.push('Water drops were still on the outside of the flask when it was weighed.');
  return n}
@@ -478,13 +525,17 @@ function renderTrials(){
   ctl=`<div class="panel"><h3>Trial ${i+1}: cool, then dry</h3>
   ${t.Lrem>0?fb('You took it out with liquid still inside. That liquid will be weighed as if it were vapor.','bad'):fb('Out of the bath. The vapor will condense as it cools.','info')}
   ${t.Trec?'':`<div class="inline"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 You still need the water temperature (°C): read the bath now</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off"></div><button class="btn check" id="tBtn">Record</button></div><p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p><div id="heatFb"></div>`}
-  <p class="tip">Run cold water over the sides (or dip it in a cold-water bath). <b>Keep the foil lid dry.</b> How long?</p>
-  ${chipRow('cool',Object.entries(COOL),t.cool==null?null:String(t.cool))}
+  <p class="tip">Run cold water over the sides (or dip it in a cold-water bath). <b>Keep the foil lid dry.</b> The flask should feel cool to the touch.</p>
+  <p>Cooled so far: <b>${fmtCool(t.cool)}</b>${t.cool>=120?' · feels cool to the touch':t.cool?' · still warm':''}</p>
+  ${chipRow('cool',Object.entries(COOL),null)}
   <label style="display:flex;gap:10px;align-items:center;font-weight:800;margin:8px 0;min-height:44px"><input type="checkbox" id="dry" ${t.dried?'checked':''} style="width:24px;height:24px"> Dry the outside of the flask with a paper towel</label>
-  <div class="btnrow"><button class="btn dark" id="toBal" ${t.cool!=null&&t.Trec?'':'disabled'}>Take it to the balance →</button></div></div>`}
+  <div class="btnrow"><button class="btn dark" id="toBal" ${t.cool&&t.Trec?'':'disabled'}>Take it to the balance →</button></div>
+  <div class="btnrow"><button class="btn lab" id="resub">↩️ Put it back in the bath</button></div>
+  <p class="tip">${t.Lrem>0?'Liquid still inside? Put it back in the bath and let it finish boiling away.':'Put it back only if something went wrong: the condensed liquid will boil again.'}</p></div>`}
  else if(t.step==='weigh'){
   balSetup('trial'+i,'ana',t.trueMass,t.parts.warm);
-  ctl=`<div class="panel"><h3>Trial ${i+1}: weigh the flask, lid, and condensed liquid</h3>${t.cool<120?fb('The flask still feels warm.','info'):''}${balanceHTML('Mass of flask, lid, and condensed liquid')}</div>`}
+  ctl=`<div class="panel"><h3>Trial ${i+1}: weigh the flask, lid, and condensed liquid</h3>${t.cool<120?fb('The flask still feels warm.','info'):''}${balanceHTML('Mass of flask, lid, and condensed liquid')}
+  <div class="btnrow"><button class="btn lab" id="coolMore">❄️ Take it off and cool it more</button><button class="btn lab" id="resub">↩️ Put it back in the bath</button></div></div>`}
  else if(t.step==='done'){
   ctl=`<div class="panel"><h3>Trial ${i+1} done ✓</h3><p>T = <b>${esc(t.Trec)} °C</b>, mass = <b>${esc(t.massRec)} g</b> → liquid ≈ ${(+t.massRec-+S.empty_rec).toFixed(4)} g</p>
   ${S.trials.length<4?`<div class="btnrow"><button class="btn dark" id="nextT">Start Trial ${S.trials.length+1} →</button></div>`:''}</div>`}
@@ -509,8 +560,15 @@ function renderTrials(){
   if(decs(r)!==1){f.innerHTML=fb('Record the temperature to the tenths place, the way the thermometer shows it (e.g. 96.4).','bad');return}
   if(!RECENT.temp.some(x=>Math.abs(x-r.v)<0.051)){f.innerHTML=fb('That’s not what the thermometer shows right now. Copy the reading.','bad');return}
   t.Trec=raw.trim();t.TrecL=t.step==='heat'?t.L:0;save();renderTrials();if(t.step==='heat'&&t.L>1.5)toast('Recorded. Tip: the manual says to record it when the liquid is nearly gone.')};
- if($('remove'))$('remove').onclick=()=>{t.tOut=S.clock;t.Lrem=t.L;t.Tout=bathT(t.tOut-0.01);t.wait=t.L>0?0:Math.max(0,S.clock-t.tGone);t.step='cool';save();renderTrials()};
- st.querySelectorAll('[data-cool]').forEach(b=>b.onclick=()=>{t.cool=+b.dataset.cool;save();renderTrials()});
+ if($('remove'))$('remove').onclick=()=>{t.tOut=S.clock;t.Lrem=t.L;t.Tout=bathT(t.tOut-0.01);t.wait=(t.waitPrev||0)+(t.L>0?0:Math.max(0,S.clock-t.tGone));t.step='cool';save();renderTrials()};
+ st.querySelectorAll('[data-cool]').forEach(b=>b.onclick=()=>{t.cool=(t.cool||0)+(+b.dataset.cool);save();renderTrials()});
+ if($('coolMore'))$('coolMore').onclick=()=>{BAL.ctx=null;t.step='cool';save();renderTrials()};
+ if($('resub'))$('resub').onclick=()=>{const u=UNK[S.unk];
+  /* the vapor that condensed while it cooled boils off again, along with anything left over */
+  const vap=S.env.P*25.4/760*S.env.V/1000*u.M/(0.082057*(t.Tout+273.15));const back=vap*Math.min(0.95,0.25+0.7*(1-Math.exp(-(t.cool||0)/40)));
+  t.waitPrev=t.wait||0;t.L=(t.Lrem||0)+back/u.rho;t.Lstart=Math.max(t.Lstart||0,t.L);t.tGone=null;
+  t.tIn=null;t.tOut=null;t.Lrem=null;t.Tout=null;t.cool=null;t.dried=false;t.Trec='';t.TrecL=null;t.resub=(t.resub||0)+1;
+  BAL.ctx=null;t.step='lower';save();renderTrials();toast('Clamp it back in. Record the temperature again when the liquid is nearly gone.')};
  if($('dry'))$('dry').onchange=()=>{t.dried=$('dry').checked;save()};
  if($('toBal'))$('toBal').onclick=()=>{t.dried=$('dry').checked;computeParts(t);t.notes=noteFor(t);t.step='weigh';save();renderTrials()};
  if(t.step==='weigh')wireBalance((raw)=>{t.massRec=raw;t.step='done';BAL.ctx=null;save();render();toast(`Trial ${i+1} recorded.`)});
