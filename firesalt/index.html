@@ -109,6 +109,9 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .flick{transform-origin:200px 250px;animation:flick .35s infinite}
 #loopG{transition:transform .6s ease}
 #report{display:none}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
 @media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
@@ -450,10 +453,12 @@ function renderFlame(){
  <div><div class="scene" id="scene">${benchSVG()}</div>
   <p class="tip">Order: clean (glow red ~10 s) → cool in water → dip → hold in the hot (blue) part of the flame → record. Repeat for each salt.</p></div></div>
  <div id="recArea"></div>
+ ${pfPanel()}
  <h3 style="margin:16px 0 6px">Your data so far (MyOpenMath Table 1)</h3>${obsTable()}
  ${flameDone()?nextBtn('calc','Go to calculations'):''}`;
  st.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{SEL=b.dataset.sel;renderFlame()});
  $('bClean').onclick=cleanLoop;$('bCool').onclick=coolLoop;$('bDip').onclick=dipLoop;$('bFlame').onclick=intoFlame;
+ $('pfBox').ontoggle=()=>{S.pfClosed=!$('pfBox').open;save();if(!S.pfClosed)pfStart()};pfStart();
  renderRecord();wireGo();
 }
 function obsTable(){
@@ -507,7 +512,7 @@ function benchSVG(mode){
  </svg>`}
 /* redraw the bench, then slide the loop from where it was to its new spot */
 let LAST_POS='translate(0px,0px)';
-function setScene(mode){const sc=$('scene');if(!sc)return;sc.innerHTML=benchSVG(mode);const g=sc.querySelector('#loopG');if(!g)return;
+function setScene(mode){if(mode==='clean'&&PF.mode!=='clean')PF.cleanA=S.loop.residue;PF.mode=mode||'rest';const sc=$('scene');if(!sc)return;sc.innerHTML=benchSVG(mode);const g=sc.querySelector('#loopG');if(!g)return;
  const to=g.style.transform;if(to===LAST_POS)return;g.style.transition='none';g.style.transform=LAST_POS;g.getBoundingClientRect();g.style.transition='';g.style.transform=to;LAST_POS=to}
 const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(ms,150):ms));
 function fb(html,kind='info'){$('flameFb').innerHTML=`<div class="fb ${kind}">${html}</div>`}
@@ -573,6 +578,137 @@ function recordUnknown(col){
   else{const gs=saltBy(g);save();const similar=gs.expect.some(e=>real.expect.includes(e));
    $('gFb').innerHTML=`<div class="fb bad">Not ${gs.ion}. ${similar?`${gs.ion} gives a similar color (${gs.looks}). Look at the exact shade, or run ${gs.f} again right next to the unknown.`:`${gs.ion} gives a ${gs.looks} flame. Does that match?`}</div>`}});
 }
+
+/* =========================================================
+   Particle view: what the atoms do in the flame
+   ========================================================= */
+/* representative emission wavelengths, used only for the size of the energy gap and the wave spacing (never shown as a number) */
+const PF_LAM={NaCl:589,KCl:404,LiCl:671,CaCl2:622,SrCl2:650,CuCl2:515,BaCl2:530};
+const PFW=600,PFH=300,PFL=360;
+const PF={W:600,H:300,mode:'rest',p:[],ph:[],key:'',raf:0,lastT:0,lastUI:0,dg:{},photons:0};
+const pfReal=id=>id==='UNK'?S.unknown.id:id;
+const pfLab=id=>id==='UNK'?'?':saltBy(id).el;
+function pfTarget(){const m=PF.mode,res=S.loop.residue;
+ if(m==='flame'&&S.flameNow)return S.flameMix?{v:'mix',a:S.flameNow,b:S.flameMix}:{v:'flame',a:S.flameNow};
+ if(m==='flame'&&res)return {v:'flash',a:res};
+ if(m==='clean')return {v:'clean',a:res||PF.cleanA};
+ if(m==='dip'||m==='cool'||m==='flame')return {v:'off'};
+ if(S.loop.wet)return {v:'drop',a:S.loop.wet};
+ return {v:'off'}}
+const pfRnd=(a,b)=>a+Math.random()*(b-a);
+function pfGas(){const a=pfRnd(0,6.283),sp=pfRnd(140,230);return {k:'g',x:pfRnd(8,PFL-8),y:pfRnd(30,PFH-8),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp}}
+function pfAtom(id,feat,i,spread){const a=pfRnd(0,6.283),sp=pfRnd(25,45);
+ return {k:'m',id,feat,x:spread?pfRnd(30,PFL-30):PFL/2+pfRnd(-70,70),y:spread?pfRnd(50,PFH-30):PFH-10,vx:spread?Math.cos(a)*sp:pfRnd(-55,55),vy:spread?Math.sin(a)*sp:-pfRnd(45,85),e:0,t:0,born:spread?0:i*0.14,fade:0}}
+function pfInit(g){PF.p=[];PF.ph=[];PF.dg={};PF.photons=0;
+ if(g.v==='drop'){const s=saltBy(pfReal(g.a));
+  for(let i=0;i<34;i++){const a=pfRnd(0,6.283);PF.p.push({k:'w',x:pfRnd(8,PFL-8),y:pfRnd(30,PFH-8),vx:Math.cos(a)*30,vy:Math.sin(a)*30})}
+  for(let i=0;i<5;i++){const a=pfRnd(0,6.283);PF.p.push({k:'c',id:g.a,x:pfRnd(30,PFL-30),y:pfRnd(50,PFH-30),vx:Math.cos(a)*14,vy:Math.sin(a)*14})
+   for(let j=0;j<s.n;j++){const b=pfRnd(0,6.283);PF.p.push({k:'a',x:pfRnd(20,PFL-20),y:pfRnd(40,PFH-20),vx:Math.cos(b)*14,vy:Math.sin(b)*14})}}
+  return}
+ for(let i=0;i<24;i++)PF.p.push(pfGas());
+ const add=(id,n,spread)=>{for(let i=0;i<n;i++)PF.p.push(pfAtom(id,i===0,i,spread))};
+ if(g.v==='flame')add(g.a,7,false);
+ if(g.v==='mix'){add(g.a,4,false);add(g.b,4,false)}
+ if(g.v==='flash')add(g.a,2,false);
+ if(g.v==='clean'&&g.a)add(g.a,5,true);
+ PF.p.filter(q=>q.feat).forEach(q=>PF.dg[q.id]={ph:'g',t:0})}
+function pfStep(dt,g){
+ if(g.v==='clean'&&!S.loop.residue)PF.p.forEach(q=>{if(q.k==='m')q.fade+=dt*0.8});
+ PF.p=PF.p.filter(q=>!(q.k==='m'&&q.fade>=1));
+ const ms=PF.p.filter(q=>q.k==='m'&&q.born<=0);
+ for(const q of PF.p){
+  if(q.k==='m'&&q.born>0){q.born-=dt;continue}
+  if(q.k==='m'){q.vx+=pfRnd(-30,30)*dt;q.vy+=pfRnd(-30,30)*dt;const sp=Math.hypot(q.vx,q.vy);if(sp>60){q.vx*=60/sp;q.vy*=60/sp}}
+  q.x+=q.vx*dt;q.y+=q.vy*dt;const r=q.k==='m'||q.k==='c'?11:5;
+  if(q.x<r){q.x=r;q.vx=Math.abs(q.vx)}if(q.x>PFL-r){q.x=PFL-r;q.vx=-Math.abs(q.vx)}
+  if(q.y<28+r){q.y=28+r;q.vy=Math.abs(q.vy)}if(q.y>PFH-r){q.y=PFH-r;q.vy=-Math.abs(q.vy)}}
+ for(let i=0;i<ms.length;i++)for(let j=i+1;j<ms.length;j++){const a=ms[i],b=ms[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<24){const k=(24-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;
+  const vn=(b.vx-a.vx)*dx/d+(b.vy-a.vy)*dy/d;if(vn<0){a.vx+=vn*dx/d;a.vy+=vn*dy/d;b.vx-=vn*dx/d;b.vy-=vn*dy/d}}}
+ /* gas molecules slam into metal atoms: some hits bump an electron up */
+ for(const q of PF.p){if(q.k!=='g')continue;
+  for(const m of ms){const dx=q.x-m.x,dy=q.y-m.y,d=Math.hypot(dx,dy);if(d>14||d===0)continue;
+   const nx=dx/d,ny=dy/d,vn=q.vx*nx+q.vy*ny;if(vn<0){q.vx-=2*vn*nx;q.vy-=2*vn*ny}
+   if(m.e===0&&!m.fade&&Math.random()<0.45){m.e=1;m.t=pfRnd(0.45,1.1);m.hit=0.25;if(m.feat)PF.dg[m.id]={ph:'up',t:0}}}}
+ for(const m of ms){if(m.hit)m.hit=Math.max(0,m.hit-dt);
+  if(m.e===1){m.t-=dt;if(m.t<=0){m.e=0;const a=pfRnd(0,6.283);
+   PF.ph.push({x:m.x,y:m.y,dx:Math.cos(a),dy:Math.sin(a),id:m.id,d:0});PF.photons++;if(m.feat)PF.dg[m.id]={ph:'down',t:0}}}}
+ for(const k in PF.dg){const d=PF.dg[k];d.t+=dt;if(d.ph==='up'&&d.t>0.45)PF.dg[k]={ph:'e',t:0};if(d.ph==='down'&&d.t>0.8)PF.dg[k]={ph:'g',t:0}}
+ for(const p of PF.ph)p.d+=170*dt;
+ PF.ph=PF.ph.filter(p=>{const x=p.x+p.dx*p.d,y=p.y+p.dy*p.d;return x>-30&&x<PFL+30&&y>-30&&y<PFH+30})}
+function pfWave(c,x1,y1,x2,y2,per,amp,col,w){const L=Math.hypot(x2-x1,y2-y1);if(L<1)return;const ux=(x2-x1)/L,uy=(y2-y1)/L;
+ c.strokeStyle=col;c.lineWidth=w||2.4;c.beginPath();for(let s=0;s<=L;s+=1.5){const o=Math.sin(s/per*6.283)*amp;const x=x1+ux*s-uy*o,y=y1+uy*s+ux*o;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+function pfTag(c,txt,x,y,font,bg,fg,align){c.font=font;const w=c.measureText(txt).width;const x0=align==='c'?x-w/2:x;
+ c.fillStyle=bg||'rgba(255,255,255,.88)';c.beginPath();c.roundRect?c.roundRect(x0-4,y-13,w+8,18,6):c.rect(x0-4,y-13,w+8,18);c.fill();c.fillStyle=fg||'#33414b';c.fillText(txt,x0,y)}
+function pfDraw(cv,g){const c=cv.getContext('2d');const dpr=cv.width/PF.W;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,PF.W,PF.H);
+ const nar=PF.W<PFW,DX=nar?0:PFL,DY=nar?PFH:0,DW=PF.W-DX,DH=nar?PF.H-PFH:PFH;
+ const drop=g.v==='drop';
+ if(drop){const gr=c.createLinearGradient(0,0,0,PFH);gr.addColorStop(0,'#e4f3fd');gr.addColorStop(1,'#cfe8f8');c.fillStyle=gr}
+ else{const gr=c.createRadialGradient(PFL/2,PFH*0.75,20,PFL/2,PFH*0.6,PFH);gr.addColorStop(0,'#24418a');gr.addColorStop(1,'#0c1430');c.fillStyle=gr}
+ c.fillRect(0,0,PFL,PFH);
+ if(drop){for(const q of PF.p){
+   if(q.k==='w'){c.fillStyle='#e6505a';c.beginPath();c.arc(q.x,q.y,3.6,0,7);c.fill();c.fillStyle='#fff';c.strokeStyle='#9fb0c0';c.lineWidth=1;
+    [[-4,3],[4,3]].forEach(([a,b])=>{c.beginPath();c.arc(q.x+a,q.y+b,2.3,0,7);c.fill();c.stroke()})}
+   if(q.k==='a'){c.fillStyle='#7fcf6a';c.beginPath();c.arc(q.x,q.y,8,0,7);c.fill();c.fillStyle='#173b12';c.font='bold 9px system-ui';c.textAlign='center';c.fillText('Cl⁻',q.x,q.y+3)}
+   if(q.k==='c'){c.fillStyle='#e9edf5';c.strokeStyle='#7d8aa0';c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,11,0,7);c.fill();c.stroke();
+    c.fillStyle='#22303b';c.font='bold 10px system-ui';c.textAlign='center';const s=q.id==='UNK'?null:saltBy(q.id);c.fillText(s?s.ion:'?⁺',q.x,q.y+3.5)}}
+  c.textAlign='left'}
+ else{
+  for(const q of PF.p)if(q.k==='g'){c.fillStyle='rgba(170,200,255,.75)';c.beginPath();c.arc(q.x,q.y,3,0,7);c.fill()}
+  for(const p of PF.ph){const col=saltBy(pfReal(p.id)).flame;const hx=p.x+p.dx*p.d,hy=p.y+p.dy*p.d,tl=Math.min(p.d,42);
+   pfWave(c,hx-p.dx*tl,hy-p.dy*tl,hx,hy,PF_LAM[pfReal(p.id)]/60,3.2,col,2.4)}
+  for(const m of PF.p){if(m.k!=='m'||m.born>0)continue;const col=saltBy(pfReal(m.id)).flame;c.globalAlpha=1-m.fade;
+   if(m.e){const gl=c.createRadialGradient(m.x,m.y,4,m.x,m.y,26);gl.addColorStop(0,col);gl.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gl;c.beginPath();c.arc(m.x,m.y,26,0,7);c.fill()}
+   c.fillStyle=m.e?col:'#e9edf5';c.strokeStyle=m.hit?'#ffb347':'#7d8aa0';c.lineWidth=1.5;c.beginPath();c.arc(m.x,m.y,11,0,7);c.fill();c.stroke();
+   if(m.feat){c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([4,3]);c.beginPath();c.arc(m.x,m.y,16,0,7);c.stroke();c.setLineDash([])}
+   c.fillStyle='#16202a';c.font='bold 10px system-ui';c.textAlign='center';c.fillText(pfLab(m.id),m.x,m.y+3.5);c.textAlign='left'}
+  c.globalAlpha=1}
+ pfTag(c,drop?'On the loop: a drop of solution (zoomed in)':'In the flame (zoomed in, slowed way down)',8,20,'bold 12.5px system-ui');
+ /* energy-level diagram */
+ const X0=DX+10;c.fillStyle='#f7f9fc';c.fillRect(DX,DY,DW,DH);c.fillStyle='#d7e2ec';nar?c.fillRect(0,DY,DW,3):c.fillRect(DX,0,3,DH);
+ c.fillStyle='#33414b';c.font='bold 13px system-ui';c.fillText('Energy levels',X0+4,DY+20);c.font='600 11px system-ui';c.fillStyle='#5d6b76';
+ c.fillText(g.v==='off'?'':drop?'of the metal ion':'of the circled atom',X0+4+(nar?96:0),DY+(nar?20:35));
+ const ids=g.v==='mix'?[g.a,g.b]:g.a&&g.v!=='off'?[g.a]:[];
+ const yG=DY+DH-68,gS=Math.min(165,DH-110);
+ if(!ids.length){c.fillStyle='#5d6b76';c.font='600 12px system-ui';['No metal atoms','in the flame,','so there are no','electrons to excite.'].forEach((t,i)=>c.fillText(t,X0+8,DY+(nar?60:110)+i*18))}
+ const colW=(PF.W-X0-18)/ids.length;
+ ids.forEach((id,i)=>{const r=pfReal(id),s=saltBy(r),col=s.flame,gap=gS*404/PF_LAM[r],yE=yG-gap,x1=X0+14+i*colW,x2=x1+colW-20,xm=(x1+x2)/2;
+  const d=PF.dg[id]||{ph:'g',t:0};
+  c.strokeStyle=drop?'#9aa7b8':'#33414b';c.lineWidth=3;c.beginPath();c.moveTo(x1,yG);c.lineTo(x2,yG);c.stroke();
+  c.setLineDash([5,4]);c.lineWidth=2;c.beginPath();c.moveTo(x1,yE);c.lineTo(x2,yE);c.stroke();c.setLineDash([]);
+  c.fillStyle='#5d6b76';c.font='600 10.5px system-ui';c.fillText(ids.length>1?'excited':'excited state',x1,yE-6);c.fillText(ids.length>1?'ground':'ground state',x1,yG+15);
+  c.fillStyle='#22303b';c.font='bold 13px system-ui';c.textAlign='center';c.fillText(id==='UNK'?'?':(drop?s.ion:s.el),xm,yG+36);c.textAlign='left';
+  if(!drop){
+   if(d.ph==='up'){const f=Math.min(1,d.t/0.45);c.strokeStyle='#ff9a3c';c.lineWidth=3;c.beginPath();c.moveTo(xm-14,yG-4);c.lineTo(xm-14,yG-4-(gap-8)*f);c.stroke();
+    if(ids.length===1){c.fillStyle='#c2621b';c.font='bold 10.5px system-ui';c.fillText('hit by hot gas:',xm+2,(yG+yE)/2-6);c.fillText('energy in',xm+2,(yG+yE)/2+8)}}
+   if(d.ph==='down'){const f=Math.min(1,d.t/0.5);pfWave(c,xm+10,yE+4,xm+10,yE+4+(gap-8)*f,PF_LAM[r]/60,4,col,3);
+    if(ids.length===1){c.fillStyle='#22303b';c.font='bold 10.5px system-ui';c.fillText('photon out',xm+20,(yG+yE)/2-6);c.fillText('(light!)',xm+20,(yG+yE)/2+8)}}}
+  const yDot=d.ph==='e'?yE:d.ph==='up'?yG-(gap)*Math.min(1,d.t/0.45):d.ph==='down'?yE+gap*Math.min(1,d.t/0.5):yG;
+  c.fillStyle=drop?'#9aa7b8':'#2f8fd0';c.beginPath();c.arc(xm-14,yDot-4,5,0,7);c.fill()});
+ if(ids.length&&!drop){c.fillStyle='#5d6b76';c.font='600 10.5px system-ui';c.fillText('Bigger gap = more energy',X0+4,DY+DH-14);c.fillText('= shorter λ (toward violet)',X0+4,DY+DH-2)}
+ if(drop){c.fillStyle='#5d6b76';c.font='600 10.5px system-ui';c.fillText('Room temperature: nothing',X0+4,DY+DH-14);c.fillText('hits hard enough to excite it',X0+4,DY+DH-2)}}
+const PF_MOL={CaCl2:'CaOH',SrCl2:'SrOH',BaCl2:'BaOH',CuCl2:'CuCl'};
+function pfCaption(g){const nm=id=>id==='UNK'?'the unknown':saltBy(id).f;
+ const mol=id=>{if(id==='UNK')return '';const r=PF_MOL[id];return r?` <small>(For ${saltBy(id).el} much of the color actually comes from small molecules like ${r} that form in the flame. The idea is the same: an excited electron drops down and gives off light.)</small>`:''};
+ const yours=id=>{if(id==='UNK')return '';const o=S.obs[id];return o&&o.lam?` You recorded <b>${o.color}, ${o.lam} nm</b> for this one.`:' You estimate its wavelength from the color you see.'};
+ if(g.v==='drop'){const s=pfReal(g.a);return `In the drop, the metal is an <b>ion</b> (${g.a==='UNK'?'?':saltBy(s).ion}) surrounded by water molecules, with Cl⁻ ions nearby. At room temperature nothing hits it hard enough to excite an electron, so the drop does not glow.`}
+ if(g.v==='flame')return `<b>1.</b> The heat dries the drop and breaks the salt apart into metal atoms. <b>2.</b> Fast, hot gas molecules slam into the atoms and bump an electron up to a higher energy level (<b>excited state</b>). <b>3.</b> The electron falls back to the <b>ground state</b> and gives off a <b>photon</b>. Each metal has its own energy gap, so each gives its own color.${yours(g.a)}${mol(g.a)}`;
+ if(g.v==='mix')return `Two kinds of metal atoms are in the flame: ${nm(g.a)} and leftover ${nm(g.b)}. Each has its own energy gap, so you see two colors of light at once. That is why you clean the loop between salts.`;
+ if(g.v==='flash')return `A few atoms of leftover ${nm(g.a)} were still on the loop. They glow briefly. Clean the loop (glow red) until no color is left.`;
+ if(g.v==='clean')return S.loop.residue?`Cleaning: the flame heats the leftover ${nm(g.a)} until its atoms are gone. While they last they still glow, so the flame shows a little color.`:`The last leftover atoms are burning off. When they are gone the flame is plain blue again.`;
+ return `The blue flame is hot gas (CO₂, H₂O, N₂) zooming around at about 1500 °C.${S.loop.residue?' The loop still has leftover salt on it, so clean it before the next one.':' With no metal in the flame there is nothing to give off a color.'}`}
+function pfLoop(ts){const cv=$('pfcv'),det=$('pfBox');if(!cv||!det||!det.open||S.station!=='flame'){PF.raf=0;return}
+ const dt=Math.min(0.05,PF.lastT?(ts-PF.lastT)/1000:0.016);PF.lastT=ts;const g=pfTarget();
+ const key=g.v+':'+(g.a||'')+':'+(g.b||'');if(PF.key!==key){PF.key=key;pfInit(g)}
+ const nar=cv.clientWidth>0&&cv.clientWidth<520;PF.W=nar?PFL:PFW;PF.H=nar?PFH+230:PFH;
+ const w=Math.round(PF.W*Math.min(2,devicePixelRatio||1)),h=Math.round(w*PF.H/PF.W);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ pfStep(dt,g);pfDraw(cv,g);
+ if(ts-PF.lastUI>400){PF.lastUI=ts;const cap=$('pfCap'),h=pfCaption(g);if(cap&&cap.dataset.h!==h){cap.dataset.h=h;cap.innerHTML=h}}
+ PF.raf=requestAnimationFrame(pfLoop)}
+function pfStart(){if(!PF.raf){PF.lastT=0;PF.raf=requestAnimationFrame(pfLoop)}}
+function pfPanel(){return `<details class="panel pv" id="pfBox" ${S.pfClosed?'':'open'}><summary><b>🔬 Particle view: what the atoms are doing</b></summary>
+ <canvas id="pfcv" width="600" height="300" role="img" aria-label="Animated view: hot gas molecules hit metal atoms in the flame, electrons jump to an excited energy level, then drop back and give off colored photons"></canvas>
+ <div class="pvleg"><span><i style="background:#9fbfff"></i>hot flame gas</span><span><i style="background:#e9edf5;border:1.5px solid #7d8aa0"></i>metal atom (ground state)</span><span><i style="background:#ffb31a"></i>excited atom (glows its flame color)</span><span><i style="border:2px dashed #7d8aa0"></i>the atom tracked in the energy diagram</span><span>〰️ photon of light</span></div>
+ <p class="tip" id="pfCap" aria-live="polite"></p></details>`}
 
 /* =========================================================
    STATION 3: calculations (MOM Table 4)
