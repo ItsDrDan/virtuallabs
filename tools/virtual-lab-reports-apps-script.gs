@@ -136,6 +136,13 @@ function setupReadKey() {
   Logger.log('Upload alerts go to: ' + (props.getProperty('NOTIFY_EMAIL') || ownerEmail_()));
 }
 
+/** Run once from the editor to check upload alerts: sends one test email to you. */
+function testUploadAlert() {
+  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || ownerEmail_();
+  MailApp.sendEmail(to, 'Test: Virtual Lab Reports upload alerts work', 'If you can read this, student uploads will email you here.');
+  Logger.log('Sent a test alert to ' + to + '. Emails left today: ' + MailApp.getRemainingDailyQuota());
+}
+
 /** The Drive owner's address (Drive access is already granted, so no extra permission is needed). */
 function ownerEmail_() {
   try { return DriveApp.getRootFolder().getOwner().getEmail(); } catch (err) { return ''; }
