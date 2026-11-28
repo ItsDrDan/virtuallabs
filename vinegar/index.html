@@ -105,6 +105,8 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
 .momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
 #report{display:none}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
 @media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
@@ -512,6 +514,103 @@ function gauges(){const t=cur();const a=$('gC'),p=$('gP');if(!a)return;const lk=
  const show=lk&&lk.label!=='empty';a.innerHTML=show?`<span class="sw" style="background:${mix('#cfe3fb','#ff2d95',lk.k)}"></span>${lk.label}`:'—';
  const pl=t&&t.status==='active'?pinkLasted(t):null;p.textContent=lk&&lk.c>0&&t.fl.ind?'stays pink':pl!=null?(flashLeft(t)>0&&!streaming?'fading…':pl.toFixed(1)+' s'):'—'}
 
+/* =========================================================
+   Particle view: what the molecules in the flask are doing
+   ========================================================= */
+const PM={W:480,H:270,p:[],key:'',spawned:0,raf:0,lastT:0,lastUI:0,acc:0};
+const PM_U=12; /* acidic H's drawn per flask: 12 HC2H3O2, or 6 H2C2O4 */
+const pmRnd=(a,b)=>a+Math.random()*(b-a);
+function pmLive(t){return !!(t&&t.status==='active'&&(t.fl.water||(t.part===2&&t.pip.state==='delivered')))}
+function pmCrystal(){return {x:PM.W/2-56,y:PM.H-30,w:112,h:24}}
+function pmLocked(t){return t.part===1?Math.round(undiss(t)*(PM_U/2)):0}
+function pmTarget(t){const unit=eqTotal(t)/PM_U;if(!(unit>0))return 0;const lk=look(t);
+ const x=t.fl.mol/unit;if(lk.c<=0)return Math.min(PM_U,Math.floor(x+1e-6));return Math.max(PM_U-pmLocked(t)*(t.part===1?2:1)+1,Math.round(x))}
+function pmMove(q,sp){const a=pmRnd(0,6.283);q.vx=Math.cos(a)*sp;q.vy=Math.sin(a)*sp}
+function pmInit(t){PM.p=[];PM.spawned=0;PM.acc=0;const W=PM.W,H=PM.H;
+ for(let i=0;i<46;i++){const q={k:'W',x:pmRnd(6,W-6),y:pmRnd(6,H-6)};pmMove(q,14);PM.p.push(q)}
+ const n=t.part===1?PM_U/2:PM_U,lock=pmLocked(t),cr=pmCrystal();
+ for(let i=0;i<n;i++){const q={k:'HA',h:t.part===1?2:1,x:pmRnd(40,W-40),y:pmRnd(30,H-50),lock:i<lock};pmMove(q,22);
+  if(q.lock){q.x=cr.x+16+(i%3)*40;q.y=cr.y+12}PM.p.push(q)}
+ for(let i=0;i<Math.min(3,t.fl.ind);i++){const q={k:'IN',x:pmRnd(40,W-40),y:pmRnd(30,H-40)};pmMove(q,18);PM.p.push(q)}}
+function pmAcids(){return PM.p.filter(q=>q.k==='HA'&&q.h>0&&!q.lock)}
+function pmReact(oh,acid){acid.h--;acid.flash=0.5;oh.k='NW';oh.age=0;oh.target=null;pmMove(oh,14)}
+function pmSpawn(t,instant){const W=PM.W;
+ const na={k:'Na',x:W/2+pmRnd(-20,20),y:8};pmMove(na,20);na.vy=Math.abs(na.vy)+50;PM.p.push(na);
+ const oh={k:'OH',x:W/2+pmRnd(-10,10),y:8,vx:pmRnd(-30,30),vy:60};PM.spawned++;
+ if(instant){const a=pmAcids()[0];if(a){a.h--;oh.k='W';pmMove(oh,14);oh.x=pmRnd(6,W-6);oh.y=pmRnd(6,PM.H-6)}}
+ PM.p.push(oh)}
+function pmStep(dt,t){const W=PM.W,H=PM.H;
+ /* indicator drops added after the start */
+ const nin=PM.p.filter(q=>q.k==='IN').length;if(nin<Math.min(3,t.fl.ind)){const q={k:'IN',x:W/2,y:10};pmMove(q,18);q.vy=Math.abs(q.vy);PM.p.push(q)}
+ /* crystals dissolving release acid molecules */
+ const lock=pmLocked(t);let locked=PM.p.filter(q=>q.lock);for(let i=lock;i<locked.length;i++){locked[i].lock=false;pmMove(locked[i],22);locked[i].vy=-Math.abs(locked[i].vy)}
+ /* NaOH coming in from the buret */
+ const want=pmTarget(t);let behind=want-PM.spawned;
+ if(behind>6){while(want-PM.spawned>3)pmSpawn(t,true);behind=want-PM.spawned}
+ if(behind>0){PM.acc+=dt;if(PM.acc>0.12){PM.acc=0;pmSpawn(t,false)}}
+ const acids=pmAcids();
+ const big=PM.p.filter(q=>q.k!=='W');
+ for(let i=0;i<big.length;i++)for(let j=i+1;j<big.length;j++){const a=big[i],b=big[j];if(a.target===b||b.target===a)continue;
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx*0.5,dy)||0.01;if(d<19){const f=(19-d)*dt*6/d;
+   if(!a.lock){a.vx-=dx*f;a.vy-=dy*f*2}if(!b.lock){b.vx+=dx*f;b.vy+=dy*f*2}}}
+ for(const q of PM.p){
+  if(q.lock)continue;
+  if(q.k==='OH'){if(!q.target||q.target.h<=0||q.target.lock)q.target=acids.filter(a=>!PM.p.some(o=>o!==q&&o.k==='OH'&&o.target===a&&a.h<2)).sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y))[0]||null;
+   if(q.target){const dx=q.target.x-q.x,dy=q.target.y-q.y,d=Math.hypot(dx,dy)||1;q.vx+=(dx/d*130-q.vx)*Math.min(1,dt*3);q.vy+=(dy/d*130-q.vy)*Math.min(1,dt*3);if(d<20){pmReact(q,q.target);continue}}
+   else{q.vx+=pmRnd(-40,40)*dt;q.vy+=pmRnd(-40,40)*dt;const s=Math.hypot(q.vx,q.vy);if(s>45){q.vx*=45/s;q.vy*=45/s}}}
+  else if(q.k!=='W'){q.vx+=pmRnd(-30,30)*dt;q.vy+=pmRnd(-30,30)*dt;const s=Math.hypot(q.vx,q.vy),m=q.k==='Na'?40:30;if(s>m){q.vx*=m/s;q.vy*=m/s}}
+  if(q.k==='NW'){q.age+=dt;if(q.age>1.6)q.k='W'}
+  if(q.flash)q.flash=Math.max(0,q.flash-dt);
+  q.x+=q.vx*dt;q.y+=q.vy*dt;const r=q.k==='W'?4:12,rx=q.k==='W'?4:q.k==='HA'?34:20;
+  if(q.x<rx){q.x=rx;q.vx=Math.abs(q.vx)}if(q.x>W-rx){q.x=W-rx;q.vx=-Math.abs(q.vx)}
+  if(q.y<r){q.y=r;q.vy=Math.abs(q.vy)}if(q.y>H-r){q.y=H-r;q.vy=-Math.abs(q.vy)}
+  if(t.part===1&&lock&&q.k!=='W'){const cr=pmCrystal();if(q.x>cr.x-12&&q.x<cr.x+cr.w+12&&q.y>cr.y-14){q.y=cr.y-14;q.vy=-Math.abs(q.vy)}}}}
+const PM_LAB={HA:['HC₂H₃O₂','HC₂O₄⁻','H₂C₂O₄'],A:['C₂H₃O₂⁻','C₂O₄²⁻']};
+function pmPill(c,txt,x,y,bg,fg,stroke){c.font='bold 10px system-ui';const w=c.measureText(txt).width+10;
+ c.fillStyle=bg;c.strokeStyle=stroke||'rgba(0,0,0,.25)';c.lineWidth=1.2;c.beginPath();c.roundRect?c.roundRect(x-w/2,y-9,w,18,9):c.rect(x-w/2,y-9,w,18);c.fill();c.stroke();c.fillStyle=fg;c.textAlign='center';c.fillText(txt,x,y+3.5);c.textAlign='left'}
+function pmDraw(cv,t){const c=cv.getContext('2d'),W=PM.W,H=PM.H;const dpr=cv.width/W;c.setTransform(dpr,0,0,dpr,0,0);
+ const lk=look(t),pink=t.fl.ind?lk.k:0;
+ c.fillStyle=pink?`rgba(255,45,149,${(0.05+pink*0.3).toFixed(2)})`:'#eef6fd';c.fillRect(0,0,W,H);if(pink){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(0,0,W,H)}
+ if(t.part===1&&pmLocked(t)){const cr=pmCrystal();c.fillStyle='#ffffff';c.strokeStyle='#94a3b8';c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(cr.x,cr.y,cr.w,cr.h,4):c.rect(cr.x,cr.y,cr.w,cr.h);c.fill();c.stroke();
+  c.fillStyle='#64748b';c.font='600 9.5px system-ui';c.textAlign='center';c.fillText('undissolved crystal',cr.x+cr.w/2,cr.y-4);c.textAlign='left'}
+ for(const q of PM.p)if(q.k==='W'){c.fillStyle='rgba(96,165,250,.45)';c.beginPath();c.arc(q.x,q.y,3,0,7);c.fill()}
+ const oh=PM.p.filter(q=>q.k==='OH');const free=oh.filter(q=>!q.target).length;
+ for(const q of PM.p){
+  if(q.k==='HA'){const part1=t.part===1;let txt,bg,fg;
+   if(q.h>0){txt=part1?PM_LAB.HA[q.h]:PM_LAB.HA[0];bg=q.h===2||!part1?'#fef3c7':'#fde7c0';fg='#78350f'}else{txt=part1?PM_LAB.A[1]:PM_LAB.A[0];bg='#dbeafe';fg='#1e3a8a'}
+   if(q.flash){c.fillStyle=`rgba(250,204,21,${q.flash})`;c.beginPath();c.arc(q.x,q.y,24,0,7);c.fill()}
+   pmPill(c,txt,q.x,q.y,bg,fg,q.lock?'#94a3b8':null)}
+  if(q.k==='OH')pmPill(c,'OH⁻',q.x,q.y,'#fee2e2','#991b1b','#ef4444');
+  if(q.k==='Na')pmPill(c,'Na⁺',q.x,q.y,'#ede9fe','#5b21b6');
+  if(q.k==='NW')pmPill(c,'H₂O',q.x,q.y,`rgba(191,219,254,${(1-q.age/1.6).toFixed(2)})`,'#1e3a8a','rgba(59,130,246,.4)');
+  if(q.k==='IN'){const on=lk.c>0;pmPill(c,on?'In²⁻':'HIn',q.x,q.y,on?'#ff2d95':'#ffffff',on?'#fff':'#64748b',on?'#be185d':'#cbd5e1')}}
+ return {free}}
+function pmCaption(t,free){const p1=t.part===1,acid=p1?'oxalic acid (H₂C₂O₄)':'acetic acid (HC₂H₃O₂)';
+ const left=PM.p.filter(q=>q.k==='HA').reduce((s,q)=>s+q.h,0),lock=pmLocked(t),lk=look(t);
+ const eqn=p1?'H₂C₂O₄ + 2 OH⁻ → C₂O₄²⁻ + 2 H₂O':'HC₂H₃O₂ + OH⁻ → C₂H₃O₂⁻ + H₂O';
+ const count=`<b>Acid H⁺ left:</b> ${left} · <b>OH⁻ added:</b> ${PM.spawned} · <b>extra OH⁻:</b> ${free}`;
+ let msg;
+ if(!PM.spawned)msg=`Your flask: ${acid} molecules in water. ${p1?'Each oxalic acid has <b>two</b> acidic H’s, so each one will use up <b>two</b> OH⁻.':'Acetic acid is a weak acid, so almost all of it stays as whole molecules.'} ${t.fl.ind?'Phenolphthalein (HIn) is colorless while acid is around.':'No phenolphthalein yet.'}`;
+ else if(left>0)msg=`Each drop of NaOH brings Na⁺ and OH⁻. Every OH⁻ grabs an H⁺ from an acid: <b>${eqn}</b>. Na⁺ just floats (a spectator ion). While acid is left, it uses up every OH⁻, so the flask stays colorless.`;
+ else if(free===0)msg=`<b>Equivalence point:</b> the moles of OH⁻ added equal the moles of acid H⁺ you started with. The very next bit of OH⁻ has nothing to react with.`;
+ else msg=t.fl.ind?`The extra OH⁻ has no acid left to react with, so it turns phenolphthalein pink (HIn → In²⁻). ${lk.label==='faint pink'?'A <b>faint pink that lasts</b> means you are just past equivalence: that is your endpoint.':'Darker pink means more extra OH⁻: you went past the endpoint.'}`:`There is extra OH⁻ now, but with no phenolphthalein in the flask, nothing turns pink.`;
+ if(lock)msg+=` <b>Some oxalic acid is still a solid crystal.</b> Those molecules cannot react until they dissolve, so pink can appear and then fade. Swirl until it dissolves.`;
+ return `${msg}<br><small>${count}. Each particle stands for about 1/12 of the acid in your flask.</small>`}
+function pmLoop(ts){const cv=$('pmcv'),det=$('pmBox'),t=cur();if(!cv||!det||!det.open||!['p1','p2'].includes(S.station)){PM.raf=0;return}
+ const dt=Math.min(0.05,PM.lastT?(ts-PM.lastT)/1000:0.016);PM.lastT=ts;
+ if(!pmLive(t)){PM.key='';const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#eef6fd';c.fillRect(0,0,cv.width,cv.height);const cap=$('pmCap');if(cap&&cap.dataset.h!=='w'){cap.dataset.h='w';cap.innerHTML='The particle view starts once your flask has acid and water in it.'}PM.raf=requestAnimationFrame(pmLoop);return}
+ const nar=cv.clientWidth>0&&cv.clientWidth<520;const W=nar?360:480,H=nar?300:270;
+ const key=S.station+':'+S['p'+t.part].cur+':'+W;if(PM.key!==key){PM.key=key;PM.W=W;PM.H=H;pmInit(t)}
+ const w=Math.round(W*Math.min(2,devicePixelRatio||1)),h=Math.round(w*H/W);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ pmStep(dt,t);const r=pmDraw(cv,t);
+ if(ts-PM.lastUI>400){PM.lastUI=ts;const cap=$('pmCap'),hh=pmCaption(t,r.free);if(cap&&cap.dataset.h!==hh){cap.dataset.h=hh;cap.innerHTML=hh}}
+ PM.raf=requestAnimationFrame(pmLoop)}
+function pmStart(){if(!PM.raf){PM.lastT=0;PM.raf=requestAnimationFrame(pmLoop)}}
+function pmPanel(part){return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: what the molecules in the flask are doing</b></summary>
+ <canvas id="pmcv" width="480" height="270" role="img" aria-label="Animated molecules in the flask: acid molecules, hydroxide ions from the NaOH, sodium ions, water, and phenolphthalein"></canvas>
+ <div class="pvleg"><span><i style="background:#fef3c7;border:1.5px solid #d6a84f"></i>${part===1?'H₂C₂O₄ (acid)':'HC₂H₃O₂ (acid)'}</span><span><i style="background:#dbeafe;border:1.5px solid #60a5fa"></i>${part===1?'C₂O₄²⁻':'C₂H₃O₂⁻'} (acid that lost its H⁺)</span><span><i style="background:#fee2e2;border:1.5px solid #ef4444"></i>OH⁻</span><span><i style="background:#ede9fe;border:1.5px solid #8b5cf6"></i>Na⁺</span><span><i style="background:#ff2d95"></i>phenolphthalein (pink in base)</span><span><i style="background:#93c5fd"></i>water</span></div>
+ <p class="tip" id="pmCap" aria-live="polite"></p></details>`}
+
 /* ---------- animation loop ---------- */
 let lastDraw=0;
 function loop(now){const dt=Math.min(0.25,(now-lastFrame)/1000);lastFrame=now;
@@ -654,8 +753,10 @@ function renderBench(part){const st=$('station'),P=S['p'+part];const t=P.trials[
  <div class="ctl"><ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>${ctl}
  <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||'Follow the yellow step. The green-edged button is a good next move.'}</div>
  <div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button>${ph!=='finish'?`<button class="btn lab" id="tDisc" style="flex:0 1 auto">Discard this trial</button>`:''}</div></div></div>
+ ${pmPanel(part)}
  ${notebookHTML(part)}`;
- wireBench(part,t);draw();wire()}
+ wireBench(part,t);draw();wire();
+ $('pmBox').ontoggle=()=>{S.pmClosed=!$('pmBox').open;save();if(!S.pmClosed)pmStart()};pmStart()}
 function startTrial(part,rough){const P=S['p'+part];const t=newTrial(part,rough);P.trials.push(t);P.cur=P.trials.length-1;
  OBS={msg:part===1?(rough?'Rough run: work quickly to see about how much NaOH it takes. ':'')+'Start at the balance: place a weigh paper and tare it.':(rough?'Rough run: work quickly to see about how much NaOH it takes. ':'')+'Start at the pipet station.',cls:''};save();render()}
 function endTrial(t,status){const P=S['p'+t.part];t.status=status;if(t.rough)P.rough=true;P.cur=-1;
