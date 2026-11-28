@@ -82,7 +82,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding
 .steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
 .steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
 .steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
-.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
 .spec{height:18px;border-radius:9px;position:relative;margin:8px 0 2px;background:linear-gradient(90deg,#7a3cff 0%,#3d5bff 22%,#1fb0d0 33%,#2fd06a 42%,#b6e03a 56%,#ffd21f 62%,#ff8a1f 70%,#ff2a2a 82%,#a3001a 100%)}
 .spec .win{position:absolute;top:-4px;bottom:-4px;border:3px solid #223;border-radius:6px;background:#fff3}
@@ -132,6 +132,10 @@ button,.btn,.chip,input,select,label{touch-action:manipulation}
 .tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
 .tourbtn{border:2px solid #cdbbec;background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
 @media print{.tourpop,.tourbtn{display:none!important}}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 5px}.sciprev{flex:1 1 140px}
+.scib{min-height:38px;min-width:48px;padding:2px 10px;border-radius:10px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 </style></head><body>
 <div class="app">
 <header class="hero">
@@ -164,7 +168,7 @@ button,.btn,.chip,input,select,label{touch-action:manipulation}
  <li>Station 5 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
 
-<div class="progress" aria-label="Lab progress"><div id="progBar" style="width:0"></div></div>
+<div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
 <nav class="modes" id="modes" aria-label="Lab stations"></nav>
 
 <div class="main">
@@ -238,6 +242,20 @@ function readNum(raw){
  const v=Number(s);return isFinite(v)?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number. For powers of ten type 6.022E23 (that is how MyOpenMath wants it).'};
 }
 /* sig figs of what was typed (Dr. Dan's rule: trailing zeros without a decimal point are not significant) */
+/* ---------- scientific-notation helper (×10ⁿ / ± buttons + live preview) ---------- */
+const sciParts=raw=>{const s=String(raw||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/);return m&&m[1]!==''?{m:m[1],e:m[2]}:null};
+const supE=e=>String(e).replace(/^\+/,'').replace('-','−');
+function sciPreview(raw){const p=sciParts(raw);if(!p)return '';return `${esc(p.m)} × 10<sup>${esc(supE(p.e))||'□'}</sup><small>${p.e&&p.e!=='-'?'In MyOpenMath type: '+esc(p.m+'E'+p.e.replace(/^\+/,'')):'Now type the exponent.'}</small>`}
+function sciTools(id){return `<div class="sci"><button type="button" class="scib" data-sx="${id}" aria-label="Times ten to the power (scientific notation)">×10ⁿ</button><button type="button" class="scib" data-sn="${id}" aria-label="Change the sign">±</button><span class="sciprev" id="sp_${id}" aria-live="polite">${sciPreview(($(id)||{}).value)}</span></div>`}
+function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
+ b.onclick=()=>{const id=b.dataset.sx||b.dataset.sn,el=$(id);if(!el||el.readOnly||el.disabled)return;let v=el.value.trim().replace(/[−–]/g,'-');const p=sciParts(v);
+  if(b.dataset.sx){if(!p)v=(v||'')+'×10^'}
+  else if(p){const tail=v.length-p.e.length;v=v.slice(0,tail)+(p.e.startsWith('-')?p.e.slice(1):'-'+p.e.replace(/^\+/,''))}
+  else v=v.startsWith('-')?v.slice(1):'-'+v;
+  el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();const L=v.length;try{el.setSelectionRange(L,L)}catch(_){}}});
+ root.querySelectorAll('input[data-sci]').forEach(el=>el.addEventListener('input',()=>{const sp=$('sp_'+el.id);if(sp)sp.innerHTML=sciPreview(el.value)}))}
+const prettyNum=raw=>{const p=sciParts(raw);return p&&p.e?`${esc(p.m)} × 10<sup>${esc(supE(p.e))}</sup>`:esc(raw||'')};
+const momNum=raw=>{const p=sciParts(raw);return p&&p.e?esc(p.m+'E'+p.e.replace(/^\+/,'')):esc(raw||'')};
 function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
 const sci=(v,sf=3)=>{const e=Math.floor(Math.log10(Math.abs(v)));const m=v/10**e;return m.toFixed(sf-1)+'×10<sup>'+e+'</sup>'};
 const eform=(v,sf=3)=>v.toExponential(sf-1).replace('e+','E').replace('e','E');
@@ -266,7 +284,7 @@ function buildModes(){
   return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
   <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
- const n=STATIONS.slice(0,4).filter(m=>m.done()).length;$('progBar').style.width=(n/4*100)+'%';
+ const n=STATIONS.slice(0,4).filter(m=>m.done()).length;$('progBar').style.width=(n/4*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
 function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
 function render(){buildModes();({prep:renderPrep,flame:renderFlame,calc:renderCalc,graph:renderGraph,report:renderReport})[S.station]()}
@@ -727,14 +745,14 @@ function renderCalc(){
  ${SALTS.map(s=>calcRow(s)).join('')}
  ${calcDone()?`<div class="fb good">All rows are done. Now graph them.</div>${nextBtn('graph','Go to the graph')}`:''}`;
  SALTS.forEach(s=>{['nu','J','E'].forEach(k=>{const el=$(k+'_'+s.id);if(!el)return;el.oninput=()=>{(S.calc[s.id]=S.calc[s.id]||{ok:{},as:{}})[k]=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter')checkRow(s.id)}})});
- st.querySelectorAll('[data-crow]').forEach(b=>b.onclick=()=>checkRow(b.dataset.crow));
+ wireSci(st);st.querySelectorAll('[data-crow]').forEach(b=>b.onclick=()=>checkRow(b.dataset.crow));
  st.querySelectorAll('[data-chint]').forEach(b=>b.onclick=()=>hintRow(b.dataset.chint));
  st.querySelectorAll('[data-cshow]').forEach(b=>b.onclick=()=>showRow(b.dataset.cshow));
  wireGo();
 }
 function calcRow(s){
  const o=S.obs[s.id];const c=S.calc[s.id]=S.calc[s.id]||{ok:{},as:{}};const all=rowDone(s.id);
- const inp=(k,lab,ph)=>`<div><label for="${k}_${s.id}">${lab}</label><input class="num ${c.ok[k]?'ok':(c.tried&&c.tried[k]?'no':'')}" id="${k}_${s.id}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c[k]||'')}" ${c.ok[k]?'readonly':''} placeholder="${ph}"></div>`;
+ const inp=(k,lab,ph)=>`<div><label for="${k}_${s.id}">${lab}</label>${k!=='E'&&!c.ok[k]?sciTools(k+'_'+s.id):''}<input class="num ${c.ok[k]?'ok':(c.tried&&c.tried[k]?'no':'')}" id="${k}_${s.id}" ${k!=='E'?'data-sci="1"':''} inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c[k]||'')}" ${c.ok[k]?'readonly':''} placeholder="${ph}"></div>`;
  return `<div class="saltcard" style="margin:10px 0"><h3>${s.ion} <span class="pill"><span class="sw" style="background:${colorInfo(o.color)[3]}"></span>${o.color}, λ = ${o.lam} nm</span> ${all?'<span class="pill good">✓ done</span>':''}</h3>
  <div class="calcgrid">${inp('nu','Frequency ν (s⁻¹)','like 1.23E14')}${inp('J','Energy of one photon (J)','like 1.23E-19')}${inp('E','Energy per mole (kJ/mol)','kJ/mol')}</div>
  ${all?'':`<div class="btnrow mini"><button class="btn check" data-crow="${s.id}">Check row</button><button class="btn hint" data-chint="${s.id}" aria-label="Hint">💡</button>${(c.tries||0)>=SHOW_AFTER?`<button class="btn show" data-cshow="${s.id}" aria-label="Show answer">👀</button>`:''}</div>`}
@@ -744,15 +762,15 @@ function checkRow(id){
  const c=S.calc[id];const w=want(id);c.tried=c.tried||{};const msgs=[];
  ['nu','J','E'].forEach(k=>{const el=$(k+'_'+id);if(el)c[k]=el.value});
  const sf=(r,k,label)=>{if(sigFigs(r)<3){msgs.push(`${label}: the value is right, but MyOpenMath wants at least 3 significant figures.`);return false}return true};
- if(!c.ok.nu){if(!c.nu)msgs.push('ν: fill in the frequency.');else{const r=readNum(c.nu);c.tried.nu=true;
+ if(!c.ok.nu){const pn=sciParts(c.nu);if(!c.nu)msgs.push('ν: fill in the frequency.');else if(pn&&(!pn.e||pn.e==='-'))msgs.push('ν: type the exponent after ×10^.');else{const r=readNum(c.nu);c.tried.nu=true;
   if(isNaN(r.v))msgs.push('ν: '+r.msg);
-  else if(close(r.v,w.nu,0.01)){if(!r.sci)msgs.push('ν: right value, but MyOpenMath needs scientific notation: type it like 6.02E23 (number, E, power of ten).');else if(sf(r,'nu','ν'))c.ok.nu=true}
+  else if(close(r.v,w.nu,0.01)){if(!r.sci)msgs.push('ν: right value, but MyOpenMath needs scientific notation: tap ×10ⁿ, or type it like 6.02E23.');else if(sf(r,'nu','ν'))c.ok.nu=true}
   else if(close(r.v,w.nu*1e-9,0.02)||close(r.v,w.nu*1e9,0.02)||close(r.v,C/w.lam,0.02))msgs.push('ν: convert nm to meters first (1 nm = 1×10⁻⁹ m), then divide c by λ.');
   else if(close(r.v,w.lam*1e-9/C,0.02))msgs.push('ν: you divided upside down. ν = c ÷ λ.');
   else msgs.push(`ν: not quite. ν = (2.998×10⁸ m/s) ÷ (${w.lam}×10⁻⁹ m). Tap 💡.`)}}
- if(!c.ok.J){if(!c.J)msgs.push('E (J): fill in the energy of one photon.');else{const r=readNum(c.J);c.tried.J=true;
+ if(!c.ok.J){const pj=sciParts(c.J);if(!c.J)msgs.push('E (J): fill in the energy of one photon.');else if(pj&&(!pj.e||pj.e==='-'))msgs.push('E (J): type the exponent after ×10^ (tap ± for a negative one).');else{const r=readNum(c.J);c.tried.J=true;
   if(isNaN(r.v))msgs.push('E (J): '+r.msg);
-  else if(close(r.v,w.J,0.01)){if(!r.sci)msgs.push('E (J): right value, but type it in scientific notation, like 6.02E-23 (number, E, power of ten).');else if(sf(r,'J','E (J)'))c.ok.J=true}
+  else if(close(r.v,w.J,0.01)){if(!r.sci)msgs.push('E (J): right value, but use scientific notation: tap ×10ⁿ and ±, or type it like 6.02E-23.');else if(sf(r,'J','E (J)'))c.ok.J=true}
   else if(close(r.v,w.E,0.02)||close(r.v,w.E*1000,0.02))msgs.push('E (J): this box is for <b>one</b> photon, before Avogadro’s number. E = hν.');
   else msgs.push('E (J): E = h × ν = 6.626×10⁻³⁴ J·s × your frequency. Tap 💡.')}}
  if(!c.ok.E){if(!c.E)msgs.push('kJ/mol: fill in the energy per mole.');else{const r=readNum(c.E);c.tried.E=true;

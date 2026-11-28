@@ -164,6 +164,10 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
 .tourbtn{border:2px solid #cdbbec;background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
 @media print{.tourpop,.tourbtn{display:none!important}}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 5px}.sciprev{flex:1 1 140px}
+.scib{min-height:38px;min-width:48px;padding:2px 10px;border-radius:10px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 </style></head><body>
 <div class="app">
 <header class="hero">
@@ -189,7 +193,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  <li>Station 6 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
 
-<div class="progress" aria-label="Lab progress"><div id="progBar" style="width:0"></div></div>
+<div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
 <nav class="modes" id="modes" aria-label="Lab stations"></nav>
 
 <div class="main">
@@ -248,6 +252,20 @@ function readNum(raw){
  const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
 }
 /* sig figs as typed (trailing zeros without a decimal point are not significant) */
+/* ---------- scientific-notation helper (×10ⁿ / ± buttons + live preview) ---------- */
+const sciParts=raw=>{const s=String(raw||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/);return m&&m[1]!==''?{m:m[1],e:m[2]}:null};
+const supE=e=>String(e).replace(/^\+/,'').replace('-','−');
+function sciPreview(raw){const p=sciParts(raw);if(!p)return '';return `${esc(p.m)} × 10<sup>${esc(supE(p.e))||'□'}</sup><small>${p.e&&p.e!=='-'?'In MyOpenMath type: '+esc(p.m+'E'+p.e.replace(/^\+/,'')):'Now type the exponent.'}</small>`}
+function sciTools(id){return `<div class="sci"><button type="button" class="scib" data-sx="${id}" aria-label="Times ten to the power (scientific notation)">×10ⁿ</button><button type="button" class="scib" data-sn="${id}" aria-label="Change the sign">±</button><span class="sciprev" id="sp_${id}" aria-live="polite">${sciPreview(($(id)||{}).value)}</span></div>`}
+function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
+ b.onclick=()=>{const id=b.dataset.sx||b.dataset.sn,el=$(id);if(!el||el.readOnly||el.disabled)return;let v=el.value.trim().replace(/[−–]/g,'-');const p=sciParts(v);
+  if(b.dataset.sx){if(!p)v=(v||'')+'×10^'}
+  else if(p){const tail=v.length-p.e.length;v=v.slice(0,tail)+(p.e.startsWith('-')?p.e.slice(1):'-'+p.e.replace(/^\+/,''))}
+  else v=v.startsWith('-')?v.slice(1):'-'+v;
+  el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();const L=v.length;try{el.setSelectionRange(L,L)}catch(_){}}});
+ root.querySelectorAll('input[data-sci]').forEach(el=>el.addEventListener('input',()=>{const sp=$('sp_'+el.id);if(sp)sp.innerHTML=sciPreview(el.value)}))}
+const prettyNum=raw=>{const p=sciParts(raw);return p&&p.e?`${esc(p.m)} × 10<sup>${esc(supE(p.e))}</sup>`:esc(raw||'')};
+const momNum=raw=>{const p=sciParts(raw);return p&&p.e?esc(p.m+'E'+p.e.replace(/^\+/,'')):esc(raw||'')};
 function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
 const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
 const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
@@ -290,7 +308,7 @@ function buildModes(){
   return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
   <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
- const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';
+ const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
 function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
 function render(){buildModes();BAL.ctx=null;({setup:renderSetup,trials:renderTrials,water:renderWater,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
@@ -769,6 +787,7 @@ Object.assign(CALC,{
   wrong:v=>{const s=stats();return close(-v,s.perr,0.02)&&Math.abs(s.perr)>0.05?'Check the sign: (experimental − accepted). Negative means your value is lower than accepted.':null}}});
 function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value;c.tried[k]=true;const d=data();
  if(def.choice){c.ok[k]=c.v[k]===(stats().rej?'Rejected':'Accepted');c.fb[k]=c.ok[k]?fb(`✅ ${c.v[k]}.`,'good'):fb('Compare: if G_exp is bigger than G_crit, reject. Otherwise accept.'+tryNote(k,!!c.v[k]),'bad');return}
+ const sp=sciParts(c.v[k]);if(sp&&(!sp.e||sp.e==='-')){c.fb[k]=fb('Type the exponent after ×10^ (tap ± for a negative exponent).','bad');return}
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
  if(def.sf1){ok=+sfmt(r.v,1)===+sfmt(w,1)&&sigFigs(r)===1;if(!ok&&+sfmt(r.v,1)===+sfmt(w,1))msg='Right value: round it to <b>1 significant figure</b>.'}
@@ -786,15 +805,15 @@ function answerFor(k){const def=CALC[k],w=def.choice?null:def.want();if(def.choi
  if(def.sf1)return sfmt(w,1);if(def.tolAbs)return w.toFixed(2);if(k==='favg')return w.toFixed(stats().place);if(def.dec!=null)return w.toFixed(def.dec);return sfmt(w,def.sf)}
 function cInput(k,short){const c=S.calc,def=CALC[k];const ok=c.ok[k];
  const field=def.choice?`<select class="num ${ok?'ok':''}" id="c_${k}" ${ok?'disabled':''}><option value="">choose…</option>${['Accepted','Rejected'].map(o=>`<option ${c.v[k]===o?'selected':''}>${o}</option>`).join('')}</select>`
-  :`<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}>`;
- return `<div class="crow"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${field}</div>
+  :`<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" data-sci="1" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}>`;
+ return `<div class="crow"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${!ok&&!def.choice?sciTools('c_'+k):''}${field}</div>
  ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
  <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&((c.tries||{})[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 function renderCalc(){const st=$('station');const d=data();const s=stats();
  const grp=(i)=>`<div class="calcsec"><h3>Trial ${i+1} <small class="tip">T = ${esc(S.trials[i].Trec)} °C, mass = ${esc(S.trials[i].massRec)} g</small></h3><div class="cgrid">${cInput('m'+i,'Liquid mass (g)')}${cInput('n'+i,'Moles of gas')}${cInput('M'+i,'Molar mass (g/mol)')}</div></div>`;
  const statsOpen=[0,1,2,3].every(i=>cdone('M'+i));const finalOpen=['avg','sd','sus','gcrit','gexp','dec'].every(cdone);
  st.innerHTML=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${CALC_KEYS().filter(cdone).length}/${CALC_KEYS().length}</span></div>
- <p class="tip">Same boxes and rounding as the MyOpenMath Results page. MOM wants <b>6 significant figures</b> for P, V, moles, and molar masses: don’t round until the final answers. Every value comes from <b>your</b> notebook data.</p>
+ <p class="tip">Same boxes and rounding as the MyOpenMath Results page. MOM wants <b>6 significant figures</b> for P, V, moles, and molar masses: don’t round until the final answers. Every value comes from <b>your</b> notebook data. For scientific notation tap <b>×10ⁿ</b> (and <b>±</b> for a negative exponent); the preview shows how to type it into MyOpenMath.</p>
  <div class="calcsec"><h3>The flask</h3><div class="cgrid">${cInput('P')}${cInput('V')}${cInput('TK')}</div></div>
  <h3 style="margin:12px 0 0">Table 2. Results</h3>${[0,1,2,3].map(grp).join('')}
  ${statsOpen?`<div class="calcsec"><h3>Grubbs test (Lab Manual)</h3><div class="cgrid">${cInput('avg')}${cInput('sd')}${cInput('sus')}${cInput('gcrit')}${cInput('gexp')}${cInput('dec')}</div></div>`:fb('Finish the four molar masses to unlock the Grubbs test.','info')}
@@ -804,7 +823,7 @@ function renderCalc(){const st=$('station');const d=data();const s=stats();
  wireCalc(st);wire();
 }
 function phase(){return [[0,1,2,3].every(i=>cdone('M'+i)),['avg','sd','sus','gcrit','gexp','dec'].every(cdone),cdone('favg')&&cdone('fsd'),calcDone()].join()}
-function wireCalc(root){
+function wireCalc(root){wireSci(root);
  root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ck,'check'));
  root.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ch,'hint'));
  root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>calcAct(b.dataset.cs,'show'));
@@ -878,7 +897,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)}
 function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')+(S.restarts?` Trials restarted ${S.restarts} time(s).`:'')}
 const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
-const cv=k=>esc(S.calc.v[k]||'');
+const cv=k=>prettyNum(S.calc.v[k]);const cvM=k=>momNum(S.calc.v[k]);
 function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  return `<section><h1>Exp 6a – Molar Mass of a Volatile Liquid: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
  <small>Completed with the Volatile Liquid Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
@@ -915,10 +934,10 @@ function momSheet(){const tr=S.trials;const row=(l,v)=>`<tr><td>${l}</td><td>${v
  <div class="tablewrap"><table class="momtable" style="margin-top:6px"><tr><th>Table 1</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
  <tr><td>Water temperature (°C)</td>${tr.map(t=>`<td>${esc(t.Trec)}</td>`).join('')}</tr><tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(t=>`<td>${esc(t.massRec)}</td>`).join('')}</tr></table></div>
  <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Mass of flask, lid and water (g)',esc(S.water.rec))}</table></div>
- <h3 style="margin:14px 0 6px">Question 3: Results</h3><div class="tablewrap"><table class="momtable">${row('Pressure of gas (atm)',cv('P'))}${row('Volume of gas (L)',cv('V'))}</table></div>
+ <h3 style="margin:14px 0 6px">Question 3: Results</h3><div class="tablewrap"><table class="momtable">${row('Pressure of gas (atm)',cvM('P'))}${row('Volume of gas (L)',cvM('V'))}</table></div>
  <div class="tablewrap"><table class="momtable" style="margin-top:6px"><tr><th>Table 2</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
- <tr><td>Condensed liquid mass (g)</td>${[0,1,2,3].map(i=>`<td>${cv('m'+i)}</td>`).join('')}</tr><tr><td>Moles of gas</td>${[0,1,2,3].map(i=>`<td>${cv('n'+i)}</td>`).join('')}</tr><tr><td>Molar mass (g/mol)</td>${[0,1,2,3].map(i=>`<td>${cv('M'+i)}</td>`).join('')}</tr></table></div>
- <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Average molar mass (g/mol)',cv('avg'))}${row('Standard deviation (sx)',cv('sd'))}${row('Suspected outlier (xsuspect)',cv('sus'))}${row('Gcrit',cv('gcrit'))}${row('Gexp',cv('gexp'))}${row('Accepted / Rejected',cv('dec'))}${row('Final average molar mass',cv('favg'))}${row('Final standard deviation (sx)',cv('fsd'))}${row('Percent error for molar mass (%)',cv('perr'))}</table></div>
+ <tr><td>Condensed liquid mass (g)</td>${[0,1,2,3].map(i=>`<td>${cvM('m'+i)}</td>`).join('')}</tr><tr><td>Moles of gas</td>${[0,1,2,3].map(i=>`<td>${cvM('n'+i)}</td>`).join('')}</tr><tr><td>Molar mass (g/mol)</td>${[0,1,2,3].map(i=>`<td>${cvM('M'+i)}</td>`).join('')}</tr></table></div>
+ <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Average molar mass (g/mol)',cvM('avg'))}${row('Standard deviation (sx)',cvM('sd'))}${row('Suspected outlier (xsuspect)',cvM('sus'))}${row('Gcrit',cvM('gcrit'))}${row('Gexp',cvM('gexp'))}${row('Accepted / Rejected',cvM('dec'))}${row('Final average molar mass',cvM('favg'))}${row('Final standard deviation (sx)',cvM('fsd'))}${row('Percent error for molar mass (%)',cvM('perr'))}</table></div>
  <p class="tip">MOM tells you the accepted molar mass (${UNK[S.unk].M} g/mol) after you enter the final average. Type the values exactly as shown: MOM checks the same sig figs this lab did.</p>
  <h3 style="margin:14px 0 6px">Question 4: upload PDF 2 (Calculations & Results)</h3>
  <h3 style="margin:14px 0 6px">Questions 5 and 6: Discussion, Conclusion</h3><p class="tip">Copy your two answers from Station 5.</p>`}
