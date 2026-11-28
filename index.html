@@ -36,7 +36,12 @@ h2{font-size:22px;margin:30px 4px 10px;letter-spacing:-.01em}
 footer{margin-top:30px;text-align:center;color:#6b7883;font-size:13.5px}
 @media (max-width:720px){.steps{grid-template-columns:1fr 1fr}.tips{grid-template-columns:1fr}}
 @media (max-width:480px){.hero{grid-template-columns:1fr}.logo{display:none}.steps{grid-template-columns:1fr;gap:8px}.steps li{display:grid;grid-template-columns:30px 1fr;column-gap:10px;padding:10px 12px}.steps li::before{grid-row:span 2;margin:0}.facts{grid-template-columns:1fr}}
-</style></head><body><div class="app">
+.watermark{position:fixed;z-index:0;pointer-events:none;user-select:none;opacity:.12;width:min(640px,70vw);right:max(-160px,-12vw);top:50%;margin-top:calc(min(640px,70vw)/-2);animation:spin 90s linear infinite}
+.app{position:relative;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:640px){.watermark{width:340px;margin-top:-170px;right:-120px;opacity:.1}}
+@media (prefers-reduced-motion:reduce){.watermark{animation:none}}
+</style></head><body><img class="watermark" src="assets/logo-mark.svg" alt="" aria-hidden="true"><div class="app">
 
 <header class="hero">
  <div><span class="badge">🧪 ItsDrDan • FCC CHEM 1A</span>
