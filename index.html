@@ -1,119 +1,116 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHEM 1A Make-up Experiments • ItsDrDan</title>
-<meta name="description" content="Virtual make-up experiments for FCC CHEM 1A. Do the lab here, then finish the same MyOpenMath report as everyone else.">
+<title>CHEM 1A Make-up Experiments · Fresno City College</title>
+<meta name="description" content="Virtual make-up experiments for FCC CHEM 1A. Do the lab here with your own data, then finish the same MyOpenMath report as everyone else.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E">
+<!-- Look and feel shared with the CHEM 3A / 3B Virtual Lab Hubs (chem3alabs/shared: lab.css, fcc.css, badges.js, art.js, frame.js; copied here unchanged). -->
+<link rel="stylesheet" href="shared/lab.css?v=18"><link rel="stylesheet" href="shared/fcc.css?v=2">
+<script src="shared/badges.js?v=1"></script><script src="shared/badges1a.js?v=1"></script><script src="shared/art.js?v=7"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#22313b;line-height:1.5;min-height:100vh;
- background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1)}
-.app{max-width:880px;margin:0 auto;padding:18px 14px 40px}
-a{color:#1f6fa8}
-.hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:20px 24px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
-.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
-h1{margin:8px 0 6px;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:900;letter-spacing:-.02em}h1 .a{color:#e0675a}h1 .b{color:#2f8fd0}
-.hero p{margin:0;color:#4c5a65;font-size:17px}
-.logo{width:116px;height:116px}
-h2{font-size:22px;margin:30px 4px 10px;letter-spacing:-.01em}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s}
-.steps li{counter-increment:s;background:#fff;border:1px solid #dfe8f0;border-radius:16px;padding:14px 14px 14px;position:relative;box-shadow:0 4px 12px #2a5a7a0d}
-.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2f8fd0;color:#fff;font-weight:900;margin-bottom:8px}
-.steps b{display:block;font-size:16px;margin-bottom:2px}.steps span{font-size:14.5px;color:#4c5a65}
-.lab{border:2px solid var(--c);border-bottom-width:5px;border-radius:20px;background:linear-gradient(145deg,#fff,var(--bg));padding:16px 18px;margin-top:14px;box-shadow:0 8px 20px #2a5a7a0f}
-.lab .top{display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:center}
-.lab .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--c);font-size:30px}
-.lab .tag{font-size:13px;font-weight:800;color:var(--dk);text-transform:uppercase;letter-spacing:.04em}
-.lab h3{margin:0;font-size:21px;line-height:1.2}
-.lab p{margin:10px 0 0;color:#3f4d58}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
-.chips li{background:#fff;border:1px solid #e2e8ee;border-radius:999px;padding:4px 10px;font-size:13.5px;font-weight:700;color:#3f4d58}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:14.5px}
-.facts div{background:#ffffffb3;border-radius:12px;padding:8px 10px}.facts b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#6b7883}
-.go{display:block;text-align:center;margin-top:14px;padding:13px 16px;border-radius:14px;background:var(--dk);color:#fff;font-weight:900;font-size:17px;text-decoration:none;min-height:48px;touch-action:manipulation}
-.go:hover{filter:brightness(1.08)}
-.tips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tip{background:#fff;border:1px solid #dfe8f0;border-radius:16px;padding:12px 14px;font-size:15px}.tip b{display:block;margin-bottom:2px}
-footer{margin-top:30px;text-align:center;color:#6b7883;font-size:13.5px}
-@media (max-width:720px){.steps{grid-template-columns:1fr 1fr}.tips{grid-template-columns:1fr}}
-@media (max-width:480px){.hero{grid-template-columns:1fr}.logo{display:none}.steps{grid-template-columns:1fr;gap:8px}.steps li{display:grid;grid-template-columns:30px 1fr;column-gap:10px;padding:10px 12px}.steps li::before{grid-row:span 2;margin:0}.facts{grid-template-columns:1fr}}
-.watermark{position:fixed;z-index:0;pointer-events:none;user-select:none;opacity:.12;width:min(640px,70vw);right:max(-160px,-12vw);top:50%;margin-top:calc(min(640px,70vw)/-2);animation:spin 90s linear infinite}
-.app{position:relative;z-index:1}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (max-width:640px){.watermark{width:340px;margin-top:-170px;right:-120px;opacity:.1}}
-@media (prefers-reduced-motion:reduce){.watermark{animation:none}}
-</style></head><body><img class="watermark" src="assets/logo-mark.svg" alt="" aria-hidden="true"><div class="app">
+.hero{background:linear-gradient(135deg,#12324a 0%,#1d4a6b 60%,#24597f 100%);color:#fff;position:relative;overflow:hidden}
+.hero .in{max-width:1200px;margin:0 auto;padding:44px 18px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;position:relative;z-index:1}
+.hero .kick{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.hero h1{margin:8px 0 10px;font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em}
+.hero p{margin:0 0 18px;font-size:17.5px;max-width:620px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero .cta a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:11px;font-weight:700;text-decoration:none;touch-action:manipulation}
+.hero .cta .a1{background:#fff}.hero .cta .a2{border:1px solid #ffffff66;color:#fff}
+.hero .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;max-width:560px}
+.hero .facts div{background:#ffffff14;border:1px solid #ffffff26;border-radius:12px;padding:10px 12px}.hero .facts b{display:block;font-size:24px}.hero .facts span{font-size:13px}
+.hero:after{content:'';position:absolute;inset:auto -10% -60% 40%;height:120%;background:radial-gradient(closest-side,#ffffff14,transparent);pointer-events:none}
+.art{background:#f3f6f9;border:1px solid #ffffff40;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px #0716244d,0 2px 6px #07162433}
+.art svg{display:block;width:100%;height:auto}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr;padding:30px 18px}.art{display:none}}
+@media(max-width:480px){.hero .facts{grid-template-columns:1fr 1fr 1fr;gap:6px}.hero .facts div{padding:8px}.hero .facts b{font-size:20px}}
+.sect{margin:30px 0 8px}.sect h2{margin:0;font-size:26px;letter-spacing:-.01em}.sect p{margin:4px 0 0;color:var(--muted)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px;counter-reset:h}
+.how div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;counter-increment:h}
+.how div:before{content:counter(h);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;margin-bottom:6px}
+.how b{display:block}.how span{font-size:14px;color:var(--muted)}
+@media(max-width:860px){.how{grid-template-columns:1fr 1fr}}@media(max-width:480px){.how{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:12px}
+.lab{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px}
+.lab .top{display:grid;align-items:center;gap:12px}
+.lab .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.lab .ic{display:grid;place-items:center}
+.lab .code{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.lab h3{margin:2px 0 0;font-size:18.5px;line-height:1.25}
+.lab p{margin:0;color:#3d4b57;font-size:14.5px}
+.badge{font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap;background:var(--okbg);color:var(--ok)}
+.eds{display:flex;gap:6px;flex-wrap:wrap}.ed{font-size:12px;font-weight:700;color:#55636f;background:#f1f5f8;border-radius:6px;padding:2px 7px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13.5px}.meta div{background:var(--tint2);border-radius:10px;padding:6px 9px}.meta b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--fgray)}
+.lab .links{margin-top:auto;padding-top:6px}
+.lab .links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;color:#fff;touch-action:manipulation}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.tip{background:#fff;border:1px solid var(--line);border-left:5px solid var(--fred);border-radius:14px;padding:13px 14px;font-size:14.5px;color:#3d4b57;box-shadow:var(--shadow)}.tip b{display:block;color:var(--maroon);font-size:15.5px;margin-bottom:2px}
+.fac{margin-top:30px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--red);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.fac h2{margin:0 0 4px}.fac p{margin:0;color:#3d4b57}
+</style></head><body>
+<a class="sr" href="#labs">Skip to the experiments</a>
+<div class="fccstrip"><div class="in"><span>Fresno City College · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry Department</a></span><a href="https://www.fresnocitycollege.edu/">fresnocitycollege.edu</a></div></div>
+<header class="topbar"><div class="in"><a class="brand" href="./"><span class="mk" aria-hidden="true" id="hubLogo"></span><span>CHEM 1A Make-up Experiments<small>Fresno City College · Chemistry</small></span></a>
+ <nav aria-label="Make-up experiments"><a href="#labs" aria-current="page">Experiments</a><a href="#how">How it works</a><a href="#tips">Good to know</a></nav></div></header>
 
-<header class="hero">
- <div><span class="badge">🧪 ItsDrDan • FCC CHEM 1A</span>
- <h1><span class="a">Make-up</span> <span class="b">Experiments</span></h1>
- <p>Missed a lab? Run the experiment here, collect your own data, then finish the <b>same MyOpenMath report</b> as the rest of the class.</p></div>
- <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
-  <defs><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f0"/><stop offset="1" stop-color="#2f8fd0"/></linearGradient>
-  <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f8fd0"/><stop offset=".35" stop-color="#e0675a"/><stop offset=".75" stop-color="#f2a33a"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
-  <circle cx="60" cy="60" r="56" fill="#fff" stroke="#f0d9cf" stroke-width="3"/>
-  <path d="M53 16h14M55 16v20L39 66c-2 5 1 9 6 9h30c5 0 8-4 6-9L65 36V16" fill="#eef6fc" stroke="#5c7a92" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M45 56h30l7 11c1.5 4-.5 7-5 7H43c-4.5 0-6.5-3-5-7z" fill="url(#lq)" opacity=".9"/>
-  <circle cx="53" cy="66" r="2.6" fill="#fff" opacity=".75"/><circle cx="63" cy="62" r="2" fill="#fff" opacity=".75"/><circle cx="68" cy="69" r="2.3" fill="#fff" opacity=".75"/>
-  <path d="M34 80h52" stroke="#8a97a6" stroke-width="3" stroke-linecap="round"/>
-  <path d="M60 104c-8 0-11-6-9-12 2-5 6-7 6-12 4 3 3 7 5 9 1-3 3-4 4-7 3 4 5 8 4 12-1 5-5 10-10 10z" fill="url(#fl)"/>
- </svg>
-</header>
+<section class="hero"><div class="in"><div>
+ <div class="kick">CHEM 1A · General Chemistry</div>
+ <h1>Missed a lab? Do the make-up here, with your own data</h1>
+ <p>Weigh, pour, pipet and read the instruments yourself, then finish the <b>same MyOpenMath report</b> as the rest of the class.</p>
+ <div class="cta"><a class="a1" href="#labs">Browse the experiments</a><a class="a2" href="#how">How a make-up works</a></div>
+ <div class="facts"><div><b id="nLabs">4</b><span>experiments</span></div><div><b>📝</b><span>same MOM report</span></div><div><b>📱</b><span>works on phones</span></div></div></div>
+ <div class="art" aria-hidden="true" id="heroArt"></div></div></section>
 
-<h2>How a make-up works</h2>
-<ol class="steps">
- <li><b>Check with Dr. Dan</b><span>Make sure this is the make-up you were given.</span></li>
- <li><b>Do the virtual lab</b><span>About 1 to 1½ hours. Works on a phone or a computer, and it saves your progress.</span></li>
- <li><b>Finish MyOpenMath</b><span>Type your numbers into the same report and upload the two PDFs the lab makes.</span></li>
- <li><b>Send a copy</b><span>Tap “Send a copy to Dr. Dan” on the last station.</span></li>
-</ol>
+<main class="wrap">
+ <div class="sect" id="how"><h2>How a make-up works</h2><p>Same procedure, data tables and questions as the CHEM 1A Lab Manual.</p></div>
+ <div class="how"><div><b>Check with Dr. Dan</b><span>Make sure this is the make-up you were given.</span></div><div><b>Do the virtual lab</b><span>About 1 to 1½ hours. Works on a phone or a computer, and it saves your progress.</span></div><div><b>Finish MyOpenMath</b><span>Type your numbers into the same report and upload the two PDFs the lab makes.</span></div><div><b>Send a copy</b><span>Tap “Send a copy to Dr. Dan” on the last station.</span></div></div>
 
-<h2>Experiments</h2>
+ <div class="sect" id="labs"><h2>Experiments</h2><p>In lab-manual order. Each one is a full simulation with its own data.</p></div>
+ <div class="grid" id="grid"></div>
 
-<section class="lab" style="--c:#e0ad3a;--bg:#fff7df;--dk:#b07a12">
- <div class="top"><span class="ic">🔥</span><div><span class="tag">Mini Experiment</span><h3>Fire Salt Activity</h3></div></div>
- <p>Make 1 M solutions of seven metal chlorides, run flame tests, then turn each flame color into a frequency and an energy.</p>
- <ul class="chips"><li>⚖️ Make solutions</li><li>🔥 Flame tests</li><li>🧮 Calculations</li><li>📈 Graph &amp; discussion</li><li>📄 MyOpenMath &amp; PDFs</li></ul>
- <div class="facts"><div><b>Time</b>About 60 to 90 minutes</div><div><b>Turn in</b>MyOpenMath Fire Salt report + 2 PDFs</div></div>
- <a class="go" href="firesalt/">Start Fire Salt →</a>
-</section>
-
-<section class="lab" style="--c:#4a9fd6;--bg:#e9f6ff;--dk:#1f6fa8">
- <div class="top"><span class="ic">⚗️</span><div><span class="tag">Experiment 6a</span><h3>Molar Mass of a Volatile Liquid</h3></div></div>
- <p>Boil an unknown liquid into a flask, trap its vapor, and use PV = nRT and the Grubbs test to find its molar mass.</p>
- <ul class="chips"><li>🔥 Set up</li><li>⚗️ Run 4 trials</li><li>💧 Flask volume</li><li>🧮 Calculations</li><li>💬 Discussion</li><li>📄 MyOpenMath &amp; PDFs</li></ul>
- <div class="facts"><div><b>Time</b>About 60 to 90 minutes</div><div><b>Turn in</b>MyOpenMath Exp 6a report + 2 PDFs</div></div>
- <a class="go" href="volatile/">Start Exp 6a →</a>
-</section>
-
-<section class="lab" style="--c:#3aa76d;--bg:#eafaf1;--dk:#1f7a4d">
- <div class="top"><span class="ic">🧂</span><div><span class="tag">Experiment 5b</span><h3>Densities of NaCl Solutions</h3></div></div>
- <p>Make four NaCl standards by weighing and dilution, weigh 10.00 mL of each, graph density against molarity, and use your trendline to find your unknown.</p>
- <ul class="chips"><li>⚗️ Make standards</li><li>⚖️ Weigh 10.00 mL</li><li>🧮 Calculations</li><li>📈 Calibration curve</li><li>💬 Discussion</li><li>📄 MyOpenMath &amp; PDFs</li></ul>
- <div class="facts"><div><b>Time</b>About 60 to 90 minutes</div><div><b>Turn in</b>MyOpenMath Exp 5b report + 2 PDFs + Excel graph</div></div>
- <a class="go" href="densities/">Start Exp 5b →</a>
-</section>
-
-<section class="lab" style="--c:#d06aa0;--bg:#fdeef6;--dk:#a8437a">
- <div class="top"><span class="ic">🧪</span><div><span class="tag">Experiment 5f</span><h3>Percent Acetic Acid in Vinegar</h3></div></div>
- <p>Standardize a NaOH solution with oxalic acid, then titrate your vinegar unknown to a faint pink endpoint and find its percent acetic acid.</p>
- <ul class="chips"><li>🥽 Set up the buret</li><li>⚖️ Standardize NaOH</li><li>🍶 Titrate vinegar</li><li>🧮 Calculations</li><li>💬 Discussion</li><li>📄 MyOpenMath &amp; PDFs</li></ul>
- <div class="facts"><div><b>Time</b>About 75 to 90 minutes</div><div><b>Turn in</b>MyOpenMath Exp 5f report + 2 PDFs</div></div>
- <a class="go" href="vinegar/">Start Exp 5f →</a>
-</section>
-
-<h2>Good to know</h2>
-<div class="tips">
- <div class="tip"><b>💾 Your progress saves</b>It saves in this browser on this device. Come back on the same device to pick up where you left off.</div>
- <div class="tip"><b>💡 Stuck?</b>Every step has a 💡 Hint. Your report notes any time you use Show Answer or a sample answer, so try it yourself first.</div>
- <div class="tip"><b>🧪 It is your data</b>Weigh, pour and read the instruments yourself. Your results will be a little different from a classmate’s, just like in the real lab.</div>
- <div class="tip"><b>✉️ Questions?</b>Message Dr. Dan in Canvas with the experiment and the station you are on.</div>
-</div>
-
-<footer>Made by Dr. Dan (ItsDrDan) for Fresno City College CHEM 1A. Experiments follow the CHEM 1A Lab Manual.</footer>
-</div>
-<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
-(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
- const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
- const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);s()})();
+ <div class="sect" id="tips"><h2>Good to know</h2></div>
+ <div class="tips">
+  <div class="tip"><b>💾 Your progress saves</b>It saves in this browser on this device. Come back on the same device to pick up where you left off.</div>
+  <div class="tip"><b>💡 Stuck?</b>Every step has a 💡 Hint. Your report notes any time you use Show Answer or a sample answer, so try it yourself first.</div>
+  <div class="tip"><b>🧪 It is your data</b>Weigh, pour and read the instruments yourself. Your results will be a little different from a classmate’s, just like in the real lab.</div>
+  <div class="tip"><b>✉️ Questions?</b>Message Dr. Dan in Canvas with the experiment and the station you are on.</div>
+ </div>
+</main>
+<footer class="site">FCC CHEM 1A Make-up Experiments · Created by Dr. Dan Kwasniewski (ItsDrDan), Fresno City College · Experiments follow the FCC CHEM 1A Lab Manual (Fall 2026).<br><span class="tm">The Fresno City College name and logos belong to Fresno City College.</span></footer>
+<script>
+'use strict';
+document.getElementById('hubLogo').innerHTML = Badges.logo('1A');
+const LABS = [
+ {c: 'Exp 5b', id: 'densities', t: 'Densities of NaCl Solutions', d: 'Make four NaCl standards by weighing and dilution, weigh 10.00 mL of each, graph density against molarity, and use your trendline to find your unknown.',
+  st: ['Make standards', 'Weigh 10.00 mL', 'Calculations', 'Calibration curve', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MOM Exp 5b report, 2 PDFs and your Excel graph'},
+ {c: 'Exp 5f', id: 'vinegar', t: 'Percent Acetic Acid in Vinegar', d: 'Standardize a NaOH solution with oxalic acid, then titrate your vinegar unknown to a faint pink endpoint and find its percent acetic acid.',
+  st: ['Set up the buret', 'Standardize NaOH', 'Titrate vinegar', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 75 to 90 minutes', turn: 'MOM Exp 5f report and 2 PDFs'},
+ {c: 'Exp 6a', id: 'volatile', t: 'Molar Mass of a Volatile Liquid', d: 'Boil an unknown liquid into a flask, trap its vapor, and use PV = nRT and the Grubbs test to find its molar mass.',
+  st: ['Set up', 'Run 4 trials', 'Flask volume', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MOM Exp 6a report and 2 PDFs'},
+ {c: 'Mini experiment', id: 'firesalt', t: 'Fire Salt Activity', d: 'Make 1 M solutions of seven metal chlorides, run flame tests, then turn each flame color into a frequency and an energy.',
+  st: ['Make solutions', 'Flame tests', 'Calculations', 'Graph & discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MOM Fire Salt report and 2 PDFs'}];
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+document.getElementById('grid').innerHTML = LABS.map(L => `<article class="lab"><div class="top"><span class="ic" aria-hidden="true">${Badges1A.lab(L.id)}</span><div><div class="row"><span class="code">${L.c}</span><span class="badge">Full simulation</span></div><h3>${L.t}</h3></div></div>
+ <p>${L.d}</p><div class="eds" aria-label="Stations">${L.st.map(s => `<span class="ed">${esc(s)}</span>`).join('')}</div>
+ <div class="meta"><div><b>Time</b>${L.time}</div><div><b>Turn in</b>${L.turn}</div></div>
+ <div class="links"><a class="main" href="${L.id}/">Start ${L.c === 'Mini experiment' ? L.t : L.c} <span aria-hidden="true">→</span></a></div></article>`).join('');
+document.getElementById('nLabs').textContent = LABS.length;
+/* hero: a bench with the glassware these four labs use, drawn with the same art kit as the hubs */
+function heroSVG(){ const k = Art.kit(); let o = k.room(420, 260, 214);
+ o += `<rect x="0" y="0" width="420" height="214" fill="url(#heroGlow)" opacity=".5"/>`;
+ /* Exp 5f: buret over an Erlenmeyer at a faint pink endpoint */
+ o += k.shadow(345, 214, 52, 3) + k.rod(352, 14, 208, 7) + k.base(300, 205, 98, 9) + k.bar(304, 66, 46, 6) + k.boss(347, 61, 16, 16) + k.jaw(300, 60, 12, 17);
+ o += k.liquid({xL: 295, xR: 305, y: 48, yb: 118, c: '#a9cdf3', op: .85, d: 1.6, stroke: '#1e293b', sw: 1}) + k.glass('M294 22 V118 H306 V22', {sw: 1.4}) + k.rim(293.3, 306.7, 22, {sw: 2.2}) + k.hl(296.4, 26, 114, 1.8);
+ for (let r = 0; r <= 25; r++){ const yy = 28 + r * 3.4; o += `<line x1="294" x2="${r % 5 ? 297.5 : 300}" y1="${yy}" y2="${yy}" stroke="#22303c" stroke-width=".7"/>`; }
+ o += k.stopcock({cx: 300, y: 118, w: 15, h: 7, open: false, lo: 22, lc: 34, t: 3.6}) + k.glass('M296 125 L298.6 138 H301.4 L304 125', {sw: 1.2}) + k.drop(300, 142, k.liq('#a9cdf3'), 1.8);
+ o += k.erlenmeyer(300, 214, 66, {ly: 214 - 17, tint: '#f9a8d4', op: .8});
+ /* Exp 5b: volumetric flask filled to the mark */
+ o += k.volFlask({x: 222, y: 214, sc: .95, yl: 214 - 120 * .95 * .78, tint: '#7dd3fc', op: .8});
+ /* Fire Salt: lit Bunsen burner */
+ o += k.burner(140, 214, {lit: true, h: 46, w: 16});
+ /* Exp 6a: beaker of hot water */
+ const BK = 'M38 140 V206 Q38 214 46 214 H102 Q110 214 110 206 V140'; o += k.shadow(74, 214, 42, 3) + k.liquid({xL: 38, xR: 110, y: 160, yb: 215, c: '#bfe3fb', op: .85, d: 1.2, clip: k.clip(BK + 'Z')}) + k.glass('M33 134 L38 139 V206 Q38 214 46 214 H102 Q110 214 110 206 V139 L115 134', {sw: 1.6});
+ o += k.washBottle(376, 152, .78);
+ return `<svg viewBox="0 0 420 260"><defs><radialGradient id="heroGlow" cx=".72" cy=".2" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>${k.defs()}${o}</svg>`; }
+try { document.getElementById('heroArt').innerHTML = heroSVG(); } catch (e) { document.getElementById('heroArt').remove(); }
 </script>
+<script src="shared/frame.js?v=1"></script><!-- keeps the Canvas iframe the right height -->
 </body></html>
