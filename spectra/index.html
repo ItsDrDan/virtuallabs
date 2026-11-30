@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Exp 8a Virtual Lab: Emission Spectra, CHEM 1A make-up.
+     Matches the MyOpenMath report "Exp 8a - Emission Spectra" (aid 23137775, cid 334694; questions 1355601 Data Record upload,
+     1355612 Data (measured wavelengths 3 sig figs, within ±30 nm of MOM's centers (Ne low ends ±50); Hg known wavelengths 1 decimal; two essays:
+     nitrogen and air observations), 1355932 Results (trendline m, b, R² ±0.5 % from linreg(known x, measured y) + .xlsx upload; corrected
+     wavelengths = (measured − b) ÷ m with m, b rounded to 5 sig figs, 3+ sig figs; R_H for violet n=5, blue-green n=4, red n=3 → n=2, 5 sig figs
+     ±2 % in scientific notation; average 3 sig figs; % error vs 1.097E7, 2 sig figs), 1355602 Calculations upload, 1355948 Discussion
+     (why He has more lines, N2 vs air, λ for a random n_i → n_f with n_f = 1, 3 or 4, 3–4 sig figs ±2 %, can you see it?), 1355946 Conclusion)
+     and the pre-lab quiz (aid 23137760: 1355516 purpose, 1355545 hazards, 1977735 best R², 1977737 order by wavelength, 1977739 by frequency,
+     1977741 energy, 1977743 speed, 1977745 transition).
+     Spectroscope (per student): scale reversed (50 %), reading = λ + a + (k − 1)(λ − 550) + w·sin(...): offset a, slope k and a small printing
+     wiggle w, sampled so careful readings land inside MOM's windows; resolution 5–7 nm FWHM. Calibrated to 16 anonymous FA26 Exp 8a reports
+     (Hg readings median 400/440/540/580 nm, slope median 1.00, R² median 0.995, R_H median 1.096E7, % error median −0.1 %).
+     Lamp spectra (real visible lines, rounded NIST values), the bench drawing and the hairline reader come from the CHEM 3A Virtual Lab Hub
+     Exp 3a; layout, checks, report and tour from the Exp 5b densities lab. Constants: R_H = 1.097 × 10^7 m⁻¹ (manual and MOM). -->
+<title>Emission Spectra Virtual Lab • ItsDrDan • CHEM 1A</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%88%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation}button,.chip,.btn,.mode,input,select,textarea,label,summary{touch-action:manipulation}.hidden{display:none!important}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}.mode:disabled{opacity:.5;cursor:not-allowed}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:16.5px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
+#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:26px;font-weight:900}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16.5px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
+.lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
+.tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
+.num{min-width:0;width:100%;min-height:50px;font-size:18px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px;background:#fff}
+.num.ok{border-color:#4fa36a;background:#f0faf3}.num.no{border-color:#d9776f;background:#fff6f5}
+.hintbox{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5;padding:12px 14px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.fb.warn{border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec)}
+.fb.info{border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 150px}
+.btnrow.mini{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.btnrow.mini:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:800;cursor:pointer;font-size:15.5px}
+.chip.on{background:#263840;color:#fff;border-color:#263840}.chip.done:not(.on){border-color:#4fa36a;background:#eef9f1}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0002}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#eef3f7}
+.pill.good{background:#e5f6ea;color:#2f7d4a}.pill.warn{background:#fff1d1;color:#8a5a00}.pill.bad{background:#fdecea;color:#a2433b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding:6px 8px;text-align:left;font-size:14.5px;vertical-align:top}th{background:#f3f7fa}
+.tablewrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene{background:linear-gradient(180deg,#232c3a,#3a4658);border-radius:18px;padding:8px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;background:#d7f0e4;color:#123;border-radius:10px;padding:6px 12px;text-align:right;border:3px solid #6b7a86}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{counter-reset:s;margin:6px 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;margin:4px 0;background:#f6f8fa;font-weight:700;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
+.steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
+.steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
+.graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
+.graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
+.ideas{list-style:none;padding:0;margin:8px 0}.ideas li{padding:3px 0;font-weight:600}
+.class{font-size:13.5px;background:#f4f1fb;border-radius:12px;padding:8px 10px;margin-top:8px}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
+.vidbtn.on{border:2px solid #c0645a}
+.vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+#report{display:none}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
+ .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h3{margin:0 0 6px;font-size:18px}
+.trialtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.trialtabs .pill{font-size:13px}
+.speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
+.liq{font-weight:800}
+.notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
+.notebook table td,.notebook table th{background:#fffef8}
+.ok-dot{color:#2f7d4a;font-weight:900}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline .btn{min-height:50px}
+.choice{display:grid;gap:8px;margin:8px 0}
+.choice .chip{border-radius:14px;text-align:left}
+.calcsec{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff;margin:10px 0}
+.calcsec h3{margin:0 0 8px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cgrid label,.crow label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:end;margin:6px 0}
+.crow .btn{min-height:50px;padding:6px}
+.cfb{grid-column:1/-1}
+.detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
+ #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
+ #report section{break-inside:avoid}
+}
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
+.benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.g{background:#f6f8fa;border-radius:12px;padding:6px 8px;text-align:center}.g small{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.g b{font-size:16px;display:flex;gap:6px;align-items:center;justify-content:center}
+.obs{margin-top:10px;border-radius:14px;padding:11px 14px;border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff);font-weight:600}
+.obs.ok{border-left-color:#4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}.obs.warn{border-left-color:#efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec)}.obs.bad{border-left-color:#d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.grp{font-weight:900;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 2px 2px}
+.ctl .btnrow{margin-top:6px}.ctl .btnrow .btn{flex:1 1 130px;font-size:15.5px;padding:9px 10px}
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold.on{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
+dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#0b1a2a88}
+.zoom{display:block;width:100%;max-width:280px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.eye{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.eye .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.nb th,.nb td{font-size:13.5px;white-space:nowrap}.nb td.x{text-decoration:line-through;color:#8a97a6}.nb td.rough{color:#6b7883;font-style:italic}
+.newtrial{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.pipzoom{max-width:240px}
+.curve{display:block;width:100%;max-width:420px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.prelab .qbox select{min-height:44px;font-size:15.5px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%}
+.prelab .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.tech li{margin:2px 0}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 5px}.sciprev{flex:1 1 140px}
+.scib{min-height:38px;min-width:48px;padding:2px 10px;border-radius:10px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+dialog .zoom{max-height:42vh;width:auto;max-width:100%}
+@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+.tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
+.tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
+.tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
+.tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
+.tourbtn{border:2px solid #cdbbec;background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
+@media print{.tourpop,.tourbtn{display:none!important}}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.multi .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.multi input,.prelab input[type=radio],.rowpick input{width:22px;height:22px;flex:0 0 22px}
+.rowpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
+.rowpick label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:2px solid #cfdbe6;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+.sheet td,.sheet th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.sheet th{font-family:inherit}
+.sheet td:nth-child(2){font-family:inherit;font-weight:700}
+@media(max-width:480px){.sheet th,.sheet td{font-size:12.5px;padding:4px 5px}.sheet .chip{min-width:44px!important;padding:4px 8px!important}}
+.chart{display:block;width:100%;max-width:560px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.xl{border:2px solid #1f7a4d;border-radius:14px;padding:10px 12px;background:#f3fbf6;margin:10px 0}
+.xl h3{margin:0 0 6px;font-size:17px;color:#16603b}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.ticks label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}
+.ticks input{width:22px;height:22px}
+.unkb{display:inline-block;background:#fff7d6;border:2px solid #e3c45a;border-radius:10px;padding:2px 10px;font-weight:900}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.benchgrid .ctl .steps{margin-top:0}
+body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation}
+.pipzoom{max-height:150px;width:auto}
+.nb td:first-child{white-space:normal;min-width:150px}.nb td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+@media(max-width:900px){.benchgrid .ctl{order:-1}.benchgrid .scene svg{height:34vh}.benchgrid{gap:8px}}
+.dropfall{animation:dropf .35s ease-in forwards}@keyframes dropf{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}
+/* ---------- Exp 8a additions ---------- */
+.modes{grid-template-columns:repeat(7,minmax(0,1fr))}@media(max-width:1100px){.modes{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.specbench{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
+.specbench .scene svg{height:auto;width:100%}
+.ev{margin-top:6px;border-radius:10px;cursor:ew-resize;touch-action:none}.ev svg,.zoomw svg{display:block;width:100%;height:auto}
+.zoomw{border-radius:10px;margin:4px 0;cursor:ew-resize;touch-action:none}
+.aimz{position:absolute;cursor:ew-resize;touch-action:none;border-radius:10px;z-index:2}.aimz.on{outline:2px solid rgba(47,127,193,.8);background:rgba(47,127,193,.08)}
+.live{margin:4px 0;font-size:14.5px;font-weight:600}
+#aimLive{min-height:3em}
+.hm{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}.hm .btn{min-height:46px;padding:6px;font-size:15px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:6px 0}
+.rows .chip{border-radius:12px;text-align:left;display:flex;align-items:center;gap:4px;justify-content:space-between}
+.rows .chip small{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+.lab2{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.pk .chip{border-radius:14px;text-align:left;display:grid;gap:2px;min-height:58px}.pk .chip small{font-weight:600;font-size:12.5px;color:var(--muted)}.pk .chip.on small{color:#e2e8f0}
+.strip{display:block;width:100%;max-width:620px;height:auto;background:#fff;border-radius:10px;border:2px solid #e1ebf3}
+.strip.draw{cursor:crosshair;touch-action:none}
+.pencils{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pencils .chip{padding:6px 10px;min-height:44px}
+.cmp{border:1px solid #e1ebf3;border-radius:12px;padding:8px;margin:8px 0;background:#fff}.cmp p{margin:2px 0 6px;font-size:13.5px}
+.opts{display:grid;gap:6px;margin:6px 0}.opts .chip{border-radius:12px;text-align:left}
+.match{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin:6px 0}
+.match select{min-height:44px;font-size:15.5px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%}
+@media(max-width:900px){.specbench{grid-template-columns:1fr}.specbench .ctl{order:-1}.ctl .steps li:not(.now){display:none}}
+@media print{#report svg{max-width:100%;height:auto}}
+.nb th{white-space:normal}
+</style></head><body>
+<div class="app">
+<header class="hero">
+ <div>
+  <span class="badge">🌈 Exp 8a • ItsDrDan • CHEM 1A</span>
+  <h1><span class="a">Emission</span> <span class="b">Spectra Lab</span></h1>
+  <p class="subtitle">Read element lamps through a hand-held spectroscope, calibrate it with mercury, and find the Rydberg constant from hydrogen’s lines.</p>
+ </div>
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <rect x="8" y="38" width="60" height="22" rx="4" fill="#d8b07a" stroke="#6b4a22" stroke-width="2"/><rect x="66" y="36" width="8" height="26" rx="2" fill="#1f2937"/><rect x="2" y="40" width="8" height="18" rx="2" fill="#1f2937"/>
+  <path d="M74 49 L96 30 M74 49 L96 40 M74 49 L96 50 M74 49 L96 60 M74 49 L96 70" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M74 49 L96 30" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/><path d="M74 49 L96 40" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/><path d="M74 49 L96 50" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><path d="M74 49 L96 60" stroke="#eab308" stroke-width="4" stroke-linecap="round"/><path d="M74 49 L96 70" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(20 76)"><rect x="-14" y="-6" width="28" height="12" rx="6" fill="#ff86cf"/><rect x="-10" y="-2" width="20" height="4" rx="2" fill="#fff" opacity=".8"/></g>
+ </svg></div>
+</header>
+
+<details class="howto"><summary>📘 How to use this lab</summary><ul>
+ <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 8a.</li>
+ <li>You aim the spectroscope, put the hairline on each line and read the scale yourself, so every wavelength is <b>your</b> data. Your spectroscope is a little off, like the real ones: that is why you calibrate it with mercury.</li>
+ <li>Check which way the numbers on your scale run: on some spectroscopes the scale is reversed.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
+ <li>Station 4 makes your calibration graph and gives you your data for Excel. Station 7 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
+</ul></details>
+
+<div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
+<nav class="modes" id="modes" aria-label="Lab stations"></nav>
+
+<div class="main">
+ <section class="card" id="station" aria-live="polite"></section>
+ <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
+ <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
+ <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
+</div>
+<div id="report"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="srSay" class="hidden" aria-live="polite"></div>
+<script src="../shared/art.js"></script>
+<script>
+'use strict';
+/* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rint=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+
+/* ---------- constants (Lab Manual + MyOpenMath values) ---------- */
+const RH=1.097e7;                                       /* manual and MOM */
+const KNOWN={v:404.7,b:435.8,g:546.1,y:579.0};           /* manual Table 1, mercury */
+const KNOWN_TXT={v:'404.7',b:'435.8',g:'546.1',y:'579.0'};
+const NI={v:5,bg:4,r:3};                                 /* hydrogen: violet 5→2, blue-green 4→2, red 3→2 */
+const SHOW_AFTER=3;
+/* MOM 1355612 measured-wavelength centers (3 sig figs, ±30 nm; neon low ends ±50 nm) */
+const MOMC={Hg:{v:420,b:450,g:545,y:580},H:{v:435,bg:485,r:655},He:{v:450,b:473,bg:493,g:503,o:590},Ne:{gH:540,oH:620,rH:690,gL:520,oL:580,rL:610}};
+const MOMT=(id,k)=>id==='Ne'&&/L$/.test(k)?50:30;
+
+/* ---------- lamps: real visible lines (rounded NIST), relative intensity, [band width] ---------- */
+const N2B=[[399.8,.55,3],[405.9,.7,3],[420.0,.45,3],[426.9,.55,3],[434.4,.45,3],[441.7,.3,3],[449.0,.22,3],[457.4,.2,3],[470.9,.2,3],[491.7,.12,3],
+ [575.5,.3,3],[580.4,.35,3],[585.4,.35,3],[590.6,.4,3],[595.9,.35,3],[601.4,.35,3],[606.9,.45,3],[612.7,.4,3],[625.3,.45,3],[632.3,.5,3],
+ [646.9,.5,3],[654.5,.5,3],[662.4,.45,3],[670.5,.45,3],[678.9,.4,3],[687.5,.3,3]];
+const LAMPS={
+ Hg:{n:'Mercury (Hg)',s:'Hg',glow:'#b8c4ff',lines:[[404.7,.5],[435.8,.9],[546.1,1],[577.0,.55],[579.1,.55]],
+  rows:[{k:'v',c:'Violet',at:[404.7]},{k:'b',c:'Blue',at:[435.8]},{k:'g',c:'Green',at:[546.1]},{k:'y',c:'Yellow',at:[577.0,579.1]}]},
+ H:{n:'Hydrogen (H₂)',s:'H₂',glow:'#ff86cf',lines:[[410.2,.07],[434.0,.25],[486.1,.55],[656.3,1]],
+  rows:[{k:'v',c:'Violet',at:[434.0]},{k:'bg',c:'Blue-green',at:[486.1]},{k:'r',c:'Red',at:[656.3]}]},
+ He:{n:'Helium (He)',s:'He',glow:'#ffd2b0',lines:[[447.1,.45],[471.3,.12],[492.2,.3],[501.6,.4],[587.6,1],[667.8,.55],[706.5,.15]],
+  rows:[{k:'v',c:'Violet',at:[447.1]},{k:'b',c:'Blue',at:[471.3]},{k:'bg',c:'Blue-green',at:[492.2]},{k:'g',c:'Green',at:[501.6]},{k:'o',c:'Orange',at:[587.6]}]},
+ Ne:{n:'Neon (Ne)',s:'Ne',glow:'#ff6a3a',lines:[[533.1,.18],[534.1,.15],[540.1,.3],[585.2,.6],[588.2,.35],[594.5,.45],[597.6,.3],[603.0,.4],[607.4,.5],[609.6,.4],[614.3,.45],[616.4,.5],[621.7,.4],
+  [626.6,.45],[633.4,.55],[638.3,.5],[640.2,1],[650.6,.6],[659.9,.45],[667.8,.5],[671.7,.35],[692.9,.35],[703.2,.4]],
+  grp:{g:[525,550],o:[580,623.5],r:[623.5,712]},
+  rows:[{k:'gL',c:'Green',g:'g',end:'low'},{k:'gH',c:'Green',g:'g',end:'high'},{k:'oL',c:'Orange',g:'o',end:'low'},{k:'oH',c:'Orange',g:'o',end:'high'},{k:'rL',c:'Red',g:'r',end:'low'},{k:'rH',c:'Red',g:'r',end:'high'}]},
+ N:{n:'Nitrogen (N₂)',s:'N₂',glow:'#d9a8f2',band:1,lines:N2B,rows:[]},
+ air:{n:'Air',s:'Air',glow:'#e3a9e9',band:1,lines:N2B.map(([l,a,b])=>[l,+(a*.8).toFixed(3),b]).concat([[615.8,.08],[696.5,.14],[706.7,.12],[777.0,.1]]),rows:[]}};
+const LAMP_IDS=['H','He','Ne','N','air'];
+const lname=id=>LAMPS[id].n;
+
+/* ---------- colors ---------- */
+const COLS=['violet','blue','blue-green','green','yellow','orange','red'];
+const CH={violet:'#7c3aed',blue:'#2563eb','blue-green':'#0d9488',green:'#16a34a',yellow:'#eab308',orange:'#f97316',red:'#dc2626'};
+const bandIx=l=>l<450?0:l<485?1:l<505?2:l<565?3:l<590?4:l<625?5:6;
+const colName=l=>COLS[bandIx(l)];
+function wlRGB(l){l=clamp(l,380,750);let r=0,g=0,b=0;
+ if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
+ const f=l<420?.35+.65*(l-380)/40:l>700?.35+.65*(750-l)/50:1;
+ return [r,g,b].map(c=>Math.round(255*Math.pow(c*f,.8)))}
+
+/* ---------- the spectroscope (pure) ---------- */
+/* printed scale 380–720 nm, ticks every 10, numbered every 50; screen position u 0–340 */
+const scaleAt=(u,rev)=>rev?720-u:380+u;
+const uOf=(v,rev)=>rev?720-v:v-380;
+/* where a line of true wavelength λ lands on this student's scale */
+const scOf=(E,l)=>l+E.a+(E.k-1)*(l-550)+E.wa*Math.sin(2*Math.PI*(l-400)/E.wp+E.ph);
+const AIMF=[1,.45,.15,.04,.01];
+const aimF=a=>AIMF[Math.min(4,Math.abs(a))];
+const THR=lit=>lit?0.2:0.05;
+const posOf=(E,id)=>LAMPS[id].lines.map(ln=>[scOf(E,ln[0]),ln[1],ln[2]||0,ln[0]]);
+function profile(P,s,o){let I=0;for(const p of P){const sg=p[2]?Math.hypot(o.sig,p[2]):o.sig,x=s-p[0];if(Math.abs(x)<4.5*sg)I+=p[1]*Math.exp(-x*x/(2*sg*sg))}return I*(o.aim==null?1:o.aim)}
+function contrib(P,s,o){const c=P.map(p=>{const sg=p[2]?Math.hypot(o.sig,p[2]):o.sig,x=s-p[0];return [p[3],p[1]*Math.exp(-x*x/(2*sg*sg))]});
+ const tot=c.reduce((a,x)=>a+x[1],0);return {tot,top:c.filter(x=>x[1]>=0.25*tot&&x[1]>1e-4).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}}
+function peaks(P,o){const G=[];for(let s=377;s<=723.001;s+=0.5)G.push([s,profile(P,s,o)]);const out=[];
+ for(let i=1;i<G.length-1;i++){const [s,I]=G[i];if(s<380||s>720||I<=o.thr)continue;if(I>=G[i-1][1]&&I>G[i+1][1])out.push({s,I,top:contrib(P,s,o).top})}return out}
+const DARK=E=>({sig:E.fw/2.355,aim:1,thr:THR(false)});
+/* the peak a row is about (dark room, aimed): for neon, the lowest or highest visible line of the color group */
+function rowPeak(E,id,k,o){const d=LAMPS[id],row=d.rows.find(r=>r.k===k),pk=peaks(posOf(E,id),o||DARK(E));
+ if(row.g){const [lo,hi]=d.grp[row.g],ing=pk.filter(p=>p.top[0]>=lo&&p.top[0]<hi);if(!ing.length)return null;return ing.reduce((a,p)=>row.end==='low'?(p.s<a.s?p:a):(p.s>a.s?p:a))}
+ return pk.find(p=>p.top.some(t=>row.at.includes(t)))||null}
+/* a spectroscope for one student: careful readings must fall inside MyOpenMath's windows (with 4 nm to spare) and on the printed scale */
+function envOK(E){for(const id of ['Hg','H','He','Ne'])for(const r of LAMPS[id].rows){const p=rowPeak(E,id,r.k);if(!p)return false;
+  if(Math.abs(p.s-MOMC[id][r.k])>MOMT(id,r.k)-4)return false}
+ const all=Object.keys(LAMPS).flatMap(id=>posOf(E,id).filter(p=>p[1]>=.2).map(p=>p[0]));return all.every(s=>s>383&&s<717)}
+function makeEnv(rev){for(let n=0;n<400;n++){const E={rev:rev==null?Math.random()<0.5:!!rev,a:+clamp(gauss()*5,-11,11).toFixed(1),k:+rnd(0.955,1.045).toFixed(4),
+  wa:+rnd(1.5,4).toFixed(2),wp:+rnd(140,260).toFixed(0),ph:+rnd(0,6.283).toFixed(3),fw:+rnd(5,7).toFixed(1)};if(envOK(E))return E}
+ return {rev:false,a:1.5,k:1.01,wa:1.2,wp:200,ph:1,fw:6}}
+const invW=(ni,nf=2)=>RH*(1/(nf*nf)-1/(ni*ni));
+const lamNm=(ni,nf=2)=>1e9/invW(ni,nf);
+const rhFrom=(lnm,ni,nf=2)=>1/(lnm*1e-9*(1/(nf*nf)-1/(ni*ni)));
+
+/* ---------- state ---------- */
+const KEY='spectraLab.v1';
+const qs=new URLSearchParams(location.search);
+const newLamp=()=>({on:0,touch:0,lt:'',aim:pick([-3,-2,-1,1,2,3]),aimed:0,look:0,moved:0,u:rint(30,310),rec:{},sel:'',fb:'',done:0,mir:0,miss:0,h410:0,wrong:0,sk:[],pen:'violet',obs:'',obsA:0,skWarn:0});
+const NAMES=['Ava','Mateo','Priya','Kenji','Sofia','Diego','Amara','Lucas','Nadia','Omar'];
+const fresh=()=>{const rq=qs.get('rev');const nf=pick([1,3,4]);return {v:1,station:'pre',name:'',email:'',started:new Date().toISOString(),
+ env:makeEnv(rq==null?null:rq==='1'),pre:null,lights:'on',lamps:Object.fromEntries(Object.keys(LAMPS).map(id=>[id,newLamp()])),cur:null,
+ known:{v:{},ok:{},tries:{},fb:{},as:{}},gr:{x:'',type:'',chart:false,trend:false,eq:false,r2:false,fb:'',flip:0,badType:0,badSel:0,sel:{}},
+ calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},dq:{nf,ni:rint(nf+1,7)},ans:['','','','',''],ansAssist:[0,0,0,0,0],work:'',
+ detective:false,sent:null,tours:{},notes:[]}};
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+if(qs.has('reset'))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const E=()=>S.env;
+const lamp=id=>S.lamps[id];
+const gnote=m=>{if(!S.notes.includes(m))S.notes.push(m)};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+function announce(t){const a=$('srSay');if(!a)return;const x=String(t||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();if(!x)return;a.textContent='';clearTimeout(announce.t);announce.t=setTimeout(()=>{a.textContent=x},60)}
+
+/* ---------- number reading ---------- */
+function readNum(raw){
+ let s=String(raw||'').trim();if(!s)return {v:NaN,msg:'Type a number first.'};
+ if(/^-?\d+,\d{1,2}$/.test(s))return {v:NaN,msg:'Use a period for decimals (2.5, not 2,5).'};
+ s=s.replace(/,(?=\d{3}(\D|$))/g,'').replace(/\s+/g,'').replace(/[−–]/g,'-');
+ const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
+ s=s.replace(/(?:×|x|X|\*)10\^?\(?([-+]?\d+)\)?/,'e$1');
+ s=s.replace(/(m\^?-1|m⁻¹|\/m|nm|%)$/i,'');
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+}
+const sciParts=raw=>{const s=String(raw||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/);return m&&m[1]!==''?{m:m[1],e:m[2]}:null};
+const supE=e=>String(e).replace(/^\+/,'').replace('-','−');
+function sciPreview(raw){const p=sciParts(raw);if(!p)return '';return `${esc(p.m)} × 10<sup>${esc(supE(p.e))||'□'}</sup><small>${p.e&&p.e!=='-'?'In MyOpenMath type: '+esc(p.m+'E'+p.e.replace(/^\+/,'')):'Now type the exponent.'}</small>`}
+function sciTools(id){return `<div class="sci"><button type="button" class="scib" data-sx="${id}" aria-label="Times ten to the power (scientific notation)">×10ⁿ</button><button type="button" class="scib" data-sn="${id}" aria-label="Change the sign">±</button><span class="sciprev" id="sp_${id}" aria-live="polite">${sciPreview(($(id)||{}).value)}</span></div>`}
+function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
+ b.onclick=()=>{const id=b.dataset.sx||b.dataset.sn,el=$(id);if(!el||el.readOnly||el.disabled)return;let v=el.value.trim().replace(/[−–]/g,'-');const p=sciParts(v);
+  if(b.dataset.sx){if(!p)v=(v||'')+'×10^'}
+  else if(p){const tail=v.length-p.e.length;v=v.slice(0,tail)+(p.e.startsWith('-')?p.e.slice(1):'-'+p.e.replace(/^\+/,''))}
+  else v=v.startsWith('-')?v.slice(1):'-'+v;
+  el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();const L=v.length;try{el.setSelectionRange(L,L)}catch(_){}}});
+ root.querySelectorAll('input[data-sci]').forEach(el=>el.addEventListener('input',()=>{const sp=$('sp_'+el.id);if(sp)sp.innerHTML=sciPreview(el.value)}))}
+const prettyNum=raw=>{const p=sciParts(raw);return p&&p.e?`${esc(p.m)} × 10<sup>${esc(supE(p.e))}</sup>`:esc(String(raw||'').replace(/^-/,'−'))};
+const momNum=raw=>{const p=sciParts(raw);return p&&p.e?esc(p.m+'E'+p.e.replace(/^\+/,'')):esc(raw||'')};
+function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
+const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+/* scientific notation the way MyOpenMath wants it typed: 1.0972E7 */
+const sciStr=(v,n)=>{if(!isFinite(v))return '—';const e=Math.floor(Math.log10(Math.abs(v)));let m=v/10**e;let mm=(+m.toFixed(n-1));let ee=e;if(Math.abs(mm)>=10){mm/=10;ee++}return mm.toFixed(n-1)+'E'+ee};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);
+const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+function linreg(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;
+ for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;syy+=(y[i]-my)**2}const m=sxy/sxx;return {m,b:my-m*mx,r2:sxx&&syy?sxy*sxy/(sxx*syy):1}}
+const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
+let OBS={msg:'',cls:''};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}if(msg)announce(msg)}
+const obsHTML=def=>`<div class="obs ${OBS.cls}" id="obs">${OBS.msg||def||''}</div>`;
+
+/* ---------- stations ---------- */
+const rowsDone=id=>LAMPS[id].rows.every(r=>lamp(id).rec[r.k]);
+const knownDone=()=>['v','b','g','y'].every(k=>S.known.ok[k]);
+const hgDone=()=>rowsDone('Hg')&&knownDone();
+const bandDone=id=>{const l=lamp(id);return skOK(id).ok&&wordCount(l.obs)>=8};
+const lampDone=id=>LAMPS[id].band?bandDone(id):rowsDone(id);
+const lampsDone=()=>LAMP_IDS.every(lampDone);
+const cdone=k=>!!S.calc.ok[k];
+const GR_KEYS=['m','b','r2'];
+const CORR_KEYS=['H_v','H_bg','H_r','He_v','He_b','He_bg','He_g','He_o','Ne_gH','Ne_oH','Ne_rH','Ne_gL','Ne_oL','Ne_rL'];
+const RY_KEYS=['R_v','R_bg','R_r','Ravg','perr'];
+const CALC_KEYS=[...CORR_KEYS,...RY_KEYS];
+const grDone=()=>S.gr.chart&&S.gr.trend&&GR_KEYS.every(cdone);
+const calcDone=()=>CALC_KEYS.every(cdone);
+const discDone=()=>cdone('dq')&&[0,1,2,3].every(i=>(S.ans[i]||'').trim().length>=15)&&wordCount(S.work)>=3;
+const STATIONS=[
+ {id:'pre',icon:'📝',title:'1. Pre-lab',short:'The MyOpenMath pre-lab quiz',mb:'#fff1ea',ma:'#e0897a',done:()=>preDone(),open:()=>true},
+ {id:'hg',icon:'🔦',title:'2. Mercury lamp',short:'Calibration lines, Table 1',mb:'#eef0ff',ma:'#6b74d6',done:hgDone,open:()=>preDone()},
+ {id:'lamps',icon:'🌈',title:'3. Other lamps',short:'H₂, He, Ne, N₂ and air',mb:'#fdeef7',ma:'#d0679f',done:lampsDone,open:hgDone},
+ {id:'graph',icon:'📈',title:'4. Calibration graph',short:'Known vs. measured, trendline',mb:'#eafaf1',ma:'#3aa76d',done:grDone,open:()=>hgDone()&&lampsDone()},
+ {id:'calc',icon:'🧮',title:'5. Calculations',short:'Corrected λ, Rydberg constant',mb:'#e9f6ff',ma:'#4a9fd6',done:calcDone,open:grDone},
+ {id:'disc',icon:'💬',title:'6. Discussion',short:'Questions and conclusion',mb:'#eefaf4',ma:'#43a98a',done:discDone,open:calcDone},
+ {id:'report',icon:'📄',title:'7. MyOpenMath & PDFs',short:'What to type, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
+function buildModes(){
+ $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
+ const n=STATIONS.slice(0,6).filter(m=>m.done()).length;$('progBar').style.width=(n/6*100)+'%';$('prog').setAttribute('aria-valuenow',n);
+}
+function go(id){S.station=id;OBS={msg:'',cls:''};if(id==='lamps')S.cur=null;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+const RENDER={pre:()=>renderPre(),hg:()=>renderHg(),lamps:()=>renderLamps(),graph:()=>renderGraph(),calc:()=>renderCalc(),disc:()=>renderDisc(),report:()=>renderReport()};
+function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='pre';buildModes();RENDER[S.station]()}
+function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
+function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+const rer=()=>{const y=scrollY;render();scrollTo(0,y)};
+
+/* =========================================================
+   STATION 1: pre-lab (MOM aid 23137760, same 8 questions)
+   ========================================================= */
+const PUR1=['to experimentally determine the Rydberg constant','to analyze the visible light emitted from electron transitions in different elements','to calibrate a spectroscope','to use the Rydberg equation'];
+const PUR2=['by using a simple spectroscope','by using a high resolution spectroscope','by measuring the emission wavelengths for hydrogen','by making a calibration graph'];
+const HCOL=['Red','Blue-Green','Violet'];
+const TCOLS=['Red','Orange','Yellow','Green','Blue','Violet'];
+const PRE=[{id:'pur',t:'Purpose'},{id:'haz',t:'Hazards'},{id:'r2',t:'Best R² value'},{id:'wl',t:'Order by wavelength'},{id:'fr',t:'Order by frequency'},{id:'en',t:'Highest or lowest energy'},{id:'sp',t:'Speed of light'},{id:'tr',t:'Size of the transition'}];
+const sh=n=>[...Array(n).keys()].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function preInit(){if(S.pre&&S.pre.v)return;
+ const c=sh(6).slice(0,3).sort((a,b)=>a-b);/* r < s < t: indexes into Red…Violet */
+ S.pre={v:{en:rint(0,1),sp:rint(0,1),tr:rint(0,1),name:pick(NAMES),c,shown:sh(3).map(i=>c[i])},
+  a:{p1:[],p2:[],wl:['','',''],fr:['','','']},ok:{},tries:{},as:{},fb:{},purpose:''};save()}
+/* MOM 1977745: choices are [color r, color t, color s, Not enough information]; smallest change → r (the reddest), largest → t (the most violet) */
+const trChoices=()=>{const c=S.pre.v.c;return [TCOLS[c[0]],TCOLS[c[2]],TCOLS[c[1]],'Not enough information']};
+const purposeOK=()=>{const p=S.pre&&S.pre.purpose||'';return wordCount(p)>=12&&/rydberg/i.test(p)&&/spectro|emission|emit|light|wavelength|line/i.test(p)};
+const preDone=()=>!!(S.pre&&PRE.every(q=>S.pre.ok[q.id])&&purposeOK());
+const tog=(attr,k,onn,lab,dis)=>`<button type="button" class="chip ${onn?'on':''}" data-${attr}="${k}" aria-pressed="${!!onn}" ${dis?'disabled':''}>${onn?'✓ ':''}${esc(lab)}</button>`;
+function preBody(q){const P=S.pre,v=P.v,a=P.a,ok=P.ok[q.id];
+ if(q.id==='pur')return `<p><b>What are the two primary purposes for Exp 8a? (choose all that apply)</b></p><div class="opts">${PUR1.map((t,k)=>tog('p1',k,a.p1.includes(k),t,ok)).join('')}</div>
+  <p><b>How will those purposes be achieved? (choose all that apply)</b></p><div class="opts">${PUR2.map((t,k)=>tog('p2',k,a.p2.includes(k),t,ok)).join('')}</div>
+  <p><label for="prePur"><b>Using complete sentences, write the purpose for Exp 8a telling what will be determined and how that will be done. Include all the correct choices you identified above. You can start with “The purpose of Exp 8a is…”</b></label><textarea id="prePur">${esc(P.purpose)}</textarea></p><p class="tip" id="purNote">${purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you will determine (the Rydberg constant, and the light the elements give off) and how (a spectroscope, hydrogen’s lines, a calibration graph).'}</p>`;
+ if(q.id==='haz')return `<p><label for="pre_haz"><b>There are no significant hazards in this experiment.</b></label></p><select id="pre_haz" ${ok?'disabled':''}><option value="">choose…</option>${['true','false'].map(t=>`<option ${a.haz===t?'selected':''}>${t}</option>`).join('')}</select>`;
+ if(q.id==='r2')return `<p><label for="pre_r2"><b>What is the best R² value possible?</b></label></p><input class="num ${ok?'ok':''}" id="pre_r2" inputmode="decimal" autocomplete="off" value="${esc(a.r2||'')}" ${ok?'readonly':''} style="max-width:200px">`;
+ if(q.id==='wl'||q.id==='fr'){const L=q.id==='wl'?['longest wavelength','medium wavelength','shortest wavelength']:['lowest frequency','medium frequency','highest frequency'];
+  return `<p><b>Arrange the three emission lines for hydrogen (Red, Blue-Green, and Violet) in order by ${q.id==='wl'?'wavelength':'frequency'}:</b></p><div class="match">${L.map((t,i)=>`<label for="pre_${q.id}${i}">${t}</label><select id="pre_${q.id}${i}" ${ok?'disabled':''}><option value="">choose…</option>${HCOL.map(c=>`<option ${a[q.id][i]===c?'selected':''}>${c}</option>`).join('')}</select>`).join('')}</div>`}
+ if(q.id==='en'){const ch=['Red','Violet','Blue-Green','All have the same energy'];return `<p><b>Which of the emission lines for hydrogen (Red, Blue-Green, Violet) has the ${['lowest','highest'][v.en]} energy?</b></p><div class="opts">${ch.map((t,k)=>tog('pen',k,String(a.en)===String(k),t,ok)).join('')}</div>`}
+ if(q.id==='sp'){const ch=['Red','Blue-Green','Violet','All have the same speed'];return `<p><b>Which of the emission lines for hydrogen (Red, Blue-Green, Violet) has the ${['lowest','highest'][v.sp]} speed?</b></p><div class="opts">${ch.map((t,k)=>tog('psp',k,String(a.sp)===String(k),t,ok)).join('')}</div>`}
+ const el=v.name+'ium',sl=v.shown.map(i=>TCOLS[i]);
+ return `<p><b>${esc(v.name)} discovered a new element and named it ${esc(el)}. ${esc(el)} has 3 emission lines: ${sl.join(', ')}. Which line has the ${['smallest','largest'][v.tr]} n<sub>i</sub> − n<sub>f</sub> transition (largest change in energy level)?</b></p><div class="opts">${trChoices().map((t,k)=>tog('ptr',k,String(a.tr)===String(k),t,ok)).join('')}</div>`}
+function preQ(q){const P=S.pre,ok=P.ok[q.id];
+ return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
+const PRE_HINT={pur:'Read the first paragraph of Exp 8a. Two things are determined (look for “analyze” and “determine”), and the method uses a simple spectroscope, hydrogen’s lines and a calibration graph.',
+ haz:'Think about what you touch in this lab. You only look through a spectroscope; your instructor switches and changes the lamps.',
+ r2:'R² runs from 0 to 1 (Lab Manual, the Excel steps): which end means a perfect straight line?',
+ wl:'Red light has the longest wavelength in the visible spectrum (about 700 nm); violet the shortest (about 400 nm).',
+ fr:'c = λν: for light, wavelength and frequency go in opposite directions. The longest wavelength has the lowest frequency.',
+ en:'E = hν = hc/λ. Higher frequency (shorter wavelength) means more energy per photon.',
+ sp:'In a vacuum, every color of light travels at c = 3.00 × 10⁸ m/s.',
+ tr:'Color tells you the energy of the photon: violet is the most energy, red the least. A bigger drop in energy means a bigger jump between levels.'};
+function preCheck(id){const P=S.pre,a=P.a,v=P.v;let typed=true,ok=false,msg='';
+ if(id==='pur'){typed=a.p1.length>0&&a.p2.length>0;const p1=a.p1.slice().sort().join(),p2=a.p2.slice().sort().join();ok=typed&&p1==='0,1'&&p2==='0,2,3';
+  if(typed&&!ok)msg=p1!=='0,1'?(a.p1.includes(2)||a.p1.includes(3)?'Calibrating the spectroscope and using the Rydberg equation are steps along the way, not the purposes. ':'')+'The two purposes are what the lab analyzes and what it determines.'
+   :a.p2.includes(1)?'This lab uses a <b>simple</b>, low-resolution spectroscope (Figure 2), not a high-resolution one.':'Every correct “how” is part of the method: the spectroscope, hydrogen’s wavelengths, and the calibration graph.';
+  if(ok&&!purposeOK()){P.fb[id]=fb('Your choices are right. Now write the purpose in your own words below (at least 12 words, naming the Rydberg constant and the light the elements emit).','info');save();renderPre();return}}
+ else if(id==='haz'){a.haz=$('pre_haz').value;typed=!!a.haz;ok=a.haz==='true';if(typed&&!ok)msg='Think about what <b>you</b> do in this lab: you only look through a spectroscope, and your instructor switches and changes the lamps. Is there a significant hazard left for you?'}
+ else if(id==='r2'){a.r2=$('pre_r2').value;const r=readNum(a.r2);typed=!isNaN(r.v);ok=typed&&r.v===1;
+  if(typed&&!ok)msg=r.v===0?'0 is the worst value: no straight-line fit at all.':r.v===100?'R² is not a percent. It runs from 0 to 1.':r.v>1?'R² can’t be more than 1.':'Close to 1 is good, but what is the best value possible?'}
+ else if(id==='wl'||id==='fr'){const sel=[0,1,2].map(i=>$('pre_'+id+i).value);a[id]=sel;typed=sel.every(Boolean);ok=typed&&sel.join()===HCOL.join();
+  if(typed&&!ok)msg=sel.join()===HCOL.slice().reverse().join()?'Reversed. '+(id==='wl'?'Red has the longest wavelength and violet the shortest.':'Red has the lowest frequency and violet the highest: frequency goes opposite to wavelength.'):new Set(sel).size<3?'Use each color once.':PRE_HINT[id]}
+ else if(id==='en'){typed=a.en!=null&&a.en!=='';ok=typed&&+a.en===v.en;
+  if(typed&&!ok)msg=+a.en===3?'Different colors have different energies: E = hc/λ.':+a.en===2?'Blue-green is in the middle. Look at the ends: red (longest λ) and violet (shortest λ).':'That is the '+(v.en?'lowest':'highest')+'-energy line. The question asks for the '+(v.en?'highest':'lowest')+'.'}
+ else if(id==='sp'){typed=a.sp!=null&&a.sp!=='';ok=typed&&+a.sp===3;if(typed&&!ok)msg='Color changes the wavelength and frequency, not the speed. All light travels at c in a vacuum.'}
+ else{typed=a.tr!=null&&a.tr!=='';ok=typed&&+a.tr===v.tr;
+  if(typed&&!ok)msg=+a.tr===3?'You do have enough information: the color of each line tells you its energy, and a bigger energy drop is a bigger change in level.':+a.tr===2?'That color is in the middle of the three.':'That is the '+(v.tr?'smallest':'largest')+' change. Violet light carries the most energy (largest change); red the least.'}
+ if(!typed)P.fb[id]=fb('Answer every part first.','bad');
+ else if(ok){P.ok[id]=true;P.fb[id]=fb({pur:'✅ Correct.',haz:'✅ Correct. Still: never touch a glowing lamp tube. They run on high voltage and get hot.',r2:'✅ Correct: R² = 1 means every point sits on the line.',wl:'✅ Correct: red ≈ 656 nm, blue-green ≈ 486 nm, violet ≈ 434 nm.',fr:'✅ Correct: ν = c/λ, so the shortest wavelength has the highest frequency.',en:'✅ Correct: E = hc/λ.',sp:'✅ Correct: c = 3.00 × 10⁸ m/s for every color.',tr:'✅ Correct: the energy of the photon matches the size of the drop.'}[id],'good')}
+ else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
+ save();renderPre();buildModes()}
+function preShow(id){const P=S.pre,a=P.a,v=P.v;
+ ({pur:()=>{a.p1=[0,1];a.p2=[0,2,3]},haz:()=>{a.haz='true'},r2:()=>{a.r2='1'},wl:()=>{a.wl=HCOL.slice()},fr:()=>{a.fr=HCOL.slice()},en:()=>{a.en=v.en},sp:()=>{a.sp=3},tr:()=>{a.tr=v.tr}})[id]();
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderPre();buildModes()}
+function renderPre(){const st=$('station');preInit();
+ st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/${PRE.length}</span></div>
+ <p class="tip">Before you turn on a lamp: the same eight questions as the MyOpenMath pre-lab quiz for Exp 8a. Read Exp 8a in your Lab Manual first (📋 References has Table 1 and the Rydberg equation).</p>
+ <div class="prelab">${PRE.map(preQ).join('')}</div>${preDone()?fb('✅ Pre-lab done. The mercury lamp is waiting.','good')+nextBtn('hg','Go to station 2: the mercury lamp'):''}`;
+ const P=S.pre;
+ st.querySelectorAll('[data-p1],[data-p2]').forEach(b=>b.onclick=()=>{const k=b.dataset.p1!=null?'p1':'p2',i=+b.dataset[k],L=P.a[k];const j=L.indexOf(i);if(j<0)L.push(i);else L.splice(j,1);save();const on2=L.includes(i);b.classList.toggle('on',on2);b.setAttribute('aria-pressed',on2);b.textContent=(on2?'✓ ':'')+(k==='p1'?PUR1:PUR2)[i]});
+ [['pen','en'],['psp','sp'],['ptr','tr']].forEach(([at,k])=>st.querySelectorAll(`[data-${at}]`).forEach(b=>b.onclick=()=>{P.a[k]=+b.dataset[at];save();st.querySelectorAll(`[data-${at}]`).forEach(x=>{const o=String(P.a[k])===x.dataset[at];x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);x.textContent=(o?'✓ ':'')+x.textContent.replace(/^✓ /,'')})}));
+ st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('pfb_'+id).innerHTML=S.pre.fb[id]});
+ const pu=$('prePur');if(pu){pu.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you will determine (the Rydberg constant, and the light the elements give off) and how (a spectroscope, hydrogen’s lines, a calibration graph).';if(preDone()&&!S.pre.doneShown){S.pre.doneShown=1;save();rer()}}}
+ wire()}
+
+/* =========================================================
+   The spectroscope bench (stations 2 and 3)
+   ========================================================= */
+const optsFor=id=>{const l=lamp(id),e=E();return {sig:e.fw/2.355,aim:l.on?aimF(l.aim):0,thr:THR(S.lights==='on')}};
+const X0=10,ZP=4.2;
+function benchSVG(id){const K=Art.kit(),l=lamp(id),lit=S.lights==='on',g=LAMPS[id].glow,a=l.aim,tx=286+a*13;
+ const wall=lit?['#eef3f7','#dde5ec']:['#1b2430','#121821'];
+ let o=`<defs><linearGradient id="r3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${wall[0]}"/><stop offset="1" stop-color="${wall[1]}"/></linearGradient>
+  <radialGradient id="r3g"><stop offset="0" stop-color="${g}" stop-opacity="${lit?.25:.55}"/><stop offset=".5" stop-color="${g}" stop-opacity="${lit?.08:.2}"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="r3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b07a"/><stop offset=".45" stop-color="#c49557"/><stop offset="1" stop-color="#8f6a38"/></linearGradient>
+  <linearGradient id="r3p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5868"/><stop offset="1" stop-color="#232c36"/></linearGradient></defs>`;
+ o+=`<rect width="360" height="96" rx="10" fill="url(#r3w)"/>`;
+ if(l.on)o+=`<ellipse cx="286" cy="33" rx="70" ry="44" fill="url(#r3g)"/>`;
+ o+=`<rect x="0" y="82" width="360" height="14" fill="${lit?'#b9c3cc':'#252e39'}"/><rect x="0" y="82" width="360" height="1.6" fill="${lit?'#e8edf1':'#3a4654'}"/>`;
+ o+=`<rect x="246" y="58" width="82" height="26" rx="4" fill="url(#r3p)" stroke="#0f172a"/><rect x="250" y="62" width="74" height="3" rx="1.5" fill="#fff" opacity=".12"/>`;
+ o+=`<circle cx="258" cy="72" r="3.6" fill="${l.on?'#4ade80':'#334155'}" stroke="#0f172a" stroke-width=".8"/>${l.on?'<circle cx="258" cy="72" r="7" fill="#4ade80" opacity=".25"/>':''}<circle cx="314" cy="72" r="5" fill="#cbd5e1" stroke="#0f172a" stroke-width=".8"/><path d="M314 68 V72" stroke="#0f172a" stroke-width="1.4"/>`;
+ o+=`<rect x="278" y="4" width="16" height="7" rx="2" fill="#94a3b8" stroke="#334155" stroke-width=".7"/><rect x="278" y="53" width="16" height="7" rx="2" fill="#94a3b8" stroke="#334155" stroke-width=".7"/>`;
+ o+=`<ellipse cx="286" cy="14" rx="5" ry="4" fill="${K.glassFill()}" stroke="#5b7184" stroke-width=".8"/><ellipse cx="286" cy="51" rx="5" ry="4" fill="${K.glassFill()}" stroke="#5b7184" stroke-width=".8"/>`;
+ if(l.on)o+=`<rect x="281" y="16" width="10" height="34" rx="5" fill="${g}" opacity=".35"/><rect x="284.4" y="17" width="3.2" height="32" rx="1.6" fill="${g}"/><rect x="285.3" y="18" width="1.4" height="30" fill="#fff" opacity=".75"/>`;
+ o+=K.glass('M282.5 16 H289.5 V50 H282.5 Z',{sw:1});
+ o+=`<g transform="rotate(${(a*-2.2).toFixed(1)} 30 56)"><rect x="24" y="46" width="104" height="20" rx="3" fill="url(#r3s)" stroke="#6b4a22" stroke-width=".9"/>
+  <path d="M28 48.5 H124" stroke="#f3dcb5" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><path d="M40 46 V66 M94 46 V66" stroke="#6b4a22" stroke-width=".6" opacity=".45"/>
+  <rect x="124" y="45" width="7" height="22" rx="1.5" fill="#1f2937"/><rect x="129.5" y="53.5" width="1.4" height="5" fill="#e2e8f0"/>
+  <rect x="16" y="47.5" width="9" height="17" rx="2" fill="#1f2937"/><circle cx="19.5" cy="56" r="3" fill="#475569" opacity=".7"/></g>`;
+ o+=K.label(76,79,'spectroscope',{fs:8.5,fill:lit?'#334155':'#cbd5e1'})+K.label(287,93,'power supply',{fs:7.5,fill:lit?'#334155':'#e2e8f0'});
+ if(l.on)o+=`<line x1="131" y1="56" x2="${tx}" y2="33" stroke="#60a5fa" stroke-width="1.3" stroke-dasharray="5 4" opacity=".9"/><circle cx="${tx}" cy="33" r="5" fill="none" stroke="#60a5fa" stroke-width="1.6"/>`;
+ o+=`<g transform="translate(8 56) scale(.5)"><path d="M-15 0 Q0 -11 15 0 Q0 11 -15 0Z" fill="#fff" stroke="#1e293b" stroke-width="2"/><circle r="5.6" fill="#2f6690"/><circle r="2.4" fill="#0f172a"/></g>`;
+ const where=!l.on?'The lamp is off.':a===0?'The slit points at the bright middle of the glowing tube.':`The slit points ${Math.abs(a)>=3?'well ':''}to the ${a<0?'left':'right'} of the glowing tube.`;
+ return `<svg viewBox="0 0 360 96" role="img" aria-label="${esc(`The ${lname(id)} lamp on its power supply, with your spectroscope pointed at it. ${where} Room lights ${lit?'on':'off'}.`)}">${K.defs()}${o}</svg>`}
+function binHTML(P,o,s0,s1,ds,xOf,wpx,y1,y2){let r='';
+ for(let s=s0;s<=s1;s+=ds){let I=0,R=0,G=0,B=0;
+  for(const p of P){const sg=p[2]?Math.hypot(o.sig,p[2]):o.sig,x=s-p[0];if(Math.abs(x)>4.5*sg)continue;const v=p[1]*Math.exp(-x*x/(2*sg*sg)),c=wlRGB(p[3]);I+=v;R+=v*c[0];G+=v*c[1];B+=v*c[2]}
+  I*=o.aim;if(I<=o.thr)continue;const al=Math.min(1,Math.pow((I-o.thr)/(1-o.thr),.6)),t=I/o.aim;
+  r+=`<rect x="${xOf(s).toFixed(2)}" y="${y1}" width="${wpx}" height="${y2-y1}" fill="rgb(${Math.round(R/t)},${Math.round(G/t)},${Math.round(B/t)})" opacity="${al.toFixed(3)}"/>`}
+ return r}
+function eyeSVG(id){const l=lamp(id),e=E(),lit=S.lights==='on',o=optsFor(id),P=posOf(e,id),rev=e.rev,xs=s=>X0+uOf(s,rev);
+ let s=`<rect width="360" height="134" rx="12" fill="${lit?'#3b4352':'#06080c'}"/><rect x="${X0}" y="14" width="340" height="70" fill="${lit?'#4b5464':'#000'}"/>`;
+ if(l.on)s+=binHTML(P,o,380,720,1,xs,1.3,14,84);
+ s+=`<defs><linearGradient id="evf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".28" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient></defs><rect x="${X0}" y="14" width="340" height="70" fill="url(#evf)"/>`;
+ s+=`<rect x="${X0}" y="88" width="340" height="38" fill="${lit?'#efe8d4':'#a7a08c'}"/>`;
+ for(let v=380;v<=720;v+=10){const x=xs(v),maj=v%50===0;s+=`<line x1="${x}" x2="${x}" y1="88" y2="${maj?103:96}" stroke="#1f2937" stroke-width="${maj?1.6:1}"/>`;
+  if(maj&&v>=400&&v<=700)s+=`<text x="${x}" y="119" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111">${v}</text>`}
+ Object.values(l.rec).forEach(r=>{const x=X0+r.u;s+=`<path d="M${x-4} 4 L${x+4} 4 L${x} 11 Z" fill="#f8fafc" stroke="#0f172a" stroke-width=".8"/>`});
+ const hx=X0+l.u+.5;s+=`<line x1="${hx}" x2="${hx}" y1="12" y2="86" stroke="#fff" stroke-width="1.2" opacity=".9"/><line x1="${hx}" x2="${hx}" y1="88" y2="126" stroke="#b3261e" stroke-width="1.6"/><path d="M${hx-5} 132 L${hx+5} 132 L${hx} 126 Z" fill="#b3261e"/>`;
+ const vis=l.on?peaks(P,o):[],desc=!l.on?'Dark: the lamp is off.':vis.length?`${vis.length} line${vis.length>1?'s or bands':''} visible: ${vis.map(p=>`${p.I>.5?'bright':p.I>.2?'':'faint'} ${colName(p.top[0])}`.trim()).join(', ')}.`:'Almost nothing: the lines are too dim to see.';
+ return `<svg viewBox="0 0 360 134" role="img" aria-label="${esc(`View through the spectroscope: the spectrum above a printed wavelength scale numbered every 50 nm, with a red hairline. ${desc}`)}">${s}</svg>`}
+function zoomSVG(id){const l=lamp(id),e=E(),lit=S.lights==='on',o=optsFor(id),P=posOf(e,id),rev=e.rev,uc=l.u+.5,xs=v=>150+(uOf(v,rev)-uc)*ZP;
+ const lo=Math.min(scaleAt(l.u-36,rev),scaleAt(l.u+36,rev)),hi=Math.max(scaleAt(l.u-36,rev),scaleAt(l.u+36,rev));
+ let s=`<rect width="300" height="98" rx="10" fill="${lit?'#3b4352':'#06080c'}"/><rect x="0" y="4" width="300" height="42" fill="${lit?'#4b5464':'#000'}"/>`;
+ if(l.on)s+=binHTML(P,o,Math.max(380,lo),Math.min(720,hi),.5,xs,2.7,4,46);
+ s+=`<rect x="0" y="48" width="300" height="46" fill="${lit?'#efe8d4':'#a7a08c'}"/>`;
+ for(let v=Math.ceil(lo/10)*10;v<=hi;v+=10){if(v<380||v>720)continue;const x=xs(v),maj=v%50===0;
+  s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="48" y2="${maj?68:60}" stroke="#1f2937" stroke-width="${maj?2:1.3}"/>`;
+  if(maj&&v>=400&&v<=700)s+=`<text x="${x.toFixed(1)}" y="86" text-anchor="middle" font-size="14" font-weight="800" fill="#111">${v}</text>`}
+ s+=`<line x1="150" x2="150" y1="2" y2="46" stroke="#fff" stroke-width="1.3" opacity=".9"/><line x1="150" x2="150" y1="48" y2="94" stroke="#b3261e" stroke-width="2"/>`;
+ return `<svg viewBox="0 0 300 98" role="img" aria-label="${esc('Close-up of the scale at the hairline. '+zoomText(id))}">${s}</svg>`}
+function zoomText(id){const l=lamp(id),hv=scaleAt(l.u,E().rev),lab=Math.round(hv/50)*50;
+ if(lab<400||lab>700)return 'The hairline is past the last numbered mark.';
+ const k=Math.floor(Math.abs(hv-lab)/10),part=Math.abs(hv-lab)%10,side=(uOf(hv,E().rev)>uOf(lab,E().rev))?'right':'left';
+ return hv===lab?`The hairline is on the ${lab} mark.`:`The nearest numbered mark is ${lab}. The hairline is ${k?k+' small mark'+(k>1?'s':'')+' to its '+side:'just to its '+side}${part?', partway to the next small mark':', on a small mark'}.`}
+
+/* steps for one lamp (judgment choices are never highlighted, and their order is shuffled once per lamp) */
+const O=(l,f,good)=>({l,f,good});
+function lampSteps(id){const l=lamp(id),nm=lname(id);
+ if(l.on&&!l.lt&&S.lights==='off')l.lt='off';
+ const last=LAMPS[id].band?{txt:'Sketch the bands with colored pencils and write what you see.',done:bandDone(id),sk:true}:{txt:'Put the hairline on each line, read the scale, and record it in the right row.',done:rowsDone(id),rec:true};
+ return [
+  {txt:`Switch on the ${nm} lamp. Hands off the tube: it runs on high voltage and gets hot.`,done:!!l.on,opts:[O('Switch on the power supply',()=>{l.on=1;if(S.lights==='off')l.lt='off';say(`The ${nm} tube glows.`)},1),
+   O('Straighten the glowing tube with your fingers',()=>{l.touch=1;gnote(`${nm}: reached for a glowing spectrum tube; the instructor stopped it (high voltage, hot glass).`);say('Your instructor stops you. Spectrum tubes run on about 5000 V and get hot. Only the instructor handles the tubes.','bad')},0)]},
+  {txt:'Room lights: on or off?',done:!!l.lt,opts:[O('Turn off the room lights',()=>{S.lights='off';l.lt='off';say('The room is dark now. The scale still catches enough light to read (or shine your phone light on it).')},1),
+   O('Leave the room lights on',()=>{l.lt='on';say('The room lights stay on. The inside of the spectroscope looks gray.')},0)]},
+  {txt:'Aim the slit at the brightest point of the lamp.',done:!!l.aimed,html:aimHTML,wire:wireAim},
+  {txt:'Find the scale: what do you move?',done:!!l.look,opts:[O('Hold the spectroscope still and move my head',()=>{l.look=1;say('You keep the slit on the lamp and move your head until the scale is in view. The lines sit right on the scale.')},1),
+   O('Turn the spectroscope until the scale is in view',()=>{l.moved++;l.aim=pick([-3,3]);l.aimed=0;gnote(`${nm}: turned the spectroscope after aiming; the slit left the lamp and the lines faded, so it was aimed again.`);
+    say('As the spectroscope turns, the slit swings off the lamp. The lines fade and vanish. Aim it again, then move only your head.','warn')},0)]},
+  last]}
+const AIMT=['Bright, sharp lines: the slit is on the brightest part of the tube.','The lines are there but dimmer: the slit is near the edge of the bright part.','Only the brightest lines show, and they are faint.','Almost nothing: the slit is not pointed at the lamp.','Nothing: the slit is pointed away from the lamp.'];
+const aimTxt=a=>AIMT[Math.min(4,Math.abs(a))]+(a?` The slit points to the ${a<0?'left':'right'} of the tube.`:'');
+function aimHTML(id){const l=lamp(id);return `<p class="live" id="aimLive" aria-live="polite">${aimTxt(l.aim)}</p>
+ <p class="tip">Drag sideways across the lamp in the picture, or turn it a little at a time.</p>
+ <div class="btnrow"><button class="btn lab" id="aL">◀ Turn it left</button><button class="btn lab" id="aR">Turn it right ▶</button></div>
+ <div class="btnrow"><button class="btn lab" id="aOK">The slit is on the brightest part</button></div>`}
+function wireAim(id){const l=lamp(id);
+ on('aL',()=>{l.aim=Math.max(-4,l.aim-1);say('');save();rer()});on('aR',()=>{l.aim=Math.min(4,l.aim+1);say('');save();rer()});
+ const sc=document.querySelector('#station .scene'),sv=sc&&sc.querySelector(':scope > svg');
+ if(sc&&sv&&l.on){let hz=sc.querySelector('.aimz');if(!hz){hz=document.createElement('div');hz.className='aimz';hz.setAttribute('aria-hidden','true');hz.title='Drag sideways to aim the slit';sc.appendChild(hz)}
+  const map=()=>{const v=sc.querySelector(':scope > svg'),R=v.getBoundingClientRect(),Q=sc.getBoundingClientRect(),k=Math.min(R.width/360,R.height/96);return {k,ox:R.left-Q.left+(R.width-360*k)/2,oy:R.top-Q.top+(R.height-96*k)/2,R}};
+  const place=()=>{const m=map();Object.assign(hz.style,{left:(m.ox+226*m.k)+'px',top:(m.oy+2*m.k)+'px',width:(120*m.k)+'px',height:Math.max(44,56*m.k)+'px'})};
+  place();requestAnimationFrame(place);
+  const setAt=cx=>{const m=map(),x=(cx-m.R.left-(m.R.width-360*m.k)/2)/m.k,a=clamp(Math.round((x-286)/13),-4,4)||0;if(a===l.aim)return;l.aim=a;
+   const v=sc.querySelector(':scope > svg');if(v)v.outerHTML=benchSVG(id);const ev=$('eyeV');if(ev)ev.innerHTML=eyeSVG(id);const lv=$('aimLive');if(lv)lv.textContent=aimTxt(a)};
+  let dn=false;
+  hz.onpointerdown=e=>{e.preventDefault();dn=true;try{hz.setPointerCapture(e.pointerId)}catch(_){}hz.classList.add('on');setAt(e.clientX)};
+  hz.onpointermove=e=>{if(dn)setAt(e.clientX)};
+  hz.onpointerup=hz.onpointercancel=hz.onlostpointercapture=()=>{if(!dn)return;dn=false;hz.classList.remove('on');save();rer()};
+  hz.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
+ on('aOK',()=>{if(l.aim!==0){l.aimTry=(l.aimTry||0)+1;say('The spectrum is still dimmer than it can be. Turn the spectroscope until the lines are as bright as they get.','warn');return}l.aimed=1;say('Aimed. The lines are bright and sharp.','ok');save();rer()})}
+
+/* what is under the hairline */
+function underHair(id){const l=lamp(id),o=optsFor(id),P=posOf(E(),id),hv=scaleAt(l.u,E().rev);
+ if(LAMPS[id].band){const I=profile(P,hv,o);return I>o.thr+0.05?{k:'on',I,top:contrib(P,hv,o).top}:{k:'none'}}
+ const pk=peaks(P,o).reduce((a,p)=>!a||Math.abs(p.s-hv)<Math.abs(a.s-hv)?p:a,null);
+ if(!pk)return {k:'none'};const d=Math.abs(pk.s-hv);return d<=3?{k:'on',I:pk.I,top:pk.top,pk,d}:d<=8?{k:'edge',pk}:{k:'none'}}
+function hairStatus(id){const h=underHair(id),b=LAMPS[id].band;
+ return h.k==='on'?`Under the hairline: ${b?'a band':`a ${h.I>.5?'bright ':h.I>.2?'':'faint '}line`}${b?'':h.d<=1?', centered':', a little off its middle'}.`:h.k==='edge'?'Under the hairline: the edge of a line. Move to its brightest middle.':'Under the hairline: dark, no line.'}
+const rowLab=(id,r)=>r.end?`${r.c}, ${r.end} end`:r.c;
+function recHTML(id){const l=lamp(id),d=LAMPS[id];if(!l.sel||!d.rows.some(r=>r.k===l.sel))l.sel=(d.rows.find(r=>!l.rec[r.k])||{}).k||'';
+ return `<p class="tip" style="margin-top:0">Tap or drag on the view (or the close-up) to move the hairline onto a line, then fine-tune it. Read the <b>numbers on the scale</b> at the hairline, to the nearest 1 nm.${id==='Ne'?' Neon has groups of lines: record the <b>lowest</b> and <b>highest</b> wavelength of each color group.':''}</p>
+  <p class="live" id="hairSt" aria-live="polite">${hairStatus(id)}</p>
+  <div class="lab2">🔍 Close-up at the hairline</div>
+  <div class="zoomw" id="zoomV" role="slider" tabindex="0" aria-label="Hairline position, close-up: drag left or right, or use the arrow keys" aria-valuemin="0" aria-valuemax="340" aria-valuenow="${l.u}" aria-valuetext="${esc(zoomText(id))}">${zoomSVG(id)}</div>
+  <div class="btnrow hm"><button class="btn lab" data-hm="-10" aria-label="Move the hairline left one 10 nm mark">◀ 10</button><button class="btn lab" data-hm="-1" aria-label="Move the hairline left 1 nm">◀ 1</button><button class="btn lab" data-hm="1" aria-label="Move the hairline right 1 nm">1 ▶</button><button class="btn lab" data-hm="10" aria-label="Move the hairline right one 10 nm mark">10 ▶</button></div>
+  <div class="lab2">Which row is this line? (Table ${({Hg:1,H:2,He:3,Ne:4})[id]})</div>
+  <div class="rows" role="group" aria-label="Rows of the data table">${d.rows.map(r=>{const rc=l.rec[r.k],s=l.sel===r.k;return `<button type="button" class="chip ${s?'on':''} ${rc?'done':''}" data-row="${r.k}" aria-pressed="${s}"><span><span class="sw" style="background:${CH[r.c.toLowerCase()]}" aria-hidden="true"></span>${esc(rowLab(id,r))}</span><small>${rc?esc(rc.raw)+' nm':''}</small></button>`}).join('')}</div>
+  <div class="inline"><div><label class="f" for="rdIn" style="font-weight:800;font-size:14px">📝 Scale reading at the hairline (nm)</label><input class="num" id="rdIn" inputmode="numeric" enterkeyhint="done" autocomplete="off"></div><button class="btn check" id="rdRec">Record</button></div>
+  <div id="rdMsg" aria-live="polite">${l.fb||''}</div>
+  <div class="btnrow"><button class="btn hint" id="rdHint">💡 Hint</button></div>`}
+function updHair(id){const l=lamp(id),ev=$('eyeV'),zv=$('zoomV');if(ev){ev.innerHTML=eyeSVG(id);ev.setAttribute('aria-valuenow',l.u)}
+ if(zv){zv.innerHTML=zoomSVG(id);zv.setAttribute('aria-valuenow',l.u);zv.setAttribute('aria-valuetext',zoomText(id))}
+ const st=$('hairSt');if(st)st.textContent=hairStatus(id)}
+function wireHair(id,after){const l=lamp(id),ev=$('eyeV'),zv=$('zoomV');
+ const set=u=>{u=clamp(Math.round(u),0,340);if(u===l.u)return;l.u=u;save();updHair(id);if(after)after()};
+ const keys=el=>el.addEventListener('keydown',e=>{const st={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];if(st!=null){e.preventDefault();set(l.u+st*(e.shiftKey?10:1))}
+  else if(e.key==='Home'){e.preventDefault();set(0)}else if(e.key==='End'){e.preventDefault();set(340)}});
+ [ev,zv].forEach(el=>{if(!el)return;el.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});keys(el)});
+ let d=null;const end=()=>{d=null};
+ if(ev){const toU=cx=>{const r=ev.getBoundingClientRect();return (cx-r.left)/r.width*360-X0};
+  ev.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();d='ev';try{ev.setPointerCapture(e.pointerId)}catch(_){}ev.focus({preventScroll:true});set(toU(e.clientX))});
+  ev.addEventListener('pointermove',e=>{if(d==='ev')set(toU(e.clientX))});['pointerup','pointercancel','lostpointercapture'].forEach(t=>ev.addEventListener(t,end))}
+ if(zv){zv.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();d={x:e.clientX,u:l.u};try{zv.setPointerCapture(e.pointerId)}catch(_){}zv.focus({preventScroll:true})});
+  zv.addEventListener('pointermove',e=>{if(d&&d.x!=null){const r=zv.getBoundingClientRect();set(d.u-(e.clientX-d.x)/(r.width/300*ZP))}});['pointerup','pointercancel','lostpointercapture'].forEach(t=>zv.addEventListener(t,end))}
+ document.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>set(l.u+ +b.dataset.hm));
+ return set}
+const REC_HINT={Hg:'Mercury has four strong lines: violet, blue, a bright green and a yellow pair that merges into one line on this spectroscope. Read the numbers printed on YOUR scale: find the nearest numbered mark, count the 10 nm marks to the hairline, then estimate the last digit.',
+ H:'Hydrogen shows three lines you can see easily: violet (n = 5 → 2), blue-green (n = 4 → 2) and red (n = 3 → 2). A fourth, deep-violet line (n = 6 → 2) is very faint: it is not one of the three in Table 2.',
+ He:'Helium has a bright orange-yellow line and several weaker ones. The blue line is faint: you need a dark room and a well-aimed slit to see it. Table 3 does not ask for the red line.',
+ Ne:'Find each color group. Put the hairline on the first line of the group (the end with the lowest wavelength numbers) and record it as the low end, then on the last line (highest numbers) for the high end. Remember: if your scale is reversed, the lowest numbers are on the right.'};
+function wireRec(id){const l=lamp(id),e=E(),d=LAMPS[id];wireHair(id);
+ document.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{l.sel=b.dataset.row;save();document.querySelectorAll('[data-row]').forEach(x=>{const s=x.dataset.row===l.sel;x.classList.toggle('on',s);x.setAttribute('aria-pressed',s)})});
+ const msg=(h,k)=>{l.fb=fb(h,k);const m=$('rdMsg');if(m)m.innerHTML=l.fb;announce(h)};
+ on('rdHint',()=>msg(REC_HINT[id]+(S.lights==='on'?' Your room lights are on, so faint lines are washed out.':''),'info'));
+ const inp=$('rdIn');if(inp)inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('rdRec').click()}};
+ on('rdRec',()=>{const raw=$('rdIn').value.trim();const row=d.rows.find(r=>r.k===l.sel);
+  if(!row)return msg('Tap the row (color) this line belongs to first.','bad');
+  const h=underHair(id);if(h.k==='none'){l.miss++;return msg('There is no line under the hairline. Move it onto a line first.','bad')}
+  if(h.k==='edge'){l.miss++;return msg('The hairline is on the edge of the line. Move it to the brightest middle of the line.','warn')}
+  if(!/^\d{3}$/.test(raw))return msg(/^\d{3}\.\d+$/.test(raw)?'Record a whole number of nm: the scale has 10 nm marks, so estimate one digit past them.':'Type the scale reading as a whole number of nm (for example 512).','bad');
+  const v=+raw,hv=scaleAt(l.u,e.rev),mir=e.rev&&Math.abs(v-hv)>2&&Math.abs(v-(1100-hv))<=2&&Math.abs(hv-550)>4;
+  if(mir){l.mir++;gnote(`${lname(id)}: read the reversed scale as if the numbers increased left to right (${raw} nm); read again.`);
+   return msg('Look at the numbers printed on your scale. Which way do they increase? Your reading does not match the numbers under the hairline.','bad')}
+  if(Math.abs(v-hv)>2){l.wrong++;return msg('Look again at the close-up. Find the nearest numbered mark, count the 10 nm marks to the hairline, then estimate the last digit.','bad')}
+  /* is this the line the row asks for? */
+  let okRow,why='';
+  if(row.g){const ext=rowPeak(e,id,row.k,optsFor(id)),[lo,hi]=d.grp[row.g],inG=h.top[0]>=lo&&h.top[0]<hi;
+   okRow=inG&&ext&&Math.abs(h.pk.s-ext.s)<=1;
+   if(!inG)why=`That line is not in the ${row.c.toLowerCase()} group. Look at its color.`;
+   else if(!okRow){const lowSide=(ext.s<h.pk.s);why=`Is that the ${row.end}est-wavelength ${row.c.toLowerCase()} line? There is another ${row.c.toLowerCase()} line with ${row.end==='low'?'lower':'higher'} numbers on your scale. Check its whole group.`;void lowSide}}
+  else{okRow=h.top.some(t=>row.at.includes(t));
+   if(!okRow){const other=d.rows.find(r=>h.top.some(t=>r.at.includes(t)));
+    if(id==='H'&&h.top.includes(410.2)){l.h410=1;why='That faint deep-violet line is the n = 6 → 2 line. The violet line in Table 2 is the brighter one (n = 5 → 2).'}
+    else why=other?`That line looks ${other.c.toLowerCase()}, not ${row.c.toLowerCase()}. Tap the ${other.c} row, or move to the ${row.c.toLowerCase()} line.`:`That line is not one of the lines in this table${id==='He'&&h.top.includes(667.8)?' (Table 3 skips helium’s red line)':''}. Find the ${row.c.toLowerCase()} line.`}}
+  if(!okRow){l.wrong++;return msg(why,'warn')}
+  const re=!!l.rec[row.k];l.rec[row.k]={raw,r:v,u:l.u,s:h.pk.s,lit:S.lights==='on',d:h.d};
+  if(h.d>1.5)gnote(`${lname(id)}: the ${rowLab(id,row).toLowerCase()} reading was taken with the hairline ${h.d.toFixed(1)} nm off the middle of the line.`);
+  l.fb=fb(`📝 ${re?'Re-recorded':'Recorded'}: ${esc(rowLab(id,row))}, ${esc(raw)} nm.`,'info');l.sel=(d.rows.find(r=>!l.rec[r.k])||{}).k||'';say('');save();rer()})}
+
+/* nitrogen and air: colored-pencil sketch on the data-sheet chart (400 → 700 nm, left to right) */
+const SKX=v=>14+(v-380)*332/340,SKV=x=>380+(x-14)*340/332;
+function stripSVG(marks,title,draw){let s=`<rect x="14" y="6" width="332" height="30" fill="#fff" stroke="#64748b"/>`;
+ for(let v=380;v<=720;v+=10){const maj=v%50===0;s+=`<line x1="${SKX(v)}" x2="${SKX(v)}" y1="36" y2="${maj?44:40}" stroke="#334155" stroke-width="${maj?1.2:.7}"/>`;
+  if(maj&&v>=400&&v<=700)s+=`<text x="${SKX(v)}" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">${v}</text>`}
+ (marks||[]).forEach(m=>{s+=`<rect x="${(SKX(m.v)-2.5).toFixed(1)}" y="7" width="5" height="28" fill="${CH[m.c]}" opacity=".85"/>`});
+ const list=(marks||[]).length?marks.slice().sort((a,b)=>a.v-b.v).map(m=>`${Math.round(m.v)} nm ${m.c}`).join(', '):'no marks yet';
+ return `<svg class="strip ${draw?'draw':''}" id="${draw?'skSvg':''}" viewBox="0 0 360 60" role="img" aria-label="${esc(`${title}: sketch on a 400 to 700 nm chart. ${list}.`)}">${s}</svg>`}
+function skOK(id){const m=lamp(id).sk||[];const lo=m.filter(x=>x.v<500).length,hi=m.filter(x=>x.v>570).length,gap=m.filter(x=>x.v>=510&&x.v<=565).length;
+ return {ok:m.length>=4&&lo>=1&&hi>=1,lo,hi,gap,n:m.length}}
+const OBS_IDEAS={N:[['Says it looks like bands (fuzzy groups of many close lines), not a few sharp lines',/band|fuzz|blur|many (close )?lines|continuous|smear|group/i],['Says where: violet-blue and orange-red, with little in the green',/(violet|blue|purple)/i]],
+ air:[['Compares air with nitrogen (it looks almost the same)',/nitrogen|n2|n₂|same|similar|like/i],['Notes a difference (dimmer, or a few extra lines)',/dim|faint|less bright|weaker|extra|more lines|differen|oxygen|argon/i]]};
+const OBS_SAMPLE={N:'Nitrogen gives a band spectrum: instead of a few sharp lines, I see fuzzy bands made of many lines close together. There are bands across the violet and blue and again across the orange and red, with almost nothing in the green.',
+ air:'Air looks almost the same as nitrogen: the same fuzzy bands in the violet-blue and in the orange-red. The bands are a little dimmer, and there are a couple of faint extra lines in the red that the nitrogen lamp did not show.'};
+function skHTML(id){const l=lamp(id),k=skOK(id),hits=OBS_IDEAS[id].map(([t,re])=>[t,re.test(l.obs)]);
+ return `<p class="tip" style="margin-top:0">Look at the view, then sketch what you see on the chart. Pick a colored pencil and tap the chart where each band is. The chart always runs from 400 nm (left) to 700 nm (right), like the data sheet${E().rev?', even though your scale is reversed':''}.</p>
+  <div class="lab2">👁 What you see in the spectroscope</div><div class="ev" style="cursor:default">${eyeSVG(id).replace(/evf/g,'evf2')}</div>
+  <div class="pencils" role="group" aria-label="Colored pencils">${COLS.map(c=>`<button type="button" class="chip ${l.pen===c?'on':''}" data-pen="${c}" aria-pressed="${l.pen===c}"><span class="sw" style="background:${CH[c]}" aria-hidden="true"></span>${c}</button>`).join('')}</div>
+  ${stripSVG(l.sk,'Your '+lname(id)+' sketch',true)}
+  <div class="btnrow"><button class="btn lab" id="skUndo" ${l.sk.length?'':'disabled'}>↶ Undo</button><button class="btn lab" id="skClear" ${l.sk.length?'':'disabled'}>Clear</button></div>
+  <p class="tip" id="skNote" aria-live="polite">${skNoteTxt(id)}</p>
+  <div class="qbox" style="margin-top:8px"><label for="obsTa"><b>Qualitative observations: ${esc(lname(id))}.</b> What does this spectrum look like? How is it like or unlike the line spectra you saw?</label><textarea id="obsTa">${esc(l.obs)}</textarea>
+  <ul class="ideas" id="obsIdeas">${hits.map(([t,h])=>`<li>${h?'✅':'⬜'} ${t}</li>`).join('')}</ul>
+  <div class="btnrow mini"><span></span><button class="btn hint" id="obsHint">💡 Hint</button><span id="obsS">${obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample">👀 Sample</button>':''}</span></div><div id="obsFb"></div></div>`}
+const obsSampleOpen=(id,hits)=>{const l=lamp(id);return !!(l.obsA||wordCount(l.obs)>=SAMPLE_WORDS||hits.every(h=>h[1]))};
+const SAMPLE_WORDS=25;
+function skNoteTxt(id){const k=skOK(id);return (k.ok?'✅ Sketch has '+k.n+' bands.':'Mark at least 4 bands, spread over everything you see.')+(k.gap>1?' ⚠ Look again at the green (about 510–565 nm): is there really a band there?':'')}
+/* iOS Safari: redrawing the whole station while a finger is on the chart makes the page jump, so a mark only updates the chart, the note and Undo/Clear */
+function skUpdate(id,was){const l=lamp(id);if(bandDone(id)!==was){rer();return}
+ const sv=$('skSvg');if(sv){const t=document.createElement('div');t.innerHTML=stripSVG(l.sk,'Your '+lname(id)+' sketch',true);sv.innerHTML=t.firstElementChild.innerHTML;sv.setAttribute('aria-label',t.firstElementChild.getAttribute('aria-label'))}
+ const n=$('skNote');if(n)n.textContent=skNoteTxt(id);['skUndo','skClear'].forEach(b=>{const e=$(b);if(e)e.disabled=!l.sk.length});
+ const nb=document.querySelector('#station .cmp');if(nb)nb.innerHTML=`<p><b>Your sketch</b> (400 nm on the left to 700 nm on the right)</p>${stripSVG(l.sk,lname(id))}`}
+function wireSk(id){const l=lamp(id),sv=$('skSvg');
+ document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{l.pen=b.dataset.pen;save();document.querySelectorAll('[data-pen]').forEach(x=>{const s=x.dataset.pen===l.pen;x.classList.toggle('on',s);x.setAttribute('aria-pressed',s)})});
+ if(sv){sv.addEventListener('pointerdown',e=>{e.preventDefault();const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360,v=SKV(x);if(v<385||v>715)return;
+   const was=bandDone(id);l.sk.push({v:+v.toFixed(1),c:l.pen});save();skUpdate(id,was)});sv.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
+ on('skUndo',()=>{const was=bandDone(id);l.sk.pop();save();skUpdate(id,was)});on('skClear',()=>{if(l.sk.length>2&&!confirm('Erase your whole sketch?'))return;const was=bandDone(id);l.sk=[];save();skUpdate(id,was)});
+ const ta=$('obsTa');ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ta.ondrop=e=>e.preventDefault();
+ const was=bandDone(id);
+ ta.oninput=()=>{l.obs=ta.value;save();const hits=OBS_IDEAS[id].map(([t,re])=>[t,re.test(l.obs)]);$('obsIdeas').innerHTML=hits.map(([t,h])=>`<li>${h?'✅':'⬜'} ${t}</li>`).join('');
+  $('obsS').innerHTML=obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample">👀 Sample</button>':'';wireSample();if(bandDone(id)!==was){ta.blur();rer()}};
+ on('obsHint',()=>{$('obsFb').innerHTML=`<div class="hintbox">${id==='N'?'Describe the pattern (sharp lines or fuzzy bands?), and where the colors are on the scale.':'Compare it with your nitrogen spectrum: what is the same, and what is different (brightness, extra lines)? Air is about 78 % nitrogen.'}</div>`});
+ function wireSample(){on('obsSample',()=>{l.obsA=1;save();$('obsFb').innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample</b> (read it, then write your own; your report notes that you viewed this):<br>'+esc(OBS_SAMPLE[id]),'info')+'</div>'})}
+ wireSample()}
+
+function notebookHTML(id){const l=lamp(id),d=LAMPS[id];
+ if(d.band)return `<div class="cmp"><p><b>Your sketch</b> (400 nm on the left to 700 nm on the right)</p>${stripSVG(l.sk,lname(id))}</div>`;
+ return `<div class="tablewrap" tabindex="0" role="region" aria-label="Notebook: ${esc(lname(id))}"><table class="nb"><tr><th>Line color</th>${id==='Hg'?'<th>Known (nm)</th>':''}<th>Measured (nm)</th></tr>
+ ${d.rows.map(r=>`<tr><td>${esc(rowLab(id,r))}</td>${id==='Hg'?`<td>${S.known.ok[r.k]?esc(S.known.v[r.k]):''}</td>`:''}<td>${l.rec[r.k]?esc(l.rec[r.k].raw):''}</td></tr>`).join('')}</table></div>`}
+const LTIP={Hg:'Mercury is your calibration lamp: its four lines have known wavelengths (Table 1), so comparing them with your readings shows how far off your spectroscope is.',
+ H:'Table 2: the three hydrogen lines you will use to find the Rydberg constant.',He:'Table 3: five helium lines.',Ne:'Table 4: neon has crowds of lines. Record the low and high end of each color group.',
+ N:'Nitrogen gives a band spectrum. Sketch it and describe it.',air:'Air: sketch it and compare it with nitrogen.'};
+function renderBench(st,id,head,after){const l=lamp(id),steps=lampSteps(id),now=steps.findIndex(x=>!x.done),cur=steps[now],rec=cur&&cur.rec;
+ if(cur&&cur.opts&&!l['ord'+now])l['ord'+now]=Math.random()<0.5?'ab':'ba';
+ let ctl=`<ol class="steps">${steps.map((x,i)=>`<li class="${x.done?'ok':i===now?'now':''}">${x.txt}</li>`).join('')}</ol>`;
+ if(cur){if(cur.html)ctl+=cur.html(id);if(cur.rec)ctl+=recHTML(id);if(cur.sk)ctl+=skHTML(id);
+  if(cur.opts){const o=l['ord'+now]==='ba'?cur.opts.slice().reverse():cur.opts;ctl+=`<div class="btnrow">${o.map(x=>`<button class="btn lab" data-op="${cur.opts.indexOf(x)}">${x.l}</button>`).join('')}</div>`}}
+ else ctl+=fb(`✅ ${esc(lname(id))} is in your notebook.`,'good');
+ if(l.lt)ctl+=`<div class="btnrow"><button class="btn lab" id="ltT" aria-pressed="${S.lights==='on'}" style="flex:0 1 auto">💡 Room lights are ${S.lights}: turn them ${S.lights==='on'?'off':'on'}</button></div>`;
+ ctl+=obsHTML('Follow the highlighted step.');
+ const evOn=rec||cur&&cur.sk;
+ st.innerHTML=`${head}<p class="tip">${LTIP[id]}</p>
+  <div class="specbench"><div class="scene" id="scene">${benchSVG(id)}<div class="ev" id="eyeV" ${rec?`role="slider" tabindex="0" aria-label="Hairline position: tap or drag on the spectroscope view, or use the arrow keys" aria-valuemin="0" aria-valuemax="340" aria-valuenow="${l.u}"`:''}>${eyeSVG(id)}</div></div><div class="ctl">${ctl}</div></div>
+  <h3>📓 Notebook: ${esc(lname(id))}</h3>${notebookHTML(id)}${after||''}`;
+ void evOn;
+ on('ltT',()=>{S.lights=S.lights==='on'?'off':'on';say(S.lights==='off'?'The room is dark. Faint lines can show now.':'The room lights are on. The spectroscope looks gray inside and faint lines wash out.');save();rer()});
+ st.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{cur.opts[+b.dataset.op].f();save();rer()});
+ if(cur){if(cur.wire)cur.wire(id);if(cur.rec)wireRec(id);if(cur.sk){wireSk(id);}}
+ if(!rec&&!(cur&&cur.sk)){const ev=$('eyeV');if(ev)ev.style.cursor='default'}
+ /* a new step: bring it into view (the page above it changes height as steps finish) */
+ const key=id+':'+now;if(renderBench.last&&renderBench.last!==key&&renderBench.last.split(':')[0]===id){setTimeout(()=>{const sl=st.querySelector('.steps');if(sl){const r=sl.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.55)window.scrollBy(0,r.top-12)}},0)}renderBench.last=key}
+
+/* ---------- station 2: mercury ---------- */
+function knownRow(k,label){const K=S.known,ok=K.ok[k];
+ return `<div class="crow"><div><label for="k_${k}">${label} known (nm)${K.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':K.tries[k]?'no':''}" id="k_${k}" inputmode="decimal" autocomplete="off" value="${esc(K.v[k]||'')}" ${ok?'readonly':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-kc="${k}" aria-label="Check the ${label} known wavelength">✓</button><button class="btn hint" data-kh="${k}" aria-label="Hint for the ${label} known wavelength">💡</button>`}
+ <div class="cfb">${K.fb[k]||''}${!ok&&(K.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-ks="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+function renderHg(){const st=$('station'),head=`<div class="toprow"><h2>🔦 Mercury lamp: calibration lines</h2><span class="pill ${hgDone()?'good':''}">${Object.keys(lamp('Hg').rec).length}/4 lines</span></div>`;
+ let after='';
+ if(rowsDone('Hg')){after=`<div class="calcsec"><h3>Table 1: known wavelengths</h3><p class="tip" style="margin-top:0">Copy the known wavelength of each mercury line from Table 1 in the Introduction of Exp 8a (📋 References has it too). MyOpenMath wants 1 decimal place.</p><div class="cgrid">${LAMPS.Hg.rows.map(r=>knownRow(r.k,r.c)).join('')}</div></div>`;
+  if(hgDone())after+=fb('✅ Table 1 is complete. Next: hydrogen, helium, neon, nitrogen and air.','good')+nextBtn('lamps','Go to station 3: the other lamps')}
+ renderBench(st,'Hg',head,after);
+ const K=S.known;
+ st.querySelectorAll('[data-kc]').forEach(b=>b.onclick=()=>{const k=b.dataset.kc,el=$('k_'+k);K.v[k]=el.value.trim();const r=readNum(K.v[k]);
+  if(isNaN(r.v))K.fb[k]=fb(r.msg,'bad');
+  else if(Math.abs(r.v-KNOWN[k])<0.001&&decs(r)===1){K.ok[k]=true;K.fb[k]=''}
+  else{K.tries[k]=(K.tries[k]||0)+1;const meas=+(lamp('Hg').rec[k]||{}).raw;
+   K.fb[k]=fb((Math.abs(r.v-meas)<0.6?'That is your measured value. The known value comes from Table 1 in the manual.':Math.abs(r.v-KNOWN[k])<0.06?'Write it exactly as Table 1 does, with 1 decimal place.':Object.values(KNOWN).some(x=>Math.abs(r.v-x)<0.001)?'That is the known value of a different mercury line. Match the color.':'Look in Table 1 (Known Wavelengths for Mercury).')+(K.tries[k]>=SHOW_AFTER?'<br><small>👀 Show answer is open now.</small>':''),'bad')}
+  save();rer()});
+ st.querySelectorAll('[data-kh]').forEach(b=>b.onclick=()=>{K.fb[b.dataset.kh]=`<div class="hintbox">Table 1, Known Wavelengths for Mercury: one value per line color, in nm, with 1 decimal place.</div>`;save();rer()});
+ st.querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>{const k=b.dataset.ks;K.v[k]=KNOWN_TXT[k];K.ok[k]=true;K.as[k]=true;K.fb[k]=fb('👀 Answer shown (marked in your report).','info');save();rer()});
+ st.querySelectorAll('input[id^=k_]').forEach(el=>{el.oninput=()=>{K.v[el.id.slice(2)]=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=st.querySelector(`[data-kc="${el.id.slice(2)}"]`);if(b)b.click()}}});
+ buildModes();wire()}
+
+/* ---------- station 3: the other lamps ---------- */
+function renderLamps(){const st=$('station'),cur=S.cur;
+ const n=LAMP_IDS.filter(lampDone).length;
+ const head=`<div class="toprow"><h2>🌈 ${cur?esc(lname(cur)):'The other lamps'}</h2><span class="pill ${lampsDone()?'good':''}">${n}/${LAMP_IDS.length} lamps</span></div>`;
+ if(cur){const nx=LAMP_IDS.find(x=>!lampDone(x)&&x!==cur);
+  const after=lampDone(cur)?`<div class="btnrow">${nx?`<button class="btn dark" data-lamp="${nx}">Next lamp: ${esc(lname(nx))} →</button>`:''}<button class="btn lab" id="backL">← All lamps</button></div>`:`<div class="btnrow"><button class="btn lab" id="backL">← All lamps</button></div>`;
+  renderBench(st,cur,head+`<div class="btnrow" style="margin-top:0"><button class="btn lab" id="backT" style="flex:0 1 auto">← All lamps</button></div>`,after);
+  const back=()=>{S.cur=null;OBS={msg:'',cls:''};save();rer()};on('backL',back);on('backT',back)}
+ else{st.innerHTML=`${head}<p class="tip">Your instructor puts each lamp on the power supply in turn. Look at them in any order. Tables 2–4 get wavelengths; nitrogen and air get a sketch and your observations.</p>
+  <div class="pk">${LAMP_IDS.map(x=>{const l=lamp(x),d=lampDone(x),cnt=LAMPS[x].band?(l.sk.length?l.sk.length+' marks':''):Object.keys(l.rec).length+'/'+LAMPS[x].rows.length+' lines';return `<button type="button" class="chip ${d?'done':''}" data-lamp="${x}"><span>${d?'✓ ':''}${esc(lname(x))}</span><small>${d?'done':cnt&&cnt[0]!=='0'?'in progress, '+cnt:'not started'}</small></button>`}).join('')}</div>
+  ${lampsDone()?fb('✅ All five lamps are in your notebook.','good')+nextBtn('graph','Go to station 4: the calibration graph'):''}`}
+ st.querySelectorAll('[data-lamp]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.lamp;OBS={msg:'',cls:''};save();rer();const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)});
+ buildModes();wire()}
+
+/* =========================================================
+   STATION 4: calibration graph (a small "Excel"), MOM 1355932 boxes 0–2
+   ========================================================= */
+const HG=['v','b','g','y'];
+const measV=(id,k)=>+((lamp(id).rec[k]||{}).raw);
+const GX=()=>HG.map(k=>KNOWN[k]),GY=()=>HG.map(k=>measV('Hg',k));
+const fit=()=>linreg(GX(),GY());
+const sig5=v=>+Number(v).toPrecision(5);
+const GRAPHS=['XY Scatter','Line','Bar','Pie','Histogram'];
+const GRAPH_WHY={Line:'A line chart spaces the x values evenly, as if they were labels. Your known wavelengths are not evenly spaced.',Bar:'A bar chart compares separate categories. Here one number (measured) depends on another (known).',
+ Pie:'A pie chart shows parts of a whole. This is one variable depending on another.',Histogram:'A histogram shows how often values occur. You want how the measured value changes with the known value.'};
+function chartSVG(){const G=S.gr,flip=G.x==='meas',xs=flip?GY():GX(),ys=flip?GX():GY(),F=linreg(xs,ys);
+ const W=560,H=330,L=62,R=22,T=34,Bm=52,lo=Math.floor((Math.min(...xs,...ys)-15)/50)*50,hi=Math.ceil((Math.max(...xs,...ys)+15)/50)*50;
+ const X=x=>L+(x-lo)/(hi-lo)*(W-L-R),Y=y=>H-Bm-(y-lo)/(hi-lo)*(H-T-Bm);let g='';
+ for(let v=lo;v<=hi;v+=50)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-Bm}" stroke="#eef2f6"/><text x="${X(v)}" y="${H-Bm+16}" font-size="12" text-anchor="middle" fill="#475569">${v}</text><line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef2f6"/><text x="${L-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#475569">${v}</text>`;
+ let tl='';if(G.trend)tl=`<clipPath id="plotC"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-Bm}"/></clipPath><line clip-path="url(#plotC)" x1="${X(lo)}" y1="${Y(F.m*lo+F.b)}" x2="${X(hi)}" y2="${Y(F.m*hi+F.b)}" stroke="#111827" stroke-width="1.6"/>`;
+ const sgn=b=>b<0?'− '+Math.abs(b).toFixed(4):'+ '+b.toFixed(4);
+ const lab=G.trend&&(G.eq||G.r2)?`<rect x="${L+10}" y="${T+8}" width="190" height="${G.eq&&G.r2?40:22}" fill="#fff" stroke="#cbd5e1"/>${G.eq?`<text x="${L+16}" y="${T+24}" font-size="13" fill="#111827">y = ${F.m.toFixed(4)}x ${sgn(F.b)}</text>`:''}${G.r2?`<text x="${L+16}" y="${T+(G.eq?42:24)}" font-size="13" fill="#111827">R² = ${F.r2.toFixed(4)}</text>`:''}`:'';
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="XY scatter chart of ${flip?'known versus measured':'measured versus known'} wavelength for mercury${G.trend?' with a linear trendline':''}">
+ <text x="${W/2}" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">Spectroscope Calibration: Mercury Lines</text>${g}
+ <line x1="${L}" x2="${W-R}" y1="${H-Bm}" y2="${H-Bm}" stroke="#64748b"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H-Bm}" stroke="#64748b"/>${tl}
+ ${xs.map((x,i)=>`<path d="M${X(x)} ${Y(ys[i])-6} l6 6 -6 6 -6 -6z" fill="#4f9bd9"/>`).join('')}${lab}
+ <text x="${(L+W-R)/2}" y="${H-12}" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${flip?'Measured':'Known'} wavelength (nm)</text>
+ <text transform="translate(16 ${(T+H-Bm)/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${flip?'Known':'Measured'} wavelength (nm)</text></svg>`}
+function csv(){const rows=[['Known wavelength (nm)','Measured wavelength (nm)'],...HG.map(k=>[KNOWN_TXT[k],lamp('Hg').rec[k].raw])];return rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\r\n')+'\r\n'}
+function renderGraph(){const st=$('station'),G=S.gr,F=fit();
+ const sheet=`<div class="tablewrap" tabindex="0" role="region" aria-label="Spreadsheet: mercury data"><table class="sheet"><tr><th></th><th>A: Known wavelength (nm)</th><th>B: Measured wavelength (nm)</th></tr>
+ ${HG.map((k,i)=>`<tr><th>${i+1}</th><td>${KNOWN_TXT[k]}</td><td>${esc(lamp('Hg').rec[k].raw)}</td></tr>`).join('')}</table></div>`;
+ let h=`<div class="toprow"><h2>📈 Calibration graph</h2><span class="pill">${GR_KEYS.filter(cdone).length}/3</span></div>
+ <p class="tip">This works like Excel. You will still make the real Excel file and upload it to MyOpenMath. <button type="button" class="btn lab" id="gCsv" style="min-height:44px;padding:6px 12px;font-size:15px">⬇️ Download my data for Excel (.csv)</button></p>
+ <div class="xl"><h3>1. Your data</h3><p class="tip" style="margin-top:0">Type the mercury data into two columns: known and measured (no units in the cells).</p>${sheet}
+ <h3 style="margin-top:10px">2. Which column goes on the x-axis?</h3><div class="chips" role="group" aria-label="x-axis column">${[['known','Known wavelength'],['meas','Measured wavelength']].map(([k,t])=>`<button type="button" class="chip ${G.x===k?'on':''}" data-gx="${k}" aria-pressed="${G.x===k}" ${G.chart?'disabled':''}>x = ${t}</button>`).join('')}</div>
+ <h3 style="margin-top:10px">3. Insert a chart</h3><div class="chips" role="group" aria-label="Chart type">${GRAPHS.map(t=>`<button type="button" class="chip ${G.type===t?'on':''}" data-gt="${esc(t)}" aria-pressed="${G.type===t}" ${G.chart?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+ ${G.chart?'':`<div class="btnrow"><button type="button" class="btn check" id="gIns">Insert chart</button></div>`}${G.fb||''}</div>`;
+ if(G.chart){h+=`<div class="xl"><h3>4. Add a linear trendline</h3>${chartSVG()}
+  <div class="chips">${G.trend?`<button type="button" class="chip ${G.eq?'on':''}" id="gEq" aria-pressed="${G.eq}">${G.eq?'✓ ':''}Display equation on chart</button><button type="button" class="chip ${G.r2?'on':''}" id="gR2" aria-pressed="${G.r2}">${G.r2?'✓ ':''}Display R² value on chart</button>`:`<button type="button" class="btn lab" id="gTrend">Right-click a point → Add Trendline (Linear)</button>`}</div></div>`;
+  if(G.trend&&G.eq&&G.r2){h+=`<div class="calcsec"><h3>Equation for the linear trendline: y = m x + b</h3><p class="tip" style="margin-top:0">Type them as your chart shows them (MyOpenMath checks them within 0.5 %). Keep the sign of b.</p><div class="cgrid">${cInput('m')}${cInput('b')}${cInput('r2')}</div></div>`}}
+ if(grDone())h+=fb(`✅ Your calibration line: <b>y = ${esc(S.calc.v.m)}x + ${esc(S.calc.v.b)}</b>, R² = ${esc(S.calc.v.r2)}. Make the same graph in Excel (chart title, axis titles with units), save it as .xlsx, and upload it in MyOpenMath.`,'good')+nextBtn('calc','Go to the calculations');
+ st.innerHTML=h;
+ st.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{G.x=b.dataset.gx;G.fb='';save();rer()});
+ st.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{G.type=b.dataset.gt;G.fb='';save();rer()});
+ on('gIns',()=>{let m='';
+  if(!G.x)m='Choose which column goes on the x-axis first.';else if(!G.type)m='Pick a chart type.';
+  else if(G.type!=='XY Scatter'){G.badType++;m=GRAPH_WHY[G.type]+' Use an XY scatter plot.'}
+  else if(G.x==='meas'){G.flip++;m='MyOpenMath wants the <b>measured</b> wavelengths on the y-axis and the <b>known</b> wavelengths on the x-axis (Lab Manual, step 4). With the axes swapped, your slope and intercept come out wrong.'}
+  if(m){G.fb=fb(m,'bad');save();rer();return}G.chart=true;G.fb='';save();rer()});
+ on('gTrend',()=>{G.trend=true;save();rer()});on('gEq',()=>{G.eq=!G.eq;save();rer()});on('gR2',()=>{G.r2=!G.r2;save();rer()});
+ on('gCsv',()=>{const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv());a.download='Exp8a-mercury-data.csv';document.body.append(a);a.click();a.remove()});
+ wireCalc(st,renderGraph);buildModes();wire()}
+
+/* =========================================================
+   STATION 5: calculations (MOM 1355932 boxes 4–22)
+   ========================================================= */
+const typedV=k=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?null:r.v};
+const uV=(k,w)=>cdone(k)&&typedV(k)!=null?typedV(k):w;
+/* MyOpenMath corrects with m and b rounded to 5 sig figs */
+const m5=()=>sig5(fit().m),b5=()=>sig5(fit().b);
+const corrW=(id,k)=>(measV(id,k)-b5())/m5();
+const CNAME={H_v:['H','v'],H_bg:['H','bg'],H_r:['H','r'],He_v:['He','v'],He_b:['He','b'],He_bg:['He','bg'],He_g:['He','g'],He_o:['He','o'],Ne_gH:['Ne','gH'],Ne_oH:['Ne','oH'],Ne_rH:['Ne','rH'],Ne_gL:['Ne','gL'],Ne_oL:['Ne','oL'],Ne_rL:['Ne','rL']};
+const rowOf=(id,k)=>LAMPS[id].rows.find(r=>r.k===k);
+const rhW=k=>{const c=k.slice(2);return rhFrom(uV('H_'+c,corrW('H',c)),NI[c])};
+const avgW=()=>mean(['R_v','R_bg','R_r'].map(k=>uV(k,rhW(k))));
+const perrW=()=>(avgW()-RH)/RH*100;
+const CALC={
+ m:{lab:'Slope, m',want:()=>fit().m,rel:0.005,hints:()=>['Read the slope from the trendline equation: it is the number in front of x.','It should be close to 1, because your spectroscope reads close to the real wavelengths.'],
+  wrong:v=>close(v,fit().b,0.02)?'That is the intercept, b (the number added at the end). The slope is the number in front of x.':close(v,fit().r2,0.005)?'That is R². The slope is the number in front of x.':close(v,1/fit().m,0.005)?'That is the slope with the axes swapped. Measured goes on y, known on x.':null},
+ b:{lab:'Intercept, b (nm)',want:()=>fit().b,rel:0.005,absTol:0.0011,hints:()=>['The intercept is the number added (or subtracted) at the end: y = mx + b.','If your equation shows “− 12.3456”, then b is negative: type −12.3456.'],
+  wrong:v=>close(-v,fit().b,0.005)&&Math.abs(fit().b)>0.01?'Check the sign of your y-intercept.':close(v,fit().m,0.02)?'That is the slope. b is the number added at the end.':close(v,-fit().b/fit().m,0.01)?'That is the intercept with the axes swapped. Measured goes on y, known on x.':null},
+ r2:{lab:'R²',want:()=>fit().r2,rel:0.005,hints:()=>['R² is on its own line, under the equation.','R² is never more than 1.'],wrong:v=>v>1?'R² can’t be more than 1. Look for “R² =” on your chart.':null}};
+Object.entries(CNAME).forEach(([key,[id,k]])=>{const r=rowOf(id,k);CALC[key]={lab:`${LAMPS[id].s} ${rowLab(id,r).toLowerCase()} (nm)`,short:rowLab(id,r),want:()=>corrW(id,k),minSf:3,
+ hints:()=>[`Plug your measured value in for y and solve for x: x = (y − b) ÷ m.`,`For this line: x = (${esc(lamp(id).rec[k].raw)} − (${esc(S.calc.v.b)})) ÷ ${esc(S.calc.v.m)}. Careful with the sign of b.`,'MyOpenMath wants at least 3 significant figures. Give 4 (one decimal place) so your Rydberg constants keep their precision.'],
+ wrong:v=>{const y=measV(id,k),m=m5(),b=b5();return close(v,y,0.0004)?'That is your measured value. Correct it with your trendline: x = (y − b) ÷ m.':close(v,m*y+b,0.002)?'You plugged the reading in for x. Your measured value is y: solve y = mx + b for x.':close(v,(y+b)/m,0.002)?'Check the sign: subtract b from y (if b is negative, subtracting it adds).':close(v,(y-b)*m,0.002)?'Divide by m, don’t multiply.':close(v,y-b,0.002)?'You subtracted b but forgot to divide by m.':null}}});
+['v','bg','r'].forEach(c=>{const nm={v:'Violet',bg:'Blue-green',r:'Red'}[c];CALC['R_'+c]={lab:`R_H from the ${nm.toLowerCase()} line (m⁻¹)`,short:nm,want:()=>rhW('R_'+c),sf:5,tol:0.002,sci:true,
+ hints:()=>[`Rydberg: 1/λ = R<sub>H</sub>(1/n<sub>f</sub>² − 1/n<sub>i</sub>²), so R<sub>H</sub> = 1 ÷ [λ × (1/n<sub>f</sub>² − 1/n<sub>i</sub>²)]. The ${nm.toLowerCase()} line is n<sub>i</sub> = ${NI[c]} → n<sub>f</sub> = 2.`,`Use your <b>corrected</b> wavelength in meters: ${esc(S.calc.v['H_'+c])} nm × 10⁻⁹ m/nm.`,'5 significant figures, in scientific notation (MyOpenMath: 1.0972E7 means 1.0972 × 10⁷).'],
+ wrong:v=>{const lc=uV('H_'+c,corrW('H',c)),ni=NI[c],w=rhFrom(lc,ni),wm=rhFrom(measV('H',c),ni);return close(v,wm,0.001)&&!close(v,w,0.002)?'That used your measured (uncorrected) wavelength. Use the corrected one.':close(v,w*1e-9,0.01)||close(v,w*1e9,0.01)?'Units: convert nm to m (× 10⁻⁹) before you divide, so R<sub>H</sub> is in m⁻¹.':close(-v,w,0.01)?'Negative? n<sub>f</sub> = 2 is the level the electron falls TO: 1/2² − 1/'+ni+'² is positive.':close(v,1/w,0.01)?'You found 1/R<sub>H</sub>. Take the reciprocal.':close(v,rhFrom(lc,ni,1),0.01)?'Use n<sub>f</sub> = 2 for the visible hydrogen lines, not 1.':
+  close(v,1/(lc*1e-9*(1/4-1/ni)),0.01)?'Square the n values: 1/2² − 1/'+ni+'².':Object.values(NI).some(n=>n!==ni&&close(v,rhFrom(lc,n),0.003))?`Check n<sub>i</sub>: the ${nm.toLowerCase()} line is n = ${ni} → 2.`:null}}});
+Object.assign(CALC,{
+ Ravg:{lab:'Average R_H (m⁻¹)',want:avgW,sf:3,tol:0.003,sci:true,hints:()=>['Add your three R<sub>H</sub> values and divide by 3.','3 significant figures, in scientific notation.'],wrong:v=>close(v,avgW()*3,0.01)?'Divide the sum by 3.':null},
+ perr:{lab:'Percent error (%)',want:()=>perrW(),sf:2,hints:()=>['% error = (your average − accepted) ÷ accepted × 100, with accepted R<sub>H</sub> = 1.097 × 10⁷ m⁻¹. Keep the sign.','Use your <b>unrounded</b> average (all its digits). The 3-sig-fig average is too rough for the percent error.','2 significant figures.'],
+  wrong:v=>{const w=perrW();return close(-v,w,0.05)&&Math.abs(w)>0.02?'Check the sign: (yours − accepted). Negative means your value was low.':close(v,(avgW()-RH)/avgW()*100,0.03)&&!close(v,w,0.03)?'Divide by the accepted value, not yours.':close(v,w/100,0.03)?'Multiply by 100 to get a percent.':null}},
+ dq:{lab:'Wavelength (nm)',want:()=>lamNm(S.dq.ni,S.dq.nf),sfR:[3,4],tol:0.02,hints:()=>[`1/λ = R<sub>H</sub>(1/n<sub>f</sub>² − 1/n<sub>i</sub>²) with n<sub>i</sub> = ${S.dq.ni}, n<sub>f</sub> = ${S.dq.nf}, R<sub>H</sub> = 1.097 × 10⁷ m⁻¹.`,'Take the reciprocal to get λ in meters, then × 10⁹ for nm.','3 or 4 significant figures.'],
+  wrong:v=>{const w=lamNm(S.dq.ni,S.dq.nf);return close(v,w*1e-9,0.03)?'That is in meters. Convert to nm (× 10⁹).':close(v,1e9/w,0.03)||close(v,1/w,0.03)?'You found 1/λ. Take the reciprocal.':close(v,lamNm(S.dq.ni,2),0.03)&&S.dq.nf!==2?`This electron falls to n = ${S.dq.nf}, not 2.`:close(-v,w,0.03)?'Negative? n<sub>f</sub> is the lower level, so 1/n<sub>f</sub>² − 1/n<sub>i</sub>² is positive.':null}}});
+const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
+function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+ const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
+ const w=def.want(),n=sigFigs(r);let ok=false,msg='';
+ if(def.rel!=null)ok=Math.abs(r.v-w)<=Math.max(Math.abs(w)*def.rel,def.absTol||0);
+ else if(def.minSf){const valOK=Math.abs(r.v-w)<=Math.max(halfUnit(w,n)*1.0001,0.15);ok=valOK&&n>=def.minSf;if(valOK&&!ok)msg='Right value: MyOpenMath wants at least <b>3 significant figures</b>.'}
+ else if(def.sfR){const valOK=Math.abs(r.v-w)<=Math.abs(w)*def.tol;ok=valOK&&n>=def.sfR[0]&&n<=def.sfR[1];if(valOK&&!ok)msg='Right value: give <b>3 or 4 significant figures</b>.'}
+ else if(k==='perr'){const alt=(avgW()-RH)/RH*100,ra=typedV('Ravg'),w2=ra!=null?(ra-RH)/RH*100:alt;const near=x=>Math.abs(r.v-x)<=Math.max(halfUnit(x,2)*1.0001,0.011);
+  const valOK=near(w)||near(w2);ok=valOK&&n===2;if(valOK&&!ok)msg='Right value: give exactly <b>2 significant figures</b>.';
+  if(ok&&!near(w))c.note=k}
+ else{const want=sfOf(def);const valOK=Math.abs(r.v-w)<=Math.max(def.tol*Math.abs(w),halfUnit(w,Math.max(n,want))*1.0001);ok=valOK&&n===want;
+  if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>${want} significant figures</b> here (yours has ${n}).`;
+  if(ok&&def.sci&&!r.sci){ok=false;msg='Right value. MyOpenMath wants it in scientific notation: tap ×10ⁿ, or type it with E (for example 1.234E7).'}}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
+ c.ok[k]=ok;c.fb[k]=ok?fb(k==='perr'&&c.note==='perr'?'✅ MyOpenMath will take this (it allows ±1 %). Next time use your unrounded average for the percent error.':'✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
+function answerFor(k){const def=CALC[k],w=def.want();if(def.rel!=null)return k==='r2'?w.toFixed(4):w.toFixed(4);if(def.minSf)return w.toFixed(1);if(def.sfR)return sfmt(w,4);if(def.sci)return sciStr(w,sfOf(def));return sfmt(w,sfOf(def))}
+function cInput(k,short){const c=S.calc,def=CALC[k],ok=c.ok[k];
+ return `<div class="crow"><div><label for="c_${k}">${short||def.short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${def.sci&&!ok?sciTools('c_'+k):''}<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" ${def.sci?'data-sci="1"':''} inputmode="${k==='perr'||k==='b'||def.sci?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+const allOk=ks=>ks.every(cdone);
+function calcPhase(){return [allOk(GR_KEYS),allOk(['H_v','H_bg','H_r']),allOk(CORR_KEYS),allOk(['R_v','R_bg','R_r']),cdone('Ravg'),cdone('perr'),cdone('dq'),S.gr.chart,S.gr.trend].join()}
+function renderCalc(){const st=$('station');const n=CALC_KEYS.filter(cdone).length,v=S.calc.v;
+ let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS.length}</span></div>
+ <p class="tip">Same boxes and rounding as the MyOpenMath Results page. Correct every measured wavelength with <b>your</b> calibration line: y = ${esc(v.m)}x + ${esc(v.b)}, so <b>x = (y − b) ÷ m</b>.</p>
+ <div class="calcsec"><h3>Table 5: corrected hydrogen wavelengths</h3><div class="cgrid">${['H_v','H_bg','H_r'].map(k=>cInput(k)).join('')}</div></div>`;
+ if(allOk(['H_v','H_bg','H_r'])){
+  h+=`<div class="calcsec"><h3>Table 8: Rydberg constant from each hydrogen line</h3><p class="tip" style="margin-top:0">R<sub>H</sub> = 1 ÷ [λ (1/n<sub>f</sub>² − 1/n<sub>i</sub>²)], λ in meters. Violet n = 5 → 2, blue-green 4 → 2, red 3 → 2.</p><div class="cgrid">${['R_v','R_bg','R_r'].map(k=>cInput(k)).join('')}</div>
+  ${allOk(['R_v','R_bg','R_r'])?`<div class="cgrid">${cInput('Ravg','Average R_H (m⁻¹)')}${cdone('Ravg')?cInput('perr','% error'):''}</div>`:''}</div>`;
+  h+=`<div class="calcsec"><h3>Table 6: corrected helium wavelengths</h3><div class="cgrid">${['He_v','He_b','He_bg','He_g','He_o'].map(k=>cInput(k)).join('')}</div></div>
+  <div class="calcsec"><h3>Table 7: corrected neon wavelengths</h3><div class="cgrid">${['Ne_gL','Ne_gH','Ne_oL','Ne_oH','Ne_rL','Ne_rH'].map(k=>cInput(k)).join('')}</div></div>`}
+ if(calcDone())h+=fb(`✅ Your average Rydberg constant: <b>${prettyNum(v.Ravg)} m⁻¹</b>, ${esc(v.perr)} % error.`,'good')+nextBtn('disc','Go to the discussion');
+ st.innerHTML=h;wireCalc(st,renderCalc);buildModes();wire()}
+function wireCalc(root,rerender){wireSci(root);
+ root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ck,'check',false,rerender));
+ root.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ch,'hint',false,rerender));
+ root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>calcAct(b.dataset.cs,'show',false,rerender));
+ root.querySelectorAll('input.num').forEach(el=>{if(!el.id.startsWith('c_'))return;el.addEventListener('input',()=>{S.calc.v[el.id.slice(2)]=el.value;save()});
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcAct(el.id.slice(2),'check',true,rerender)}}})}
+function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el=$('c_'+k);if(el)c.v[k]=el.value;
+ if(what==='check')checkKey(k);
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${prettyNum(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ save();buildModes();
+ if(calcPhase()!==ph||(k==='dq')){const y=scrollY;rerender();scrollTo(0,y);return}
+ const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k,k==='Ravg'?'Average R_H (m⁻¹)':k==='perr'?'% error':undefined);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);
+ if(fromKey){if(c.ok[k]){const nx=$('station').querySelector('input.num[id^=c_]:not([readonly])');if(nx)nx.focus()}else{const me=$('c_'+k);if(me)me.focus()}}}
+
+/* =========================================================
+   STATION 6: discussion (MOM 1355948) and conclusion (1355946)
+   ========================================================= */
+const regionOf=nm=>nm<400?'ultraviolet':nm>700?'infrared':'visible';
+function QUESTIONS(){const v=S.calc.v,dq=S.dq,lam=lamNm(dq.ni,dq.nf),reg=regionOf(lam);
+ return [
+ {t:'1. Why does helium have more emission lines than hydrogen?',
+  hint:'Count the electrons: hydrogen has 1, helium has 2. What does a second electron do to the number of energy levels and the number of possible jumps between them?',
+  ideas:[['Helium has more electrons (2) than hydrogen (1)',/two electrons|2 electrons|more electrons|second electron|extra electron/i],['More electrons → more energy levels or electron arrangements (they repel each other)',/level|state|sublevel|orbital|repel|interact|arrangement|configur/i],['So there are more possible transitions, each giving its own line',/transition|jump|drop|fall|ways|combinations|possib/i]],
+  sample:'Helium has two electrons while hydrogen has only one. The two electrons repel each other, so helium’s energy levels split into more states (the sublevels no longer have the same energy). More energy states means more possible jumps between them, and each different energy drop gives off its own wavelength, so helium shows more lines.'},
+ {t:'2. How are the emission line spectra for nitrogen and air similar? How are they different? Why is this?',
+  hint:'Look at your two sketches side by side. What gas is most of air? What else is in air?',
+  ideas:[['Similar: both show the same fuzzy bands',/same|similar|both|alike/i],['Different: air is dimmer or has a few extra lines',/dim|faint|weaker|extra|additional|more lines|differen/i],['Why: air is mostly (about 78 %) nitrogen, plus oxygen and argon',/78|mostly nitrogen|mainly nitrogen|majority|oxygen|argon|mixture/i]],
+  sample:'Both spectra show the same pattern of fuzzy bands in the violet-blue and in the orange-red. The air spectrum is a little dimmer and has a few faint extra lines. This is because air is mostly nitrogen (about 78 %), so nitrogen’s bands dominate, while the oxygen, argon and other gases in air add a few lines of their own.'},
+ {t:`3. Can you observe the n = ${dq.ni} → n = ${dq.nf} line using a standard spectroscope? Why or why not?`,
+  hint:`Look at the wavelength you calculated. The spectroscope’s scale runs from about 400 to 700 nm: is your line inside that range? Which kind of light is below 400 nm, and which is above 700 nm?`,
+  ideas:[['Says no (it can’t be seen)',/\bno\b|not|can'?t|cannot|unable|invisible/i],[`Names the region: ${reg}`,reg==='ultraviolet'?/ultra ?violet|\buv\b/i:/infra ?red|\bir\b/i],['Uses the visible range (about 400–700 nm)',/400|700|visible/i]],
+  sample:`No. The n = ${dq.ni} → ${dq.nf} line has a wavelength of about ${sfmt(lam,3)} nm, which is in the ${reg} part of the spectrum. Our eyes and the spectroscope only show visible light, about 400 to 700 nm, so this line cannot be seen. Only the lines that end on n = 2 (the Balmer series) are visible.`},
+ {t:'Conclusion',
+  hint:`Three things: the device (a simple, hand-held spectroscope, calibrated with mercury) · your corrected hydrogen wavelengths (${esc(v.H_v)}, ${esc(v.H_bg)} and ${esc(v.H_r)} nm) · your average R<sub>H</sub> (${prettyNum(v.Ravg)} m⁻¹) and ${esc(v.perr)} % error.`,
+  ideas:[['The device: a spectroscope (calibrated with mercury)',/spectroscope|spectrometer/i],['Your corrected hydrogen wavelengths',new RegExp([v.H_v,v.H_bg,v.H_r].filter(Boolean).map(x=>String(x).split('.')[0]).join('|')||'zzz')],['Your Rydberg constant',/rydberg|r\s*_?h|10\^?7|e7|×\s*10/i],['Your percent error',/%|percent/i]],
+  sample:`I used a simple hand-held spectroscope, calibrated with the mercury lamp, to measure the emission lines of hydrogen. My corrected hydrogen wavelengths were ${v.H_v} nm (violet), ${v.H_bg} nm (blue-green) and ${v.H_r} nm (red). From these, my average Rydberg constant was ${momNum(v.Ravg)} m⁻¹, a percent error of ${v.perr} %.`}]}
+const discWordsOK=i=>(S.ans[i]||'').trim().length>=15;
+const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
+function nearText(a,b){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=x=>{const o=new Set();for(let k=0;k+2<x.length;k++)o.add(x[k]+' '+x[k+1]+' '+x[k+2]);return o};
+ const A=tri(w(a)),B=tri(w(b));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
+const nearSample=i=>nearText(S.ans[i],QUESTIONS()[i].sample);
+function allNotes(){const out=[];
+ ['Hg',...LAMP_IDS].forEach(id=>{const l=lamp(id),f=[];if(l.lt==='on'||Object.values(l.rec).some(r=>r.lit))f.push('looked with the room lights on');
+  if(l.touch)f.push('reached for the glowing tube');if(l.moved)f.push(`turned the spectroscope after aiming ${l.moved} time(s)`);if(l.mir)f.push(`${l.mir} reading(s) taken as if the reversed scale ran left to right`);
+  if(l.h410)f.push('tried the faint n = 6 → 2 line as the violet line');const off=Object.values(l.rec).filter(r=>r.d>1.5).length;if(off)f.push(`${off} reading(s) with the hairline off the middle of the line`);
+  out.push(`<li><b>${esc(lname(id))}:</b> ${f.length?esc(f.join('; ')):'nothing unusual.'}</li>`)});
+ out.push(`<li><b>Your spectroscope:</b> the scale numbers run ${E().rev?'from 700 on the left to 400 on the right (reversed)':'from 400 on the left to 700 on the right'}.</li>`);
+ return out.join('')}
+function detectiveHTML(){const e=E(),row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`,sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+ const hg=HG.map(k=>({k,known:KNOWN[k],at:scOf(e,KNOWN[k]),you:measV('Hg',k)}));
+ const hy=['v','bg','r'].map(c=>{const real=LAMPS.H.rows.find(r=>r.k===c).at[0],ry=lamNm(NI[c]);return {c,real,ry,meas:measV('H',c),corr:+S.calc.v['H_'+c]}});
+ return `<p class="tip">Now that your calculations are done, here is what your spectroscope was really doing. Its scale was printed a little off: a line of true wavelength λ landed at about <b>λ ${e.a<0?'−':'+'} ${Math.abs(e.a).toFixed(1)} nm</b> near the middle of the scale, stretched by a factor of <b>${e.k.toFixed(3)}</b>, plus a small uneven wobble (up to ±${e.wa.toFixed(1)} nm) where the printed marks were not evenly spaced. Lines were about <b>${e.fw} nm wide</b>, so the mercury yellow pair (577 and 579 nm) always merged.</p>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="Mercury lines"><table class="detect"><tr><th>Mercury</th>${hg.map(x=>`<th>${x.known}</th>`).join('')}</tr>${row('Where it sat on your scale (nm)',hg.map(x=>x.at.toFixed(1)))}${row('<b>Your reading</b>',hg.map(x=>'<b>'+x.you+'</b>'))}${row('Difference (nm)',hg.map(x=>sg(x.you-x.known)))}</table></div>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="Hydrogen lines" style="margin-top:8px"><table class="detect"><tr><th>Hydrogen</th>${hy.map(x=>`<th>${({v:'Violet',bg:'Blue-green',r:'Red'})[x.c]}</th>`).join('')}</tr>${row('Real wavelength (nm)',hy.map(x=>x.real.toFixed(1)))}${row('Rydberg, 1.097 × 10⁷ (nm)',hy.map(x=>x.ry.toFixed(1)))}${row('Your measured (nm)',hy.map(x=>x.meas))}${row('<b>Your corrected</b> (nm)',hy.map(x=>'<b>'+x.corr+'</b>'))}${row('Corrected − real (nm)',hy.map(x=>sg(x.corr-x.real)))}</table></div>
+ <p class="tip">The calibration line takes out the offset and the stretch. What is left is the wobble of the printed scale and how exactly you placed the hairline, usually 1 to 3 nm. An error of 1 nm in the red line changes R<sub>H</sub> by about 0.15 %; in the violet line, about 0.23 %.</p>`}
+function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
+ const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
+  return `<div class="qbox"><label for="ans${i}"><b>${q.t}</b></label><textarea id="ans${i}">${esc(a)}</textarea>
+  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+ st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
+ <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
+ <p>Calibration: <b>y = ${esc(S.calc.v.m)}x + ${esc(S.calc.v.b)}</b>, R² = <b>${esc(S.calc.v.r2)}</b> · R<sub>H</sub> = <b>${prettyNum(S.calc.v.Ravg)} m⁻¹</b> · <b>${esc(S.calc.v.perr)} %</b> error</p>
+ <div class="cmp"><p><b>Nitrogen</b></p>${stripSVG(lamp('N').sk,'Nitrogen')}<p><b>Air</b></p>${stripSVG(lamp('air').sk,'Air')}</div></div>
+ ${qBlock(0)}${qBlock(1)}
+ <div class="qbox"><p><b>3. Using the known value for Rydberg’s constant, calculate the wavelength of the light emitted from the n = ${dq.ni} to n = ${dq.nf} electron transition in the hydrogen atom.</b></p>
+  <div class="cgrid">${cInput('dq','Wavelength (nm)')}</div>
+  <label for="work"><b>Show your work</b> (MyOpenMath lets you upload it or type it in the box)</label><textarea id="work" style="min-height:70px">${esc(S.work)}</textarea></div>
+ ${qBlock(2)}${qBlock(3)}
+ <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: what was your spectroscope doing?</b></summary>${detectiveHTML()}</details>
+ <div id="discNext">${discDone()?fb('✅ All answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
+ const upd=()=>{$('discNext').innerHTML=discDone()?fb('✅ All answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()};
+ Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
+  ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
+   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();upd()}});
+ const wk=$('work');wk.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your work.')};wk.oninput=()=>{S.work=wk.value;save();upd()};
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample).replace(/&lt;(\/?)sub&gt;/g,'<$1sub>'),'info')+'</div>'})}
+ wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wireCalc(st,renderDisc);wire()}
+
+/* =========================================================
+   STATION 7: MyOpenMath sheet, PDFs, copy to Dr. Dan
+   ========================================================= */
+function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length+Object.keys(S.known.as).length+['N','air'].filter(id=>lamp(id).obsA).length}
+function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);const ids=['Hg',...LAMP_IDS],ls=ids.map(lamp);
+ const t=ids.filter(id=>lamp(id).touch);chk(!t.length,'Hands off the glowing lamp tubes','Reached for a glowing tube ('+t.map(lname).join(', ')+')');
+ const lit=ids.filter(id=>{const l=lamp(id);return l.lt==='on'||Object.values(l.rec).some(r=>r.lit)});chk(!lit.length,'Room lights off for every lamp',`Room lights on while looking at ${lit.length} lamp(s)`);
+ const mv=ls.reduce((a,l)=>a+l.moved,0);chk(!mv,'Held the spectroscope still and moved only the head',`Turned the spectroscope after aiming ${mv} time(s)`);
+ const mi=ls.reduce((a,l)=>a+l.mir,0);chk(!mi,'Read the numbers on the scale the right way'+(E().rev?' (reversed scale)':''),`Read the reversed scale backward ${mi} time(s)`);
+ const off=ls.reduce((a,l)=>a+Object.values(l.rec).filter(r=>r.d>1.5).length,0);chk(!off,'Hairline centered on every line',`Hairline off the middle of ${off} line(s)`);
+ const nl=ls.reduce((a,l)=>a+l.miss,0);chk(nl<=2,'Recorded only lines that were under the hairline',`Tried to record with no line under the hairline ${nl} time(s)`);
+ chk(!lamp('H').h410,'Chose hydrogen’s n = 5 → 2 line as “violet”','Tried the faint n = 6 → 2 line as hydrogen’s violet line');
+ chk(!S.gr.flip,'Calibration graph: known on x, measured on y','Put the axes the wrong way round first');
+ chk(!S.gr.badType,'Calibration graph: XY scatter plot','Tried a chart type other than XY scatter');
+ return L}
+const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
+function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre&&S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show Answer':''}.</small></p></section>`}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')}
+const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+const cv=k=>prettyNum(S.calc.v[k]||'');
+const rv=(id,k)=>esc((lamp(id).rec[k]||{}).raw||'');
+function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<section><h1>Exp 8a – Emission Spectra: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
+ <small>Completed with the Emission Spectra Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
+const tbl=(cap,head,rows)=>`<table style="margin:6px 0"><tr><th colspan="${head.length}">${cap}</th></tr><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+function dataRecordHTML(){const K=S.known;
+ return header('Data Record')+`<section><h2>DATA</h2>
+ ${tbl('Table 1. Mercury Data',['Lamp','Line Color','Known Wavelength (nm)','Measured Wavelength (nm)'],LAMPS.Hg.rows.map((r,i)=>[i?'':'Hg',r.c,esc(K.v[r.k]||'')+(K.as[r.k]?' <i>(SA)</i>':''),rv('Hg',r.k)]))}
+ ${tbl('Table 2. Hydrogen Data',['Lamp','Line Color','Measured Wavelength (nm)'],LAMPS.H.rows.map((r,i)=>[i?'':'H₂',r.c,rv('H',r.k)]))}
+ ${tbl('Table 3. Helium Data',['Lamp','Line Color','Measured Wavelength (nm)'],LAMPS.He.rows.map((r,i)=>[i?'':'He',r.c,rv('He',r.k)]))}
+ ${tbl('Table 4. Neon Data',['Lamp','Line Color','Low End of Range (nm)','High End of Range (nm)'],['g','o','r'].map((g,i)=>[i?'':'Ne',{g:'Green',o:'Orange',r:'Red'}[g],rv('Ne',g+'L'),rv('Ne',g+'H')]))}
+ <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>
+ <section><h2>Qualitative Observations</h2><p><b>Nitrogen:</b>${lamp('N').obsA?' <i>(viewed sample)</i>':''} ${esc(lamp('N').obs)||'—'}</p><p><b>Air:</b>${lamp('air').obsA?' <i>(viewed sample)</i>':''} ${esc(lamp('air').obs)||'—'}</p>
+ <h3>Sketches of air and nitrogen spectra</h3><p>Nitrogen</p>${stripSVG(lamp('N').sk,'Nitrogen')}<p>Air</p>${stripSVG(lamp('air').sk,'Air')}</section>
+ <section><h2>Notebook notes</h2><ul>${allNotes()}</ul></section>`}
+function calcResultsHTML(){const v=S.calc.v;
+ return header('Calculations & Results')+techniqueHTML()+`<section><h2>CALIBRATION</h2><p>Trendline (known wavelength on x, measured on y): <b>y = ${cv('m')}x + ${cv('b')}</b>${SA('m')}${SA('b')}, R² = <b>${cv('r2')}</b>${SA('r2')}</p></section>
+ <section><h2>CALCULATIONS</h2><p>
+ Corrected wavelength for violet line of hydrogen: x = (y − b) ÷ m = (${rv('H','v')} − (${cv('b')})) ÷ ${cv('m')} = <b>${cv('H_v')} nm</b>${SA('H_v')}<br>
+ Rydberg’s constant for violet line of hydrogen: R<sub>H</sub> = 1 ÷ [${cv('H_v')} × 10⁻⁹ m × (1/2² − 1/5²)] = <b>${cv('R_v')} m⁻¹</b>${SA('R_v')}<br>
+ Percent error in average Rydberg’s constant: (${cv('Ravg')} − 1.097 × 10⁷) ÷ (1.097 × 10⁷) × 100 = <b>${cv('perr')} %</b>${SA('perr')}</p></section>
+ <section><h2>RESULTS</h2>
+ ${tbl('Table 5. Corrected Hydrogen Wavelengths',['Lamp','Line Color','Corrected Wavelength (nm)'],LAMPS.H.rows.map((r,i)=>[i?'':'H₂',r.c,cv('H_'+r.k)+SA('H_'+r.k)]))}
+ ${tbl('Table 6. Corrected Helium Wavelengths',['Lamp','Line Color','Corrected Wavelength (nm)'],LAMPS.He.rows.map((r,i)=>[i?'':'He',r.c,cv('He_'+r.k)+SA('He_'+r.k)]))}
+ ${tbl('Table 7. Corrected Neon Wavelengths',['Lamp','Line Color','Low End of Range (nm)','High End of Range (nm)'],['g','o','r'].map((g,i)=>[i?'':'Ne',{g:'Green',o:'Orange',r:'Red'}[g],cv('Ne_'+g+'L')+SA('Ne_'+g+'L'),cv('Ne_'+g+'H')+SA('Ne_'+g+'H')]))}
+ ${tbl('Table 8. Calculated Rydberg Constant Values',['','Violet','Blue-green','Red'],[['R<sub>H</sub> (m⁻¹)',cv('R_v')+SA('R_v'),cv('R_bg')+SA('R_bg'),cv('R_r')+SA('R_r')],['Average R<sub>H</sub>',cv('Ravg')+SA('Ravg'),'',''],['% Error',cv('perr')+SA('perr'),'','']])}</section>`}
+function answersHTML(){const Q=QUESTIONS(),A=i=>`<p><b>${esc(Q[i].t)}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`;
+ return `<section><h2>Discussion questions</h2>${A(0)}${A(1)}<p><b>3. Wavelength of the n = ${S.dq.ni} → n = ${S.dq.nf} line:</b> ${cv('dq')} nm${SA('dq')}<br><small>Work:</small> ${esc(S.work).replace(/\n/g,'<br>')||'—'}</p>${A(2)}</section><section><h2>Conclusion</h2>${A(3).replace('<b>Conclusion</b>','')}</section>`}
+function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="What to type"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;const K=S.known;
+ return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
+ <h3 style="margin:14px 0 6px">Question 2: Data</h3>
+ ${T(LAMPS.Hg.rows.map(r=>row(`Hg ${r.c}: known / measured`,`${esc(K.v[r.k])} / ${rv('Hg',r.k)}`)).join('')+LAMPS.H.rows.map(r=>row('H₂ '+r.c,rv('H',r.k))).join('')+LAMPS.He.rows.map(r=>row('He '+r.c,rv('He',r.k))).join('')+['g','o','r'].map(g=>row(`Ne ${({g:'Green',o:'Orange',r:'Red'})[g]}: low / high`,`${rv('Ne',g+'L')} / ${rv('Ne',g+'H')}`)).join(''))}
+ <p class="tip">Then type your nitrogen and air observations (Station 3) into the two boxes.</p>
+ <h3 style="margin:14px 0 6px">Question 3: Results</h3>${T(row('y = m x + b: m',cv('m'))+row('b',cv('b'))+row('R²',cv('r2')))}<p class="tip">Upload your Excel file (.xlsx) with the graph. Then:</p>
+ ${T(LAMPS.H.rows.map(r=>row('Corrected H₂ '+r.c,cv('H_'+r.k))).join('')+LAMPS.He.rows.map(r=>row('Corrected He '+r.c,cv('He_'+r.k))).join('')+['g','o','r'].map(g=>row(`Corrected Ne ${({g:'Green',o:'Orange',r:'Red'})[g]}: low / high`,`${cv('Ne_'+g+'L')} / ${cv('Ne_'+g+'H')}`)).join('')+
+  [['v','Violet'],['bg','Blue-green'],['r','Red']].map(([k,n])=>row('R<sub>H</sub> '+n+' (type it as)',momNum(S.calc.v['R_'+k]))).join('')+row('Average R<sub>H</sub> (type it as)',momNum(S.calc.v.Ravg))+row('% Error',cv('perr')))}
+ <p class="tip">Type the values exactly as shown: MOM checks the same sig figs this lab did.</p>
+ <h3 style="margin:14px 0 6px">Question 4: upload PDF 2 (Calculations & Results)</h3>
+ <h3 style="margin:14px 0 6px">Question 5: Discussion</h3>${T(row(`Wavelength of n = ${S.dq.ni} → ${S.dq.nf} (nm)`,cv('dq')))}<p class="tip">Copy your answers from Station 6, and upload or type your work for question 3. MyOpenMath picks its own random transition for you: if it differs from n = ${S.dq.ni} → ${S.dq.nf}, redo the calculation with its numbers.</p>
+ <h3 style="margin:14px 0 6px">Question 6: Conclusion</h3><p class="tip">Copy your conclusion from Station 6.</p>`}
+function renderReport(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>📄 MyOpenMath & PDFs</h2></div>
+ <div class="qbox"><div class="two"><div><label for="nm">Your name</label><input class="num" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+  <div><label for="em">Your school email</label><input class="num" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(S.email)}"></div></div>
+  <p class="tip">Your name goes on both PDFs.</p>
+  <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
+  <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files. MyOpenMath also wants your Excel file (.xlsx) with the calibration graph: Station 4 has your data as a .csv.</p>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+ <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 8a - Emission Spectra” and fill it in from this list, top to bottom.</p>
+ ${momSheet()}
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Report preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
+ $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
+ const pr=html=>{$('report').innerHTML=html;window.print()};
+ $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
+ if(REPORT_URL)$('send').onclick=sendCopy;
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with a new spectroscope?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}};buildModes()}
+async function sendCopy(){const f=$('sendFb');
+ if(!S.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){f.innerHTML=fb('Type your name and school email first.','bad');return}
+ const b=$('send');b.disabled=true;f.innerHTML=fb('Sending…','info');const v=S.calc.v;
+ const payload={kind:'vlab-report',lab:'Exp 8a Emission Spectra',name:S.name.trim(),email:S.email,help:helpCount(),technique:techScore(),
+  summary:`Technique ${techScore()}; y = ${v.m}x + ${v.b}, R² ${v.r2}; H corrected ${v.H_v}/${v.H_bg}/${v.H_r} nm; R_H ${v.Ravg}, ${v.perr} % error`,
+  data:{env:S.env,lamps:Object.fromEntries(Object.entries(S.lamps).map(([k,l])=>[k,{rec:l.rec,sk:l.sk,obs:l.obs}])),known:S.known.v,pre:S.pre,technique:techniqueList(),calc:v,as:S.calc.as,ans:S.ans,work:S.work,ansAssist:S.ansAssist,dq:S.dq,started:S.started},
+  html:dataRecordHTML()+calcResultsHTML()+answersHTML()};
+ try{const r=await fetch(REPORT_URL,{method:'POST',body:JSON.stringify(payload)});let ok=r.ok;try{const j=await r.json();ok=!!j.ok}catch(e){}
+  if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and your Excel file, and type your answers into MyOpenMath.','good')}
+ catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
+ b.disabled=false}
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=hgDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
+
+/* ---------- side panels ---------- */
+$('refBody').innerHTML=`<div class="refcard"><b>Rydberg equation (Equation 1)</b><br>1/λ = R<sub>H</sub>(1/n<sub>f</sub>² − 1/n<sub>i</sub>²)<br>R<sub>H</sub> = 1.097 × 10⁷ m⁻¹ · n<sub>i</sub> = level the electron falls from, n<sub>f</sub> = level it falls to<br>Hydrogen: violet 5 → 2, blue-green 4 → 2, red 3 → 2<br>1 nm = 10⁻⁹ m</div>
+ <div class="refcard"><b>Table 1. Known wavelengths for mercury</b><table><tr><th>Violet</th><td>404.7 nm</td></tr><tr><th>Blue</th><td>435.8 nm</td></tr><tr><th>Green</th><td>546.1 nm</td></tr><tr><th>Yellow</th><td>579.0 nm</td></tr></table></div>
+ <div class="refcard"><b>Calibration</b><br>Graph: known λ on x, measured λ on y → y = mx + b<br>Corrected λ: x = (y − b) ÷ m<br>% error = (yours − accepted) ÷ accepted × 100</div>
+ <div class="refcard"><b>Light</b><br>c = λν, c = 3.00 × 10⁸ m/s · E = hν = hc/λ<br>Visible light: about 400 nm (violet) to 700 nm (red)</div>
+ <div class="refcard"><b>Rounding (MyOpenMath)</b><br>Measured λ: whole nm (3 sig figs) · known λ: 1 decimal · m, b, R²: as your chart shows (±0.5 %) · corrected λ: 3 or more sig figs · R<sub>H</sub>: 5 sig figs, E-notation · average R<sub>H</sub>: 3 sig figs · % error: 2 sig figs</div>`;
+$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 8a, and the MyOpenMath report “Exp 8a - Emission Spectra” and its pre-lab quiz (same tables, boxes, rounding and R<sub>H</sub>).</div>
+ <div class="refcard"><b>Spectra:</b> real visible emission lines (rounded NIST wavelengths) with typical brightness; nitrogen and air are drawn as bands. Lines are 5–7 nm wide, like a low-resolution classroom spectroscope, so close lines merge.</div>
+ <div class="refcard"><b>Your spectroscope:</b> each student gets one with its own scale direction (some are reversed), a small offset and stretch, and a little unevenness in the printed marks, sized from 16 classmates’ anonymous Exp 8a results (typical R<sub>H</sub> within about 2 % of 1.097 × 10⁷). Calibrating with mercury takes most of that error out.</div>
+ <div class="refcard"><b>Pictures:</b> the bench and eyepiece view come from the CHEM 3A Virtual Lab Hub (Exp 3a Electrons in Atoms).</div>`;
+const VIDEO={list:[
+  {id:'AgKAXoYLRBA',t:0,lab:'Dr. Dan',title:'Light, Part 1: wavelength, frequency and energy',for:['pre','calc','report']},
+  {id:'2QWO4oGxvfA',t:0,lab:'Dr. Dan',title:'Light, Part 2: quantum and atomic spectroscopy',for:['hg','lamps','graph','disc']}],
+ cur:null,
+ pickFor(st){const v=this.list.find(x=>x.for.includes(st))||this.list[0];if(this.cur!==v.id){this.cur=v.id;this.render(false)}},
+ render(play){const v=this.list.find(x=>x.id===this.cur);$('vidBody').innerHTML=`<div class="vwrap">${play?`<iframe src="https://www.youtube-nocookie.com/embed/${this.cur}?start=${v.t}&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  :`<button class="btn dark" id="vplay" style="position:absolute;inset:0;margin:auto;width:70%;height:56px">▶ Play: ${esc(v.title)}</button>`}</div>`+
+  this.list.map(x=>`<button class="vidbtn ${x.id===this.cur?'on':''}" data-v="${x.id}"><small>${x.lab}</small>${esc(x.title)}</button>`).join('');
+  const p=$('vplay');if(p)p.onclick=()=>this.render(true);
+  $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
+
+/* ---------- self check (run selfTest() in the console) ---------- */
+window.selfTest=function(){const out=[];
+ [[5,434.0],[4,486.1],[3,656.3]].forEach(([n,x])=>{if(Math.abs(lamNm(n)-x)>0.3)out.push('Rydberg n='+n+' '+lamNm(n).toFixed(2))});
+ if(Math.abs(rhFrom(lamNm(4),4)-RH)>1)out.push('rhFrom');
+ [[1,2,121.5],[3,5,1281],[4,7,2165]].forEach(([nf,ni,x])=>{if(Math.abs(lamNm(ni,nf)-x)/x>0.003)out.push('lambda '+ni+'->'+nf)});
+ [['1.0972E7',5],['434.7',4],['-0.47',2],['1.10E7',3]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
+ if(sciStr(10971234,5)!=='1.0971E7'||sciStr(9.99996e6,3)!=='1.00E7')out.push('sciStr');
+ const L=linreg([0,1,2],[1,3,5]);if(Math.abs(L.m-2)>1e-9||Math.abs(L.b-1)>1e-9||Math.abs(L.r2-1)>1e-9)out.push('linreg');
+ /* 200 random spectroscopes: every one passes MyOpenMath's windows, and perfect readings + calibration give R_H within 2.5 % */
+ let worst=0;for(let i=0;i<200;i++){const e=makeEnv();if(!envOK(e)){out.push('env');break}
+  const ys=HG.map(k=>Math.round(rowPeak(e,'Hg',k).s)),F=linreg(HG.map(k=>KNOWN[k]),ys),m=sig5(F.m),b=sig5(F.b);
+  const rh=['v','bg','r'].map(c=>rhFrom((Math.round(rowPeak(e,'H',c).s)-b)/m,NI[c])),er=Math.abs((mean(rh)-RH)/RH*100);worst=Math.max(worst,er)}
+ if(worst>2.5)out.push('ideal R_H error '+worst.toFixed(2)+' %');
+ /* hydrogen lines must be readable in a dark room, and helium's faint blue line must vanish with the lights on */
+ const e=makeEnv(),pk=peaks(posOf(e,'He'),{sig:e.fw/2.355,aim:1,thr:THR(true)});if(pk.some(p=>p.top.includes(471.3)))out.push('He 471 visible in a lit room');
+ return out.length?out:'OK'};
+/* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
+   Treat a second tap within 700 ms as a plain click on whatever button is under it (never on the hairline view or the sketch). */
+let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+ const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
+ if(tg.closest&&tg.closest('input,textarea,select,.ev,.zoomw,.aimz,#skSvg'))return;
+ const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
+ e.preventDefault();if(b)b.click()},{passive:false});
+window.Exp8a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,fit,rowPeak,posOf,peaks,optsFor,scaleAt,uOf,lamNm,makeEnv,envOK,underHair};
+
+function tourKey(){const s=S.station;if(s==='lamps')return S.cur?(LAMPS[S.cur].band?'band':'lamp'):'lampsList';return s}
+const TOURS={
+ pre:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the lamps.']],
+ hg:[['#scene','The bench: the lamp on its power supply and your spectroscope. Below it is the view through the eyepiece, with the wavelength scale and a red hairline.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide what to do.'],['#obs','What you see, and what just happened, shows up here.']],
+ lamp:[['#station .steps','Same steps for every lamp: switch it on, choose the room lights, aim, then read each line.'],['#eyeV','Tap or drag here to move the hairline.']],
+ band:[['#skSvg','Pick a colored pencil, then tap the chart to sketch each band.']],
+ lampsList:[['#station .pk','Pick a lamp. Do them in any order.']],
+ graph:[['#station .xl','A small spreadsheet that works like Excel: pick the axes, insert a chart, add a trendline.'],['#gCsv','Your data as a file for Excel. MyOpenMath wants your .xlsx graph too.']],
+ calc:[['#station .calcsec','The same boxes and rounding as the MyOpenMath Results page. Every value comes from your own readings.']],
+ disc:[['#station .qbox','Answer each question in your own words (pasting is off). The checklist under each box shows the key ideas you covered.'],['#det','🔍 Lab detective: see what your spectroscope was really doing.']],
+ report:[['#nm','Type your name and email. They go on your PDFs.'],['#pData','Make your two PDFs here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};
+const TOUR_INTRO=[['#modes','These are the stations. Do them in order: each one unlocks the next, and ✓ Done marks the ones you have finished. Your work saves on this device as you go.'],
+ ['.howto','“How to use this lab” has the rules: what you turn in and how the checks work.']];
+const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station you are on.'],['#refPanel','📋 References: the Rydberg equation, Table 1 and the rounding rules.'],
+ ['#srcPanel','📚 Where the numbers in this lab come from.']];
+const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
+let tourI=-1,tourL=[],tourK='';
+function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
+ if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
+ el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
+ const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
+ p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
+addEventListener('resize',()=>{if(tourI>=0)showTour(false)});
+let tourT=0;
+function tourHook(){const tr=document.querySelector('#station .toprow');if(tr&&!tr.querySelector('.tourbtn')){const b=document.createElement('button');b.type='button';b.className='tourbtn';b.textContent='🧭 Tour';b.title='A short tour of this station';b.onclick=()=>startTour(!(S.tours&&Object.keys(S.tours).length));tr.append(b)}
+ if(tourI>=0){if(tourK!==tourKey())endTour();else showTour(false);return}
+ clearTimeout(tourT);tourT=setTimeout(()=>{if(tourI>=0||document.querySelector('dialog[open]'))return;const k=tourKey();S.tours=S.tours||{};if(!S.tours[k]&&TOURS[k])startTour(!Object.keys(S.tours).length)},600)}
+new MutationObserver(tourHook).observe($('station'),{childList:true});
+render();VIDEO.pickFor(S.station);
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>

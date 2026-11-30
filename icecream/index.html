@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Exp 14b Virtual Lab: Making Ice Cream, CHEM 1A make-up.
+     Follows the FCC CHEM 1A Lab Manual, Fall 2026, Exp 14b (p. 115): procedure, Table 1 (freezing point of ice; of ice/salt mixture),
+     calculations (ΔTf = T(ice) − T(ice/salt); m = ΔTf ÷ (i·Kf), Kf = 1.86 °C/m, i = 2 for NaCl) and Table 2. Matches the MOM report
+     aid 23137778 (cid 334694), 3 questions: 964437 Data and Calculation Entry (FP of ice, 1 decimal, kept if −5 < T < 5; FP of ice/salt,
+     1 decimal, kept if −18 < T < FP of ice; ΔTf = |difference|, 1 decimal, entered positive; molality = ΔTf/1.86/2, 2 or 3 sig figs ±0.1 %,
+     with a "no i" partial-credit message), 757047 Show Your Work (file upload) and 757053 Show Picture (file upload). MOM has no pre-lab
+     quiz and no discussion questions for 14b: the pre-lab check comes from the manual's Background, and station 5 (salt test bench and
+     questions) is extra practice that does not gate the report.
+     Bath physics: the bag holds ice, melt water, dissolved and undissolved rock salt. The brine sits on the NaCl–water freezing curve
+     (CRC freezing points by mass %, eutectic 23.3 % / −21.1 °C); heat from the air, your hands and the ice cream mix melts ice, salt
+     dissolves at a rate set by its surface and by rocking, and the energy balance (334 J/g to melt ice, +3.9 kJ/mol to dissolve NaCl)
+     sets the temperature every 5 s. The ice cream mix starts to freeze near −2 °C and sets when about 40 % of its water is ice.
+     Calibrated so 125 mL of rock salt with steady rocking gives about −12 to −14 °C and ice cream in 9–12 minutes. -->
+<title>Making Ice Cream Virtual Lab • ItsDrDan • CHEM 1A</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8D%A6%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation}button,.chip,.btn,.mode,input,select,textarea,label,summary{touch-action:manipulation}.hidden{display:none!important}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}.mode:disabled{opacity:.5;cursor:not-allowed}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:16.5px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
+#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:26px;font-weight:900}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16.5px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
+.lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
+.tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
+.num{min-width:0;width:100%;min-height:50px;font-size:18px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px;background:#fff}
+.num.ok{border-color:#4fa36a;background:#f0faf3}.num.no{border-color:#d9776f;background:#fff6f5}
+.hintbox{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5;padding:12px 14px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.fb.info{border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 150px}
+.btnrow.mini{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.btnrow.mini:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:800;cursor:pointer;font-size:15.5px}
+.chip.on{background:#263840;color:#fff;border-color:#263840}.chip.done:not(.on){border-color:#4fa36a;background:#eef9f1}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0002}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#eef3f7}
+.pill.good{background:#e5f6ea;color:#2f7d4a}.pill.warn{background:#fff1d1;color:#8a5a00}.pill.bad{background:#fdecea;color:#a2433b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding:6px 8px;text-align:left;font-size:14.5px;vertical-align:top}th{background:#f3f7fa}
+.tablewrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene{background:linear-gradient(180deg,#232c3a,#3a4658);border-radius:18px;padding:8px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;background:#d7f0e4;color:#123;border-radius:10px;padding:6px 12px;text-align:right;border:3px solid #6b7a86}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{counter-reset:s;margin:6px 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;margin:4px 0;background:#f6f8fa;font-weight:700;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
+.steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
+.steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
+.graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
+.graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
+.ideas{list-style:none;padding:0;margin:8px 0}.ideas li{padding:3px 0;font-weight:600}
+.class{font-size:13.5px;background:#f4f1fb;border-radius:12px;padding:8px 10px;margin-top:8px}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
+.vidbtn.on{border:2px solid #c0645a}
+.vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+#report{display:none}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
+ .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h3{margin:0 0 6px;font-size:18px}
+.trialtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.trialtabs .pill{font-size:13px}
+.speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
+.liq{font-weight:800}
+.notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
+.notebook table td,.notebook table th{background:#fffef8}
+.ok-dot{color:#2f7d4a;font-weight:900}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline .btn{min-height:50px}
+.choice{display:grid;gap:8px;margin:8px 0}
+.choice .chip{border-radius:14px;text-align:left}
+.calcsec{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff;margin:10px 0}
+.calcsec h3{margin:0 0 8px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cgrid label,.crow label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:end;margin:6px 0}
+.crow .btn{min-height:50px;padding:6px}
+.cfb{grid-column:1/-1}
+.detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
+ #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
+ #report section{break-inside:avoid}
+}
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
+.benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.g{background:#f6f8fa;border-radius:12px;padding:6px 8px;text-align:center}.g small{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.g b{font-size:16px;display:flex;gap:6px;align-items:center;justify-content:center}
+.obs{margin-top:10px;border-radius:14px;padding:11px 14px;border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff);font-weight:600}
+.obs.ok{border-left-color:#4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}.obs.warn{border-left-color:#efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec)}.obs.bad{border-left-color:#d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.grp{font-weight:900;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 2px 2px}
+.ctl .btnrow{margin-top:6px}.ctl .btnrow .btn{flex:1 1 130px;font-size:15.5px;padding:9px 10px}
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold.on{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
+dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#0b1a2a88}
+.zoom{display:block;width:100%;max-width:280px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.eye{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.eye .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.nb th,.nb td{font-size:13.5px;white-space:nowrap}.nb td.x{text-decoration:line-through;color:#8a97a6}.nb td.rough{color:#6b7883;font-style:italic}
+.newtrial{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.pipzoom{max-width:240px}
+.curve{display:block;width:100%;max-width:420px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.prelab .qbox select{min-height:44px;font-size:15.5px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%}
+.prelab .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.tech li{margin:2px 0}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 5px}.sciprev{flex:1 1 140px}
+.scib{min-height:38px;min-width:48px;padding:2px 10px;border-radius:10px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+dialog .zoom{max-height:42vh;width:auto;max-width:100%}
+@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+.tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
+.tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
+.tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
+.tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
+.tourbtn{border:2px solid #cdbbec;background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
+@media print{.tourpop,.tourbtn{display:none!important}}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.multi .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.multi input,.prelab input[type=radio],.rowpick input{width:22px;height:22px;flex:0 0 22px}
+.rowpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
+.rowpick label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:2px solid #cfdbe6;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+.sheet td,.sheet th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.sheet th{font-family:inherit}
+.sheet td:nth-child(2){font-family:inherit;font-weight:700}
+@media(max-width:480px){.sheet th,.sheet td{font-size:12.5px;padding:4px 5px}.sheet .chip{min-width:44px!important;padding:4px 8px!important}}
+.chart{display:block;width:100%;max-width:560px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.xl{border:2px solid #1f7a4d;border-radius:14px;padding:10px 12px;background:#f3fbf6;margin:10px 0}
+.xl h3{margin:0 0 6px;font-size:17px;color:#16603b}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.ticks label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}
+.ticks input{width:22px;height:22px}
+.unkb{display:inline-block;background:#fff7d6;border:2px solid #e3c45a;border-radius:10px;padding:2px 10px;font-weight:900}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.benchgrid .ctl .steps{margin-top:0}
+body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation}
+.pipzoom{max-height:150px;width:auto}
+.nb td:first-child{white-space:normal;min-width:150px}.nb td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+@media(max-width:900px){.benchgrid .ctl{order:-1}.benchgrid .scene svg{height:34vh}.benchgrid{gap:8px}}
+.dropfall{animation:dropf .35s ease-in forwards}@keyframes dropf{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}
+<style>
+.thz{display:block;width:100%;max-width:360px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+.recrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:4px}
+.recrow .btn{min-height:50px}
+.benchchart{display:block;width:100%;max-width:520px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.photo{display:block;width:100%;max-width:300px;margin:6px auto;border-radius:14px;border:2px solid #e1ebf3}
+#report .photo{max-width:220px}
+.state{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#f3eadb;color:#5a3d12}
+</style></head><body>
+<div class="app">
+<header class="hero">
+ <div>
+  <span class="badge">🍦 Exp 14b • ItsDrDan • CHEM 1A</span>
+  <h1><span class="a">Making</span> <span class="b">Ice Cream</span></h1>
+  <p class="subtitle">Watch salt lower the freezing point of ice water, measure how far it drops, find the molality of the salt water, and make ice cream along the way.</p>
+ </div>
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <path d="M30 50 L50 96 L70 50 Z" fill="#e8b26a" stroke="#a8742f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M36 58 L64 58 M40 68 L60 68 M44 78 L56 78" stroke="#a8742f" stroke-width="2"/>
+  <circle cx="50" cy="38" r="20" fill="#fff6e4" stroke="#d9b98a" stroke-width="2.5"/><circle cx="36" cy="46" r="11" fill="#fff6e4" stroke="#d9b98a" stroke-width="2.5"/><circle cx="64" cy="46" r="11" fill="#fff6e4" stroke="#d9b98a" stroke-width="2.5"/>
+  <g fill="#8ccaf5"><rect x="74" y="10" width="14" height="14" rx="3" transform="rotate(14 81 17)"/><rect x="10" y="14" width="12" height="12" rx="3" transform="rotate(-12 16 20)"/></g>
+  <g fill="#fff" stroke="#9fb6c8"><rect x="78" y="70" width="6" height="6" rx="1"/><rect x="16" y="72" width="5" height="5" rx="1"/></g>
+ </svg></div>
+</header>
+
+<details class="howto"><summary>📘 How to use this lab</summary><ul>
+ <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 14b.</li>
+ <li>You read the thermometer yourself, to <b>one place past the marks</b> (the marks are 1 °C apart, so read to 0.1 °C). Your calculations use <b>your</b> readings, so your results will differ a little from a classmate’s.</li>
+ <li>The bath changes with time. Buttons like <b>⏱ Wait</b> and <b>🤲 Rock</b> move the clock forward. Watch the thermometer until it stops moving before you read it.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
+ <li>Station 6 lists what to type into MyOpenMath and makes your two uploads: Show Your Work (a PDF) and the picture of your ice cream.</li>
+</ul></details>
+
+<div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
+<nav class="modes" id="modes" aria-label="Lab stations"></nav>
+
+<div class="main">
+ <section class="card" id="station" aria-live="polite"></section>
+ <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
+ <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
+ <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
+</div>
+<div id="report"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const SHOW_AFTER=3;
+
+/* ---------- constants (Lab Manual) ---------- */
+const KF=1.86, I_NACL=2;                               /* Kf for water, °C/m; van't Hoff factor for NaCl */
+/* freezing point of NaCl(aq) by mass % (CRC concentrative properties), eutectic 23.3 % at −21.1 °C */
+const LIQ=[[0,0],[2,-1.19],[4,-2.41],[6,-3.69],[8,-5.03],[10,-6.47],[12,-8.02],[14,-9.68],[16,-11.47],[18,-13.9],[20,-16.46],[22,-19.18],[23.3,-21.1]];
+const EUT_W=23.3,EUT_T=-21.1;
+function liq(w){w=clamp(w,0,EUT_W);for(let i=1;i<LIQ.length;i++)if(w<=LIQ[i][0]){const [a,ta]=LIQ[i-1],[b,tb]=LIQ[i];return ta+(tb-ta)*(w-a)/(b-a)}return EUT_T}
+/* heat-flow and dissolving constants (W/K, g/s), calibrated as described at the top */
+const P={kd:0.4,hAir:1.8,hHand:1.4,hm:6,hmStill:1.6,aStill:0.3,Lf:334,dH:66.7,cpI:2.1,cpB:3.3,bag:60,mixW:214,mixCp:990,Tf0:-2.0};
+const CUPS=[60,80,125,250];
+const SETF=0.4;                                         /* frozen fraction of the mix's water when it counts as ice cream */
+const mixState=f=>f<0.08?'liquid':f<0.22?'slushy':f<SETF?'soft, like a milkshake':'ice cream';
+
+/* ---------- state ---------- */
+const KEY='iceCreamLab.v1';
+const qs=new URLSearchParams(location.search);
+const makeEnv=()=>({ice:+rnd(540,620).toFixed(0),iceT:+rnd(-1.5,-0.3).toFixed(2),milkT:+rnd(4,7).toFixed(1),room:+rnd(21,23).toFixed(1),
+ rhoS:+rnd(1.15,1.3).toFixed(3),kd:+rnd(0.85,1.15).toFixed(3),off:+clamp(gauss()*0.3,-0.6,0.6).toFixed(2),seed:Math.floor(rnd(1,9999))});
+const newBag=env=>({t:0,I:env.ice,W:0,D:0,U:0,T:env.iceT,Ti:env.iceT,Tm:env.milkT,f:0,salted:false,leak:false});
+const fresh=()=>({v:1,station:'mix',name:'',email:'',env:makeEnv(),started:new Date().toISOString(),pre:null,
+ mix:{sugar:false,van:false,milk:false,seal:''},bag:null,th:{pos:'out',Tr:null},
+ ice:{inBag:false,open:false,rec:'',recOK:false,tries:0,as:false,fb:'',flags:[],readT:null,steady:true,W:0,pos:''},
+ salt:{quart:'',cup:0,scoop:'',poured:false,g:0,sealed:false,hold:'',rockS:0,restS:0,handS:0,open:false,rec:'',recOK:false,tries:0,as:false,fb:'',flags:[],
+  readT:null,steady:true,pos:'',opened:'',salty:false,photo:false,bathAtRead:null},
+ calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},bench:{},ans:['','',''],ansAssist:[0,0,0],detective:false,sent:null,tours:{}});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+if(qs.has('reset'))S=fresh();
+if(!S.bag)S.bag=newBag(S.env);if(S.th.Tr==null)S.th.Tr=S.env.room;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+/* ---------- number reading ---------- */
+function readNum(raw){
+ let s=String(raw||'').trim();if(!s)return {v:NaN,msg:'Type a number first.'};
+ if(/^-?\d+,\d{1,2}$/.test(s))return {v:NaN,msg:'Use a period for decimals (2.5, not 2,5).'};
+ s=s.replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/(°C|°|C|m|mol\/kg)$/i,'');
+ const v=Number(s);return isFinite(v)&&s!==''?{v,mant:s}:{v:NaN,msg:'I could not read that number.'};
+}
+function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
+const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);
+const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+const f1=x=>(Math.round(x*10)/10).toFixed(1).replace(/^-0\.0$/,'0.0');
+const neg=s=>String(s).replace('-','−');
+const clock=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+/* =========================================================
+   PHYSICS: the bag (ice, melt water, salt, ice cream mix)
+   ========================================================= */
+function step(b,env,dt,o){/* o: {rock, hands}. Moves the bag forward dt seconds */
+ const a=o.rock?1:P.aStill,hm=o.rock?P.hm:P.hmStill;
+ const hA=P.hAir+(o.hands?P.hHand:0),Tin=o.hands?(env.room*P.hAir+33*P.hHand)/hA:env.room;   /* warm hands around the bag add heat */
+ const Tf0=P.Tf0-(b.leak?0.6:0);
+ const Qm=b.inside===false?0:hm*(b.Tm-b.T);                        /* heat from the mix into the bath (W) */
+ if(b.Tm>Tf0+1e-6&&b.f<=0)b.Tm=Math.max(Tf0,b.Tm-Qm*dt/P.mixCp);
+ else{b.f=Math.min(0.78,Math.max(0,b.f+Qm*dt/(P.Lf*P.mixW)));b.Tm=Tf0/(1-b.f)}
+ const Q=hA*(Tin-b.T)+Qm;
+ if(!b.salted){/* plain ice: warms to 0 °C, then melts */
+  if(b.Ti<0){b.Ti=Math.min(0,b.Ti+Q*dt/(b.I*P.cpI+P.bag));b.T=b.Ti}else{const dm=Math.min(b.I,Q*dt/P.Lf);b.I-=dm;b.W+=dm;b.T=0}
+  b.t+=dt;return b}
+ /* salt dissolves into the liquid: faster with more crystal surface and with rocking */
+ let dD=0;const c=b.D/((b.D+b.W)||1)*100;
+ if(b.W>3&&b.U>0){const rate=P.kd*env.kd*a*Math.pow(b.U/150,2/3)*Math.max(0,(EUT_W-c)/EUT_W)*Math.min(1,b.W/40);dD=Math.min(b.U,rate*dt)}
+ /* energy balance: find the ice melted (dm) that keeps the brine on its freezing curve */
+ const D2=b.D+dD,C=b.I*P.cpI+(b.W+b.D)*P.cpB+P.bag,E=Q*dt-P.dH*dD;
+ const g=dm=>P.Lf*dm+C*(Math.max(EUT_T,liq(D2/(D2+b.W+dm)*100))-b.T)-E;
+ let lo=-b.W*0.3,hi=b.I;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(g(m)>0)hi=m;else lo=m}
+ const dm=(lo+hi)/2;b.I-=dm;b.W+=dm;b.D=D2;b.U-=dD;b.T=Math.max(EUT_T,liq(b.D/(b.D+b.W)*100));b.t+=dt;return b}
+function addSalt(b,g){b.salted=true;b.U+=g;if(b.W<1)b.W=1}
+/* where the thermometer bulb is decides what it feels */
+function thTarget(){const b=S.bag,p=S.th.pos,R=S.env.room;
+ if(p==='out')return R;
+ if(b.W<12)return b.T+0.15*(R-b.T);                 /* no liquid yet: the bulb touches ice and air */
+ if(p==='cubes')return b.T+0.12*(R-b.T);            /* up among the cubes: air pockets */
+ return b.T}
+function advance(sec,o){o=o||{};const b=S.bag,leakRisk=S.mix.seal==='quick'?(S.salt.quart==='in'?0.1:0.06):0;   /* chance per minute of rocking */
+ for(let s=0;s<sec;s+=5){step(b,S.env,5,o);
+  if(b.salted&&o.rock&&leakRisk&&!b.leak&&Math.random()<leakRisk/12)b.leak=true;
+  const tg=thTarget();S.th.Tr=tg+(S.th.Tr-tg)*Math.exp(-5/(S.th.pos==='out'?30:18))}}
+const thShown=()=>S.th.Tr+S.env.off;                 /* what the thermometer shows (it has its own small calibration error) */
+const steady=()=>Math.abs(S.th.Tr-thTarget())<0.15;
+
+/* ---------- stations ---------- */
+const mixDone=()=>S.mix.sugar&&S.mix.van&&S.mix.milk&&!!S.mix.seal;
+const iceDone=()=>S.ice.recOK&&!S.ice.open;   /* a reading MOM will not accept is still the student's data: the warning asks them to measure again */
+const saltDone=()=>S.salt.recOK&&!!S.salt.opened&&S.salt.photo;
+const cdone=k=>!!S.calc.ok[k];
+const CALC_KEYS=['dT','i','m'];
+const calcDone=()=>CALC_KEYS.every(cdone);
+const benchN=()=>Object.keys(S.bench).length;
+const discDone=()=>S.ans.every(a=>a.trim().length>=15);
+const STATIONS=[
+ {id:'mix',icon:'🥛',title:'1. Pre-lab & mix',short:'Pre-lab, then the quart bag',mb:'#fff1ea',ma:'#e0897a',done:()=>preDone()&&mixDone(),open:()=>true},
+ {id:'ice',icon:'🧊',title:'2. Ice water',short:'Freezing point of ice',mb:'#e9f6ff',ma:'#4a9fd6',done:iceDone,open:()=>preDone()&&mixDone()},
+ {id:'salt',icon:'🧂',title:'3. Salt & rock',short:'Ice/salt temperature, ice cream',mb:'#fff7df',ma:'#e0ad3a',done:saltDone,open:iceDone},
+ {id:'calc',icon:'🧮',title:'4. Calculations',short:'ΔTf and molality',mb:'#eafaf1',ma:'#3aa76d',done:calcDone,open:saltDone},
+ {id:'disc',icon:'💬',title:'5. Explore & explain',short:'Salt test bench, why it works',mb:'#eefaf4',ma:'#43a98a',done:discDone,open:calcDone},
+ {id:'report',icon:'📄',title:'6. MyOpenMath & uploads',short:'What to type, PDFs, picture',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:calcDone}];
+function buildModes(){
+ $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
+ const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
+}
+function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='mix';buildModes();({mix:renderMix,ice:renderIce,salt:renderSalt,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
+function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
+function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
+let OBS={msg:'',cls:''};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
+function act(){save();render()}
+const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>`};
+const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
+const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scene" id="scene">${scene}</div><div class="ctl">${steps}${ctl}
+ <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||obsDefault}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
+
+/* =========================================================
+   PICTURES
+   ========================================================= */
+function prng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const mixFill=f=>f<0.08?'#fbf3df':f<0.22?'#f7ecd2':f<SETF?'#f3e4c2':'#fff8ea';
+function quartSVG(x,y,w,h,full){const M=S.mix,b=S.bag,f=b.f||0;const lv=(M.milk?0.62:0)+(M.sugar?0.08:0);let g='';
+ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#ffffff2e" stroke="#c9dbe8" stroke-width="2.5"/>`;
+ g+=`<rect x="${x+4}" y="${y+6}" width="${w-8}" height="9" rx="3" fill="${M.seal==='secure'?'#5b8def':M.seal==='quick'?'#c7b3f0':'#d5dde4'}"/>`;
+ if(lv>0){const top=y+h-(h-24)*lv;g+=`<rect x="${x+5}" y="${top}" width="${w-10}" height="${y+h-top-5}" rx="9" fill="${mixFill(f)}" stroke="#e2cfa6"/>`;
+  if(f>=0.08){const r=prng(7);for(let k=0;k<Math.round(14+f*40);k++)g+=`<circle cx="${x+10+r()*(w-20)}" cy="${top+6+r()*(y+h-top-14)}" r="${1.5+r()*2}" fill="#ffffff" opacity=".9"/>`}
+  if(M.van)g+=`<circle cx="${x+w*0.4}" cy="${top+12}" r="3" fill="#7a4a1d" opacity=".55"/><circle cx="${x+w*0.55}" cy="${top+20}" r="2" fill="#7a4a1d" opacity=".5"/>`}
+ else if(M.sugar)g+=`<rect x="${x+8}" y="${y+h-18}" width="${w-16}" height="12" rx="5" fill="#fff" stroke="#e5e7eb"/>`;
+ if(full)g+=`<text x="${x+w/2}" y="${y-8}" text-anchor="middle" font-size="14" font-weight="700" fill="#e5eef6">1-quart bag</text>`;
+ return g}
+function bagSVG(){const b=S.bag,I=S.ice,Sa=S.salt,R=prng(S.env.seed);let g='';const W=400,H=430;
+ g+=`<rect x="0" y="392" width="${W}" height="38" fill="#5b6472"/>`;
+ if(!I.inBag){g+=quartSVG(130,120,140,230,true);return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sceneLabel())}">${g}</svg>`}
+ const x0=50,x1=350,y0=40,y1=388;
+ g+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="22" fill="#e9f5ff22" stroke="#cfe4f2" stroke-width="3"/>`;
+ g+=`<rect x="${x0+6}" y="${y0+8}" width="${x1-x0-12}" height="11" rx="4" fill="${I.open||Sa.open||(Sa.poured&&!Sa.sealed)?'#d5dde4':'#5b8def'}"/>`;
+ if(b.T<-4)g+=`<rect x="${x0+3}" y="${y0+40}" width="${x1-x0-6}" height="${y1-y0-43}" rx="20" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="2 7" opacity="${Math.min(0.9,(-b.T-4)/10)}"/>`;
+ /* ice cubes pile up from the bottom, around the quart bag */
+ const qIn=(Sa.quart!=='out'||Sa.sealed)&&!Sa.opened,lh=Math.min(170,b.W/400*170);
+ const slots=[];for(let r=0;r<12;r++)for(let c=0;c<10;c++){const cx=x0+26+c*27.5+(r%2)*12,cy=y1-22-r*25;if(cx>x1-20)continue;if(qIn&&cx>118&&cx<282&&cy>140)continue;slots.push([cx,cy])}
+ const n=Math.round(clamp(b.I/620,0,1)*Math.min(slots.length,54));
+ for(let k=0;k<n;k++){const [cx0,cy0]=slots[k],cx=cx0+(R()-0.5)*6,cy=cy0+(R()-0.5)*6,s=18+R()*8,a=R()*40-20;
+  g+=`<rect x="${(cx-s/2).toFixed(1)}" y="${(cy-s/2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" rx="5" fill="#dff1ff" stroke="#9cc9e8" stroke-width="1.5" opacity=".95" transform="rotate(${a.toFixed(0)} ${cx.toFixed(0)} ${cy.toFixed(0)})"/>`}
+ if(qIn)g+=quartSVG(130,150,140,200,false);
+ /* melt water / brine at the bottom, in front of the cubes it covers */
+ if(lh>1)g+=`<rect x="${x0+5}" y="${y1-5-lh}" width="${x1-x0-10}" height="${lh}" rx="16" fill="${b.salted?'#8fc4e8':'#a9d4ff'}" opacity=".55"/>`;
+ /* undissolved salt */
+ const ns=Math.round(Math.min(60,b.U/2.5));for(let k=0;k<ns;k++)g+=`<rect x="${x0+15+R()*(x1-x0-30)}" y="${y1-12-R()*Math.max(18,lh+30)}" width="4" height="4" rx="1" fill="#fff" stroke="#9aa5b1" stroke-width=".7"/>`;
+ /* thermometer */
+ if(S.th.pos!=='out'){const tip=S.th.pos==='liquid'?y1-16:y1-150,tx=S.th.pos==='liquid'?305:300;g+=`<rect x="${tx-4}" y="10" width="8" height="${tip-10}" rx="4" fill="#ffffffdd" stroke="#64748b"/><circle cx="${tx}" cy="${tip}" r="6" fill="#dc2626" stroke="#7f1d1d"/><rect x="${tx-1.5}" y="${tip-70}" width="3" height="70" fill="#dc2626"/>`}
+ /* hands */
+ const hand=(hx,hy)=>`<ellipse cx="${hx}" cy="${hy}" rx="22" ry="15" fill="#e7b08a" stroke="#a0704f" stroke-width="2"/>`;
+ if(Sa.sealed&&!Sa.open){if(Sa.hold==='seal')g+=hand(110,46)+hand(290,46);else if(Sa.hold==='bag')g+=hand(52,250)+hand(348,250)}
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sceneLabel())}">${g}</svg>`}
+function sceneLabel(){const b=S.bag;if(!S.ice.inBag)return 'The quart bag with the ice cream mix';
+ return `Gallon bag with ${Math.round(b.I)} g of ice, ${b.W<12?'almost no':'some'} liquid at the bottom${b.U>1?', undissolved salt':''}, and the quart bag of mix (${mixState(b.f)})`+(S.th.pos!=='out'?', thermometer '+(S.th.pos==='liquid'?'in the liquid':'among the cubes'):'')}
+/* zoomed thermometer scale: 1 °C marks, a label every 2 °C, read to 0.1 °C */
+function thZoom(){const t=thShown(),c=Math.round(t),lo=c-5,hi=c+5,W=360,H=96,L=20,R=20,X=v=>L+(v-lo)/(hi-lo)*(W-L-R);let g='';
+ g+=`<rect x="${L-10}" y="40" width="${W-L-R+20}" height="18" rx="9" fill="#f8fafc" stroke="#94a3b8"/>`;
+ g+=`<rect x="${L-10}" y="45" width="${Math.max(0,X(t)-L+10)}" height="8" rx="4" fill="#dc2626"/>`;
+ for(let v=lo;v<=hi;v++){const x=X(v),big=v%2===0;g+=`<line x1="${x}" x2="${x}" y1="${big?24:30}" y2="40" stroke="#334155" stroke-width="${big?2:1.2}"/>`;if(big)g+=`<text x="${x}" y="18" font-size="14" text-anchor="middle" font-weight="700" fill="#1e293b">${neg(v)}</text>`}
+ g+=`<text x="${W/2}" y="${H-10}" font-size="12" text-anchor="middle" fill="#475569">°C · read where the red column ends</text>`;
+ return `<svg class="thz" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zoomed thermometer scale with 1 degree marks. The red column ends ${t<0?'below':'above'} zero, between ${neg(Math.floor(t))} and ${neg(Math.floor(t)+1)} degrees.">${g}</svg>`}
+
+/* =========================================================
+   PRE-LAB (no MOM quiz for 14b: questions from the manual's Background)
+   ========================================================= */
+const PUR1=['to observe freezing point depression and determine the molality of a salt water solution','to make ice cream','to measure the melting point of pure ice','to find the van’t Hoff factor of sugar','to determine the molar mass of sodium chloride'];
+const COLL=['the number of dissolved particles','which solid is dissolved','the color of the solution','how much the solid weighs per particle'];
+const COLL_WHY={1:'The Background says the amount “does not depend on which solid is dissolved”.',2:'Color has nothing to do with it: only how many particles are dissolved.',3:'Two particles lower it twice as much as one, whatever each weighs.'};
+const HEAT=['Salt slows freezing, but melting keeps going. Melting absorbs energy from the surroundings, so the temperature falls.','Salt is colder than ice, so it cools the bag.','Freezing absorbs energy, and salt makes more water freeze.','Salt reacts with ice and the reaction makes cold.'];
+const HEAT_WHY={1:'The salt starts at room temperature. Something must take energy away from the bag.',2:'Freezing releases energy (exothermic). Salt makes freezing slower, not faster.',3:'No new substance forms: NaCl only dissolves into Na⁺ and Cl⁻ ions.'};
+const VH=[['NaCl',2],['CaCl₂',3],['C₁₂H₂₂O₁₁ (sugar)',1]];
+const PRE=[{id:'pur',t:'Purpose'},{id:'coll',t:'Colligative property'},{id:'vh',t:'Van’t Hoff factor'},{id:'heat',t:'Why the bag gets cold'},{id:'calc',t:'Molality from a freezing point',sf:3,unit:'m (mol/kg)'}];
+const sh=n=>[...Array(n).keys()].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function preInit(){if(S.pre&&S.pre.v)return;
+ S.pre={v:{fp:+rnd(-15.5,-6.0).toFixed(1)},a:{},ok:{},tries:{},as:{},fb:{},ord:{p1:sh(5),c:sh(4),h:sh(4)},purpose:''};save()}
+const preWant=v=>-v.fp/(KF*I_NACL);
+const purposeOK=()=>{const p=S.pre&&S.pre.purpose||'';return wordCount(p)>=12&&/freez/i.test(p)&&/molal/i.test(p)};
+const preDone=()=>!!(S.pre&&PRE.every(q=>S.pre.ok[q.id])&&purposeOK());
+const radios=(name,list,ord,cur,dis)=>ord.map(k=>`<label class="opt"><input type="radio" name="${name}" value="${k}" ${String(cur)===String(k)?'checked':''} ${dis?'disabled':''}> ${esc(list[k])}</label>`).join('');
+function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id];
+ if(q.id==='pur')return `<p><label for="pre_p1"><b>What is the purpose of Exp 14b?</b></label><br><select id="pre_p1" ${ok?'disabled':''}><option value="">choose…</option>${P.ord.p1.map(k=>`<option value="${k}" ${String(P.a.p1)===String(k)?'selected':''}>${esc(PUR1[k])}</option>`).join('')}</select></p>
+  <p><label for="prePur"><b>In complete sentences, write the purpose for Exp 14b: what you will observe, what you will determine, and how.</b> You can start with “The purpose of Exp 14b is…”</label><textarea id="prePur">${esc(P.purpose)}</textarea></p><p class="tip" id="purNote">${purposeOK()?'✅ Purpose written.':'Write at least 12 words that say what you will observe (freezing point depression) and determine (molality).'}</p>`;
+ if(q.id==='coll')return `<p><b>The Background calls freezing point depression a colligative property. How much the freezing point is lowered depends on…</b></p>${radios('pre_c',COLL,P.ord.c,P.a.c,ok)}`;
+ if(q.id==='heat')return `<p><b>Nothing cold is added to the bag, yet the ice water gets far colder than 0 °C after you add salt. Which explanation matches the Background?</b></p>${radios('pre_h',HEAT,P.ord.h,P.a.h,ok)}`;
+ if(q.id==='vh')return `<p><b>Give the van’t Hoff factor, i, for each solute dissolved in water.</b></p><div class="two">${VH.map(([n],k)=>`<div><label for="pre_vh${k}">${n}</label><select id="pre_vh${k}" ${ok?'disabled':''}><option value="">choose…</option>${[1,2,3,4].map(x=>`<option ${String((P.a.vh||[])[k])===String(x)?'selected':''}>${x}</option>`).join('')}</select></div>`).join('')}</div>`;
+ return `<p>A salt water (NaCl) solution freezes at <b>${neg(v.fp.toFixed(1))} °C</b>. Pure water freezes at 0.0 °C. Using K<sub>f</sub> = 1.86 °C/m, what is the molality of the solution?</p><div><label for="pre_calc" style="font-weight:800;font-size:14px">Molality (m), ${q.sf} significant figures</label><input class="num ${ok?'ok':''}" id="pre_calc" inputmode="decimal" autocomplete="off" value="${esc(P.a.calc||'')}" ${ok?'readonly':''}></div>`}
+function preQ(q){const P=S.pre,ok=P.ok[q.id];
+ return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div>${P.fb[q.id]||''}</div></div>`}
+const PRE_HINT={pur:'Read the Introduction of Exp 14b. The ice cream is the “pleasant side benefit”, not the goal.',coll:'“Colligative” properties depend on how many particles are dissolved, not on what they are.',
+ vh:'i = how many particles one formula unit makes in water. Ionic compounds split into ions; sugar stays as whole molecules.',heat:'Look at the Background’s second explanation: freezing and melting happen at the same time. Which one does salt slow down? Is melting endothermic or exothermic?',
+ calc:'ΔTf = 0.0 °C − (freezing point), a positive number. Then m = ΔTf ÷ (i × Kf), with i = 2 for NaCl.'};
+function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
+ if(id==='pur'){P.a.p1=$('pre_p1').value;typed=P.a.p1!=='';ok=typed&&+P.a.p1===0;if(typed&&!ok)msg=+P.a.p1===1?'Ice cream is the “pleasant side benefit”. What will you measure and calculate?':'Re-read the Introduction: what do you observe, and what do you determine?'}
+ else if(id==='coll'||id==='heat'){const e=document.querySelector(`input[name=pre_${id==='coll'?'c':'h'}]:checked`);typed=!!e;if(e)P.a[id==='coll'?'c':'h']=+e.value;const a=+P.a[id==='coll'?'c':'h'];ok=typed&&a===0;if(typed&&!ok)msg=(id==='coll'?COLL_WHY:HEAT_WHY)[a]||''}
+ else if(id==='vh'){P.a.vh=VH.map((_,k)=>$('pre_vh'+k).value);typed=P.a.vh.every(x=>x!=='');const bad=VH.filter(([n,w],k)=>+P.a.vh[k]!==w).map(([n])=>n);ok=typed&&!bad.length;
+  if(typed&&!ok)msg='Check '+bad.join(' and ')+'. '+(bad.some(n=>n.startsWith('C₁₂'))?'Sugar is molecular: it dissolves as whole molecules. ':'')+(bad.some(n=>n==='NaCl'||n==='CaCl₂')?'Count the ions in one formula unit (Ca²⁺ plus two Cl⁻ is three particles).':'')}
+ else{const e=$('pre_calc');P.a.calc=e.value;const r=readNum(e.value);typed=!isNaN(r.v);const w=preWant(P.v),q=PRE.find(x=>x.id==='calc');
+  const valOK=typed&&Math.abs(r.v-w)<=Math.max(0.002*w,halfUnit(w,3));ok=valOK&&sigFigs(r)===3;
+  if(valOK&&!ok)msg='Right value: give exactly <b>3 significant figures</b>.';
+  else if(typed&&!ok){const dT=-P.v.fp;msg=r.v<0?'Molality can’t be negative. ΔTf is the size of the drop, a positive number.':close(r.v,dT/KF,0.01)?'You left out i. NaCl makes 2 particles (Na⁺ and Cl⁻), so i = 2.':close(r.v,dT*KF*2,0.01)?'Divide by i × Kf, don’t multiply: m = ΔTf ÷ (i × Kf).':close(r.v,dT/3,0.01)||close(r.v,dT/(KF*3),0.01)?'i is 2 for NaCl, not 3.':'Tap 💡 for the setup.'}}
+ if(!typed)P.fb[id]=fb('Answer every part first.','bad');
+ else if(ok){P.ok[id]=true;P.fb[id]=fb({coll:'✅ Correct. That is why NaCl (2 particles) lowers it about twice as much as sugar at the same molality.',heat:'✅ Correct. The energy for melting comes from the bag and the ice cream mix, so they get cold.',vh:'✅ Correct.',calc:'✅ Correct.',pur:'✅ Correct.'}[id],'good')}
+ else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
+ save();renderMix();buildModes()}
+function preShow(id){const P=S.pre;if(id==='pur')P.a.p1='0';else if(id==='coll')P.a.c=0;else if(id==='heat')P.a.h=0;else if(id==='vh')P.a.vh=VH.map(x=>String(x[1]));else P.a.calc=sfmt(preWant(P.v),3);
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderMix();buildModes()}
+function renderPrelab(st){
+ st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/${PRE.length}</span></div>
+ <p class="tip">Read Exp 14b in your Lab Manual first. These questions come from its Introduction and Background (MyOpenMath has no pre-lab quiz for this one). The bench opens when all of them are done.</p>
+ <div class="prelab">${PRE.map(preQ).join('')}</div>`;
+ st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id]});
+ const pu=$('prePur');if(pu){pu.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words that say what you will observe (freezing point depression) and determine (molality).';if(preDone()){renderMix();buildModes()}}}}
+
+/* =========================================================
+   STATION 1: the ice cream mix in the quart bag
+   ========================================================= */
+function renderMix(){const st=$('station');preInit();if(!preDone()){renderPrelab(st);return}const M=S.mix;
+ const L=[[M.sugar,'Add ¼ cup sugar to the quart bag'],[M.van,'Add ½ teaspoon vanilla'],[M.milk,'Add 1 cup whole milk'],[!!M.seal,'Seal the bag securely']];
+ let ctl='';
+ if(!M.sugar)ctl=`<div class="btnrow">${B('mSugar','🥄 Add ¼ cup sugar')}</div>`;
+ else if(!M.van)ctl=`<div class="btnrow">${B('mVan','🥄 Add ½ tsp vanilla')}</div>`;
+ else if(!M.milk)ctl=`<div class="btnrow">${B('mMilk','🥛 Add 1 cup milk')}</div>`;
+ else if(!M.seal)ctl=`<p class="grp">How will you seal it?</p><div class="btnrow">${B('mSealQ','Zip it closed')}${B('mSealS','Zip it, then press along the whole seal')}</div>`;
+ const head=`<div class="toprow"><h2>🥛 Make the ice cream mix</h2><span class="pill ${mixDone()?'good':''}">${L.filter(x=>x[0]).length}/4</span></div>`;
+ if(mixDone()){st.innerHTML=head+benchHTML(bagSVG(),stepList(L),fb('✅ The mix is in the quart bag and sealed. Next: the ice.','good')+nextBtn('ice','Go to station 2: ice water'),M.seal==='secure'?'Sealed tight: you pressed the zipper closed from end to end.':'Zipped. It looks closed.');wireMix();wire();return}
+ st.innerHTML=head+benchHTML(bagSVG(),stepList(L),ctl,'An empty 1-quart Ziploc™ bag, measuring cups and spoons, sugar, vanilla and milk.');wireMix()}
+function wireMix(){const M=S.mix;
+ on('mSugar',()=>{M.sugar=true;OBS={msg:'¼ cup sugar is in the bag.',cls:'ok'};act()});
+ on('mVan',()=>{M.van=true;OBS={msg:'½ teaspoon vanilla: it smells great.',cls:'ok'};act()});
+ on('mMilk',()=>{M.milk=true;OBS={msg:'1 cup milk. Swirl gently so the sugar starts to dissolve.',cls:'ok'};act()});
+ on('mSealQ',()=>{M.seal='quick';OBS={msg:'Zipped. It looks closed.',cls:''};act()});
+ on('mSealS',()=>{M.seal='secure';OBS={msg:'Sealed tight: you pressed the zipper closed from end to end and felt no gaps.',cls:'ok'};act()});
+ on('tHint',()=>say(!M.milk?'Follow the Procedure: sugar, vanilla, then milk into the quart bag.':!M.seal?'Salt water will surround this bag for 15 minutes. A tiny gap in the zipper lets it in. How sure do you want to be?':'Done here. Go on to station 2.','warn'))}
+
+/* =========================================================
+   STATION 2: ice water (freezing point of ice)
+   ========================================================= */
+function readingCtl(R,pfx,what){/* thermometer placement, settle, read, record */
+ const t=S.th;let h='';
+ if(t.pos==='out')h+=`<p class="grp">Where does the thermometer go?</p><div class="btnrow">${B(pfx+'TL','🌡️ Into the '+what+' at the bottom')}${B(pfx+'TC','🌡️ Among the ice cubes')}</div>`;
+ else{h+=`<p class="grp">Thermometer ${t.pos==='liquid'?'in the '+what+' at the bottom':'among the cubes'} · <span class="clock">${clock(S.bag.t)}</span></p>${thZoom()}
+  <div class="btnrow">${B(pfx+'Settle','⏱ Wait 15 s')}${B(pfx+'Move','↕ Move the thermometer')}</div>
+  <label for="${pfx}Rec" style="font-weight:800;font-size:13.5px;display:block;margin-top:8px">Your reading (°C), to 0.1 °C <small style="font-weight:600;color:var(--muted)">· ± makes it negative</small></label><div class="recrow"><button type="button" class="btn lab" id="${pfx}Neg" aria-label="Change the sign of your reading" style="min-width:54px;padding:6px">±</button><input class="num ${R.recOK?'ok':''}" id="${pfx}Rec" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(R.rec)}"><button class="btn check" id="${pfx}RecB">Record</button></div>
+  ${R.tries>=SHOW_AFTER&&!R.recOK?`<button class="btn show" id="${pfx}Show" style="margin-top:6px;min-height:44px">👀 Show the reading</button>`:''}<div id="${pfx}Fb">${R.fb||''}</div>`}
+ return h}
+function snap(R){const b=S.bag;R.steady=steady();R.pos=S.th.pos;R.W=b.W;if(R===S.salt)R.bathAtRead={T:b.T,D:b.D,W:b.W,U:b.U,I:b.I,t:b.t}}
+function recordReading(R,pfx){const el=$(pfx+'Rec');R.rec=el.value.trim();const r=readNum(R.rec);
+ if(isNaN(r.v)){R.fb=fb(r.msg,'bad');return false}
+ const sh=thShown();
+ const signOK=!(Math.abs(sh)>=0.15&&r.v!==0&&Math.sign(r.v)!==Math.sign(sh));
+ if(Math.abs(r.v-sh)<=0.2&&decs(r)===1&&signOK){R.recOK=true;R.readT=sh;snap(R);const v=r.v,isIce=R===S.ice;
+  const out=isIce?!(v>-5&&v<5):!(v>-18&&v<recV(S.ice));R.momOut=out;
+  R.fb=fb(`✅ Recorded <b>${neg(R.rec)} °C</b>.`+(R.steady?'':' (The column was still moving when you read it.)'),'good')+(out?fb(isIce?'⚠️ MyOpenMath only accepts a freezing point of ice between −5 and 5 °C. Ice and water together should read close to 0 °C: check where the bulb is and let the reading settle, then record again.':`⚠️ MyOpenMath only accepts an ice/salt reading between −18 °C and your ice-water reading (${neg(S.ice.rec)} °C). Check where the bulb is and let the reading settle, then record again.`,'bad'):'');return true}
+ R.tries++;let m;
+ if(!signOK)m='Check the sign: the column ends on the '+(sh<0?'<b>negative</b>':'positive')+' side of 0.';
+ else if(Math.abs(r.v-sh)<=0.2)m='Good reading. Write it with <b>one decimal place</b> (marks are 1 °C apart, so estimate tenths).';
+ else if(Math.abs(-r.v-sh)<=0.25&&Math.abs(sh)>=0.1&&Math.sign(r.v)!==Math.sign(sh))m='Check the sign: the column ends on the '+(sh<0?'<b>negative</b>':'positive')+' side of 0.';
+ else if(Math.abs(r.v-sh)<=1.3)m='Close, but look again. Find the last labeled mark before the end of the column, count the 1 °C marks after it, then estimate the tenths.';
+ else m='That is not where the column ends. Read the zoomed scale above: the red column ends at the reading.';
+ R.fb=fb(m+(R.tries>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show the reading is open now (your report will note it).</small>':''),'bad');return false}
+function wireReading(R,pfx){
+ on(pfx+'TL',()=>{S.th.pos='liquid';advance(5,{});OBS={msg:'The bulb sits in the '+(S.bag.salted?'salt water':'water')+' at the bottom of the bag.'+(S.bag.W<12?' (There is hardly any liquid yet: the bulb is touching ice.)':''),cls:''};act()});
+ on(pfx+'TC',()=>{S.th.pos='cubes';advance(5,{});OBS={msg:'The bulb is up among the ice cubes, with air pockets around it.',cls:''};act()});
+ on(pfx+'Move',()=>{S.th.pos='out';OBS={msg:'Thermometer out. Choose where it goes.',cls:''};act()});
+ on(pfx+'Settle',()=>{const a=thShown();advance(15,{});const d=thShown()-a;OBS={msg:Math.abs(d)<0.05?'15 s later: the column has stopped moving.':`15 s later: the column moved ${d<0?'down':'up'} ${Math.abs(d).toFixed(1)} °C. It is still ${d<0?'falling':'rising'}.`,cls:Math.abs(d)<0.05?'ok':'warn'};act()});
+ on(pfx+'RecB',()=>{const was=steady();if(recordReading(R,pfx)){OBS={msg:was?'Reading recorded.':'Recorded, but the column was still moving.',cls:was?'ok':'warn'}}act()});
+ on(pfx+'Show',()=>{R.rec=f1(thShown());R.recOK=true;R.as=true;R.readT=thShown();snap(R);R.fb=fb(`👀 The reading is ${neg(R.rec)} °C (marked as Show Answer in your report).`,'info');act()});
+ const ng=$(pfx+'Neg');if(ng){ng.addEventListener('pointerdown',e=>e.preventDefault());ng.addEventListener('mousedown',e=>e.preventDefault());ng.onclick=()=>{const el=$(pfx+'Rec');let v=el.value.trim().replace(/[−–]/g,'-');v=v.startsWith('-')?v.slice(1):'-'+v;el.value=v;R.rec=v;save();el.focus();try{el.setSelectionRange(v.length,v.length)}catch(_){}}}
+ const el=$(pfx+'Rec');if(el){el.oninput=()=>{R.rec=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$(pfx+'RecB').click()}}}}
+function renderIce(){const st=$('station'),I=S.ice,b=S.bag;
+ const L=[[I.inBag,'Put the quart bag and 1 L of ice into the gallon bag'],[b.W>=25||I.recOK,'Wait until some of the ice has melted'],[S.th.pos!=='out'||I.recOK,'Open the bag and put the thermometer in the ice water'],[I.recOK,'Record the temperature of the ice water (Table 1)'],[iceDone(),'Take the thermometer out and close the bag']];
+ const melt=b.W<3?'none yet':b.W<12?'a few drops':b.W<25?'a thin layer':b.W<60?'about 2 cm of water':'a good puddle';
+ let ctl=`<div class="gauges"><div class="g"><small>Clock</small><b class="clock">${clock(b.t)}</b></div><div class="g"><small>Water at the bottom</small><b>${melt}</b></div></div>`;
+ if(!I.inBag)ctl+=`<div class="btnrow">${B('iIce','🧊 Add the quart bag and 1 L of ice')}</div>`;
+ else if(!I.open&&!I.recOK)ctl+=`<div class="btnrow">${B('iWait','⏱ Wait 1 min')}${B('iRock','🤲 Rock it gently 1 min')}</div><div class="btnrow">${B('iOpen','👐 Open the bag to measure')}</div>`;
+ else if(I.open)ctl+=readingCtl(I,'i','ice water')+(I.recOK?`<div class="btnrow">${B('iClose','✔ Thermometer out, close the bag')}</div>`:'');
+ const head=`<div class="toprow"><h2>🧊 Freezing point of ice</h2><span class="pill ${I.recOK?'good':''}">${I.recOK?'Recorded: '+neg(esc(I.rec))+' °C':'Table 1'}</span></div>`;
+ st.innerHTML=head+benchHTML(bagSVG(),stepList(L),ctl+(iceDone()?fb(`✅ Freezing point of ice: <b>${neg(esc(I.rec))} °C</b>. Write it in Table 1 of your Lab Manual too.`,'good')+nextBtn('salt','Go to station 3: add the salt'):''),
+  I.inBag?'Ice from the lab’s ice chest, around your sealed bag of mix.':'The gallon Ziploc™ bag, a 1-L container of ice, and the thermometer.')+pmPanel();
+ on('iIce',()=>{I.inBag=true;OBS={msg:`The quart bag is buried in about ${Math.round(S.env.ice)} g of ice (1 L). The cubes are dry and just below 0 °C.`,cls:''};act()});
+ const wait=rock=>{advance(60,{rock});const w=S.bag.W;OBS={msg:(rock?'You rock the bag for a minute. ':'A minute passes. ')+(w<3?'The cubes look frosty; no water yet.':w<25?'The cubes are wet now and a little water is collecting.':'Some of the ice has melted: there is water at the bottom of the bag.'),cls:w>=25?'ok':''};act()};
+ on('iWait',()=>wait(false));on('iRock',()=>wait(true));
+ on('iOpen',()=>{I.open=true;if(S.bag.W<25)I.flags.push('Opened the bag to measure before much ice had melted.');OBS={msg:'The bag is open. Put the thermometer in.',cls:''};act()});
+ on('iClose',()=>{I.open=false;S.th.pos='out';if(!I.steady)I.flags.push('Read the ice water while the thermometer was still changing.');if(I.pos==='cubes')I.flags.push('Thermometer was among the cubes, not in the water.');if(I.W<12)I.flags.push('Almost no melt water when the ice was read.');OBS={msg:'',cls:''};act()});
+ if(I.open)wireReading(I,'i');
+ on('tHint',()=>say(hintIce(),'warn'));wire();pmHook()}
+function hintIce(){const I=S.ice,b=S.bag;
+ if(!I.inBag)return 'Add the ice around the sealed quart bag.';
+ if(!I.open&&!I.recOK)return b.W<25?'The Procedure says to wait until <b>some of the ice has melted</b>. A thermometer only reads the freezing point when ice and liquid water are together.':'There is melt water now. Open the bag to measure.';
+ if(S.th.pos==='out')return 'You want the temperature of the ice <b>water</b>: where is the liquid?';
+ if(S.th.pos==='cubes')return 'Up among the cubes the bulb sits in air pockets. Is that the ice water?';
+ if(!steady())return 'The column is still moving. Wait until it stops before you read it.';
+ if(!I.recOK)return 'Read where the red column ends. Marks are 1 °C apart: estimate tenths. Ice water near 0 °C can read a little above or below 0 on a real thermometer.';
+ return 'Recorded. Take the thermometer out and close the bag.'}
+
+/* =========================================================
+   STATION 3: salt, rock, ice/salt temperature, the ice cream
+   ========================================================= */
+function renderSalt(){const st=$('station'),Sa=S.salt,b=S.bag;
+ const rockMin=Sa.rockS/60;
+ const L=[[!!Sa.quart,'Decide: take the quart bag out while you add salt?'],[Sa.poured,'Add 125 mL of salt to the ice'],[Sa.sealed,'Put the quart bag back and reseal the gallon bag'],[!!Sa.hold,'Hold the bag'],[Sa.open||Sa.recOK,'Rock it 10–15 min, until the mix is ice cream'],[Sa.recOK,'Open the bag and record the ice/salt temperature (Table 1)'],[!!Sa.opened,'Take out the quart bag and open it'],[Sa.photo,'Take a picture of your ice cream']];
+ let ctl=`<div class="gauges"><div class="g"><small>Rocked</small><b class="clock">${clock(Sa.rockS)}</b></div><div class="g"><small>Mix</small><b><span class="state">${esc(mixState(b.f))}</span></b></div></div>`;
+ if(!Sa.quart)ctl+=`<div class="btnrow">${B('sOut','Take the quart bag out first')}${B('sLeave','Leave it in the ice')}</div>`;
+ else if(!Sa.poured){ctl+=`<p class="grp">Measuring cup</p><div class="chips" role="group" aria-label="Measuring cup">${CUPS.map(c=>`<button type="button" class="chip ${Sa.cup===c?'on':''}" data-cup="${c}" id="sCup${c}" aria-pressed="${Sa.cup===c}">${c} mL</button>`).join('')}</div>`;
+  if(Sa.cup)ctl+=`<div class="btnrow">${B('sScoop',Sa.scoop?'Scoop again':'🧂 Scoop rock salt')}${Sa.scoop==='heap'?B('sLevel','Level it off'):''}${Sa.scoop?B('sPour','Pour it on the ice'):''}</div>`}
+ else if(!Sa.sealed)ctl+=`<div class="btnrow">${B('sSeal',Sa.quart==='out'?'Put the quart bag back, press out the air, seal':'Press out the air and seal the bag')}</div>`;
+ else if(!Sa.hold)ctl+=`<p class="grp">How will you hold it? (It gets cold enough to hurt skin.)</p><div class="btnrow">${B('sHoldSeal','Hold it by the top seal')}${B('sHoldBag','Hold it around the ice')}</div>`;
+ else if(!Sa.open&&!Sa.recOK)ctl+=`<div class="btnrow">${B('sRock1','🤲 Rock 1 min')}${B('sRock5','🤲 Rock 5 min')}${B('sRest','⏱ Set it down 1 min')}</div>${Sa.rockS>=300?`<div class="btnrow">${B('sOpen','👐 Open the bag to measure')}</div>`:''}${Sa.hold==='bag'?`<div class="btnrow">${B('sHoldSwap','Switch: hold it by the top seal')}</div>`:''}`;
+ else if(!Sa.recOK)ctl+=readingCtl(Sa,'s','salt water')+`<div class="btnrow">${B('sMore','Close it and rock 1 more min')}</div>`;
+ else if(!Sa.opened)ctl+=`<p class="grp">Take out the quart bag. Then…</p><div class="btnrow">${B('sWipe','Wipe the seal dry with a paper towel, then open')}${B('sRight','Open it right away')}</div>`;
+ else if(!Sa.photo)ctl+=iceCreamCard()+`<div class="btnrow">${B('sPic','📸 Take a picture')}</div>`;
+ else ctl+=iceCreamCard();
+ const head=`<div class="toprow"><h2>🧂 Salt, rock, and measure</h2><span class="pill ${Sa.recOK?'good':''}">${Sa.recOK?'Recorded: '+neg(esc(Sa.rec))+' °C':'Table 1'}</span></div>`;
+ st.innerHTML=head+benchHTML(bagSVG(),stepList(L),ctl+(saltDone()?fb(`✅ Freezing point of the ice/salt mixture: <b>${neg(esc(Sa.rec))} °C</b>. Write it in Table 1 too.`,'good')+nextBtn('calc','Go to station 4: calculations'):''),
+  'Your bag of ice water from station 2, rock salt, and measuring cups.')+pmPanel();
+ st.querySelectorAll('[data-cup]').forEach(c=>c.onclick=()=>{Sa.cup=+c.dataset.cup;Sa.scoop='';OBS={msg:`The ${Sa.cup}-mL measuring cup.`,cls:''};act()});
+ on('sOut',()=>{Sa.quart='out';b.inside=false;OBS={msg:'The quart bag is out, so no salt can land on its zipper.',cls:''};act()});
+ on('sLeave',()=>{Sa.quart='in';OBS={msg:'The quart bag stays in the ice. Salt will land on it and its zipper.',cls:''};act()});
+ on('sScoop',()=>{Sa.scoop='heap';OBS={msg:'A heaping scoop: salt is piled above the rim.',cls:''};act()});
+ on('sLevel',()=>{Sa.scoop='level';OBS={msg:`Leveled off: exactly ${Sa.cup} mL of rock salt.`,cls:'ok'};act()});
+ on('sPour',()=>{const mL=Sa.cup*(Sa.scoop==='heap'?1.25:1);Sa.mL=mL;Sa.g=+(mL*S.env.rhoS).toFixed(1);addSalt(b,Sa.g);Sa.poured=true;advance(10,{});
+  OBS={msg:'The salt lands on the ice. Where it touches the wet cubes, they start to look glassy.',cls:''};act()});
+ on('sSeal',()=>{Sa.sealed=true;b.inside=true;OBS={msg:'Sealed. Now hold it and rock it.',cls:''};act()});
+ on('sHoldSeal',()=>{Sa.hold='seal';OBS={msg:'You hold it by the top seal, away from the ice.',cls:'ok'};act()});
+ on('sHoldBag',()=>{Sa.hold='bag';OBS={msg:'Your hands are wrapped around the ice part of the bag.',cls:''};act()});
+ on('sHoldSwap',()=>{Sa.hold='seal';OBS={msg:'Now you hold it by the top seal.',cls:'ok'};act()});
+ const rock=min=>{for(let k=0;k<min;k++){advance(60,{rock:true,hands:Sa.hold==='bag'});Sa.rockS+=60;if(Sa.hold==='bag')Sa.handS+=60}const f=b.f;
+  OBS={msg:`${min===1?'A minute':min+' minutes'} of rocking (${clock(Sa.rockS)} total). The mix feels <b>${mixState(f)}</b>.`+(Sa.hold==='bag'?' Ouch: your fingers ache from the cold, and they are warming the bag.':'')+(b.T<-6?' Frost is forming on the outside of the bag.':''),cls:Sa.hold==='bag'?'warn':f>=SETF?'ok':''};act()};
+ on('sRock1',()=>rock(1));on('sRock5',()=>rock(5));
+ on('sRest',()=>{advance(60,{});Sa.restS+=60;OBS={msg:`The bag sits on the bench for a minute. Without rocking, the mix only freezes where it touches the bag. Mix: <b>${mixState(b.f)}</b>.`,cls:''};act()});
+ on('sOpen',()=>{Sa.open=true;Sa.sealed=true;Sa.fMeas=b.f;OBS={msg:'The bag is open. Put the thermometer in.'+(b.f<SETF?' (The mix is still '+mixState(b.f)+'. You can close it and rock more.)':''),cls:''};act()});
+ on('sMore',()=>{S.th.pos='out';Sa.open=false;rock(1)});
+ if(Sa.open&&!Sa.recOK)wireReading(Sa,'s');
+ const openBag=wipe=>{S.th.pos='out';Sa.opened=wipe?'wipe':'right';b.inside=false;Sa.salty=!wipe||b.leak;
+  if(!Sa.steady)Sa.flags.push('Read the salt water while the thermometer was still changing.');if(Sa.pos==='cubes')Sa.flags.push('Thermometer was among the cubes, not in the salt water.');
+  OBS={msg:'You take out the quart bag and fold the edges out.',cls:''};act()};
+ on('sWipe',()=>openBag(true));on('sRight',()=>openBag(false));
+ on('sPic',()=>{Sa.photo=true;OBS={msg:'📸 Picture saved. It goes on your Show Your Work PDF, and Station 6 downloads it for the Show Picture upload.',cls:'ok'};act()});
+ on('tHint',()=>say(hintSalt(),'warn'));wire();pmHook()}
+function iceCreamWords(){const b=S.bag,Sa=S.salt;return (b.f>=SETF?'You fold the edges out: it is <b>ice cream</b>, soft and scoopable.':b.f>=0.22?'It is soft, like a thick milkshake. More rocking (or a colder bath) would have set it.':'It is still a cold, sweet liquid. It never got cold enough, long enough, to freeze.')+
+ (Sa.salty?(b.leak?' It tastes <b>salty</b>: salt water got in through the zipper while you rocked.':' It tastes <b>salty</b>: salt water from the outside dripped in when you opened it.'):' It tastes sweet, with no salt.')}
+function iceCreamSVG(){const b=S.bag,f=b.f,Sa=S.salt;const set=f>=SETF,soft=f>=0.22;let g=`<rect width="300" height="220" rx="16" fill="#eef4f8"/><ellipse cx="150" cy="182" rx="112" ry="20" fill="#cbd5e1"/>`;
+ g+=`<path d="M60 120 Q150 210 240 120 Z" fill="#9cc9e8" stroke="#5b8def" stroke-width="3"/>`;
+ if(set)g+=`<circle cx="150" cy="104" r="44" fill="#fff8ea" stroke="#e2cfa6" stroke-width="3"/><circle cx="118" cy="118" r="26" fill="#fff8ea" stroke="#e2cfa6" stroke-width="3"/><circle cx="182" cy="118" r="26" fill="#fff8ea" stroke="#e2cfa6" stroke-width="3"/><g fill="#7a4a1d" opacity=".5"><circle cx="140" cy="90" r="2.5"/><circle cx="165" cy="108" r="2"/><circle cx="125" cy="115" r="2"/></g>`;
+ else g+=`<path d="M70 124 Q150 ${soft?150:136} 230 124 Q150 ${soft?100:118} 70 124Z" fill="${mixFill(f)}" stroke="#e2cfa6" stroke-width="3"/>`;
+ g+=`<text x="150" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#334155">${esc(S.name||'My')} Exp 14b ice cream</text><text x="150" y="210" text-anchor="middle" font-size="12" fill="#475569">${esc(mixState(f))}${Sa.salty?' · salty':''} · bath ${neg(esc(Sa.rec||''))} °C · ${new Date().toLocaleDateString()}</text>`;
+ return `<svg class="photo" viewBox="0 0 300 220" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Picture of your ice cream: ${esc(mixState(f))}">${g}</svg>`}
+function iceCreamCard(){return `<div class="panel">${iceCreamSVG()}<p class="tip">${iceCreamWords()}</p></div>`}
+function hintSalt(){const Sa=S.salt,b=S.bag;
+ if(!Sa.quart)return 'The Procedure says you <i>might want to</i> remove the quart bag while you add the salt. Where would the salt land if you don’t?';
+ if(!Sa.poured)return !Sa.cup?'The Procedure calls for <b>125 mL</b> of salt. Pick that measuring cup.':Sa.cup!==125?`That cup holds ${Sa.cup} mL. The Procedure says 125 mL.`:!Sa.scoop?'Scoop the salt.':Sa.scoop==='heap'?'A heaping cup holds more than the cup’s volume. Level it off for 125 mL.':'Pour it on the ice.';
+ if(!Sa.sealed)return 'Put the quart bag back in the ice and seal the gallon bag.';
+ if(!Sa.hold)return 'The Procedure warns that the bag gets cold enough to damage your skin. Where is it safe to hold?';
+ if(!Sa.open&&!Sa.recOK)return Sa.hold==='bag'?'Your warm hands on the ice part hurt your skin and add heat to the bag. Hold it by the top seal.':b.f<SETF?'Keep rocking. Rocking mixes the salt water and keeps fresh cold brine against the quart bag. 10–15 minutes, or until the mix is ice cream.':'The mix is ice cream. Open the bag and measure the salt water.';
+ if(!Sa.recOK)return S.th.pos==='out'?'You want the temperature of the ice/salt <b>water</b>. Where is the liquid?':S.th.pos==='cubes'?'Among the cubes the bulb sits in air pockets, not in the salt water.':!steady()?'The column is still moving. Wait until it stops.':'Read where the red column ends, to 0.1 °C. It is below 0, so it is negative.';
+ if(!Sa.opened)return 'The outside of the quart bag is covered in salt water. What happens to drips on the seal when you open it?';
+ return 'Take the picture: it goes with your report.'}
+
+/* ---------- particle view: freezing and melting at the ice surface ---------- */
+const PM={raf:0,ps:[],sites:[],melt:[],frz:[],W:480,H:240,last:0,key:''};
+function pmCtx(){const b=S.bag;if(S.station==='salt'&&b.salted)return {ions:Math.round(clamp(b.D/((b.D+b.W)||1)*100,0,24)*0.9),txt:'Salt water: Na⁺ and Cl⁻ ions crowd the surface, so water molecules freeze onto the ice less often. Melting keeps going, and melting takes energy: the temperature falls.'};
+ return {ions:0,txt:'Ice water at its freezing point: molecules freeze onto the ice and melt off it at the same rate, so the temperature stays put.'}}
+function pmPanel(){return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: freezing vs. melting at the ice surface</b></summary><canvas id="pmcv" width="960" height="480" aria-label="Animated particle view of the ice surface and the liquid above it" role="img"></canvas>
+ <div class="pvleg"><span><i style="background:#60a5fa"></i>water in ice</span><span><i style="background:#93c5fd;opacity:.7"></i>liquid water</span><span><i style="background:#a78bfa"></i>Na⁺</span><span><i style="background:#34d399"></i>Cl⁻</span></div><p class="tip" id="pmTxt" style="margin:6px 0 0">${pmCtx().txt}</p><p class="tip" id="pmCnt" style="margin:2px 0 0"></p></details>`}
+function pmHook(){const d=$('pmBox');if(!d)return;d.ontoggle=()=>{S.pmClosed=!d.open;save();if(d.open)pmStart()};pmStart()}
+function pmStart(){if(!PM.raf){PM.last=0;PM.raf=requestAnimationFrame(pmLoop)}}
+function pmSync(x){const W=PM.W,H=PM.H,key=x.ions;if(PM.key===key&&PM.ps.length)return;PM.key=key;const cols=24,rows=3,sp=W/cols;
+ if(!PM.sites.length)for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)PM.sites.push({x:sp/2+c*sp,y:H-12-r*20,r,on:true});
+ const nW=46,nI=x.ions;PM.ps=PM.ps.filter(p=>p.k==='w');while(PM.ps.length<nW)PM.ps.push({k:'w',x:Math.random()*W,y:20+Math.random()*(H-110),vx:0,vy:0});
+ for(let i=0;i<nI;i++)PM.ps.push({k:i%2?'cl':'na',x:Math.random()*W,y:H-80-Math.random()*40,vx:0,vy:0})}
+function pmLoop(ts){const cv=$('pmcv'),d=$('pmBox');if(!cv||!d||!d.open){PM.raf=0;return}
+ const x=pmCtx();pmSync(x);const ctx=cv.getContext('2d'),W=PM.W,H=PM.H,sc=cv.width/W;ctx.setTransform(sc,0,0,sc,0,0);ctx.clearRect(0,0,W,H);
+ const top=PM.sites.filter(s=>s.r===2),now=ts||0,sp=W/24;
+ ctx.fillStyle='#eaf4fb';ctx.fillRect(0,0,W,H);
+ for(const p of PM.ps){p.vx=p.vx*0.9+(Math.random()-0.5)*1.4;p.vy=p.vy*0.9+(Math.random()-0.5)*1.4+(p.k==='w'?0:0.05);p.x=(p.x+p.vx+W)%W;p.y=clamp(p.y+p.vy,10,H-62);if(p.k!=='w'&&p.y<H-130)p.vy+=0.2}
+ /* melting: a surface molecule leaves at a steady rate */
+ if(Math.random()<0.06){const s=top.filter(s=>s.on);if(s.length>14){const q=s[Math.floor(Math.random()*s.length)];q.on=false;PM.ps.push({k:'w',x:q.x,y:q.y-14,vx:0,vy:-2});PM.melt.push(now)}}
+ /* freezing: a liquid molecule near an empty site joins it, unless an ion is in the way */
+ for(const s of top)if(!s.on){const blocked=PM.ps.some(p=>p.k!=='w'&&Math.abs(p.x-s.x)<sp*1.1&&p.y>H-90);
+  const w=PM.ps.find(p=>p.k==='w'&&Math.abs(p.x-s.x)<sp*0.7&&p.y>H-72);if(w&&!blocked&&Math.random()<0.25){s.on=true;PM.ps.splice(PM.ps.indexOf(w),1);PM.frz.push(now)}}
+ const nW=PM.ps.filter(p=>p.k==='w').length;if(nW>52)PM.ps.splice(PM.ps.findIndex(p=>p.k==='w'),1);while(PM.ps.filter(p=>p.k==='w').length<40)PM.ps.push({k:'w',x:Math.random()*W,y:20+Math.random()*60,vx:0,vy:0});
+ for(const s of PM.sites)if(s.on){ctx.beginPath();ctx.arc(s.x,s.y,7.5,0,7);ctx.fillStyle='#60a5fa';ctx.fill()}
+ for(const p of PM.ps){ctx.beginPath();ctx.arc(p.x,p.y,p.k==='w'?6.5:p.k==='na'?6:8,0,7);ctx.fillStyle=p.k==='w'?'rgba(147,197,253,.75)':p.k==='na'?'#a78bfa':'#34d399';ctx.fill();
+  if(p.k!=='w'){ctx.fillStyle='#fff';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(p.k==='na'?'+':'−',p.x,p.y+3)}}
+ PM.melt=PM.melt.filter(t=>now-t<5000);PM.frz=PM.frz.filter(t=>now-t<5000);
+ if(!PM.last||now-PM.last>500){PM.last=now;const c=$('pmCnt');if(c)c.textContent=`Last 5 s: ${PM.melt.length} melted off · ${PM.frz.length} froze on`;const t=$('pmTxt');if(t)t.textContent=x.txt}
+ PM.raf=requestAnimationFrame(pmLoop)}
+
+/* =========================================================
+   STATION 4: calculations
+   ========================================================= */
+const recV=R=>+readNum(R.rec).v;
+const uV=(k,fallback)=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?fallback:r.v};
+const dTw=()=>recV(S.ice)-recV(S.salt);
+const dTsf=()=>3;
+const mW=()=>uV('dT',dTw())/(KF*I_NACL);
+const CALC={
+ dT:{lab:'Freezing point depression, ΔTf (°C)',want:dTw,dec:1,
+  hints:()=>['ΔTf is how far the freezing point dropped: freezing point of ice − freezing point of the ice/salt mixture.',`Use your two Table 1 readings: ${neg(esc(S.ice.rec))} °C and ${neg(esc(S.salt.rec))} °C. A drop is a positive number.`,'Subtracting: keep the decimal place of your readings (one decimal).'],
+  wrong:v=>{const w=dTw(),ti=recV(S.ice),ts=recV(S.salt);return Math.abs(v+w)<0.06?'Check the sign: ΔTf is the size of the drop, a positive number. Subtract the ice/salt reading <b>from</b> the ice reading.':Math.abs(ti)>0.05&&Math.abs(v+ts)<0.06?`That treats pure water as exactly 0 °C. Use <b>your</b> ice-water reading (${neg(esc(S.ice.rec))} °C): your thermometer’s small error cancels out.`:Math.abs(v-(ti+ts))<0.06||Math.abs(v+(ti+ts))<0.06?'Subtract the two readings, don’t add them. Careful with the minus signs.':null}},
+ i:{lab:'Van’t Hoff factor for NaCl, i',want:()=>2,exact:true,hints:()=>['i is how many particles one formula unit of NaCl makes when it dissolves.','NaCl → Na⁺ + Cl⁻'],
+  wrong:v=>v===1?'NaCl is ionic: each formula unit breaks into Na⁺ and Cl⁻.':v===3?'That would be CaCl₂ (Ca²⁺ + 2 Cl⁻). Count the ions in NaCl.':null},
+ m:{lab:'Molality of salt water solution (m, mol/kg)',want:mW,sf:dTsf,sfOK:[2,3],tol:0.001,
+  hints:()=>['Solve ΔTf = i × Kf × m for m.',`m = ΔTf ÷ (i × Kf) = ${esc(S.calc.v.dT)} °C ÷ (2 × 1.86 °C/m).`,'Sig figs: Kf has 3 and i is exact, so 3 significant figures (MyOpenMath also accepts 2).'],
+  wrong:v=>{const d=uV('dT',dTw());return v<0?'Molality can’t be negative. Use your positive ΔTf.':close(v,d/KF,0.01)?'You left out i. NaCl makes 2 particles, so divide by 2 × 1.86.':close(v,d*KF*2,0.01)?'Divide by i × Kf, don’t multiply.':close(v,d/KF*2,0.01)?'i goes in the bottom with Kf: m = ΔTf ÷ (i × Kf).':null}}};
+const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
+function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+ const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
+ const w=def.want();let ok=false,msg='';
+ if(def.exact)ok=r.v===w;
+ else if(def.dec!=null){ok=Math.abs(r.v-w)<=0.5*10**-def.dec+1e-9;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: write it with <b>${def.dec} decimal place</b>, like your thermometer readings (subtraction keeps the decimal places).`}}
+ else{const n=sigFigs(r),want=sfOf(def);const valOK=Math.abs(r.v-w)<=Math.max(def.tol*Math.abs(w),halfUnit(w,n)*1.0001);const okN=def.sfOK||[want];ok=valOK&&okN.includes(n);if(valOK&&!ok)msg=`Right value: give <b>${okN.join(' or ')} significant figures</b> (yours has ${n}).`}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
+ c.ok[k]=ok;c.fb[k]=ok?fb(k==='m'?'✅ Correct. That is the molality of the salt water in your bag (moles of NaCl per kg of water).':'✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
+function answerFor(k){const def=CALC[k],w=def.want();if(def.exact)return String(w);if(def.dec!=null)return w.toFixed(def.dec);return sfmt(w,sfOf(def))}
+function cInput(k){const c=S.calc,def=CALC[k],ok=c.ok[k];
+ return `<div class="crow"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+const calcPhase=()=>CALC_KEYS.map(cdone).join();
+function renderCalc(){const st=$('station');const n=CALC_KEYS.filter(cdone).length;
+ let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS.length}</span></div>
+ <div class="panel"><h3>Table 1. Data (yours)</h3><table><tr><td>Freezing point of ice (°C)</td><td><b>${neg(esc(S.ice.rec))}</b></td></tr><tr><td>Freezing point of ice/salt mixture (°C)</td><td><b>${neg(esc(S.salt.rec))}</b></td></tr></table>
+ <p class="tip">Equation (1): ΔT<sub>f</sub> = i K<sub>f</sub> m, with K<sub>f</sub> = 1.86 °C/m for water. Show these steps with units on the Calculations page of your Lab Manual.</p></div>
+ <div class="calcsec"><h3>Freezing point depression</h3><div class="cgrid">${cInput('dT')}</div></div>`;
+ if(cdone('dT'))h+=`<div class="calcsec"><h3>Molality</h3><div class="cgrid">${cInput('i')}${cdone('i')?cInput('m'):''}</div></div>`;
+ if(calcDone())h+=fb(`✅ Table 2: ΔTf = <b>${esc(S.calc.v.dT)} °C</b>, molality = <b>${esc(S.calc.v.m)} m</b>. That is everything MyOpenMath asks for. Station 5 lets you test other amounts of salt and explain what you saw.`,'good')+nextBtn('disc','Go to station 5: explore & explain');
+ st.innerHTML=h;wireCalc(st,renderCalc);wire()}
+function wireCalc(root,rerender){
+ root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ck,'check',false,rerender));
+ root.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ch,'hint',false,rerender));
+ root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>calcAct(b.dataset.cs,'show',false,rerender));
+ root.querySelectorAll('input.num').forEach(el=>{if(!el.id.startsWith('c_'))return;el.oninput=()=>{S.calc.v[el.id.slice(2)]=el.value;save()};
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcAct(el.id.slice(2),'check',true,rerender)}}})}
+function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el=$('c_'+k);if(el)c.v[k]=el.value;
+ if(what==='check')checkKey(k);
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ save();buildModes();
+ if(calcPhase()!==ph){const y=scrollY;rerender();scrollTo(0,y);return}
+ const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);
+ if(fromKey){if(c.ok[k]){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}else{const me=$('c_'+k);if(me)me.focus()}}}
+
+/* =========================================================
+   STATION 5: salt test bench + discussion
+   ========================================================= */
+const BENCH_ML=[0,30,60,125,250,375];
+function benchRun(mL){/* same ice and room as your bag; wait for melt water, add salt, rock by the top seal for 12 min */
+ const env=S.env,b=newBag(env);let t=0;while(b.W<25&&t<900){step(b,env,5,{});t+=5}
+ addSalt(b,mL*env.rhoS);for(let s=0;s<720;s+=5)step(b,env,5,{rock:true});return {T:+b.T.toFixed(1),f:+b.f.toFixed(2),wt:+(b.D/((b.D+b.W)||1)*100).toFixed(1),U:+b.U.toFixed(0)}}
+function benchChart(){const W=520,H=280,L=56,R=16,T=26,Bm=46,X=v=>L+v/400*(W-L-R),Y=v=>T+(-v)/22*(H-T-Bm);let g='';
+ for(let v=0;v<=400;v+=50)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-Bm}" stroke="#eef2f6"/><text x="${X(v)}" y="${H-Bm+16}" font-size="12" text-anchor="middle" fill="#475569">${v}</text>`;
+ for(let v=0;v>=-22;v-=4)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef2f6"/><text x="${L-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#475569">${neg(v)}</text>`;
+ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(EUT_T)}" y2="${Y(EUT_T)}" stroke="#a78bfa" stroke-dasharray="5 4"/><text x="${W-R-4}" y="${Y(EUT_T)-5}" font-size="11" text-anchor="end" fill="#6d28d9">coldest possible (−21.1 °C)</text>`;
+ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(-2)}" y2="${Y(-2)}" stroke="#f59e0b" stroke-dasharray="3 4"/><text x="${W-R-4}" y="${Y(-2)-5}" font-size="11" text-anchor="end" fill="#92400e">mix freezes below about −2 °C</text>`;
+ const pts=BENCH_ML.filter(m=>S.bench[m]).map(m=>[m,S.bench[m]]);
+ if(pts.length>1)g+=`<polyline points="${pts.map(([m,r])=>X(m)+','+Y(r.T)).join(' ')}" fill="none" stroke="#2f8fd0" stroke-width="2"/>`;
+ g+=pts.map(([m,r])=>`<circle cx="${X(m)}" cy="${Y(r.T)}" r="7" fill="${r.f>=SETF?'#fff8ea':'#93c5fd'}" stroke="#1f6fa8" stroke-width="2.5"/>`).join('');
+ return `<svg class="benchchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bath temperature after 12 minutes of rocking versus mL of salt added, ${pts.length} runs">
+ <text x="${W/2}" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Ice/salt bath after 12 min of rocking</text>${g}
+ <line x1="${L}" x2="${W-R}" y1="${H-Bm}" y2="${H-Bm}" stroke="#64748b"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H-Bm}" stroke="#64748b"/>
+ <text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Rock salt added (mL)</text>
+ <text transform="translate(16 ${(T+H-Bm)/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Bath temperature (°C)</text></svg>`}
+function benchHTMLpanel(){const rows=BENCH_ML.filter(m=>S.bench[m]).map(m=>{const r=S.bench[m];return `<tr><td>${m} mL</td><td>${neg(r.T.toFixed(1))} °C</td><td>${r.wt} %</td><td>${r.U>1?r.U+' g':'none'}</td><td>${esc(mixState(r.f))}</td></tr>`}).join('');
+ return `<div class="panel" id="bench"><h3>🧪 Salt test bench</h3><p class="tip" style="margin-top:0">Same bag, same ice, same room as yours. Pick an amount of rock salt: the bench rocks the bag for 12 minutes (held by the seal) and plots the bath temperature. Try at least three amounts, including 0 mL.</p>
+ <div class="chips" role="group" aria-label="Amount of salt">${BENCH_ML.map(m=>`<button type="button" class="chip ${S.bench[m]?'done':''}" data-bm="${m}" id="bm${m}">${S.bench[m]?'✓ ':''}${m} mL</button>`).join('')}</div>
+ ${benchChart()}${rows?`<div class="tablewrap" tabindex="0" role="region" aria-label="Salt test bench results"><table class="sheet"><tr><th>Salt</th><th>Bath</th><th>Dissolved (mass %)</th><th>Undissolved</th><th>Mix</th></tr>${rows}</table></div>`:''}</div>`}
+function QUESTIONS(){const v=S.calc.v,Sa=S.salt,runs=BENCH_ML.filter(m=>S.bench[m]);
+ return [
+ {t:'Discussion 1',q:'In your own words: Why did adding salt make the ice water colder than 0 °C? Use the Background’s idea of freezing and melting happening at the same time (or the vapor pressure idea), and say where the energy for melting comes from.',
+  hint:'Three links: salt particles slow down freezing (they “get in the way”) · melting keeps going, so more ice melts than freezes · melting is endothermic: it absorbs energy from the bag and the mix, so the temperature falls. The particle view on station 3 shows it.',
+  ideas:[['Salt particles (ions) slow freezing, or lower the vapor pressure',/(slow|decreas|lower|less|fewer|reduc|block|get in the way|in the way|interfer)[^.]{0,60}(freez|vapor)|(freez|vapor)[^.]{0,60}(slow|decreas|lower|less|reduc|block|interfer)/i],['Melting continues, so more ice melts than freezes',/melt[^.]{0,60}(continu|same|still|keep|faster|more than|outpace)|more (ice )?melt/i],['Melting absorbs energy (endothermic)',/endotherm|absorb[^.]{0,30}(energy|heat)|(energy|heat)[^.]{0,30}absorb|takes? (energy|heat)/i],['The energy comes from the surroundings (bag, mix), so the temperature drops',/(surround|mix|milk|ice cream|bag|hand)[^.]{0,80}(cold|cool|temperatur|energy|heat)|(temperature|it) (drop|fall|decreas|lower)/i]],
+  sample:'Salt dissolves into Na⁺ and Cl⁻ ions, and the ions get in the way of water molecules freezing onto the ice, so freezing slows down. Melting keeps going at the same rate, so more ice melts than freezes. Melting is endothermic: it absorbs energy, and that energy comes from the salt water, the bag and the ice cream mix. They lose energy, so the temperature falls below 0 °C until it reaches the new, lower freezing point of the salt water.'},
+ {t:'Discussion 2',q:`Use the salt test bench above (${runs.length} run${runs.length===1?'':'s'} so far). What happened to the bath temperature as you added more salt? Why does it stop getting much colder with a lot of salt? Why did the mix not freeze with too little salt?`,
+  hint:'Compare 0, a little, and a lot of salt on the graph. More dissolved particles → bigger ΔTf. But only the salt that dissolves counts (look at “salt left undissolved”), and the bath can never go below the coldest point on the dashed line. The mix itself freezes only below about −2 °C, and it needs a bath much colder than that to freeze in 15 minutes.',
+  ideas:[['More salt made the bath colder',/more salt[^.]{0,60}(colder|lower|drop|decreas)|(colder|lower)[^.]{0,40}more salt|increas[^.]{0,30}salt[^.]{0,40}(decreas|lower|drop)/i],['It levels off: undissolved salt, saturation, or the −21 °C limit',/level|plateau|flatten|undissolv|not (all )?dissolv|saturat|limit|−21|-21|less and less|smaller/i],['Only dissolved particles count (colligative)',/dissolv[^.]{0,40}(particle|ion)|particle|ion|molalit|concentrat|colligative/i],['Too little salt: the bath was not cold enough to freeze the mix',/(little|less|no|0|30)[^.]{0,30}salt[^.]{0,120}(not|never|didn|wasn|soft|liquid|milkshake|warm)|not cold enough/i]],
+  sample:(()=>{const r0=S.bench[0],r1=S.bench[30]||S.bench[60],r2=S.bench[250]||S.bench[375],r=S.bench[125];return `With no salt the bath stayed near ${r0?neg(r0.T.toFixed(1)):'0'} °C. ${r1?'A little salt only brought it to about '+neg(r1.T.toFixed(1))+' °C, and the mix stayed '+mixState(r1.f)+'. ':''}${r?'With 125 mL it reached about '+neg(r.T.toFixed(1))+' °C. ':''}${r2?'More salt made it colder, about '+neg(r2.T.toFixed(1))+' °C, but each extra cup helped less, because much of it stayed undissolved and the bath can never get colder than −21.1 °C. ':''}Only dissolved particles lower the freezing point, so the bath temperature depends on how concentrated the salt water is. With too little salt the bath was not cold enough below the mix’s own freezing point to freeze it in 12 minutes.`})()},
+ {t:'Conclusion',q:'In your own words: Say that you lowered the freezing point of ice water by adding salt, give the two temperatures you measured, the freezing point depression, and the molality of the salt water you calculated. Tell how your ice cream turned out.',
+  hint:`Method (ice water, then ice + 125 mL salt) · ${neg(esc(S.ice.rec))} °C and ${neg(esc(Sa.rec))} °C · ΔTf = ${esc(v.dT)} °C · m = ${esc(v.m)} m · your ice cream.`,
+  ideas:[['The method: salt added to ice water lowered its freezing point',/salt[^]*(freez|lower|depress)|(freez|depress)[^]*salt/i],['Both temperatures you measured',{test:a=>[S.ice.rec,Sa.rec].every(r=>new RegExp('(^|[^0-9.])[-−]?'+String(r||'zzz').replace(/^[-−]/,'').replace('.','\\.')+'(?![0-9])').test(a))}],['ΔTf',new RegExp(String(v.dT||'zzz').replace('.','\\.'))],['The molality you calculated',new RegExp(String(v.m||'zzz').replace('.','\\.'))],['How the ice cream turned out',/ice cream|icecream|froze|frozen|soft|milkshake|salty|liquid/i]],
+  sample:`I measured the temperature of ice water, ${neg(S.ice.rec)} °C, then added 125 mL of rock salt and rocked the bag until the mix froze. The ice/salt water reached ${neg(Sa.rec)} °C, so the freezing point depression was ${v.dT} °C. Using ΔTf = i Kf m with i = 2 and Kf = 1.86 °C/m, the molality of the salt water was ${v.m} m. My ice cream came out ${mixState(S.bag.f)}${Sa.salty?', but salty':''}.`}]}
+const SAMPLE_WORDS=25;
+const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
+function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
+ const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
+function allNotes(){const out=[],M=S.mix,Sa=S.salt;
+ out.push(`<li><b>Mix:</b> ¼ cup sugar, ½ tsp vanilla, 1 cup milk; ${M.seal==='secure'?'zipper pressed closed end to end':'zipped closed'}.</li>`);
+ out.push(`<li><b>Ice water:</b> ${S.ice.flags.length?esc(S.ice.flags.join(' ')):'read in the melt water once some ice had melted; the reading was steady.'}</li>`);
+ out.push(`<li><b>Salt:</b> ${esc(Sa.mL||Sa.cup)} mL of rock salt (${Sa.cup}-mL cup, ${Sa.scoop==='level'?'leveled':'heaping'}); quart bag ${Sa.quart==='out'?'taken out':'left in'} while adding it.</li>`);
+ out.push(`<li><b>Rocking:</b> ${clock(Sa.rockS)} min:s, held ${Sa.hold==='bag'||Sa.handS?'around the ice for '+clock(Sa.handS):'by the top seal'}${Sa.restS?'; set down '+clock(Sa.restS):''}.</li>`);
+ out.push(`<li><b>Ice/salt water:</b> ${Sa.flags.length?esc(Sa.flags.join(' ')):'read in the salt water at the bottom; the reading was steady.'}</li>`);
+ out.push(`<li><b>Ice cream:</b> the mix was ${S.bag.f>=SETF?'frozen into ice cream':esc(mixState(S.bag.f))} when the bag was opened${Sa.salty?'; it tasted salty':''}.</li>`);
+ return out.join('')}
+function detectiveHTML(){const A=S.salt.bathAtRead||{T:S.bag.T,D:S.bag.D,W:S.bag.W,U:S.bag.U,I:S.bag.I},mReal=A.D/58.44/(A.W/1000),wt=A.D/(A.D+A.W)*100;
+ return `<p class="tip">Now that your calculations are done, here is what was really in your bag when you read it.</p>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="detect"><tr><th></th><th>Value</th></tr>
+ <tr><td>Your thermometer’s calibration error</td><td>${S.env.off>=0?'+':'−'}${Math.abs(S.env.off).toFixed(2)} °C (it read that much ${S.env.off>=0?'high':'low'} at every temperature)</td></tr>
+ <tr><td>Rock salt you added</td><td>${S.salt.g} g (${esc(S.salt.mL)} mL)</td></tr><tr><td>Salt still undissolved</td><td>${A.U.toFixed(0)} g</td></tr>
+ <tr><td>Melt water in the bag</td><td>${A.W.toFixed(0)} g (ice left: ${A.I.toFixed(0)} g)</td></tr>
+ <tr><td>Salt water: real concentration</td><td>${wt.toFixed(1)} % by mass = <b>${mReal.toFixed(2)} m</b></td></tr><tr><td>Real bath temperature</td><td>${neg(A.T.toFixed(2))} °C</td></tr>
+ <tr><td><b>Your molality</b></td><td><b>${esc(S.calc.v.m)} m</b></td></tr></table></div>
+ <p class="tip">Because you used the same thermometer for both readings, its calibration error cancels in ΔTf. Your molality uses i = 2; real salt water this concentrated behaves a little differently from the ideal equation, so the two molalities agree only to within a few percent. Most of the salt you added never dissolved: only the dissolved Na⁺ and Cl⁻ lower the freezing point.</p>`}
+function renderDisc(){const st=$('station');const Q=QUESTIONS();
+ const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
+  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}">${esc(a)}</textarea>
+  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+ st.innerHTML=`<div class="toprow"><h2>💬 Explore & explain</h2></div>
+ <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
+ <p>Ice water <b>${neg(esc(S.ice.rec))} °C</b> · ice/salt <b>${neg(esc(S.salt.rec))} °C</b> · ΔTf <b>${esc(S.calc.v.dT)} °C</b> · molality <b>${esc(S.calc.v.m)} m</b></p></div>
+ ${benchHTMLpanel()}
+ ${Q.map((_,i)=>qBlock(i)).join('')}
+ <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: what really happened?</b></summary>${detectiveHTML()}</details>
+ <div id="discNext">${discDone()?fb('✅ All three answers written. They go on your PDF and in the copy you send Dr. Dan.','good'):''}</div>${nextBtn('report','Go to MyOpenMath & uploads')}`;
+ st.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{const m=+b.dataset.bm;S.bench[m]=benchRun(m);save();const y=scrollY;renderDisc();scrollTo(0,y);toast(`${m} mL: the bath reached ${neg(S.bench[m].T.toFixed(1))} °C; the mix is ${mixState(S.bench[m].f)}.`)});
+ Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
+  ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
+   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
+   $('discNext').innerHTML=discDone()?fb('✅ All three answers written. They go on your PDF and in the copy you send Dr. Dan.','good'):'';buildModes()}});
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
+
+/* =========================================================
+   STATION 6: MyOpenMath sheet, PDFs, picture, copy to Dr. Dan
+   ========================================================= */
+function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length+(S.ice.as?1:0)+(S.salt.as?1:0)}
+function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]),I=S.ice,Sa=S.salt;
+ chk(S.mix.seal==='secure','Quart bag sealed along the whole zipper','Quart bag zipped without checking the seal');
+ chk(I.W>=25,'Waited until some ice had melted before reading the ice water','Read the ice water before much ice had melted');
+ chk(I.pos==='liquid','Thermometer in the ice water, not among the cubes','Thermometer among the cubes for the ice water');
+ chk(I.steady,'Waited for a steady ice-water reading','Read the ice water while the thermometer was still changing');
+ chk(Sa.cup===125&&Sa.scoop==='level','Measured a level 125 mL of salt',`Salt: ${Sa.cup}-mL cup, ${Sa.scoop==='level'?'leveled':'heaping'} (the Procedure says 125 mL)`);
+ chk(!Sa.handS,'Held the bag by the top seal','Held the cold part of the bag (skin risk, and it warms the bath)');
+ chk(Sa.rockS>=600||(Sa.fMeas||0)>=SETF,'Rocked until the mix was ice cream (or 10+ min)',`Rocked only ${clock(Sa.rockS)} before measuring`);
+ chk(Sa.pos==='liquid','Thermometer in the salt water, not among the cubes','Thermometer among the cubes for the ice/salt water');
+ chk(Sa.steady,'Waited for a steady ice/salt reading','Read the ice/salt water while the thermometer was still changing');
+ chk(Sa.opened==='wipe','Dried the seal before opening the quart bag','Opened the quart bag without drying the seal');
+ chk(!S.bag.leak,'No salt water got into the mix','Salt water leaked into the mix while rocking');
+ return L}
+const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
+function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show Answer':''}. Salt test bench: ${benchN()} run(s).</small></p></section>`}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')}
+const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+const cv=k=>esc(S.calc.v[k]||'');
+function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<section><h1>Exp 14b – Making Ice Cream: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
+ <small>Completed with the Making Ice Cream Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
+const rs=R=>neg(esc(R.rec))+(R.as?' <i>(SA)</i>':'');
+function dataRecordHTML(){return header('Show Your Work')+`<section><h2>DATA</h2><table><tr><th>Table 1. Data</th><th></th></tr>
+ <tr><td>Freezing point of ice (°C)</td><td>${rs(S.ice)}</td></tr><tr><td>Freezing point of ice/salt mixture (°C)</td><td>${rs(S.salt)}</td></tr></table>
+ <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section><section><h2>Notebook observations</h2><ul>${allNotes()}</ul></section>
+ <section><h2>Picture of my ice cream</h2>${iceCreamSVG()}</section>`}
+function calcResultsHTML(){return techniqueHTML()+`<section><h2>CALCULATIONS</h2><p>
+ Freezing point depression: ΔT<sub>f</sub> = ${neg(esc(S.ice.rec))} °C − (${neg(esc(S.salt.rec))} °C) = <b>${cv('dT')} °C</b>${SA('dT')}<br>
+ Molality: m = ΔT<sub>f</sub> ÷ (i × K<sub>f</sub>) = ${cv('dT')} °C ÷ (${cv('i')}${SA('i')} × 1.86 °C/m) = <b>${cv('m')} m</b>${SA('m')}</p></section>
+ <section><h2>RESULTS</h2><table><tr><th>Table 2. Results</th><th></th></tr><tr><td>Freezing point depression, ΔT<sub>f</sub> (°C)</td><td>${cv('dT')}${SA('dT')}</td></tr><tr><td>Molality of salt water solution</td><td>${cv('m')} m${SA('m')}</td></tr></table></section>`}
+function answersHTML(){const Q=QUESTIONS();if(!S.ans.some(a=>a.trim()))return '';return `<section><h2>Explore & explain (station 5)</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;
+ const warn=[S.ice.momOut?'Your ice-water reading is outside the −5 to 5 °C that MyOpenMath accepts.':'',S.salt.momOut?'Your ice/salt reading is outside the range MyOpenMath accepts (−18 °C up to your ice-water reading).':''].filter(Boolean);
+ return `<h3 style="margin:14px 0 6px">Question 1: Data and Calculation Entry</h3>${T(row('Table 1. Freezing Point of Ice (°C)',neg(esc(S.ice.rec)))+row('Freezing Point of Ice/Salt Mixture (°C)',neg(esc(S.salt.rec)))+row('Table 2. Freezing Point Depression, ΔTf (°C, positive)',cv('dT'))+row('Molality of salt water solution (m)',cv('m')))}
+ ${warn.length?fb('⚠️ '+warn.join(' ')+' Ask Dr. Dan how to enter it.','bad'):''}
+ <p class="tip">Type the values exactly as shown: one decimal place for the temperatures and ΔTf; 3 significant figures for molality (MyOpenMath accepts 2 or 3). Type a minus sign with the hyphen key.</p>
+ <h3 style="margin:14px 0 6px">Question 2: Show Your Work</h3><p class="tip">Upload the Show Your Work PDF from the button above.</p>
+ <h3 style="margin:14px 0 6px">Question 3: Show Picture</h3><p class="tip">Upload the picture of your ice cream (.png) from the button above.</p>`}
+function photoPNG(){return new Promise((res,rej)=>{const svg=iceCreamSVG().replace('<svg class="photo"','<svg xmlns="http://www.w3.org/2000/svg" width="900" height="660"');const img=new Image();
+ img.onload=()=>{const c=document.createElement('canvas');c.width=900;c.height=660;c.getContext('2d').drawImage(img,0,0,900,660);c.toBlob(b=>b?res(b):rej(),'image/png')};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+function renderReport(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>📄 MyOpenMath & uploads</h2></div>
+ <div class="qbox"><div class="two"><div><label for="nm">Your name</label><input class="num" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+  <div><label for="em">Your school email</label><input class="num" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(S.email)}"></div></div>
+  <p class="tip">Your name goes on the PDF and on the picture.</p>
+  <div class="btnrow"><button class="btn check" id="pData">🖨️ Show Your Work (PDF)</button><button class="btn check" id="pPic">📸 Picture of my ice cream (.png)</button></div>
+  <p class="tip">In the print window choose <b>Save as PDF</b>. The PDF holds your data, notebook notes, picture, calculations with units and results. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+ <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open the Exp 14b – Making Ice Cream lab report and fill it in from this list, top to bottom.</p>
+ ${momSheet()}
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
+ $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
+ const pr=html=>{$('report').innerHTML=html;window.print()};
+ $('pData').onclick=()=>pr(dataRecordHTML()+calcResultsHTML()+answersHTML());
+ $('pPic').onclick=async()=>{try{const b=await photoPNG(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Exp14b-ice-cream.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('The picture did not download. It is also on your Show Your Work PDF: screenshot it from there.')}};
+ if(REPORT_URL)$('send').onclick=sendCopy;
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();S.bag=newBag(S.env);S.th.Tr=S.env.room;OBS={msg:'',cls:''};render()}}}
+async function sendCopy(){const f=$('sendFb');
+ if(!S.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){f.innerHTML=fb('Type your name and school email first.','bad');return}
+ const b=$('send');b.disabled=true;f.innerHTML=fb('Sending…','info');
+ const payload={kind:'vlab-report',lab:'Exp 14b Making Ice Cream',name:S.name.trim(),email:S.email,help:helpCount(),technique:techScore(),
+  summary:`Technique ${techScore()}; ice ${S.ice.rec} °C, ice/salt ${S.salt.rec} °C; ΔTf ${S.calc.v.dT} °C; ${S.calc.v.m} m; ice cream ${mixState(S.bag.f)}${S.salt.salty?' (salty)':''}`,
+  data:{env:S.env,mix:S.mix,ice:S.ice,salt:S.salt,bag:S.bag,pre:S.pre,bench:S.bench,technique:techniqueList(),calc:S.calc.v,as:S.calc.as,ans:S.ans,ansAssist:S.ansAssist,started:S.started},
+  html:dataRecordHTML()+calcResultsHTML()+answersHTML()};
+ try{const r=await fetch(REPORT_URL,{method:'POST',body:JSON.stringify(payload)});let ok=r.ok;try{const j=await r.json();ok=!!j.ok}catch(e){}
+  if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your PDFs and type your answers into MyOpenMath.','good')}
+ catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
+ b.disabled=false}
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=saltDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
+
+/* ---------- side panels ---------- */
+$('refBody').innerHTML=`<div class="refcard"><b>Equation (1)</b><br>ΔT<sub>f</sub> = i K<sub>f</sub> m<br>ΔT<sub>f</sub> = freezing point depression (°C) · m = molality (mol solute per kg water) · K<sub>f</sub> = 1.86 °C/m for water · i = van’t Hoff factor</div>
+ <div class="refcard"><b>Van’t Hoff factors</b><br>sugar (molecular) 1 · NaCl 2 · CaCl₂ 3</div>
+ <div class="refcard"><b>Reading the thermometer</b><br>Marks are 1 °C apart: estimate one place past the marks (0.1 °C). Wait until the column stops moving.</div>
+ <div class="refcard"><b>Rounding</b><br>ΔT<sub>f</sub>: subtraction keeps the decimal places of your readings (0.1 °C) · molality: the smaller of 3 sig figs (K<sub>f</sub>) and the sig figs in your ΔT<sub>f</sub></div>`;
+$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 14b – Making Ice Cream: supply list, procedure, Table 1, Calculations, Table 2, K<sub>f</sub> = 1.86 °C/m.</div>
+ <div class="refcard"><b>Physics behind the numbers:</b> the bag really holds your ice, melt water, dissolved salt and undissolved salt. The salt water always sits at its freezing point, taken from published freezing points of NaCl solutions (the coldest possible is −21.1 °C at 23.3 % NaCl). Heat from the air, your hands and the ice cream mix melts ice, which dilutes the brine; salt dissolves faster when you rock the bag. Your thermometer has a small calibration error of its own, like a real one.</div>`;
+const VIDEO={list:[
+  {id:'efD7e2XiNsM',t:0,lab:'Dr. Dan',title:'Understanding Colligative Properties',for:['mix','ice']},
+  {id:'efD7e2XiNsM',t:698,lab:'Dr. Dan',title:'Freezing Point Depression (from Colligative Properties)',for:['salt','disc']},
+  {id:'efD7e2XiNsM',t:514,lab:'Dr. Dan',title:'The van’t Hoff Factor, i (from Colligative Properties)',for:['calc']},
+  {id:'-G1zjTVpkgU',t:0,lab:'Dr. Dan',title:'Solution Concentrations: Percent, Molarity, and Molality',for:['report']}],
+ cur:null,
+ pickFor(st){const v=this.list.find(x=>x.for.includes(st))||this.list[0];const key=v.id+'@'+v.t;if(this.cur!==key){this.cur=key;this.render(false)}},
+ render(play){const v=this.list.find(x=>x.id+'@'+x.t===this.cur);$('vidBody').innerHTML=`<div class="vwrap">${play?`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?start=${v.t}&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  :`<button class="btn dark" id="vplay" style="position:absolute;inset:0;margin:auto;width:70%;height:56px">▶ Play: ${esc(v.title)}</button>`}</div>`+
+  this.list.map(x=>`<button class="vidbtn ${x.id+'@'+x.t===this.cur?'on':''}" data-v="${x.id+'@'+x.t}"><small>${x.lab}</small>${esc(x.title)}</button>`).join('');
+  const p=$('vplay');if(p)p.onclick=()=>this.render(true);
+  $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
+
+/* ---------- self check (run selfTest() in the console) ---------- */
+window.selfTest=function(){const out=[];
+ if(liq(0)!==0||Math.abs(liq(EUT_W)-EUT_T)>1e-9)out.push('freezing curve ends');
+ for(let w=0.5;w<=EUT_W;w+=0.5)if(liq(w)>=liq(w-0.5))out.push('curve not falling at '+w);
+ if(Math.abs(liq(10)+6.47)>0.01)out.push('10 % point');
+ [['-12.4',3],['0.3',1],['3.33',3],['13.0',3]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
+ if(Math.abs(readNum('−3.2').v+3.2)>1e-9)out.push('unicode minus');
+ /* the bath: careful technique gives a realistic temperature and ice cream; no salt stays at 0; more salt is colder; no rocking, no ice cream */
+ const env={ice:580,iceT:-1,milkT:5.5,room:22,rhoS:1.22,kd:1,off:0,seed:1};
+ const run=(mL,o,min)=>{const b=newBag(env);let t=0;while(b.W<25&&t<900){step(b,env,5,{});t+=5}if(t>400)out.push('melting took '+t+' s');addSalt(b,mL*env.rhoS);for(let s=0;s<min*60;s+=5)step(b,env,5,o);return b};
+ const c=run(125,{rock:true},12);if(!(c.T<-10&&c.T>-16))out.push('125 mL bath '+c.T.toFixed(1));if(c.f<SETF)out.push('125 mL did not set');
+ const z=run(0,{rock:true},12);if(Math.abs(z.T)>1e-6)out.push('no salt '+z.T);
+ if(!(run(375,{rock:true},12).T<c.T-1.5))out.push('more salt not colder');
+ if(run(30,{rock:true},12).f>=SETF)out.push('30 mL set');
+ if(run(125,{rock:false},12).f>=0.22)out.push('no rocking froze');
+ if(run(125,{rock:true,hands:true},12).T<=c.T+0.5)out.push('hands no warmer');
+ const mReal=c.D/58.44/(c.W/1000),mCalc=-c.T/(KF*2);if(Math.abs(mCalc-mReal)/mReal>0.12)out.push('molality model '+mReal.toFixed(2)+' vs '+mCalc.toFixed(2));
+ return out.length?out:'OK'};
+/* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
+   Treat a second tap within 700 ms as a plain click on whatever button is under it. */
+let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+ const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
+ if(tg.closest&&tg.closest('input,textarea,select'))return;
+ const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
+ e.preventDefault();if(b)b.click()},{passive:false});
+window.Exp14b={get S(){return S},set S(v){S=v},render,save,fresh,newBag,CALC,answerFor,thShown,steady,advance,benchRun,liq,step};
+
+function tourKey(){const s=S.station;if(s==='mix')return preDone()?'mix':'prelab';return s}
+const TOURS={
+ prelab:[['#station','First, the pre-lab check, from the Introduction and Background of Exp 14b. Finish it to open the bench.']],
+ mix:[['#scene','The bench: your quart bag.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide how to do each one.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.']],
+ ice:[['#station .gauges','The clock and how much ice has melted. ⏱ Wait and 🤲 Rock move the clock forward.'],['#scene','Your gallon bag: ice, melt water, and the quart bag of mix.'],['#pmBox','🔬 Particle view: molecules freezing onto and melting off the ice. Tap its title to hide it.']],
+ salt:[['#station .gauges','How long you have rocked, and how the mix feels.'],['#scene','Watch the salt dissolve and the frost form. Your thermometer shows up here when it is in.']],
+ calc:[['#station .panel','Your two readings from Table 1. Every calculation uses them.'],['#station .calcsec','Check each box. 💡 gives the next step, never the answer.']],
+ disc:[['#bench','The salt test bench: try other amounts of salt and see what the bath does.'],['#det','🔍 Lab detective: what was really in your bag.']],
+ report:[['#nm','Type your name and email. They go on your PDF and picture.'],['#pData','Make your Show Your Work PDF and your picture here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};
+const TOUR_INTRO=[['#modes','These are the stations. Do them in order: each one unlocks the next, and ✓ Done marks the ones you have finished. Your work saves on this device as you go.'],
+ ['.howto','“How to use this lab” has the rules: what you turn in and how the checks work.']];
+const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station you are on.'],['#refPanel','📋 References: the equation, constants and rounding.'],['#srcPanel','📚 Where the numbers in this lab come from.']];
+const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
+let tourI=-1,tourL=[],tourK='';
+function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
+ if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
+ el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
+ const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
+ p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
+addEventListener('resize',()=>{if(tourI>=0)showTour(false)});
+let tourT=0;
+function tourHook(){const tr=document.querySelector('#station .toprow');if(tr&&!tr.querySelector('.tourbtn')){const b=document.createElement('button');b.type='button';b.className='tourbtn';b.textContent='🧭 Tour';b.title='A short tour of this station';b.onclick=()=>startTour(!(S.tours&&Object.keys(S.tours).length));tr.append(b)}
+ if(tourI>=0){if(tourK!==tourKey())endTour();else showTour(false);return}
+ clearTimeout(tourT);tourT=setTimeout(()=>{if(tourI>=0||document.querySelector('dialog[open]'))return;const k=tourKey();S.tours=S.tours||{};if(!S.tours[k]&&TOURS[k])startTour(!Object.keys(S.tours).length)},600)}
+new MutationObserver(tourHook).observe($('station'),{childList:true});
+render();VIDEO.pickFor(S.station);
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>

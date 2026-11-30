@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Exp 7b Virtual Lab: Calorimetry – Hess's Law (CuSO4), CHEM 1A make-up.
+     Follows the FCC CHEM 1A Lab Manual (Fall 2026, Exp 7b, p. 83): heat capacity of a 2-cup Styrofoam calorimeter (40. mL cold + 40. mL warm water,
+     q_cal + q_cold + q_warm = 0, q_cal = C·ΔT), then the complete reaction CuSO4(s) + 4NH3(aq) (40. mL 4.0 M NH3 + 40. mL water + ~3 g CuSO4),
+     Step 1 CuSO4(s) in 40. mL water, Step 2 the saved Step 1 solution poured into 40. mL 4.0 M NH3.
+     c: water 4.184, CuSO4 solution 3.82, CuSO4 + NH3 solution 4.05 J/g °C. q_rxn + q_soln + q_cal = 0; ΔH = q_rxn ÷ mol CuSO4;
+     % error = ((ΔH1 + ΔH2) − ΔH complete) ÷ ΔH complete × 100 (manual eq. 7). Tables 1–9 as in the manual.
+     MyOpenMath report aid 23137773 and pre-lab aid 23137759 (cid 334694) could NOT be read when this was built (no MOM sign-in in this session):
+     box rounding here follows the manual ("keep 2 extra digits"); match the MOM boxes before release (see hess-HANDOVER.md).
+     Physics (one lumped cup, 0.5-s steps, adapted from the CHEM 3A Exp 7a sim): heat leak to the room (lid on / lid off), cup + stir bar heat
+     capacity 8–14 J/°C, thermometer lag (2.5 s stirred, 6 s still, 30 s in air), CuSO4 dissolves with a 12-s time constant stirred and 120 s
+     unstirred. ΔH from tables: CuSO4(s) → Cu2+(aq) −73.3 kJ/mol; Cu2+ + 4NH3 → Cu(NH3)4 2+ −90.5 to −93; the reagent is 0.5–3.5 % hydrated
+     (CuSO4·5H2O dissolves at +11.5 kJ/mol); diluting 4 M NH3 to 2 M releases 0.15–0.30 kJ per mol NH3. -->
+<title>Hess's Law Calorimetry Virtual Lab • ItsDrDan • CHEM 1A</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<style>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation}button,.chip,.btn,.mode,input,select,textarea,label,summary{touch-action:manipulation}.hidden{display:none!important}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}.mode:disabled{opacity:.5;cursor:not-allowed}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:16.5px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
+#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:26px;font-weight:900}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16.5px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
+.lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
+.tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
+.num{min-width:0;width:100%;min-height:50px;font-size:18px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px;background:#fff}
+.num.ok{border-color:#4fa36a;background:#f0faf3}.num.no{border-color:#d9776f;background:#fff6f5}
+.hintbox{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5;padding:12px 14px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.fb.info{border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 150px}
+.btnrow.mini{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.btnrow.mini:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:800;cursor:pointer;font-size:15.5px}
+.chip.on{background:#263840;color:#fff;border-color:#263840}.chip.done:not(.on){border-color:#4fa36a;background:#eef9f1}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0002}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#eef3f7}
+.pill.good{background:#e5f6ea;color:#2f7d4a}.pill.warn{background:#fff1d1;color:#8a5a00}.pill.bad{background:#fdecea;color:#a2433b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding:6px 8px;text-align:left;font-size:14.5px;vertical-align:top}th{background:#f3f7fa}
+.tablewrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene{background:linear-gradient(180deg,#232c3a,#3a4658);border-radius:18px;padding:8px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;background:#d7f0e4;color:#123;border-radius:10px;padding:6px 12px;text-align:right;border:3px solid #6b7a86}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{counter-reset:s;margin:6px 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;margin:4px 0;background:#f6f8fa;font-weight:700;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
+.steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
+.steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
+.graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
+.graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
+.ideas{list-style:none;padding:0;margin:8px 0}.ideas li{padding:3px 0;font-weight:600}
+.class{font-size:13.5px;background:#f4f1fb;border-radius:12px;padding:8px 10px;margin-top:8px}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
+.vidbtn.on{border:2px solid #c0645a}
+.vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+#report{display:none}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
+ .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h3{margin:0 0 6px;font-size:18px}
+.trialtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.trialtabs .pill{font-size:13px}
+.speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
+.liq{font-weight:800}
+.notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
+.notebook table td,.notebook table th{background:#fffef8}
+.ok-dot{color:#2f7d4a;font-weight:900}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline .btn{min-height:50px}
+.choice{display:grid;gap:8px;margin:8px 0}
+.choice .chip{border-radius:14px;text-align:left}
+.calcsec{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff;margin:10px 0}
+.calcsec h3{margin:0 0 8px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cgrid label,.crow label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:end;margin:6px 0}
+.crow .btn{min-height:50px;padding:6px}
+.cfb{grid-column:1/-1}
+.detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
+ #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
+ #report section{break-inside:avoid}
+}
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
+.benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.g{background:#f6f8fa;border-radius:12px;padding:6px 8px;text-align:center}.g small{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.g b{font-size:16px;display:flex;gap:6px;align-items:center;justify-content:center}
+.obs{margin-top:10px;border-radius:14px;padding:11px 14px;border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff);font-weight:600}
+.obs.ok{border-left-color:#4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}.obs.warn{border-left-color:#efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec)}.obs.bad{border-left-color:#d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.grp{font-weight:900;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 2px 2px}
+.ctl .btnrow{margin-top:6px}.ctl .btnrow .btn{flex:1 1 130px;font-size:15.5px;padding:9px 10px}
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold.on{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
+dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#0b1a2a88}
+.zoom{display:block;width:100%;max-width:280px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.eye{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.eye .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.nb th,.nb td{font-size:13.5px;white-space:nowrap}.nb td.x{text-decoration:line-through;color:#8a97a6}.nb td.rough{color:#6b7883;font-style:italic}
+.newtrial{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.pipzoom{max-width:240px}
+.curve{display:block;width:100%;max-width:420px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.prelab .qbox select{min-height:44px;font-size:15.5px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%}
+.prelab .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.tech li{margin:2px 0}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 5px}.sciprev{flex:1 1 140px}
+.scib{min-height:38px;min-width:48px;padding:2px 10px;border-radius:10px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+dialog .zoom{max-height:42vh;width:auto;max-width:100%}
+@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+.tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
+.tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
+.tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
+.tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
+.tourbtn{border:2px solid #cdbbec;background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
+@media print{.tourpop,.tourbtn{display:none!important}}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.multi .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.multi input,.prelab input[type=radio],.rowpick input{width:22px;height:22px;flex:0 0 22px}
+.rowpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
+.rowpick label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:2px solid #cfdbe6;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+.sheet td,.sheet th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.sheet th{font-family:inherit}
+.sheet td:nth-child(2){font-family:inherit;font-weight:700}
+@media(max-width:480px){.sheet th,.sheet td{font-size:12.5px;padding:4px 5px}.sheet .chip{min-width:44px!important;padding:4px 8px!important}}
+.chart{display:block;width:100%;max-width:560px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.xl{border:2px solid #1f7a4d;border-radius:14px;padding:10px 12px;background:#f3fbf6;margin:10px 0}
+.xl h3{margin:0 0 6px;font-size:17px;color:#16603b}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.ticks label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}
+.ticks input{width:22px;height:22px}
+.unkb{display:inline-block;background:#fff7d6;border:2px solid #e3c45a;border-radius:10px;padding:2px 10px;font-weight:900}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.benchgrid .ctl .steps{margin-top:0}
+body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation}
+.pipzoom{max-height:150px;width:auto}
+.nb td:first-child{white-space:normal;min-width:150px}.nb td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+@media(max-width:900px){.benchgrid .ctl{order:-1}.benchgrid .scene svg{height:34vh}.benchgrid{gap:8px}}
+.dropfall{animation:dropf .35s ease-in forwards}@keyframes dropf{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}
+.thermo{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f1c24;color:#7cf2b0;border-radius:12px;padding:6px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:26px;border:3px solid #6b7a86}
+.thermo span{white-space:nowrap}@media(max-width:430px){.thermo{font-size:22px;padding:6px 10px}}
+.thermo small{font-family:Inter,system-ui,sans-serif;font-size:12.5px;color:#cfe3f2;font-weight:700}
+.tgraph{display:block;width:100%;max-width:460px;height:auto;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+#report .tgraph{max-width:340px;margin:4px 0}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.rowsheet td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.wait .btn{flex:1 1 90px}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style></head><body>
+<div class="app">
+<header class="hero">
+ <div>
+  <span class="badge">☕ Exp 7b • ItsDrDan • CHEM 1A</span>
+  <h1><span class="a">Hess’s Law</span> <span class="b">Calorimetry Lab</span></h1>
+  <p class="subtitle">Find the heat capacity of your coffee-cup calorimeter, then measure ΔH for CuSO₄ + NH₃ in one step and in two steps, and test Hess’s law.</p>
+ </div>
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <path d="M22 30h56l-7 62H29z" fill="#fff" stroke="#52677a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M25 52h50l-4.6 38H29.6z" fill="#3b5bdb" opacity=".85"/><path d="M18 26h64v7H18z" fill="#c9a26b" stroke="#8a6a3f" stroke-width="2"/>
+  <rect x="47" y="4" width="6" height="66" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><rect x="38" y="2" width="24" height="12" rx="3" fill="#0f1c24"/>
+  <text x="50" y="11" text-anchor="middle" font-size="8" fill="#7cf2b0" font-family="monospace" font-weight="700">31.2</text>
+  <rect x="42" y="84" width="16" height="4" rx="2" fill="#f8fafc"/>
+ </svg></div>
+</header>
+
+<details class="howto"><summary>📘 How to use this lab</summary><ul>
+ <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 7b.</li>
+ <li>You read the thermometer and the balance yourself and decide when to record. Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
+ <li>Time only moves when you tap <b>⏱ Wait</b>. Watch the thermometer and the graph: the highest temperature can take a few minutes.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
+ <li>Station 6 lists what to type into MyOpenMath and makes your two PDF uploads.</li>
+</ul></details>
+
+<div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
+<nav class="modes" id="modes" aria-label="Lab stations"></nav>
+
+<div class="main">
+ <section class="card" id="station" aria-live="polite"></section>
+ <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
+ <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
+ <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
+</div>
+<div id="report"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+/* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const r4=x=>Math.round(x*1e4)/1e4;
+
+/* ---------- constants (Lab Manual Exp 7b) ---------- */
+const C_W=4.184,C_S1=3.82,C_NH=4.05;              /* J/g °C: water, CuSO4 solution, CuSO4 + ammonia solution (manual) */
+const MM_TRUE=159.602,MM_BOX=159.61,MM_PENT=249.68; /* Cu 63.546 + S 32.06 + 4 O 15.999; CuSO4·5H2O */
+const DH1=-73.3,DH_PENT=11.5;                       /* kJ/mol: CuSO4(s) → Cu2+ + SO4 2− (ΔHf table); CuSO4·5H2O dissolving */
+const NH3_MOL=0.160;                                /* 40. mL × 4.0 M */
+const SHOW_AFTER=3;
+const KEY='hessLab.v1';
+const qs=new URLSearchParams(location.search);
+const makeEnv=()=>{const room=+rnd(21.6,23.4).toFixed(2);return {room,di:+(room-rnd(0.4,1.4)).toFixed(2),nh:+(room-rnd(0.2,1.0)).toFixed(2),
+ cup:+rnd(7.10,8.60).toFixed(4),lid:+rnd(1.60,2.40).toFixed(4),paper:+rnd(0.30,0.45).toFixed(4),Ccup:+rnd(8,14).toFixed(1),
+ UA:+rnd(0.030,0.045).toFixed(3),UAo:+rnd(0.10,0.14).toFixed(3),off:+rnd(-0.2,0.2).toFixed(2),fa:+rnd(0.965,0.995).toFixed(3),
+ dH2:-(+rnd(90.5,93).toFixed(2)),dil:+rnd(0.15,0.30).toFixed(3),bath:+(room-rnd(3.5,5)).toFixed(1),
+ cS:+(C_S1*(1+clamp(gauss()*0.004,-0.008,0.008))).toFixed(3),cN:+(C_NH*(1+clamp(gauss()*0.004,-0.008,0.008))).toFixed(3)}};
+const newRun=k=>({k,m:0,c:C_W,T:0,s:0,hpg:0,qP:0,tauP:3,lid:false,stir:false,loc:'air',Tth:null,t:0,trace:[],t0:null,tAdd:null,aT:0,lidOff:0,noStir:0,leak:0,
+ wet:0,at:'plate',rec:{},f:{},nCu:0,liq:{},side:null,wp:{on:false,zero:0,g:0},paperLeft:0,salt:0,cooled:false,coolB:false,twT:null,done:false,peak:null,TiTrue:null,T0mix:null});
+const fresh=()=>({v:1,station:'cal',name:'',email:'',env:makeEnv(),started:new Date().toISOString(),pre:null,
+ runs:{cal:newRun('cal'),comp:newRun('comp'),s1:newRun('s1'),s2:newRun('s2')},cur3:'s1',
+ calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},ans:['',''],ansAssist:[0,0],detective:false,sent:null,tours:{}});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+if(qs.has('reset'))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+/* ---------- number reading ---------- */
+function readNum(raw){
+ let s=String(raw||'').trim();if(!s)return {v:NaN,msg:'Type a number first.'};
+ if(/^-?\d+,\d{1,2}$/.test(s))return {v:NaN,msg:'Use a period for decimals (2.5, not 2,5).'};
+ s=s.replace(/,(?=\d{3}(\D|$))/g,'').replace(/\s+/g,'').replace(/[−–]/g,'-');
+ const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
+ s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
+ s=s.replace(/(kJ\/mol|kJ\/°C|kJ\/C|g\/mol|kJ|J|mol|°C|C|g|%)$/i,'');
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+}
+function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length||1}
+const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
+const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol+1e-12;
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const sfStr=(v,n)=>{const t=Number(v).toPrecision(n);if(/e/.test(t)){const [m,e]=t.split('e');if(sigFigs(readNum(sfmt(v,n)))!==n)return m+'×10^'+(+e)}let s=sfmt(v,n);if(!/[.e]/.test(s)&&/0$/.test(s)&&sigFigs(readNum(s))<n)s+='.';return s}; /* 20 with 2 sig figs is written 20. */
+const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);
+const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+const clock=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const signed=v=>(v<0?'−':'')+Math.abs(v);
+
+/* =========================================================
+   PHYSICS: one lumped cup (liquid + cups + stir bar), a side container, the thermometer
+   ========================================================= */
+const molPerG=()=>S.env.fa/MM_TRUE+(1-S.env.fa)/MM_PENT;                 /* mol Cu per gram of the (slightly hydrated) reagent */
+const hpgS1=()=>1000*(S.env.fa*(-DH1)/MM_TRUE+(1-S.env.fa)*(-DH_PENT)/MM_PENT); /* J released per gram dissolving in water */
+const hpgComp=()=>hpgS1()+1000*molPerG()*(-S.env.dH2);                  /* … and then forming Cu(NH3)4 2+ */
+const vol40=()=>40*(1+clamp(gauss()*0.004,-0.01,0.01))-rnd(0.3,0.7);   /* a TC graduated cylinder keeps a little */
+function tick(R,sec){const E=S.env,n=Math.max(1,Math.ceil(sec/0.5)),h=sec/n;if(R.Tth==null)R.Tth=E.room;
+ for(let i=0;i<n;i++){
+  if(R.m>0){const C=R.m*R.c+E.Ccup;const leak=(R.lid?E.UA:E.UAo)*(E.room-R.T)*h;let q=leak;
+   if(R.s>0){let ds=R.s*(1-Math.exp(-h/(R.stir?12:120)));R.s-=ds;if(R.s<0.002){ds+=R.s;R.s=0}q+=ds*R.hpg}
+   if(R.qP){let d=R.qP*(1-Math.exp(-h/(R.stir?R.tauP:R.tauP*6)));R.qP-=d;if(Math.abs(R.qP)<0.05){d+=R.qP;R.qP=0}q+=d}
+   R.T+=q/C;if(R.tAdd!=null){R.aT+=h;R.leak+=leak;if(!R.lid)R.lidOff+=h;if(!R.stir)R.noStir+=h}}
+  const sd=R.side;if(sd)sd.T+=sd.UA*(E.room-sd.T)*h/(sd.m*sd.c+sd.Cv);
+  const tg=R.loc==='cup'&&R.m>0?R.T:R.loc==='side'&&sd?sd.T:R.loc==='cool'?E.di:E.room,tau=R.loc==='cup'?(R.stir?2.5:6):R.loc==='air'?30:3.5;
+  R.Tth+=(tg-R.Tth)*(1-Math.exp(-h/tau));R.t+=h;
+  if(R.loc==='cup'&&R.m>0){if(R.t0==null)R.t0=R.t;const last=R.trace[R.trace.length-1];if(!last||R.t-last[0]>=0.999)R.trace.push([+R.t.toFixed(1),disp(R)])}}
+ if(R.trace.length>1200)R.trace=R.trace.filter((_,i)=>i%2===0||i>R.trace.length-60)}
+function disp(R){return Math.round(((R.Tth==null?S.env.room:R.Tth)+S.env.off)*10)/10}
+function pourIn(R,m,c,T){const E=S.env,Tc=R.m>0?R.T:E.room,H=R.m*R.c+E.Ccup;R.T=(H*Tc+m*c*T)/(H+m*c);R.c=(R.m*R.c+m*c)/(R.m+m);R.m+=m;
+ if(Math.random()<0.6)R.wet=r4(R.wet+rnd(0.04,0.18))}
+const topRead=R=>R.at==='bal'?S.env.cup+R.m+R.wet+(R.lid?S.env.lid:0):0;
+const fmtTop=v=>v.toFixed(4);
+const anaRead=R=>r4((R.wp.on?S.env.paper:0)+R.wp.g-R.wp.zero);
+const fmtAna=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
+function slopeNow(R){const tr=R.trace;if(tr.length<2)return 0;const b=tr[tr.length-1];let a=tr[0];for(let i=tr.length-1;i>=0;i--){if(b[0]-tr[i][0]>=8){a=tr[i];break}}return b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0}
+const sinceAdd=R=>R.trace.filter(p=>R.tAdd!=null&&p[0]>=R.tAdd);
+
+/* ---------- the four runs ---------- */
+const RUNNAME={cal:'Heat capacity of the calorimeter',comp:'Complete reaction',s1:'Step 1 reaction',s2:'Step 2 reaction'};
+const TABLE={cal:'Table 1. Data for Determination of the Heat Capacity of the Calorimeter',comp:'Table 2. Data for Complete Reaction',s1:'Table 3. Data for Step 1 Reaction',s2:'Table 4. Data for Step 2 Reaction'};
+const ROWS={cal:[['mE','m','Mass of empty calorimeter (g)'],['mC','m','Mass of calorimeter + cold water (g)'],['Tc','ti','Initial temperature of cold water (°C)'],['Tw','tw','Initial temperature of warm water (°C)'],['Tf','tf','Final temperature of mixed water (°C)'],['mM','m','Mass of calorimeter + mixed water (g)']],
+ comp:[['Ti','ti','Initial temperature of solution (°C)'],['mS','ms','Mass of copper(II) sulfate (g)'],['Tf','tf','Final temperature of solution (°C)'],['mT','m','Mass of calorimeter + solution (g)']],
+ s1:[['Ti','ti','Initial temperature of water (°C)'],['mS','ms','Mass of copper(II) sulfate (g)'],['Tf','tf','Final temperature of solution (°C)'],['mT','m','Mass of calorimeter + solution (g)']],
+ s2:[['Ti','ti','Initial temperature of solution (°C)'],['Tf','tf','Final temperature of solution (°C)'],['mT','m','Mass of calorimeter + solution (g)']]};
+const has=(R,k)=>R.rec[k]!=null&&R.rec[k]!=='';
+const nextRow=(R,types)=>ROWS[R.k].find(r=>types.includes(r[1])&&!has(R,r[0]));
+const RV=(k,row)=>+S.runs[k].rec[row];
+const FLAG={lidW:['The lid was off for every weighing','Weighed with the lid on'],wet:['The outside was dry for every weighing','Wet outside on the balance'],
+ tiEarly:['Initial temperatures recorded once the thermometer was steady','Initial temperature recorded before it was steady'],twEarly:['Warm-water temperature recorded once it was steady','Warm-water temperature recorded before it was steady'],
+ tfEarly:['Highest temperatures recorded at the peak','Highest temperature recorded while it was still rising'],tfLow:['Recorded the highest reading, not a later lower one','Recorded a reading below the highest temperature'],
+ undis:['All of the CuSO₄ dissolved before the final reading','Final reading taken before the CuSO₄ dissolved'],lidOff:['The lid was lowered right after each addition','Lid left off after mixing'],
+ noStir:['Stirred the whole time after mixing','Not stirred after mixing'],thWarm:['Thermometer cooled before the warm and cold water were mixed','Warm thermometer went straight back into the calorimeter'],
+ slow:['Warm water poured in soon after its temperature was read','Warm water sat for over a minute after its reading'],paper:['Every CuSO₄ crystal went into the calorimeter','CuSO₄ left on the weighing paper'],
+ tare:['Weighing paper tared before weighing the CuSO₄','Weighing paper not tared (mass includes the paper)'],s2warm:['Step 1 solution cooled to the ammonia temperature before mixing','Step 1 solution not cooled to the ammonia temperature'],
+ sink:['Copper and ammonia waste went in the aqueous waste container','Tried to pour copper/ammonia waste down the sink']};
+const flag=(R,code,extra)=>{R.f[code]=extra||true};
+const curRun=()=>S.station==='cal'?S.runs.cal:S.station==='comp'?S.runs.comp:S.runs[S.cur3];
+
+/* ---------- stations ---------- */
+const CALC_KEYS=[];   /* filled after CALC is built */
+const cdone=k=>!!S.calc.ok[k];
+const calcDone=()=>CALC_KEYS.every(cdone);
+const discDone=()=>S.ans.every(a=>a.trim().length>=15);
+const STATIONS=[
+ {id:'cal',icon:'☕',title:'1. Pre-lab & calorimeter',short:'Heat capacity: warm + cold water',mb:'#fff1ea',ma:'#e0897a',done:()=>preDone()&&S.runs.cal.done,open:()=>true},
+ {id:'comp',icon:'🔵',title:'2. Complete reaction',short:'CuSO₄ into NH₃(aq)',mb:'#eef1ff',ma:'#5b6fd6',done:()=>S.runs.comp.done,open:()=>preDone()&&S.runs.cal.done},
+ {id:'steps',icon:'🧪',title:'3. Step 1 + Step 2',short:'CuSO₄ in water, then NH₃',mb:'#e9f6ff',ma:'#4a9fd6',done:()=>S.runs.s2.done,open:()=>S.runs.comp.done},
+ {id:'calc',icon:'🧮',title:'4. Calculations',short:'Tables 5–9 and % error',mb:'#eafaf1',ma:'#3aa76d',done:calcDone,open:()=>S.runs.s2.done},
+ {id:'disc',icon:'💬',title:'5. Discussion',short:'Does Hess’s law hold?',mb:'#eefaf4',ma:'#43a98a',done:discDone,open:calcDone},
+ {id:'report',icon:'📄',title:'6. MyOpenMath & PDFs',short:'What to type, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
+function buildModes(){
+ $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
+ const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
+}
+function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='cal';buildModes();({cal:renderBench,comp:renderBench,steps:renderBench,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
+function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
+function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
+let OBS={msg:'',cls:''};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
+const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>`};
+const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" data-a="${id}" ${dis?'disabled':''}>${label}</button>`;
+
+/* =========================================================
+   PICTURES
+   ========================================================= */
+const mixC=(a,b,f)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),Bc=p(b);return '#'+A.map((x,i)=>Math.round(x+(Bc[i]-x)*clamp(f,0,1)).toString(16).padStart(2,'0')).join('')};
+function liqColor(R){const f=R.salt>0?1-R.s/R.salt:0;
+ if(R.k==='cal')return '#cfe9ff';if(R.k==='s1')return mixC('#d6ecff','#4fa9e3',f);
+ if(R.k==='comp')return R.salt?mixC('#e6f1ff','#2443c9',f):'#e6f1ff';return R.tAdd!=null?mixC('#e6f1ff','#2443c9',R.qP>1?0.6:1):'#e6f1ff'}
+const BENCH=`<rect x="0" y="270" width="400" height="30" fill="#4a3a2e"/><rect x="0" y="268" width="400" height="4" fill="#7a6250"/>`;
+function probe(x,yTop,yTip,R){return `<rect x="${x-3}" y="${yTop}" width="6" height="${yTip-yTop}" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+ <rect x="${x-34}" y="${yTop-30}" width="68" height="28" rx="6" fill="#0f1c24" stroke="#64748b" stroke-width="2"/><text x="${x}" y="${yTop-10}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="16" font-weight="700" fill="#7cf2b0">${disp(R).toFixed(1)}</text>`}
+function benchSVG(R){const E=S.env,liq=R.m>0,top=122,bot=238,lvl=liq?clamp(R.m/92,0.05,0.96):0,yl=bot-lvl*(bot-top-8);
+ const xl=y=>156+(y-top)/(bot-top)*12,xr=y=>244-(y-top)/(bot-top)*12;const col=liqColor(R);
+ let cr='';const n=Math.round(clamp(R.s/2.5,0,1)*22);for(let i=0;i<n;i++)cr+=`<rect x="${172+((i*13)%54)}" y="${229-((i*7)%8)}" width="5" height="5" fill="#eef0f2" stroke="#8b96a3" stroke-width=".6" transform="rotate(${i*31} ${174+((i*13)%54)} ${231-((i*7)%8)})"/>`;
+ const sd=R.side;let side='';
+ if(sd&&R.k==='cal'&&sd.where==='beaker')side=`<g><path d="M318 186 l-14 62 h44 l-14 -62z" fill="#f59e0b" opacity=".85"/><path d="M322 200 l-6 40 h20 l-6 -40z" fill="#60a5fa"/><rect x="292" y="248" width="70" height="20" fill="#475569"/>
+  <path d="M296 120 v60 q0 6 6 6 h48 q6 0 6 -6 v-60" fill="#ffffff22" stroke="#e8f1fa" stroke-width="2.5"/><rect x="298" y="${186-sd.m/40*50}" width="56" height="${sd.m/40*50-2}" fill="#ffc9b8" opacity=".8"/><text x="326" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">warm water</text></g>`;
+ else if(sd&&sd.where==='cup3')side=`<g><path d="M296 170 h60 l-6 98 h-48z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M298 196 h56 l-4 70 h-48z" fill="#ffc9b8" opacity=".85"/><text x="326" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">3rd cup</text></g>`;
+ else if(sd&&R.k==='s2')side=`<g><path d="M298 170 v86 q0 8 8 8 h40 q8 0 8 -8 v-86" fill="#ffffff22" stroke="#e8f1fa" stroke-width="2.5"/><rect x="300" y="200" width="52" height="62" rx="5" fill="#4fa9e3" opacity=".85"/><text x="326" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">Step 1 solution</text></g>`;
+ const coolB=R.k==='cal'&&R.coolB?`<g><path d="M24 160 v100 q0 6 6 6 h56 q6 0 6 -6 v-100" fill="#ffffff22" stroke="#e8f1fa" stroke-width="2.5"/><rect x="26" y="206" width="64" height="58" rx="4" fill="#cfe9ff" opacity=".75"/><text x="58" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">250-mL (cool)</text></g>`:'';
+ let th='';if(R.loc==='cup')th=probe(200,62,Math.max(yl+6,190),R);else if(R.loc==='side'&&sd)th=probe(326,sd.where==='beaker'?92:128,248,R);else if(R.loc==='cool')th=probe(58,118,252,R);else th=`<g transform="rotate(-70 352 84)">${probe(352,60,150,R)}</g>`;
+ const lid=R.lid?`<rect x="146" y="108" width="108" height="12" rx="3" fill="#c9a26b" stroke="#8a6a3f" stroke-width="1.5"/>`:`<rect x="104" y="244" width="62" height="10" rx="3" fill="#c9a26b" stroke="#8a6a3f" stroke-width="1.5" transform="rotate(-8 135 249)"/>`;
+ return `<svg id="scene" viewBox="0 16 400 284" role="img" aria-label="Coffee-cup calorimeter on a stir plate, ${liq?'with liquid':'empty'}${R.lid?', lid on':', lid off'}, thermometer ${LOCNAME(R)}, reading ${disp(R).toFixed(1)} °C">
+ ${BENCH}<rect x="128" y="240" width="144" height="28" rx="6" fill="#d5dde8" stroke="#94a3b8" stroke-width="2"/><circle cx="252" cy="254" r="6" fill="${R.stir?'#22c55e':'#94a3b8'}"/><text x="150" y="259" font-size="11" fill="#1e293b" font-family="Inter,system-ui,sans-serif">stir plate</text>
+ ${coolB}${side}
+ <path d="M150 116 h100 l-12 124 h-76z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+ <path d="M154 122 h92 l-11 114 h-70z" fill="#f8fafc" stroke="#dbe3ea" stroke-width="1.5"/>
+ ${liq?`<path d="M${xl(yl)} ${yl} H${xr(yl)} L${xr(bot-2)} ${bot-2} H${xl(bot-2)} Z" fill="${col}" opacity=".9"/>`:''}${cr}
+ <rect x="188" y="${bot-8}" width="24" height="6" rx="3" fill="#f8fafc" stroke="#94a3b8" class="${R.stir&&liq?'spin':''}"/>
+ ${lid}${th}
+ ${R.wet>0.0005?[[146,170],[252,196],[160,214]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.4" fill="#9fd3ff"/>`).join(''):''}</svg>`}
+function topSVG(R){const v=topRead(R);return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtTop(v)} grams">${BENCH}
+ <rect x="70" y="200" width="260" height="68" rx="14" fill="#e6ebf2" stroke="#b9c4d2" stroke-width="2"/><rect x="88" y="214" width="150" height="40" rx="8" fill="#0f1c24"/>
+ <text id="balTxt" x="228" y="242" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="700" text-anchor="end">${fmtTop(v)} g</text>
+ <rect x="252" y="218" width="62" height="30" rx="8" fill="#a9b6c6"/><text x="283" y="238" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">0.0001 g</text>
+ <ellipse cx="200" cy="196" rx="74" ry="9" fill="#c3ccd8" stroke="#8c99aa"/>
+ <path d="M150 74 h100 l-12 116 h-76z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>${R.m>0?`<path d="M160 ${190-Math.min(100,R.m)} h80 l-${(Math.min(100,R.m)/116*12).toFixed(1)} ${Math.min(100,R.m)-4} h-${(80-2*Math.min(100,R.m)/116*12).toFixed(1)}z" fill="${liqColor(R)}" opacity=".85"/>`:''}
+ ${R.lid?`<rect x="146" y="66" width="108" height="12" rx="3" fill="#c9a26b" stroke="#8a6a3f" stroke-width="1.5"/>`:''}
+ ${R.wet>0.0005?[[146,120],[252,150],[158,176]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.4" fill="#9fd3ff"/>`).join(''):''}</svg>`}
+function anaSVG(R){const v=anaRead(R),pile=Math.min(1,R.wp.g/3.2);return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtAna(v)} grams">${BENCH}
+ <rect x="60" y="196" width="280" height="72" rx="14" fill="#eef2f7" stroke="#b9c4d2" stroke-width="2"/><rect x="76" y="210" width="156" height="42" rx="8" fill="#0f1c24"/>
+ <text x="222" y="239" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="21" font-weight="700" text-anchor="end">${fmtAna(v)} g</text>
+ <rect x="246" y="214" width="78" height="34" rx="8" fill="#a9b6c6"/><text x="285" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>
+ <rect x="76" y="40" width="248" height="156" rx="6" fill="#ffffff10" stroke="#e8f1fa" stroke-opacity=".55" stroke-width="2"/><ellipse cx="200" cy="168" rx="66" ry="9" fill="#c3ccd8" stroke="#8c99aa"/>
+ ${R.wp.on?`<path d="M152 166 L200 150 L248 166 L200 176Z" fill="#fff" stroke="#cbd5e1"/>`:''}${pile>0?`<path d="M${200-10-pile*16} 166 Q200 ${162-pile*22} ${200+10+pile*16} 166 Z" fill="#e9edf1" stroke="#9aa5b1"/>`:''}</svg>`}
+const LOCNAME=R=>({cup:'in the calorimeter',air:'out, in the air',cool:'in the 250-mL cooling beaker',side:R.k==='s2'?'in the saved Step 1 solution':'in the warm water'})[R.loc];
+function graphSVG(R,cls){const tr=R.trace;if(tr.length<2)return '';const t0=tr[0][0],t1=Math.max(tr[tr.length-1][0],t0+60),ys=tr.map(p=>p[1]);let lo=Math.floor(Math.min(...ys)-0.5),hi=Math.ceil(Math.max(...ys)+0.5);if(hi-lo<3)hi=lo+3;
+ const W=460,H=200,L=40,Rm=10,T=12,Bm=30,X=t=>L+(t-t0)/(t1-t0)*(W-L-Rm),Y=y=>H-Bm-(y-lo)/(hi-lo)*(H-T-Bm);let g='';
+ const ys2=Math.max(1,Math.ceil((hi-lo)/6));for(let y=lo;y<=hi;y+=ys2)g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(y)}" y2="${Y(y)}" stroke="#eef2f6"/><text x="${L-5}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="#475569">${y}</text>`;
+ const xs=(t1-t0)>400?120:60;for(let t=0;t<=t1-t0;t+=xs)g+=`<text x="${X(t0+t)}" y="${H-Bm+15}" font-size="11" text-anchor="middle" fill="#475569">${clock(t)}</text>`;
+ const add=R.tAdd!=null?`<line x1="${X(R.tAdd)}" x2="${X(R.tAdd)}" y1="${T}" y2="${H-Bm}" stroke="#d97706" stroke-dasharray="5 4"/><text x="${X(R.tAdd)+4}" y="${T+10}" font-size="11" fill="#b45309">mixed</text>`:'';
+ return `<svg class="${cls||'tgraph'}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Thermometer reading versus time for the ${RUNNAME[R.k].toLowerCase()}">${g}<line x1="${L}" x2="${W-Rm}" y1="${H-Bm}" y2="${H-Bm}" stroke="#64748b"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H-Bm}" stroke="#64748b"/>${add}
+ <polyline fill="none" stroke="#2563eb" stroke-width="2" points="${tr.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/><text x="${(L+W)/2}" y="${H-3}" font-size="11" text-anchor="middle" fill="#334155">time (min:s)</text><text x="4" y="${T+4}" font-size="11" fill="#334155">°C</text></svg>`}
+
+/* =========================================================
+   PRE-LAB
+   ========================================================= */
+/* the six MOM "Pre-Lab Quiz - EXP 7B" questions (aid 23137759: 1347488 purpose, 1347475 hazards, 1347516 too hot, 1347541 c of CuSO4 solution, 1347567 temperature change, 1347568 lid) */
+const PUR1=['to test the accuracy of Hess’s Law','to test your lab skills','to determine the heat capacity of a calorimeter','to test the First Law of Thermodynamics','to determine the enthalpy of reaction for the reaction between copper(II) sulfate and aqueous ammonia'];
+const PUR1_WHY=['','Your lab skills matter, but they are not the main goal: the Introduction names the law you are testing.','You do find the heat capacity, but only as a step: you need it to correct every reaction.','The First Law is a tool here (all the heats add to zero), not what you are testing.','You measure that ΔH, but it is part of how: you compare it with the two steps.'];
+const PUR2=['using calorimetry','by measuring the energy change of the complete reaction between copper(II) sulfate and aqueous ammonia','by mixing hot and cold water','by measuring the energy changes for 2 individual reactions that add up to the complete reaction'];
+const HOT=['Put it in a cold water bath until it is cool enough','Dump it out and start over','Put it on a hot plate','Let it sit on the counter for awhile','Take it to the sink and run cold water over the cup'];
+const HOT_WHY=['','Dumping it throws away the copper you weighed: Step 2 needs exactly that solution.','A hot plate makes it hotter.','It would cool, but slowly, and you can’t control when it matches. The procedure uses a cold-water bath.','Running water over the cup can get water into your solution.'];
+const LID=['To prevent heat loss from the top of the cup.','To prevent spills','To hold the thermometer upright','To secure the two styrofoam cups together'];
+const LID_WHY=['','It helps with splashes, but that is not its main job.','The thermometer goes through it, but that is not its main job.','It does not hold the cups together.'];
+const TDIR=['went up','went down','stayed the same'],TEX=['exothermic','endothermic','unithermic'],TACT=['releases heat to','absorbs heat from','does not exchange heat with'];
+const HAZ_IDEAS=[['Names aqueous ammonia as the hazard',/ammonia|NH3|NH₃/i],['Says why it is hazardous',/burn|skin|eye|lung|respir|fume|irritat|corros|inhal/i],['Says how to protect yourself',/goggle|glove|cover|wash|ventil|hood|avoid|clean/i]];
+const PRE=[{id:'pur',t:'Purpose'},{id:'haz',t:'Hazards'},{id:'hot',t:'Step 1 solution too hot'},{id:'cs',t:'Specific heat of the CuSO₄ solution'},{id:'tmp',t:'Reading a temperature change'},{id:'lid',t:'The cardboard lid'}];
+const sh=n=>[...Array(n).keys()].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function preInit(){if(S.pre&&S.pre.v&&S.pre.v.dir!=null)return;const dir=Math.random()<0.5?0:1,Ti=+rnd(19,22).toFixed(1),Tf=+(Ti+(dir?-1:1)*rnd(2,3)).toFixed(1);
+ S.pre={v:{dir,Ti,Tf},a:{},ok:{},tries:{},as:{},fb:{},ord:{p1:sh(5),p2:sh(4),hot:sh(5),lid:sh(4)},purpose:'',haz:''};save()}
+const purposeOK=()=>{const p=S.pre&&S.pre.purpose||'';return wordCount(p)>=12&&/hess/i.test(p)&&/calorim|energy|heat|enthalp/i.test(p)};
+const hazHits=()=>HAZ_IDEAS.map(([l,re])=>[l,re.test(S.pre.haz||'')]);
+const hazOK=()=>wordCount(S.pre.haz)>=12&&hazHits().every(h=>h[1]);
+const preDone=()=>!!(S.pre&&PRE.every(q=>S.pre.ok[q.id]));
+const radios=(name,ord,list,ok,cur)=>ord.map(k=>`<label class="opt"><input type="radio" name="${name}" value="${k}" ${String(cur)===String(k)?'checked':''} ${ok?'disabled':''}> ${esc(list[k])}</label>`).join('');
+const sel=(id,list,cur,ok,lab)=>`<select id="${id}" aria-label="${lab}" ${ok?'disabled':''}><option value="">choose…</option>${list.map((x,i)=>`<option value="${i}" ${String(cur)===String(i)?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id];
+ if(q.id==='pur')return `<p><b>What is the primary purpose for Exp 7b?</b></p>${radios('pre_p1',P.ord.p1,PUR1,ok,P.a.p1)}
+  <fieldset class="multi" style="border:0;padding:0;margin:8px 0 0"><legend><b>How will that purpose be achieved? (select all that apply)</b></legend>${P.ord.p2.map(k=>`<label class="opt"><input type="checkbox" data-p2="${k}" ${(P.a.p2||[]).includes(k)?'checked':''} ${ok?'disabled':''}> ${esc(PUR2[k])}</label>`).join('')}</fieldset>
+  <p><label for="prePur"><b>Using complete sentences, write the purpose for Exp 7b telling what will be determined and how that will be done. Include all the correct choices you identified above. You can start with “The purpose of Exp 7b is…”</b></label><textarea id="prePur" ${ok?'readonly':''}>${esc(P.purpose)}</textarea></p><p class="tip" id="purNote">${purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you are testing (Hess’s law) and how (calorimetry, the complete reaction and its two steps).'}</p>`;
+ if(q.id==='haz')return `<p><label for="preHaz"><b>In your own words, using complete sentences, identify any significant hazards in this experiment. For each, tell why it is hazardous and how you should protect yourself.</b></label><textarea id="preHaz" ${ok?'readonly':''}>${esc(P.haz)}</textarea></p><ul class="ideas" id="hazIdeas">${hazHits().map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>`;
+ if(q.id==='hot')return `<p><b>If your solution from the “step 1 reaction” is too hot to use in the “step 2 reaction”, what should you do?</b></p>${radios('pre_hot',P.ord.hot,HOT,ok,P.a.hot)}`;
+ if(q.id==='lid')return `<p><b>What is the primary purpose of the cardboard lid?</b></p>${radios('pre_lid',P.ord.lid,LID,ok,P.a.lid)}`;
+ if(q.id==='cs')return `<p><label for="pre_cs"><b>When performing calculations, you should assume that the specific heat capacity of your CuSO₄ solution is ___ J/g °C.</b></label></p><input class="num ${ok?'ok':''}" id="pre_cs" inputmode="decimal" autocomplete="off" value="${esc(P.a.cs||'')}" ${ok?'readonly':''}>`;
+ return `<p><b>When dissolving a solid, the temperature of the solution went from ${v.Ti.toFixed(1)} °C to ${v.Tf.toFixed(1)} °C.</b> Since the temperature of the solution ${sel('pre_t0',TDIR,P.a.t0,ok,'the temperature')}, we can conclude the reaction is ${sel('pre_t1',TEX,P.a.t1,ok,'exothermic or endothermic')}, meaning the reaction ${sel('pre_t2',TACT,P.a.t2,ok,'what the reaction does with heat')} the solution.</p>`}
+function preQ(q){const P=S.pre,ok=P.ok[q.id];
+ return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER&&q.id!=='haz'?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div>${P.fb[q.id]||''}</div></div>`}
+const PRE_HINT={pur:'The Introduction says what law you are testing. The “how” is every way you measure energy changes in this lab, except the step that only calibrates the calorimeter.',
+ haz:'Read the warning box under “Hess’s Law – Complete Reaction” in the procedure: what can 4.0 M ammonia do to you, and what four things protect you?',
+ hot:'Step 2 needs the Step 1 solution at the same temperature as the ammonia, and it needs all of that copper.',cs:'Look at the list of specific heats at the end of the Calculations section in the manual.',
+ tmp:'Exothermic reactions release heat into the solution, so the solution warms up. Endothermic reactions absorb heat from it.',lid:'Think about where heat escapes from an open cup.'};
+function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
+ const pick=n=>{const e=document.querySelector(`input[name=${n}]:checked`);return e?+e.value:null};
+ if(id==='pur'){P.a.p1=pick('pre_p1');P.a.p2=[...document.querySelectorAll('[data-p2]')].filter(x=>x.checked).map(x=>+x.dataset.p2);typed=P.a.p1!=null;
+  const p2ok=P.a.p2.length===3&&[0,1,3].every(k=>P.a.p2.includes(k));ok=typed&&P.a.p1===0&&p2ok&&purposeOK();
+  if(typed&&!ok)msg=P.a.p1!==0?PUR1_WHY[P.a.p1]:!p2ok?(P.a.p2.includes(2)?'Mixing hot and cold water only calibrates the calorimeter (its heat capacity). It is not how Hess’s law is tested. ':'Your first answer is right. For “how”, there are three correct choices. '):'Now write the purpose in your own words (12+ words, naming Hess’s law and how you will test it).'}
+ else if(id==='haz'){typed=wordCount(P.haz)>0;ok=hazOK();if(typed&&!ok)msg=wordCount(P.haz)<12?'Write at least 12 words.':'Cover every key idea in the checklist: the chemical, why it is dangerous, and how you protect yourself.'}
+ else if(id==='hot'||id==='lid'){const v=pick('pre_'+id);typed=v!=null;P.a[id]=v;ok=v===0;if(typed&&!ok)msg=(id==='hot'?HOT_WHY:LID_WHY)[v]}
+ else if(id==='cs'){P.a.cs=$('pre_cs').value;const r=readNum(P.a.cs);typed=!isNaN(r.v);ok=typed&&Math.abs(r.v-3.82)<0.0051;if(typed&&!ok)msg=Math.abs(r.v-4.184)<0.01?'That is pure water. The manual lists a different value for the copper(II) sulfate solution.':Math.abs(r.v-4.05)<0.01?'That one is for the copper(II) sulfate + ammonia solution.':'Look in the manual’s list of specific heats.'}
+ else{['t0','t1','t2'].forEach(k=>P.a[k]=$('pre_'+k).value);typed=['t0','t1','t2'].every(k=>P.a[k]!=='');const d=P.v.dir;ok=typed&&['t0','t1','t2'].every(k=>+P.a[k]===d);
+  if(typed&&!ok)msg=+P.a.t0!==d?`Compare the two temperatures: ${P.v.Ti.toFixed(1)} °C → ${P.v.Tf.toFixed(1)} °C.`:'The three blanks have to agree: a solution that warms up got heat from the reaction (exothermic); one that cools down gave heat to it (endothermic).'}
+ if(!typed)P.fb[id]=fb('Answer first.','bad');
+ else if(ok){P.ok[id]=true;P.fb[id]=fb('✅ Correct.','good')}
+ else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER&&id!=='haz'?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
+ save();renderBench();buildModes()}
+function preShow(id){const P=S.pre;if(id==='pur'){P.a.p1=0;P.a.p2=[0,1,3];if(!purposeOK()){P.fb[id]=fb('👀 The choices are filled in: the first one, and “using calorimetry”, “the complete reaction” and “2 individual reactions”. Now write the purpose in your own words.','info');P.as[id]=true;save();renderBench();return}}
+ else if(id==='hot'||id==='lid')P.a[id]=0;else if(id==='cs')P.a.cs='3.82';else if(id==='tmp'){P.a.t0=P.a.t1=P.a.t2=String(P.v.dir)}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderBench();buildModes()}
+function renderPrelab(st){
+ st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/${PRE.length}</span></div>
+ <p class="tip">Before you touch the calorimeter: the same six questions as the MyOpenMath pre-lab quiz for Exp 7b. Read Exp 7b in your Lab Manual first. The bench opens when all six are done.</p>
+ <div class="prelab">${PRE.map(preQ).join('')}</div>`;
+ st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id]});
+ const nopaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};
+ const pu=$('prePur');if(pu){pu.onpaste=nopaste;pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you are testing (Hess’s law) and how (calorimetry, the complete reaction and its two steps).'}}
+ const hz=$('preHaz');if(hz){hz.onpaste=nopaste;hz.oninput=()=>{S.pre.haz=hz.value;save();$('hazIdeas').innerHTML=hazHits().map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}}}
+
+/* =========================================================
+   STATIONS 1–3: the bench
+   ========================================================= */
+function stepsFor(R){const h=k=>has(R,k);
+ if(R.k==='cal')return [[h('mE'),'Weigh the empty calorimeter (2 cups + stir bar, no lid)'],[h('mC'),'Add 40. mL of DI water (the cold water) and weigh it'],
+  [h('Tc'),'On the stir plate: stir, lid on, thermometer in. Record the cold-water temperature'],[R.coolB,'Fill a 250-mL beaker half full of DI water (to cool the thermometer)'],
+  [h('Tw')||!!(R.side&&(R.side.where==='cup3'||R.side.T>=36)),'Heat 40. mL of DI water over a low flame to about 40 °C'],[h('Tw'),'Pour it into a third cup and record the warm-water temperature'],
+  [R.cooled||R.tAdd!=null,'Cool the thermometer in the 250-mL beaker'],[h('Tf'),'Pour the warm water in, lower the lid, and record the highest temperature'],[h('mM'),'Weigh the calorimeter + mixed water'],[R.done,'Empty it into the sink. Dry the cups and stir bar']];
+ const L=[];
+ if(R.k==='comp')L.push([!!(R.liq.N&&R.liq.W),'Add 40. mL of 4.0 M NH₃ and 40. mL of DI water; start stirring']);
+ if(R.k==='s1')L.push([!!R.liq.W,'Add 40. mL of DI water; start stirring']);
+ if(R.k==='s2')L.push([!!R.liq.N,'Add 40. mL of 4.0 M NH₃; start stirring']);
+ L.push([h('Ti'),'Lid on, thermometer in. Record the initial temperature once it is steady']);
+ if(R.k!=='s2')L.push([h('mS'),'Weigh about 3 g of CuSO₄ on a tared weighing paper'],[R.tAdd!=null,'Lift the lid, add the CuSO₄, lower the lid']);
+ else L.push([R.tAdd!=null||(R.side&&Math.abs(R.side.T-RV('s2','Ti')+S.env.off)<0.3&&h('Ti')),'Check the Step 1 solution’s temperature; cool it to match the NH₃'],[R.tAdd!=null,'Lift the lid, pour the Step 1 solution in, lower the lid']);
+ L.push([h('Tf'),'Keep stirring; record the highest temperature (up to 5 min)'],[h('mT'),'Weigh the calorimeter and its contents'],
+  [R.done,R.k==='s1'?'Pour it into a 100-mL beaker for Step 2; rinse and dry the cups':'Empty it into the waste container; rinse and dry']);
+ return L}
+function canAddSalt(R){return R.k!=='s2'&&R.k!=='cal'&&R.tAdd==null&&has(R,'mS')}
+function weighingNow(R){return (R.k==='comp'||R.k==='s1')&&has(R,'Ti')&&!has(R,'mS')}
+function benchHead(){const s=S.station;
+ if(s==='cal')return `<div class="toprow"><h2>☕ Heat capacity of the calorimeter</h2>${recPill(S.runs.cal)}</div>`;
+ if(s==='comp')return `<div class="toprow"><h2>🔵 Complete reaction</h2>${recPill(S.runs.comp)}</div><p class="tip" style="margin:2px 0 4px"><b>CuSO₄(s) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + SO₄²⁻(aq)</b></p>`;
+ const c=S.cur3;return `<div class="toprow"><h2>🧪 Step ${c==='s1'?'1':'2'} reaction</h2>${recPill(S.runs[c])}</div><p class="tip" style="margin:2px 0 4px"><b>${c==='s1'?'CuSO₄(s) + 6H₂O(l) → Cu(H₂O)₆²⁺(aq) + SO₄²⁻(aq)':'Cu(H₂O)₆²⁺(aq) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + 6H₂O(l)'}</b></p>
+  <div class="chips" role="group" aria-label="Step"><button type="button" class="chip ${c==='s1'?'on':''} ${S.runs.s1.done?'done':''}" data-run="s1" aria-pressed="${c==='s1'}">${S.runs.s1.done?'✓ ':''}Step 1</button><button type="button" class="chip ${c==='s2'?'on':''} ${S.runs.s2.done?'done':''}" data-run="s2" aria-pressed="${c==='s2'}" ${S.runs.s1.done?'':'disabled'}>${S.runs.s2.done?'✓ ':''}Step 2</button></div>`}
+const recPill=R=>{const n=ROWS[R.k].filter(r=>has(R,r[0])).length,t=ROWS[R.k].length;return `<span class="pill ${n===t?'good':''}">${n}/${t} recorded</span>`};
+function thermoHTML(R){return `<div class="thermo" id="thRead" aria-live="polite"><span>🌡️ ${disp(R).toFixed(1)} °C</span><small>thermometer ${LOCNAME(R)}<br>lab clock ${clock(R.t)}</small></div>`}
+const rowReady=(R,row)=>{if(!row)return false;const [k,ty]=row;
+ if(ty==='ti')return R.m>0&&R.tAdd==null&&(R.k==='cal'?has(R,'mC'):R.k==='comp'?!!(R.liq.N&&R.liq.W):true);
+ if(ty==='tw')return !!(R.side&&R.side.where==='cup3');if(ty==='tf')return R.tAdd!=null;
+ if(k==='mE')return !R.m;if(k==='mC')return R.m>0&&R.tAdd==null;return has(R,'Tf')};
+function recBoxT(R){const row=nextRow(R,['ti','tw','tf']);if(!rowReady(R,row)||R.at==='bal')return '';
+ return `<div class="inline" style="margin:6px 0 8px"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 ${row[2]}</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off" placeholder="1 decimal, as the display shows" value=""></div><button class="btn check" id="tRecB">Record</button></div>`}
+function recBoxM(R){const row=nextRow(R,['m']);if(!rowReady(R,row))return `<p class="tip">${row?'Nothing to weigh yet: follow the highlighted step.':''}</p>`;
+ return `<div class="inline" style="margin:6px 0 8px"><div><label for="mRec" style="font-weight:800;font-size:14px">📝 ${row[2]}</label><input class="num" id="mRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value=""></div><button class="btn check" id="mRecB">Record</button></div>`}
+function ctlHTML(R){if(R.done)return fb(`✅ ${RUNNAME[R.k]}: done. ${R.k==='s2'?'Throw the inner cup in the trash and return the other cup and the lid to the red bin.':''}`,'good');
+ const E=S.env;let h='';
+ if(R.at==='bal'){h+=`<div class="readout" id="balRead" aria-live="polite" aria-label="Balance reading">${fmtTop(topRead(R))} g</div>${recBoxM(R)}<div class="grp">Analytical balance</div><div class="btnrow">${R.lid?B('lidOff','Take the lid off'):B('lidOn','Put the lid on')}${R.wet>0.0005?B('dry','Wipe the outside dry'):''}</div><div class="btnrow">${B('toPlate','Back to the stir plate')}</div>`;
+  if(R.k==='cal'&&has(R,'mM'))h+=`<div class="btnrow">${B('empty','Empty it into the sink; dry the cups and stir bar')}</div>`;
+  else if(has(R,'mT'))h+=R.k==='s1'?`<div class="btnrow">${B('save','Pour it into a 100-mL beaker (save it for Step 2); rinse and dry the cups')}</div>`:`<div class="grp">Waste</div><div class="btnrow">${B('wasteAq','Empty it into the aqueous waste container; rinse and dry')}${B('wasteSink','Pour it down the sink')}</div>`;
+  return h}
+ if(weighingNow(R)&&R.tAdd==null){h+=`<div class="readout" id="anaRead" aria-live="polite" aria-label="Analytical balance reading">${fmtAna(anaRead(R))} g</div>
+  <div class="inline" style="margin:6px 0 8px"><div><label for="sRec" style="font-weight:800;font-size:14px">📝 Mass of copper(II) sulfate (g)</label><input class="num" id="sRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value=""></div><button class="btn check" id="sRecB">Record</button></div>
+  <div class="grp">Analytical balance</div><div class="btnrow">${R.wp.on?'':B('wpOn','Place a weighing paper on the balance')}${B('wpTare','0 Tare')}</div>
+  <div class="grp">Copper(II) sulfate (anhydrous)</div><div class="btnrow">${B('sc1','🥄 Scoop (≈1 g)')}${B('sc2','Small scoop (≈0.2 g)')}</div><div class="btnrow">${B('sc3','Tap the spatula (≈0.02 g)')}${B('scOut','Take a little out')}</div>`;return h}
+ h+=thermoHTML(R)+recBoxT(R);
+ const lq=[];
+ if(R.k==='cal'){if(has(R,'mE')&&!R.m)lq.push(B('addCold','Pour in 40. mL of DI water (graduated cylinder)'));
+  if(has(R,'Tc')&&!R.coolB)lq.push(B('fillCool','Fill a 250-mL beaker half full of DI water'));
+  if(has(R,'Tc')&&!R.side&&R.tAdd==null)lq.push(B('heat','Heat 40. mL of DI water in a 100-mL beaker (20 s)'));
+  if(R.side&&R.side.where==='beaker'){lq.push(B('heat','Heat it 20 s more'));lq.push(B('pour3','Pour it into a third Styrofoam cup'))}
+  if(has(R,'Tw')&&R.side)lq.push(B('pourWarm','Pour the warm water into the calorimeter'))}
+ if(R.k==='comp'){if(!R.liq.N)lq.push(B('addN','Pour in 40. mL of 4.0 M NH₃'));if(!R.liq.W)lq.push(B('addW','Pour in 40. mL of DI water'))}
+ if(R.k==='s1'&&!R.liq.W)lq.push(B('addW','Pour in 40. mL of DI water'));
+ if(R.k==='s2'){if(!R.liq.N)lq.push(B('addN','Pour in 40. mL of 4.0 M NH₃'));if(has(R,'Ti')&&R.side){lq.push(B('bath','Swirl the Step 1 beaker in a cold-water bath (15 s)'));lq.push(B('pourS1','Pour the Step 1 solution into the calorimeter'))}}
+ if(canAddSalt(R))lq.push(B('addSalt','Add the CuSO₄ from the paper'));
+ if(R.tAdd!=null&&R.paperLeft>0.0005&&R.k!=='s2')lq.push(B('tap','Tap the paper over the cup'));
+ if(lq.length)h+=`<div class="grp">Add</div><div class="btnrow">${lq.join('')}</div>`;
+ const thB=[];if(R.loc!=='cup')thB.push(B('thCup','Put it in the calorimeter'));if(R.side&&R.loc!=='side'&&(R.side.where==='cup3'||R.k==='s2'))thB.push(B('thSide',R.k==='s2'?'Put it in the Step 1 solution':'Put it in the warm water'));
+ if(R.k==='cal'&&R.coolB&&R.loc!=='cool')thB.push(B('thCool','Cool it in the 250-mL beaker'));
+ if(R.m>0)h+=`<div class="grp">Calorimeter and thermometer</div><div class="btnrow">${R.stir?B('stirOff','Stop stirring'):B('stirOn','Start stirring',R.m<=0)}${R.lid?B('lidOff','Lift the lid'):B('lidOn','Lower the lid')}</div>${thB.length?`<div class="btnrow">${thB.join('')}</div>`:''}
+ <div class="btnrow wait">${B('w5','⏱ Wait 5 s')}${B('w30','⏱ Wait 30 s')}</div>`;
+ if(rowReady(R,nextRow(R,['m'])))h+=`<div class="btnrow">${B('toBal','Move the calorimeter to the balance')}</div>`;
+ return h}
+function notebookHTML(R){return `<div class="panel"><h3>📓 ${TABLE[R.k]}</h3><div class="tablewrap" tabindex="0" role="region" aria-label="${esc(TABLE[R.k])}"><table class="nb rowsheet">${ROWS[R.k].map(r=>`<tr><td>${r[2]}</td><td>${has(R,r[0])?esc(R.rec[r[0]]):''}</td></tr>`).join('')}</table></div><p class="tip" style="margin-bottom:0">Copy each value into your Lab Manual in ink as you record it.</p></div>`}
+function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!preDone()){renderPrelab(st);return}
+ const R=curRun(),E=S.env;if(R.Tth==null)R.Tth=E.room;
+ const scene=R.at==='bal'?topSVG(R):weighingNow(R)&&R.wp.on?anaSVG(R):benchSVG(R);
+ const nextSt=S.station==='cal'?['comp','Go to station 2: the complete reaction']:S.station==='comp'?['steps','Go to station 3: Step 1 + Step 2']:R.k==='s1'?null:['calc','Go to the calculations'];
+ st.innerHTML=benchHead()+`<div class="benchgrid"><div class="scene">${scene}</div><div class="ctl">${stepList(stepsFor(R))}${ctlHTML(R)}
+ <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||defaultObs(R)}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>
+ ${R.trace.length>1?`<div class="panel"><h3>📈 Thermometer reading</h3>${graphSVG(R)}</div>`:''}
+ ${R.done&&nextSt?fb('✅ '+RUNNAME[R.k]+' is done. Copy '+TABLE[R.k].split('.')[0]+' into your Lab Manual.','good')+nextBtn(...nextSt):''}
+ ${R.k==='s1'&&R.done?`<div class="btnrow"><button class="btn dark" data-run="s2">Go on to Step 2 →</button></div>`:''}
+ ${pmPanel(R)}${notebookHTML(R)}`;
+ st.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>doAct(b.dataset.a));
+ st.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{S.cur3=b.dataset.run;OBS={msg:'',cls:''};save();render()});
+ const tb=$('tRecB');if(tb)tb.onclick=()=>doAct('recT');const mb=$('mRecB');if(mb)mb.onclick=()=>doAct('recM');const sb=$('sRecB');if(sb)sb.onclick=()=>doAct('recS');
+ ['tRec','mRec','sRec'].forEach(id=>{const e=$(id);if(e)e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();doAct({tRec:'recT',mRec:'recM',sRec:'recS'}[id])}}});
+ $('tHint').onclick=()=>say(hintFor(R),'warn');wire();pmHook()}
+function defaultObs(R){if(R.done)return 'Done.';if(R.at==='bal')return 'The calorimeter is on the balance.';
+ if(R.k==='cal'&&!has(R,'mE'))return 'Two nested Styrofoam cups with a stir bar inside, and a cardboard lid. Start by weighing the empty calorimeter.';
+ if(R.tAdd!=null)return `In the cup: ${R.salt?(R.s>0.02?'some CuSO₄ is still on the bottom':'everything has dissolved'):'mixed'}. Watch the thermometer.`;return 'Follow the highlighted step.'}
+function hintFor(R){const h=k=>has(R,k);
+ if(R.at==='bal'){const row=nextRow(R,['m']);if(!row)return R.k==='cal'?'Empty it and dry it for the next part.':'Dispose of it the right way, then go on.';if(R.lid)return 'The manual says: remove the cardboard lid before massing the calorimeter.';if(R.wet>0.0005)return 'Water is on the outside of the cup. The outside must be dry when you weigh.';return 'Copy the display with all 4 decimals and tap Record.'}
+ if(weighingNow(R))return !R.wp.on?'Put a weighing paper on the analytical balance.':Math.abs(R.wp.zero-S.env.paper)>0.0005&&R.wp.g===0?'Tare (zero) the balance with the empty paper on it.':R.wp.g<2.8?'Scoop CuSO₄ until the display is near 3 g. Use the small steps near the end.':R.wp.g>3.2?'That is more than about 3 g. Take a little out.':'Copy the display with all 4 decimals and tap Record.';
+ if(R.k==='cal'){if(!h('mE'))return 'Move the empty calorimeter to the balance. No lid on it.';if(!R.m)return 'Pour in 40. mL of DI water: this is the cold water.';if(!h('mC'))return 'Weigh the calorimeter + cold water.';
+  if(!h('Tc'))return R.loc!=='cup'?'Put the thermometer in the calorimeter, with the lid on and the stirrer going.':'Wait until the reading stops changing, then record it.';
+  if(!R.coolB)return 'Fill a 250-mL beaker half full of DI water. You will use it to cool the thermometer.';
+  if(!h('Tw')){if(!R.side||R.side.where==='beaker')return R.side&&R.side.T>=38?'About 40 °C is enough. Pour it into the third cup.':'Heat the 40. mL of water gently until it is about 40 °C.';return R.loc!=='side'?'Put the thermometer in the warm water.':'Wait for the reading to settle, then record it.'}
+  if(R.tAdd==null)return R.loc==='side'?'Cool the thermometer in the 250-mL beaker so it does not carry heat into the calorimeter. Then do not wait long: the warm water is cooling.':R.lid?'Lift the lid, then pour the warm water in.':'Pour the warm water into the calorimeter, then lower the lid.';
+  if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':'Wait and watch. Record the highest temperature once the reading stops going up.';
+  return 'Weigh the calorimeter + mixed water.'}
+ if(!h('Ti')){if(R.k==='comp'&&!(R.liq.N&&R.liq.W))return 'Pour in the ammonia and the water.';if(R.k==='s1'&&!R.liq.W)return 'Pour in 40. mL of DI water.';if(R.k==='s2'&&!R.liq.N)return 'Pour in 40. mL of 4.0 M ammonia.';
+  return R.loc!=='cup'?'Lid on, stirring, thermometer in the calorimeter.':R.qP>8?'The ammonia and water warm up a little when they mix. Wait until the reading is steady.':'Wait until the reading stops changing, then record it.'}
+ if(R.k==='s2'&&R.tAdd==null){const d=R.side?R.side.T-(RV('s2','Ti')-S.env.off):0;return R.loc!=='side'&&Math.abs(d)>=0.3?'Measure the temperature of the saved Step 1 solution.':Math.abs(d)>=0.3?d>0?'It is warmer than the ammonia. Swirl it in the cold-water bath, then check again.':'Now it is a little colder than the ammonia. Wait: it warms back up slowly in the room.':R.loc!=='cup'?'Put the thermometer back in the calorimeter.':R.lid?'Lift the lid, then pour.':'Pour the Step 1 solution in, then lower the lid.'}
+ if(R.tAdd==null)return R.lid?'Lift the lid, then add the CuSO₄.':'Add the CuSO₄, then lower the lid.';
+ if(R.paperLeft>0.003)return 'Some crystals are still on the weighing paper. Tap them in too.';
+ if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':!R.stir?'Keep it stirring so the CuSO₄ dissolves.':R.s>0.02?'Keep stirring until all of the solid dissolves.':'Watch the reading. Record the highest temperature once it stops going up.';
+ return 'Weigh the calorimeter and its contents.'}
+/* ---------- actions ---------- */
+function doAct(a){const R=curRun(),E=S.env;OBS={msg:'',cls:''};const out=(m,c)=>{OBS={msg:m,cls:c||''}};
+ const needPlate=()=>{if(R.at!=='plate'){out('Bring the calorimeter back to the stir plate first.','warn');return false}return true};
+ const needLidOff=()=>{if(R.lid){out('Lift the cardboard lid first.','warn');return false}return true};
+ switch(a){
+ case 'w5':case 'w30':tick(R,a==='w5'?5:30);out(`The thermometer reads ${disp(R).toFixed(1)} °C.`);break;
+ case 'stirOn':R.stir=true;out('Stirring at a moderate rate.');break;
+ case 'stirOff':R.stir=false;out('The stirrer is off.');break;
+ case 'lidOn':R.lid=true;out(R.at==='bal'?'The lid is on.':'The lid is down.');break;
+ case 'lidOff':R.lid=false;out('The lid is off.');break;
+ case 'thCup':if(!needPlate())break;R.loc='cup';out(R.m?'The thermometer tip is in the liquid, above the stir bar.':'The calorimeter is empty, so it reads the air.');break;
+ case 'thSide':R.loc='side';out(R.k==='s2'?'The thermometer is in the saved Step 1 solution.':'The thermometer is in the warm water.');break;
+ case 'thCool':R.loc='cool';if(R.k==='cal'&&has(R,'Tw'))R.cooled=true;out('The thermometer is in the 250-mL beaker of DI water, cooling.');break;
+ case 'toBal':R.stir=false;if(R.loc==='cup')R.loc='air';R.at='bal';out(`On the balance. It reads ${fmtTop(topRead(R))} g.`);tick(R,10);break;
+ case 'toPlate':R.at='plate';out('Back on the stir plate.');break;
+ case 'dry':R.wet=0;out('The outside of the cup is dry.','ok');break;
+ case 'addCold':if(!needPlate()||!needLidOff())break;pourIn(R,vol40()*0.9978,C_W,E.di);R.liq.W=1;out('You measured 40. mL of DI water in the graduated cylinder and poured it in.'+(R.wet?' A little ran down the outside of the cup.':''));break;
+ case 'fillCool':R.coolB=true;out('A 250-mL beaker, half full of DI water, is ready to cool the thermometer.');break;
+ case 'heat':if(!R.side)R.side={m:vol40()*0.9978,c:C_W,T:E.di,Cv:20,UA:0.12,where:'beaker'};tick(R,20);R.side.T+=rnd(3.6,4.6);
+  out(R.side.T>46?'That is getting hot: above 45 °C. Take it off the flame and let it cool a little.':`Heated 20 s over a low flame.${R.side.T>=37?' It feels about 40 °C now.':' It is warming up.'}`,R.side.T>46?'warn':'');break;
+ case 'pour3':{const s=R.side;s.m-=rnd(0.2,0.4);s.T=(s.m*C_W*s.T+5*E.room)/(s.m*C_W+5);s.Cv=5;s.UA=0.10;s.where='cup3';out('The warm water is in the third Styrofoam cup. Measure its temperature.');tick(R,3);break}
+ case 'pourWarm':{if(!needPlate()||!needLidOff())break;const s=R.side;if(!R.cooled&&R.loc!=='cool')flag(R,'thWarm');if(R.twT!=null&&R.t-R.twT>60)flag(R,'slow',Math.round(R.t-R.twT));
+  pourIn(R,s.m-rnd(0.1,0.25),C_W,s.T);R.side=null;R.tAdd=R.t;R.T0mix=R.T;out('You poured the warm water into the cold water. Lower the lid and watch the temperature.');tick(R,1);break}
+ case 'addN':if(!needPlate()||!needLidOff())break;pourIn(R,vol40()*0.970,C_W,E.nh);R.liq.N=1;if(R.liq.W){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}
+  out('You poured in 40. mL of 4.0 M ammonia. It smells sharp: keep the lid on as much as you can.');break;
+ case 'addW':if(!needPlate()||!needLidOff())break;pourIn(R,vol40()*0.9978,C_W,E.di);R.liq.W=1;if(R.liq.N){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}out('You poured in 40. mL of DI water.');break;
+ case 'wpOn':R.wp.on=true;out(`Weighing paper on the pan. The display reads ${fmtAna(anaRead(R))} g.`);break;
+ case 'wpTare':if(R.wp.g>0){out('Tare only the empty paper. Taring now would hide the CuSO₄ already on it.','warn');break}R.wp.zero=r4((R.wp.on?E.paper:0));out(R.wp.on?'Tared: 0.0000 g with the empty paper on the pan.':'Zeroed with nothing on the pan.','ok');break;
+ case 'sc1':case 'sc2':case 'sc3':case 'scOut':{if(!R.wp.on){out('Put a weighing paper on the balance first.','warn');break}
+  const g={sc1:1,sc2:0.2,sc3:0.02,scOut:-0.3}[a];if(a==='scOut'&&!R.wp.g){out('There is nothing on the paper yet.','warn');break}
+  R.wp.g=Math.max(0,r4(R.wp.g+(a==='scOut'?-Math.min(R.wp.g,0.3*rnd(0.7,1.3)):g*rnd(0.75,1.25))));out('Grey-white anhydrous CuSO₄ powder on the paper. Close the jar between scoops: it pulls water from the air.');break}
+ case 'addSalt':{if(!needPlate()||!needLidOff())break;const g=R.wp.g,lf=rnd(0.006,0.015),add=g*(1-lf);R.paperLeft=g-add;R.salt=add;R.s=add;R.m+=add;R.nCu=add*molPerG();
+  R.c=R.k==='s1'?E.cS:E.cN;R.hpg=R.k==='s1'?hpgS1():hpgComp();R.tAdd=R.t;R.wp={on:false,zero:0,g:0};
+  out(`You tipped the CuSO₄ into the calorimeter. ${R.k==='s1'?'It turns the water light blue as it dissolves.':'The liquid turns a deep royal blue where it dissolves.'} A few grains still cling to the paper.`);tick(R,1);break}
+ case 'tap':{const m=R.paperLeft*0.88;R.paperLeft-=m;R.s+=m;R.salt+=m;R.m+=m;R.nCu+=m*molPerG();out(R.paperLeft>0.003?'You tapped most of the last grains in.':'The paper is clean now: every crystal is in the cup.');break}
+ case 'bath':{const s=R.side;tick(R,15);s.T+=(E.bath-s.T)*(1-Math.exp(-15/120));out('You swirled the beaker in the cold-water bath for 15 s.'+(R.loc==='side'?` The thermometer reads ${disp(R).toFixed(1)} °C.`:''));break}
+ case 'pourS1':{if(!needPlate()||!needLidOff())break;const s=R.side,lf=rnd(0.008,0.015),m=s.m*(1-lf),n=s.nCu*(1-lf);const dT=s.T-R.T;if(Math.abs(dT)>=0.4)flag(R,'s2warm',+dT.toFixed(1));
+  pourIn(R,m,s.c,s.T);R.c=E.cN;R.qP+=n*(-E.dH2)*1000+E.dil*NH3_MOL*1000;R.tauP=2;R.nCu=n;R.salt=0;R.tAdd=R.t;R.T0mix=R.T;R.side=null;out('You poured the Step 1 solution in. It turns deep royal blue right away. Lower the lid and watch.');tick(R,1);break}
+ case 'empty':R.done=true;R.at='plate';R.m=0;out('Emptied into the sink (it is only water). Cups and stir bar dried.','ok');break;
+ case 'save':{const E2=S.env,s2=S.runs.s2;s2.side={m:R.m,c:R.c,T:(R.m*R.c*R.T+20*E2.room)/(R.m*R.c+20),Cv:20,UA:0.10,nCu:R.nCu,where:'beaker'};R.done=true;R.at='plate';R.m=0;out('The Step 1 solution is saved in a 100-mL beaker. Cups and stir bar rinsed and dried. Go on to Step 2.','ok');break}
+ case 'wasteSink':flag(R,'sink');out('Not the sink: this solution has copper and ammonia in it. It goes in the aqueous waste container.','bad');break;
+ case 'wasteAq':R.done=true;R.at='plate';R.m=0;out('Emptied into the aqueous waste container. Cups and stir bar rinsed and dried.','ok');break;
+ case 'recT':recTemp(R);break;case 'recM':recMass(R);break;case 'recS':recSalt(R);break;
+ default:return}
+ save();render()}
+function recTemp(R){const row=nextRow(R,['ti','tw','tf']),el=$('tRec');if(!row||!el)return;const raw=el.value.trim(),r=readNum(raw),out=(m,c)=>{OBS={msg:m,cls:c||''}};
+ if(isNaN(r.v)){out(r.msg,'bad');return}if(decs(r)!==1){out('Record what the thermometer shows: one decimal place.','bad');return}
+ const ty=row[1],k=row[0];
+ if(ty==='ti'){if(R.loc!=='cup'||R.m<=0){out('The thermometer has to be in the liquid in the calorimeter to read its temperature.','warn');return}
+  if(R.k==='comp'&&!(R.liq.N&&R.liq.W)){out('Add both the ammonia and the water first.','warn');return}
+  if(R.k==='cal'&&!has(R,'mC')){out('Weigh the calorimeter + cold water first (the manual’s order).','warn');return}
+  if(Math.abs(r.v-disp(R))>0.05){out('That is not what the display shows. Look again.','bad');return}
+  if(Math.abs(R.Tth-R.T)>0.15||R.qP>8)flag(R,'tiEarly');R.TiTrue=R.T}
+ if(ty==='tw'){if(R.loc!=='side'||!R.side||R.side.where!=='cup3'){out('Pour the warm water into the third cup and put the thermometer in it first.','warn');return}
+  if(Math.abs(r.v-disp(R))>0.05){out('That is not what the display shows. Look again.','bad');return}if(Math.abs(R.Tth-R.side.T)>0.15)flag(R,'twEarly');R.twT=R.t}
+ if(ty==='tf'){if(R.tAdd==null){out(R.k==='cal'?'Mix the warm water in first.':'Mix the reactants first.','warn');return}if(R.loc!=='cup'){out('The thermometer has to be in the calorimeter.','warn');return}
+  const tr=sinceAdd(R);if(!tr.some(p=>Math.abs(p[1]-r.v)<0.05)&&Math.abs(r.v-disp(R))>0.05){out('Record a reading the thermometer actually showed after mixing (look at the display and the graph).','bad');return}
+  const pk=Math.max(...tr.map(p=>p[1]),disp(R));if(slopeNow(R)>0.008)flag(R,'tfEarly');if(r.v<pk-0.15)flag(R,'tfLow');if(R.s>0.02)flag(R,'undis');
+  if(R.lidOff>20)flag(R,'lidOff');if(R.noStir>20)flag(R,'noStir');if(R.paperLeft>0.003)flag(R,'paper');R.peak=pk}
+ R.rec[k]=raw;out(`Recorded ${esc(raw)} °C. ${ty==='tf'?'Now weigh the calorimeter and its contents.':'Write it in your Lab Manual in ink.'}`,'ok')}
+function recMass(R){const row=nextRow(R,['m']),el=$('mRec');if(!row||!el)return;const raw=el.value.trim(),r=readNum(raw),out=(m,c)=>{OBS={msg:m,cls:c||''}};const k=row[0],E=S.env;
+ if(isNaN(r.v)){out(r.msg,'bad');return}if(R.at!=='bal'){out('Put the calorimeter on the balance first.','warn');return}
+ if(decs(r)!==4){out('Record every digit the balance shows: 4 decimal places.','bad');return}
+ if(Math.abs(r.v-+fmtTop(topRead(R)))>0.00005){out('That is not what the display shows. Look again.','bad');return}
+ if(k==='mE'&&R.m>0){out('That is not empty: weigh the calorimeter before any water goes in.','warn');return}
+ if(k==='mC'&&!R.m){out('Pour in the cold water first.','warn');return}
+ if((k==='mM'||k==='mT')&&!has(R,'Tf')){out('Record the highest temperature first, then weigh.','warn');return}
+ if(R.lid)flag(R,'lidW');if(R.wet>0.0005)flag(R,'wet');
+ R.rec[k]=raw;out(`Recorded ${esc(raw)} g.${R.lid?' (The lid was on the balance with it.)':''}`,'ok')}
+function recSalt(R){const el=$('sRec');if(!el)return;const raw=el.value.trim(),r=readNum(raw),out=(m,c)=>{OBS={msg:m,cls:c||''}};const rd=anaRead(R);
+ if(isNaN(r.v)){out(r.msg,'bad');return}if(!R.wp.on||!R.wp.g){out('Weigh the CuSO₄ first.','warn');return}
+ if(decs(r)!==4||Math.abs(r.v-rd)>0.00005){out(decs(r)!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again.','bad');return}
+ if(rd<2.7||rd>3.3){out(`The manual says about 3 g, and MyOpenMath accepts 2.7 to 3.3 g. ${rd<2.7?'Add':'Take out'} a little and record again.`,'warn');return}
+ if(Math.abs(R.wp.zero-E_paper())>0.0005)flag(R,'tare');R.rec.mS=raw;out('Recorded. Now lift the lid and add it.','ok')}
+const E_paper=()=>S.env.paper;
+
+/* =========================================================
+   PARTICLE VIEW (Cu ions, sulfate and water; speed follows the temperature)
+   ========================================================= */
+const PM={W:480,H:220,p:[],raf:0,last:0,key:''};
+function pmCtx(R){if(!R||R.m<=0)return null;const T=R.T;
+ if(R.k==='cal')return {cu:0,am:0,T,txt:R.tAdd!=null?'Warm, fast water molecules bump into slower cold ones and share their energy until every molecule moves at the same average speed.':'Water molecules. Warmer water means faster molecules.'};
+ const dis=R.salt?1-R.s/R.salt:0;
+ if(R.k==='s1')return {cu:R.salt?6*dis:0,am:0,T,txt:R.salt?'Cu²⁺ ions leave the crystal and water molecules wrap around each one: Cu(H₂O)₆²⁺. That releases heat, so every molecule speeds up.':'Water only, before the CuSO₄ goes in.'};
+ if(R.k==='comp')return {cu:R.salt?6*dis:0,am:R.salt?6*dis:0,nh:1,T,txt:R.salt?'Each Cu²⁺ ends up holding four NH₃ molecules: Cu(NH₃)₄²⁺, deep blue. Dissolving and bonding both release heat.':'NH₃ and water molecules, before the CuSO₄ goes in.'};
+ return {cu:R.tAdd!=null?6:0,am:R.tAdd!=null?6:0,nh:1,T,txt:R.tAdd!=null?'Four NH₃ molecules replace the six waters around each Cu²⁺. Only this step’s heat is measured here.':'NH₃ and water molecules, before the Step 1 solution goes in.'}}
+function pmPanel(R){if(!R||R.at==='bal')return '';return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: what the molecules are doing</b></summary><canvas id="pmcv" width="960" height="440" aria-label="Animated particle view of the calorimeter contents" role="img"></canvas>
+ <div class="pvleg"><span><i style="background:#7dd3fc"></i>H₂O</span><span><i style="background:#a3e635"></i>NH₃</span><span><i style="background:#38bdf8;outline:2px solid #0369a1"></i>Cu(H₂O)₆²⁺</span><span><i style="background:#1d4ed8"></i>Cu(NH₃)₄²⁺</span><span><i style="background:#f59e0b"></i>SO₄²⁻</span></div><p class="tip" id="pmCap" style="margin:4px 0 0"></p></details>`}
+function pmHook(){const d=$('pmBox');if(!d)return;d.ontoggle=()=>{S.pmClosed=!d.open;save();if(d.open&&!PM.raf){PM.last=0;PM.raf=requestAnimationFrame(pmLoop)}};if(!PM.raf){PM.last=0;PM.raf=requestAnimationFrame(pmLoop)}}
+function pmLoop(ts){const cv=$('pmcv'),d=$('pmBox');if(!cv||!d||!d.open){PM.raf=0;return}const R=curRun(),x=pmCtx(R);
+ const dt=PM.last?Math.min(0.05,(ts-PM.last)/1000):0;PM.last=ts;const c=cv.getContext('2d'),W=PM.W,H=PM.H;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);c.fillStyle=x?'#e0f2fe':'#f1f5f9';c.fillRect(0,0,W,H);
+ if(!x){PM.raf=requestAnimationFrame(pmLoop);return}
+ const key=[Math.round(x.cu),Math.round(x.am),x.nh?1:0].join();if(key!==PM.key){PM.key=key;PM.p=[];for(let i=0;i<60;i++)PM.p.push({k:'w'});if(x.nh)for(let i=0;i<16;i++)PM.p.push({k:'n'});
+  for(let i=0;i<Math.round(x.cu);i++)PM.p.push({k:i<Math.round(x.am)?'a':'h'},{k:'s'});PM.p.forEach(q=>{q.x=rnd(10,W-10);q.y=rnd(10,H-10);q.vx=rnd(-1,1);q.vy=rnd(-1,1)})}
+ const sp=14+(x.T-15)*2.4;
+ PM.p.forEach(q=>{const big=q.k==='a'||q.k==='h',v=sp*(big?0.45:1);q.vx+=rnd(-3,3)*dt;q.vy+=rnd(-3,3)*dt;const n=Math.hypot(q.vx,q.vy)||1;q.vx/=n;q.vy/=n;q.x+=q.vx*v*dt;q.y+=q.vy*v*dt;
+  if(q.x<8||q.x>W-8)q.vx*=-1;if(q.y<8||q.y>H-8)q.vy*=-1;q.x=clamp(q.x,8,W-8);q.y=clamp(q.y,8,H-8);
+  c.fillStyle={w:'#7dd3fc',n:'#a3e635',a:'#1d4ed8',h:'#38bdf8',s:'#f59e0b'}[q.k];c.beginPath();c.arc(q.x,q.y,big?9:q.k==='s'?6:3.2,0,7);c.fill();if(q.k==='h'){c.strokeStyle='#0369a1';c.lineWidth=2;c.stroke()}});
+ c.fillStyle='#0f172a';c.font='bold 13px Inter,system-ui,sans-serif';c.fillText(x.T.toFixed(1)+' °C',W-64,18);
+ const cap=$('pmCap');if(cap&&cap.textContent!==x.txt)cap.textContent=x.txt;PM.raf=requestAnimationFrame(pmLoop)}
+
+/* =========================================================
+   STATION 4: calculations (manual Tables 5–9)
+   ========================================================= */
+const typedV=k=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?null:r.v};
+/* MyOpenMath (1347586) recomputes every box from the student's DATA without rounding in between, then checks sig figs:
+   masses 4 decimals, ΔT 1 decimal, q / ΔH = 4 sig figs (5 when that ΔT is 10 °C or more) within ±0.1 % (±0.01 % at 5),
+   moles 5 sig figs ±0.01 % with 159.61 g/mol, C cal = q cal ÷ ΔT cold (0 if negative), each reaction's q cal = C cal rounded × ΔT,
+   Table 9 repeats the three ΔH values, % error 2 sig figs ±1 %. X(k) = MOM's value; Tv(k) = the student's typed value (for the "you rounded along the way" note). */
+const CX={comp:C_NH,s1:C_S1,s2:C_NH};
+const RXN=['comp','s1','s2'],RXNAME={comp:'complete reaction',s1:'Step 1',s2:'Step 2'};
+const mE=()=>RV('cal','mE');
+const sfT=dT=>Math.abs(dT)<10?4:5,tolSF=n=>n>=5?1e-4:1e-3;
+const X=k=>CALC[k].f(X);
+const Tv=k=>{const t=typedV(k);return cdone(k)&&t!=null?t:X(k)};
+const roundSF=(v,n)=>v?Number(v.toPrecision(n)):0;
+const CALC={
+ cm:{lab:'Mass of cold water (g)',f:()=>RV('cal','mC')-mE(),dec:4,hints:()=>['Mass of cold water = (calorimeter + cold water) − (empty calorimeter).',`${S.runs.cal.rec.mC} g − ${S.runs.cal.rec.mE} g = …`],
+  wrong:v=>close(v,RV('cal','mC'),0.001)?'That still includes the calorimeter. Subtract the empty calorimeter.':Math.abs(v-X('cm'))<1.5?'About right, but use your own two recorded masses (not 40 mL) and keep all 4 decimal places.':null},
+ cdT:{lab:'ΔT cold water (also ΔT cal) (°C)',f:()=>RV('cal','Tf')-RV('cal','Tc'),dec:1,hints:()=>['ΔT = final temperature − initial temperature.','The cold water warmed up, so its ΔT is positive.'],
+  wrong:v=>close(v,-(RV('cal','Tf')-RV('cal','Tc')),0.001)?'Flipped: ΔT = final − initial.':close(v,RV('cal','Tf')-RV('cal','Tw'),0.01)?'That is the warm water. Use the cold water’s initial temperature.':null},
+ cq:{lab:'q cold (kJ)',f:g=>g('cm')*C_W*g('cdT')/1000,sf:()=>sfT(X('cdT')),hints:()=>['q = m × c × ΔT, with c = 4.184 J/g °C for water.','That gives joules. Divide by 1000 for kJ.',`Give ${sfT(X('cdT'))} significant figures (your ΔT’s sig figs + 2 extra digits).`],
+  wrong:v=>close(v,X('cq')*1000,0.01)?'That is in joules. The table wants kJ: divide by 1000.':close(v,-X('cq'),0.01)?'The cold water gained heat, so q cold is positive.':null},
+ wm:{lab:'Mass of warm water (g)',f:()=>RV('cal','mM')-RV('cal','mC'),dec:4,hints:()=>['The warm water is what was added: (final mass of the mixture) − (calorimeter + cold water).'],
+  wrong:v=>Math.abs(v-X('wm'))<1.5&&decs(readNum(String(v)))!==4?'About right, but use your own two recorded masses and keep all 4 decimal places.':close(v,RV('cal','mM')-mE(),0.002)?'That is all of the water. Subtract the calorimeter + cold water instead.':close(v,RV('cal','mM'),0.001)?'That still includes the calorimeter and the cold water.':null},
+ wdT:{lab:'ΔT warm water (°C)',f:()=>RV('cal','Tf')-RV('cal','Tw'),dec:1,hints:()=>['ΔT = final − initial. The final temperature is the mixed water’s.','The warm water cooled down, so its ΔT is negative.'],
+  wrong:v=>close(v,-(RV('cal','Tf')-RV('cal','Tw')),0.001)?'The warm water cooled down, so its ΔT is negative: final − initial.':null},
+ wq:{lab:'q warm (kJ)',f:g=>g('wm')*C_W*g('wdT')/1000,sf:()=>sfT(X('wdT')),hints:()=>['q = m × c × ΔT with the warm water’s mass and ΔT.','It is negative: the warm water lost heat.',`Give ${sfT(X('wdT'))} significant figures.`],
+  wrong:v=>close(v,X('wq')*1000,0.01)?'That is in joules. Divide by 1000 for kJ.':close(v,-X('wq'),0.01)?'The warm water lost heat: q warm is negative.':null},
+ qcal:{lab:'q cal (kJ)',f:g=>-(g('cq')+g('wq')),sf:()=>Math.min(sfT(X('cdT')),sfT(X('wdT'))),hints:()=>['q cal + q cold + q warm = 0, so q cal = −(q cold + q warm).','Use unrounded q cold and q warm (keep them in your calculator): this is a small difference of two big numbers.'],
+  wrong:v=>close(v,-X('qcal'),0.02)?'Check the sign: q cal = −(q cold + q warm).':close(v,X('qcal')*1000,0.02)?'Keep it in kJ like the other two.':null},
+ Ccal:{lab:'C cal (kJ/°C)',f:g=>{const c=g('qcal')/g('cdT');return c<0?0:c},sf:()=>CALC.qcal.sf(),hints:()=>['q cal = C × ΔT, so C cal = q cal ÷ ΔT of the calorimeter (the cold water’s ΔT).','If your C cal comes out negative, MyOpenMath wants 0: a negative heat capacity is not real.'],
+  wrong:v=>{const raw=X('qcal')/X('cdT');return raw<0&&close(v,raw,0.02)?'A negative heat capacity is not realistic. MyOpenMath wants <b>0</b> here, and you discuss why in the discussion.':close(v,X('qcal')/X('wdT'),0.02)?'Use the calorimeter’s ΔT, which is the cold water’s ΔT, not the warm water’s.':close(v,raw*1000,0.02)?'That is J/°C. The table wants kJ/°C.':close(v,X('cdT')/X('qcal'),0.02)?'Flipped: C = q ÷ ΔT.':null}},
+ Ccalr:{f:()=>roundSF(X('Ccal'),CALC.Ccal.sf())}};
+RXN.forEach(P=>{const mS=()=>RV(P==='s2'?'s1':P,'mS');
+ CALC[P+'m']={lab:'Mass of solution (g)',f:()=>RV(P,'mT')-mE(),dec:4,hints:()=>['Mass of solution = (calorimeter + solution) − (empty calorimeter).',P==='s2'?'It includes both the Step 1 solution and the ammonia.':'It includes the dissolved CuSO₄: do not subtract it.'],
+  wrong:v=>close(v,RV(P,'mT'),0.001)?'That still includes the calorimeter. Subtract the empty calorimeter.':P!=='s2'&&close(v,RV(P,'mT')-mE()-mS(),0.002)?'The solution includes the dissolved CuSO₄. Do not subtract it.':null};
+ CALC[P+'dT']={lab:'ΔT solution (also ΔT cal) (°C)',f:()=>RV(P,'Tf')-RV(P,'Ti'),dec:1,hints:()=>['ΔT = final − initial for this reaction.'],wrong:v=>close(v,-X(P+'dT'),0.001)?'Flipped: ΔT = final − initial. The solution warmed up.':null};
+ const sf=()=>sfT(X(P+'dT'));
+ CALC[P+'qs']={lab:'q solution (kJ)',f:g=>g(P+'m')*CX[P]*g(P+'dT')/1000,sf,hints:()=>[`q solution = m × c × ΔT, with c = ${CX[P]} J/g °C for ${P==='s1'?'the copper(II) sulfate solution':'the copper(II) sulfate + ammonia solution'}.`,'Divide by 1000 for kJ.',`Give ${sf()} significant figures.`],
+  wrong:v=>{const m=X(P+'m'),d=X(P+'dT');return close(v,m*C_W*d/1000,0.004)?`This is not pure water. Use c = ${CX[P]} J/g °C (the manual’s value for this solution).`:close(v,m*(P==='s1'?C_NH:C_S1)*d/1000,0.004)?`Use the specific heat for ${P==='s1'?'the CuSO₄ solution (3.82)':'the CuSO₄ + ammonia solution (4.05)'}.`:close(v,X(P+'qs')*1000,0.01)?'That is in joules. Divide by 1000.':P!=='s2'&&close(v,mS()*CX[P]*d/1000,0.01)?'Use the mass of the whole solution, not the mass of CuSO₄.':null}};
+ CALC[P+'qc']={lab:'q cal (kJ)',f:g=>(g===X?X('Ccalr'):Tv('Ccal'))*g(P+'dT'),sf,hints:()=>['q cal = C cal × ΔT. Use your C cal from Table 5 (as you rounded it) and this reaction’s ΔT.','If your C cal was 0, q cal is 0.'],
+  wrong:v=>close(v,X('qcal'),0.01)?'That is q cal from Table 5. Here q cal = C cal × ΔT for this reaction.':close(v,X(P+'qc')*1000,0.02)?'C cal is in kJ/°C, so q cal is already in kJ.':null};
+ CALC[P+'qr']={lab:'q reaction (kJ)',f:g=>-(g(P+'qs')+g(P+'qc')),sf,hints:()=>['q rxn + q soln + q cal = 0, so q rxn = −(q soln + q cal).','An exothermic reaction warms the solution, so q rxn is negative.'],
+  wrong:v=>close(v,-X(P+'qr'),0.004)?'Check the sign: the reaction released the heat, so q rxn = −(q soln + q cal).':Math.abs(X(P+'qc'))>0.0005&&close(v,-X(P+'qs'),0.002)?'Include the calorimeter: q rxn = −(q soln + q cal).':null};
+ CALC[P+'n']={lab:'Moles of copper(II) sulfate',f:()=>mS()/MM_BOX,sf:()=>5,tol:1e-4,hints:()=>[P==='s2'?'Step 2 uses the same copper you weighed in Step 1.':'moles = grams ÷ molar mass of CuSO₄ (159.61 g/mol).',`${S.runs[P==='s2'?'s1':P].rec.mS||''} g ÷ 159.61 g/mol = … (5 significant figures)`],
+  wrong:v=>close(v,mS()*MM_BOX,0.01)?'Divide by the molar mass (g ÷ g/mol = mol).':close(v,mS()/MM_PENT,0.004)?'Use anhydrous CuSO₄: 159.61 g/mol.':null};
+ CALC[P+'dH']={lab:`ΔH ${RXNAME[P]} (kJ/mol)`,f:g=>g(P+'qr')/g(P+'n'),sf,hints:()=>['ΔH = q rxn ÷ moles of copper(II) sulfate.','Exothermic means ΔH is negative.'],
+  wrong:v=>close(v,-X(P+'dH'),0.004)?'Check the sign: the reaction released heat, so ΔH is negative.':close(v,X(P+'dH')*1000,0.01)?'Keep q in kJ to get kJ/mol.':close(v,X(P+'qr')/mS(),0.01)?'That is per gram. Divide by moles, not grams.':close(v,X(P+'n')/X(P+'qr'),0.01)?'Flipped: ΔH = q ÷ mol.':null}});
+const HF={CuSO4:-771.36,NH3:-80.92,CuNH3:-384.5,SO4:-909.3};   /* MOM 1347587's ΔH°f values */
+Object.assign(CALC,{
+ perr:{lab:'% error',f:g=>(g('s1dH')+g('s2dH')-g('compdH'))/g('compdH')*100,sf:()=>2,tol:0.01,hints:()=>['% error = (ΔH step 1 + ΔH step 2 − ΔH complete) ÷ ΔH complete × 100 (equation 7).','Keep the sign. Both ΔH values are negative. Give 2 significant figures.'],
+  wrong:v=>{const w=X('perr');return close(-v,w,0.03)&&Math.abs(w)>0.05?'Check the sign: (sum − complete) ÷ complete. Dividing by a negative number flips the sign.':close(v,(X('s1dH')+X('s2dH')-X('compdH'))/(X('s1dH')+X('s2dH'))*100,0.03)?'Divide by the complete reaction: it is the accepted value.':null}},
+ theo:{lab:'ΔH°rxn from ΔH°f values (kJ/mol)',f:()=>HF.CuNH3+HF.SO4-(HF.CuSO4+4*HF.NH3),sf:()=>4,hints:()=>['ΔH°rxn = ΣnΔH°f(products) − ΣnΔH°f(reactants).','There are 4 NH₃ on the reactant side: multiply its ΔH°f by 4.'],
+  wrong:v=>close(v,HF.CuNH3+HF.SO4-(HF.CuSO4+HF.NH3),0.002)?'Multiply NH₃ by its coefficient, 4.':close(v,-X('theo'),0.002)?'Products minus reactants, not the other way around.':null}});
+CALC_KEYS.push('cm','cdT','cq','wm','wdT','wq','qcal','Ccal');RXN.forEach(P=>CALC_KEYS.push(P+'m',P+'dT',P+'qs',P+'qc',P+'qr',P+'n',P+'dH'));CALC_KEYS.push('perr','theo');
+function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+ const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
+ const w=X(k);let ok=false,msg='';
+ if(def.dec!=null){ok=Math.abs(r.v-w)<=0.5*10**-def.dec+1e-9;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: write it with <b>${def.dec} decimal place${def.dec>1?'s':''}</b>, like your ${def.dec===1?'thermometer':'balance'} readings.`}}
+ else if(w===0)ok=r.v===0;
+ else{const n=sigFigs(r),want=def.sf(),tol=def.tol||tolSF(want);const valOK=Math.abs(r.v-roundSF(w,want))<=tol*Math.abs(w)+1e-12; /* IMathAS reqsigfigs: compared with the answer rounded to that many sig figs */
+  ok=valOK&&n===want;if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>${want} significant figures</b> in this box (yours has ${n}).`;
+  if(!valOK&&def.f.length&&k!=='theo'){const cw=def.f(Tv);if(Math.abs(r.v-cw)<=Math.max(0.004*Math.abs(cw),halfUnit(cw,n)))msg=`Close, but MyOpenMath works from your data without rounding along the way, and this differs by more than ${tol*100} %. Redo it keeping every digit in your calculator, then round only the final answer to ${want} significant figures.`}}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
+ let good='✅ Correct.';if(ok&&k==='Ccal'&&X('qcal')/X('cdT')<0)good='✅ Correct: your calculated C cal was <b>negative</b>, which is not physically possible, so it is entered as 0. Some heat went somewhere else (to the room, or into a thermometer that was still warm), or a temperature reading is off. Discuss it.';
+ if(ok&&k==='perr')good=`✅ Correct. ${Math.abs(r.v)<10?'Under ±10 %: good for this experiment.':Math.abs(r.v)<20?'Under ±20 %: acceptable for this experiment.':'Over ±20 %: look at your notebook notes in the discussion station for what happened.'}`;
+ if(ok&&k==='theo')good='✅ Correct. This is MyOpenMath’s question 4: the enthalpy of the overall reaction from ΔH°f values.';
+ c.ok[k]=ok;c.fb[k]=ok?fb(good,'good'):fb(msg+tryNote(k,true),'bad')}
+function answerFor(k){const def=CALC[k],w=X(k);if(def.dec!=null)return w.toFixed(def.dec);if(w===0)return '0';return sfStr(w,def.sf())}
+function cInput(k){const c=S.calc,def=CALC[k],ok=c.ok[k];
+ return `<div class="crow"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+const allOk=ks=>ks.every(cdone);
+const SEC=[['Table 5. Heat capacity of the calorimeter',['cm','cdT','cq','wm','wdT','wq','qcal','Ccal']],['Table 6. Complete reaction',['compm','compdT','compqs','compqc','compqr','compn','compdH']],
+ ['Table 7. Step 1 reaction',['s1m','s1dT','s1qs','s1qc','s1qr','s1n','s1dH']],['Table 8. Step 2 reaction',['s2m','s2dT','s2qs','s2qc','s2qr','s2n','s2dH']],['Table 9. Hess’s law',['perr']],['Enthalpy of the overall reaction from ΔH°f values',['theo']]];
+function visibleKeys(){const out=[];for(const [,ks] of SEC){for(const k of ks){out.push(k);if(!cdone(k))return out}}return out}
+function calcPhase(){return visibleKeys().join()+'|'+CALC_KEYS.filter(cdone).length}
+function renderCalc(){const st=$('station'),vis=visibleKeys(),n=CALC_KEYS.filter(cdone).length;
+ let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS.length}</span></div>
+ <p class="tip">Same rows as Tables 5–9 in the manual. Every value comes from <b>your</b> notebook. Same checks as MyOpenMath: masses 4 decimals, ΔT 1 decimal, q and ΔH 4 significant figures (5 when that ΔT is 10 °C or more), moles 5, % error 2. MyOpenMath works from your data <b>without rounding along the way</b>, so keep every digit in your calculator and round only what you type. Each box opens when the one before it is right.</p>`;
+ for(const [t,ks] of SEC){const show=ks.filter(k=>vis.includes(k));if(!show.length)break;const pre=ks[0]==='perr'?`<p class="tip" style="margin-top:0">MyOpenMath has you type your three ΔH values again here: complete <b>${cv('compdH')}</b>, Step 1 <b>${cv('s1dH')}</b>, Step 2 <b>${cv('s2dH')}</b> kJ/mol. Step 1 + Step 2 = <b>${sumTxt()}</b> kJ/mol.</p>`:ks[0]==='theo'?`<p class="tip" style="margin-top:0">MyOpenMath question 4. Use these ΔH°f values (kJ/mol): CuSO₄(s) ${HF.CuSO4} · NH₃(aq) ${HF.NH3} · Cu(NH₃)₄²⁺(aq) ${HF.CuNH3} · SO₄²⁻(aq) ${HF.SO4}. Give 4 significant figures.</p>`:'';h+=`<div class="calcsec"><h3>${t}</h3>${pre}<div class="cgrid">${show.map(cInput).join('')}</div></div>`}
+ if(calcDone())h+=fb(`✅ Tables 5–9 are complete. ΔH complete = <b>${esc(S.calc.v.compdH)}</b>, Step 1 + Step 2 = <b>${sumTxt()}</b> kJ/mol, <b>${esc(S.calc.v.perr)} %</b> error.`,'good')+nextBtn('disc','Go to the discussion');
+ st.innerHTML=h;wireCalc(st,renderCalc);wire()}
+function wireCalc(root,rerender){
+ root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ck,'check',false,rerender));
+ root.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ch,'hint',false,rerender));
+ root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>calcAct(b.dataset.cs,'show',false,rerender));
+ root.querySelectorAll('input.num').forEach(el=>{if(!el.id.startsWith('c_'))return;el.oninput=()=>{S.calc.v[el.id.slice(2)]=el.value;save()};
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcAct(el.id.slice(2),'check',true,rerender)}}})}
+function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el=$('c_'+k);if(el)c.v[k]=el.value;
+ if(what==='check')checkKey(k);
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ save();buildModes();
+ if(calcPhase()!==ph){const y=scrollY;rerender();scrollTo(0,y);if(fromKey&&c.ok[k]){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}return}
+ const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);
+ if(fromKey){const me=$('c_'+k);if(me)me.focus()}}
+
+/* =========================================================
+   STATION 5: discussion and conclusion
+   ========================================================= */
+const sumTxt=()=>{const a=+S.calc.v.s1dH,b=+S.calc.v.s2dH;return isFinite(a+b)&&S.calc.v.s1dH&&S.calc.v.s2dH?sfStr(a+b,4):'—'};
+function QUESTIONS(){const v=S.calc.v,pe=+v.perr,notes=badFlags();
+ return [
+ {t:'Discussion',q:'In your own words: Tell what Hess’s Law predicts about the enthalpy changes for the 3 reactions. Do your results support Hess’s Law? (A percent error less than ±10 % is good for this experiment, less than ±20 % is acceptable. The sign of the percent error just tells whether the experimental value is larger (+) or smaller (−) than the accepted value.) If your results are not good, what might have happened to cause that? (Do not say “human error.”)',
+  hint:`Four parts: your numbers (Step 1 + Step 2 = ${sumTxt()} kJ/mol, complete = ${esc(v.compdH)} kJ/mol) · what Hess’s law says about those two numbers · your ${esc(v.perr)} % error · one real cause from the notebook notes below, and which way it pushed a ΔH.`,
+  ideas:[['Gives your ΔH values (the sum of the steps and the complete reaction)',/\d+(\.\d+)?\s*(kj|kilo)/i],['Says what Hess’s law predicts',/hess|sum of (the )?steps|add(ed)? (up|together)|should (be )?(equal|the same)|same (value|ΔH|enthalpy)|path|state function/i],['Gives your percent error',/%|percent/i],['A specific source of error and its effect',/heat (was )?lost|loss|escap|surround|lid|thermometer|peak|highest|transfer|left (on|in|behind)|spill|specific heat|assum|hydrat|stir|cool|warm(er)?|paper/i]],
+  sample:`Hess’s law predicts that the ΔH of Step 1 plus the ΔH of Step 2 should equal the ΔH of the complete reaction, because enthalpy is a state function. My Step 1 + Step 2 total was ${sumTxt()} kJ/mol and my complete reaction was ${v.compdH} kJ/mol, a ${v.perr} % error, so ${Math.abs(pe)<=8?'my results support Hess’s law.':'my results only roughly agree with Hess’s law.'} ${notes.length?'One source of error in my work: '+notes[0].toLowerCase()+'. ':''}Heat also escaped to the room through the cups and the lid while I waited for the highest temperature, so each measured ΔH is a little less negative than the true value.`},
+ {t:'Conclusion',q:'In your own words: Tell what chemical reaction was studied and the technique that was used. (Type out the chemical equation for the complete reaction and include state symbols.) Give the enthalpy of reaction that you determined for the complete reaction, step 1, and step 2. (Round these values to the correct number of significant figures, probably 2, and include the units.) Give the percent error (rounded to 2 sig figs) and tell whether your results support Hess’s Law.',
+  hint:`The equation with state symbols: CuSO₄(s) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + SO₄²⁻(aq) · the technique (calorimetry) · ΔH complete ${esc(v.compdH)}, Step 1 ${esc(v.s1dH)}, Step 2 ${esc(v.s2dH)} kJ/mol, rounded to about 2 sig figs, with units · ${esc(v.perr)} % error, and does it support Hess’s law?`,
+  ideas:[['The complete reaction with state symbols',/cuso\s*4|cuso₄/i],['The technique: calorimetry',/calorim/i],['Your ΔH values for the complete reaction, Step 1 and Step 2, with units',/(step\s*1[^]*step\s*2|step\s*2[^]*step\s*1)[^]*kj|kj[^]*(step\s*1[^]*step\s*2|step\s*2[^]*step\s*1)/i],['Your percent error and whether it supports Hess’s law',/(%|percent)[^]*(support|agree|hess)|(support|agree|hess)[^]*(%|percent)/i]],
+  sample:`I studied the reaction CuSO₄(s) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + SO₄²⁻(aq) using calorimetry: I found the heat capacity of a coffee-cup calorimeter by mixing warm and cold water, then measured the temperature change for the complete reaction and for its two steps. I found ΔH = ${sfStr(+v.compdH,2)} kJ/mol for the complete reaction, ${sfStr(+v.s1dH,2)} kJ/mol for Step 1 and ${sfStr(+v.s2dH,2)} kJ/mol for Step 2. My percent error was ${sfStr(+v.perr,2)} %, so ${Math.abs(+v.perr)<20?'my results support Hess’s law.':'my results do not clearly support Hess’s law.'}`}]}
+const SAMPLE_WORDS=25;
+const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
+function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
+ const A=tri(w(S.ans[i])),Bs=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(Bs.has(x))n++});return n/A.size>=0.5}
+function badFlags(){const out=[];['cal','comp','s1','s2'].forEach(k=>{const R=S.runs[k];Object.keys(R.f).forEach(c=>{if(FLAG[c])out.push(`${RUNNAME[k]}: ${FLAG[c][1]}${typeof R.f[c]==='number'?' ('+R.f[c]+(c==='slow'?' s':' °C')+')':''}`)})});return out}
+function allNotes(){const L=badFlags();return L.length?L.map(t=>`<li>${esc(t)}</li>`).join(''):'<li>Nothing unusual: careful technique all the way through.</li>'}
+function detectiveHTML(){const E=S.env,tr=k=>S.runs[k],perMol=hpg=>-(hpg/molPerG())/1000;
+ const row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+ return `<p class="tip">Now that your calculations are done, here is what really happened.</p>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="What really happened"><table class="detect"><tr><th></th><th>Complete</th><th>Step 1</th><th>Step 2</th></tr>
+ ${row('<b>Your ΔH</b> (kJ/mol)',['compdH','s1dH','s2dH'].map(k=>'<b>'+esc(S.calc.v[k])+'</b>'))}
+ ${row('True ΔH for your CuSO₄ (kJ/mol)',[perMol(hpgComp()),perMol(hpgS1()),E.dH2].map(x=>x.toFixed(1)))}
+ ${row('Heat that leaked to the room (J)',['comp','s1','s2'].map(k=>(-tr(k).leak).toFixed(0)))}</table></div>
+ <p class="tip">Your calorimeter (2 cups + stir bar + thermometer tip) really soaks up about <b>${E.Ccup.toFixed(0)} J/°C</b> = ${(E.Ccup/1000).toFixed(4)} kJ/°C; you measured ${esc(S.calc.v.Ccal)} kJ/°C. Because C cal comes from a small difference between two large numbers, a 0.1 °C error in one temperature changes it by about 0.017 kJ/°C. Your CuSO₄ was about ${((1-E.fa)*100).toFixed(1)} % hydrated from the air, which makes each ΔH a little less negative per mole. Hess’s law itself is exact: with a perfect calorimeter, Step 1 + Step 2 would differ from the complete reaction by only the small heat of diluting the ammonia (about ${(E.dil*NH3_MOL*1000).toFixed(0)} J).</p>
+ ${tr('s2').T0mix!=null&&S.runs.s2.TiTrue!=null?`<p class="tip">Step 2: the mixture really started at ${(S.runs.s2.T0mix-0+0).toFixed(2)} °C in the first instant, not ${(S.runs.s2.TiTrue).toFixed(2)} °C, ${Math.abs(S.runs.s2.f.s2warm||0)>=0.3?'because the Step 1 solution was warmer than the ammonia.':'(close, because you cooled the Step 1 solution first).'}</p>`:''}`}
+function renderDisc(){const st=$('station');const Q=QUESTIONS();
+ const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
+  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}">${esc(a)}</textarea>
+  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+ st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
+ <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
+ <p>C cal <b>${esc(S.calc.v.Ccal)} kJ/°C</b> · ΔH complete <b>${esc(S.calc.v.compdH)}</b> · Step 1 <b>${esc(S.calc.v.s1dH)}</b> · Step 2 <b>${esc(S.calc.v.s2dH)}</b> kJ/mol · <b>${esc(S.calc.v.perr)} %</b> error</p></div>
+ ${Q.map((_,i)=>qBlock(i)).join('')}
+ <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: what really happened?</b></summary>${detectiveHTML()}</details>
+ <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
+ Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
+  ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
+   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
+   $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
+
+/* =========================================================
+   STATION 6: MyOpenMath sheet, PDFs, copy to Dr. Dan
+   ========================================================= */
+function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length}
+function techniqueList(){const runs=['cal','comp','s1','s2'].map(k=>S.runs[k]);const L=[];
+ Object.keys(FLAG).forEach(c=>{const n=runs.filter(R=>R.f[c]).length;if(c==='thWarm'||c==='slow'||c==='twEarly'){L.push([!S.runs.cal.f[c],FLAG[c][S.runs.cal.f[c]?1:0]]);return}
+  if((c==='paper'||c==='tare'||c==='undis')){const rr=[S.runs.comp,S.runs.s1];const m=rr.filter(R=>R.f[c]).length;L.push([!m,m?`${FLAG[c][1]} (${m} time${m>1?'s':''})`:FLAG[c][0]]);return}
+  if(c==='s2warm'){L.push([!S.runs.s2.f.s2warm,FLAG[c][S.runs.s2.f.s2warm?1:0]]);return}
+  L.push([!n,n?`${FLAG[c][1]} (${n} run${n>1?'s':''})`:FLAG[c][0]])});return L}
+const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
+function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show Answer':''}.</small></p></section>`}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')}
+const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+const cv=k=>esc(S.calc.v[k]||'');
+function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<section><h1>Exp 7b – Calorimetry: Hess’s Law: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
+ <small>Completed with the Hess’s Law Calorimetry Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
+const dataTable=k=>`<table><tr><th>${TABLE[k]}</th><th></th></tr>${ROWS[k].map(r=>`<tr><td>${r[2]}</td><td>${esc(S.runs[k].rec[r[0]]||'')}</td></tr>`).join('')}</table>`;
+function dataRecordHTML(){return header('Data Record')+`<section><h2>DATA</h2>${['cal','comp','s1','s2'].map(dataTable).join('<br>')}
+ <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>
+ <section><h2>Thermometer readings</h2>${['cal','comp','s1','s2'].map(k=>`<p style="margin:4px 0"><b>${RUNNAME[k]}</b></p>${graphSVG(S.runs[k])}`).join('')}</section><section><h2>Notebook observations</h2><ul>${allNotes()}</ul></section>`}
+const RES=[['Table 5. Results for Determination of Heat Capacity of Calorimeter',[['Mass of cold water (g)','cm'],['ΔT for cold water (also ΔTcal) (°C)','cdT'],['qcold (kJ)','cq'],['Mass of warm water (g)','wm'],['ΔT for warm water (°C)','wdT'],['qwarm (kJ)','wq'],['qcal (kJ)','qcal'],['Ccal (kJ/°C)','Ccal']]],
+ ...['comp','s1','s2'].map((X,i)=>[`Table ${6+i}. Results for ${X==='comp'?'Complete Reaction':X==='s1'?'Step 1 Reaction':'Step 2 Reaction'}`,[['Mass of solution (g)',X+'m'],['ΔTsoln (also ΔTcal) (°C)',X+'dT'],['qsoln (kJ)',X+'qs'],['qcal (kJ)',X+'qc'],['qrxn (kJ)',X+'qr'],['Moles of copper(II) sulfate',X+'n'],[`ΔH${X==='comp'?'complete rxn':X==='s1'?'step 1 rxn':'step 2 rxn'} (kJ/mol)`,X+'dH']]]),
+ ['Table 9. Results for Hess’s Law',[['ΔHcomplete rxn (kJ/mol)','compdH'],['ΔHstep 1 rxn (kJ/mol)','s1dH'],['ΔHstep 2 rxn (kJ/mol)','s2dH'],['% Error','perr']]]];
+const THEO=['Enthalpy of the overall reaction from ΔH°f values',[['ΔH°rxn (kJ/mol)','theo']]];
+const resTable=([t,rows])=>`<table><tr><th>${t}</th><th></th></tr>${rows.map(([l,k])=>`<tr><td>${l}</td><td>${cv(k)}${SA(k)}</td></tr>`).join('')}</table>`;
+function calcResultsHTML(){const c1=S.runs.cal.rec,cp=S.runs.comp.rec;return header('Calculations & Results')+techniqueHTML()+`<section><h2>CALCULATIONS</h2><p>
+ Mass of cold water: ${esc(c1.mC)} g − ${esc(c1.mE)} g = <b>${cv('cm')} g</b>${SA('cm')}<br>
+ ΔT for cold water: ${esc(c1.Tf)} °C − ${esc(c1.Tc)} °C = <b>${cv('cdT')} °C</b>${SA('cdT')}<br>
+ q cold = m c ΔT = ${cv('cm')} g × 4.184 J/g °C × ${cv('cdT')} °C ÷ 1000 = <b>${cv('cq')} kJ</b>${SA('cq')}<br>
+ Mass of warm water: ${esc(c1.mM)} g − ${esc(c1.mC)} g = <b>${cv('wm')} g</b>${SA('wm')}<br>
+ ΔT for warm water: ${esc(c1.Tf)} °C − ${esc(c1.Tw)} °C = <b>${cv('wdT')} °C</b>${SA('wdT')}<br>
+ q warm = ${cv('wm')} g × 4.184 J/g °C × ${cv('wdT')} °C ÷ 1000 = <b>${cv('wq')} kJ</b>${SA('wq')}<br>
+ q cal = −(q cold + q warm) = <b>${cv('qcal')} kJ</b>${SA('qcal')} &nbsp; C cal = q cal ÷ ΔT = ${cv('qcal')} kJ ÷ ${cv('cdT')} °C = <b>${cv('Ccal')} kJ/°C</b>${SA('Ccal')}</p>
+ <p><b>Complete reaction</b> (Steps 1 and 2 are done the same way)<br>
+ Mass of solution: ${esc(cp.mT)} g − ${esc(c1.mE)} g = <b>${cv('compm')} g</b>${SA('compm')} &nbsp; ΔT soln: ${esc(cp.Tf)} − ${esc(cp.Ti)} = <b>${cv('compdT')} °C</b>${SA('compdT')}<br>
+ q soln = ${cv('compm')} g × 4.05 J/g °C × ${cv('compdT')} °C ÷ 1000 = <b>${cv('compqs')} kJ</b>${SA('compqs')}<br>
+ q cal = ${cv('Ccal')} kJ/°C × ${cv('compdT')} °C = <b>${cv('compqc')} kJ</b>${SA('compqc')} &nbsp; q rxn = −(q soln + q cal) = <b>${cv('compqr')} kJ</b>${SA('compqr')}<br>
+ Moles of CuSO₄: ${esc(cp.mS)} g ÷ 159.61 g/mol = <b>${cv('compn')} mol</b>${SA('compn')} &nbsp; ΔH complete = ${cv('compqr')} kJ ÷ ${cv('compn')} mol = <b>${cv('compdH')} kJ/mol</b>${SA('compdH')}</p>
+ <p><b>Hess’s law</b><br>% error = ((${cv('s1dH')}) + (${cv('s2dH')}) − (${cv('compdH')})) ÷ (${cv('compdH')}) × 100 = <b>${cv('perr')} %</b>${SA('perr')}</p></section>
+ <section><h2>RESULTS</h2>${RES.map(resTable).join('<br>')}<br>${resTable(THEO)}</section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function momSheet(){const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Values to type"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;
+ const rc=(k,r)=>esc(S.runs[k].rec[r]||''),H=t=>`<tr><th colspan="2">${t}</th></tr>`;
+ return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
+ <h3 style="margin:14px 0 6px">Question 2: Data</h3>${T(row('Mass of empty calorimeter (g)',rc('cal','mE')))}
+ ${T(H('Table 1. Heat Capacity of the Calorimeter')+row('Mass of calorimeter + cold water (g)',rc('cal','mC'))+row('Initial temperature of cold water (°C)',rc('cal','Tc'))+row('Initial temperature of warm water (°C)',rc('cal','Tw'))+row('Final temperature of mixed water (°C)',rc('cal','Tf'))+row('Final mass of total mixture (g)',rc('cal','mM')))}
+ ${['comp','s1','s2'].map(k=>T(H(TABLE[k].replace(/^Table (\d)\. Data for /,'Table $1. '))+ROWS[k].map(r=>row(r[2].replace('calorimeter + solution','calorimeter & solution'),rc(k,r[0]))).join(''))).join('')}
+ <h3 style="margin:14px 0 6px">Question 3: Results</h3>${RES.map(([t,rows])=>T(H(t.replace('Results for ',''))+rows.map(([l,k])=>row(l,cv(k))).join(''))).join('')}
+ <p class="tip">MyOpenMath checks these from your data without rounding along the way, with the same sig figs this lab asked for. If your C cal came out negative, type 0 there.</p>
+ <h3 style="margin:14px 0 6px">Question 4: Enthalpy of the overall reaction from ΔH°f values</h3>${T(row('ΔH°rxn (kJ/mol)',cv('theo')))}
+ <h3 style="margin:14px 0 6px">Question 5: upload PDF 2 (Calculations & Results)</h3>
+ <h3 style="margin:14px 0 6px">Questions 6–7: Discussion and Conclusion</h3><p class="tip">Copy your two answers from Station 5.</p>`}
+function renderReport(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>📄 MyOpenMath & PDFs</h2></div>
+ <div class="qbox"><div class="two"><div><label for="nm">Your name</label><input class="num" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+  <div><label for="em">Your school email</label><input class="num" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(S.email)}"></div></div>
+  <p class="tip">Your name goes on both PDFs.</p>
+  <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
+  <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+ <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open the Exp 7b report in MyOpenMath and fill it in from this list, top to bottom.</p>
+ ${momSheet()}
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
+ $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
+ const pr=html=>{$('report').innerHTML=html;window.print()};
+ $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
+ if(REPORT_URL)$('send').onclick=sendCopy;
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
+async function sendCopy(){const f=$('sendFb');
+ if(!S.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){f.innerHTML=fb('Type your name and school email first.','bad');return}
+ const b=$('send');b.disabled=true;f.innerHTML=fb('Sending…','info');const v=S.calc.v;
+ const lite=k=>{const R=S.runs[k];return {rec:R.rec,f:R.f,trace:R.trace.filter((_,i)=>i%5===0)}};
+ const payload={kind:'vlab-report',lab:'Exp 7b Calorimetry Hess’s Law',name:S.name.trim(),email:S.email,help:helpCount(),technique:techScore(),
+  summary:`Technique ${techScore()}; Ccal ${v.Ccal} kJ/°C; ΔH complete ${v.compdH}, step 1 ${v.s1dH}, step 2 ${v.s2dH} kJ/mol; ${v.perr} % error`,
+  data:{env:S.env,runs:{cal:lite('cal'),comp:lite('comp'),s1:lite('s1'),s2:lite('s2')},pre:S.pre,technique:techniqueList(),calc:v,as:S.calc.as,ans:S.ans,ansAssist:S.ansAssist,started:S.started},
+  html:dataRecordHTML()+calcResultsHTML()+answersHTML()};
+ try{const r=await fetch(REPORT_URL,{method:'POST',body:JSON.stringify(payload)});let ok=r.ok;try{const j=await r.json();ok=!!j.ok}catch(e){}
+  if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and type your answers into MyOpenMath.','good')}
+ catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
+ b.disabled=false}
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=S.runs.s2.done?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
+
+/* ---------- side panels ---------- */
+$('refBody').innerHTML=`<div class="refcard"><b>Equations (Lab Manual Exp 7b)</b><br>q = m · c · ΔT, ΔT = final − initial<br>q cal + q cold + q warm = 0<br>q cal = C · ΔT<br>q rxn + q soln + q cal = 0<br>ΔH = q rxn ÷ mol CuSO₄<br>% error = (ΔH₁ + ΔH₂ − ΔH complete) ÷ ΔH complete × 100</div>
+ <div class="refcard"><b>Specific heats (manual)</b><br>water 4.184 J/g °C<br>copper(II) sulfate solution 3.82 J/g °C<br>copper(II) sulfate + ammonia solution 4.05 J/g °C</div>
+ <div class="refcard"><b>Yellow sheet atomic masses</b><br>Cu 63.546 · S 32.06 · O 15.999<br>CuSO₄ (anhydrous) = 159.61 g/mol</div>
+ <div class="refcard"><b>The reactions</b><br>Complete: CuSO₄(s) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + SO₄²⁻(aq)<br>Step 1: CuSO₄(s) + 6H₂O(l) → Cu(H₂O)₆²⁺(aq) + SO₄²⁻(aq)<br>Step 2: Cu(H₂O)₆²⁺(aq) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + 6H₂O(l)</div>
+ <div class="refcard"><b>Recording (manual)</b><br>Volumes to 2 sig figs (40. mL) · every mass on the analytical balance (4 decimals) · temperatures to 0.1 °C · keep 2 extra digits in calculations</div>`;
+$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 7b – Calorimetry: Hess’s Law.</div>
+ <div class="refcard"><b>Physics behind the numbers:</b> your calorimeter really absorbs heat (2 cups + stir bar), heat leaks to the room faster with the lid off, the thermometer takes a few seconds to catch up, and CuSO₄ dissolves slowly unless it is stirred. The heats of reaction come from standard enthalpy tables: CuSO₄ dissolving is about −73 kJ/mol and Cu²⁺ + 4NH₃ is about −92 kJ/mol. The bottle of “anhydrous” CuSO₄ has picked up a little water from the air, like a real one.</div>`;
+const VIDEO={list:[
+  {id:'1xjSCl5hsug',t:0,lab:'Dr. Dan',title:'Introduction to Calorimetry: Lab-based Examples of Heat Transfer',for:['cal','comp']},
+  {id:'r7isVoOlWyU',t:0,lab:'Dr. Dan',title:'Specific Heat Capacity and the Two Types of Problems You Will See',for:['steps']},
+  {id:'XMlP-sRigPM',t:0,lab:'Dr. Dan',title:'Enthalpy (ΔH) Stoichiometry: Heat Released and Mass Used',for:['calc']},
+  {id:'bizYea5i82k',t:1110,lab:'Dr. Dan',title:'Lab Practical Part 2: Calorimetry',for:['disc','report']}],
+ cur:null,
+ pickFor(st){const v=this.list.find(x=>x.for.includes(st))||this.list[0];if(this.cur!==v.id){this.cur=v.id;this.render(false)}},
+ render(play){const v=this.list.find(x=>x.id===this.cur);$('vidBody').innerHTML=`<div class="vwrap">${play?`<iframe src="https://www.youtube-nocookie.com/embed/${this.cur}?start=${v.t}&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  :`<button class="btn dark" id="vplay" style="position:absolute;inset:0;margin:auto;width:70%;height:56px">▶ Play: ${esc(v.title)}</button>`}</div>`+
+  this.list.map(x=>`<button class="vidbtn ${x.id===this.cur?'on':''}" data-v="${x.id}"><small>${x.lab}</small>${esc(x.title)}</button>`).join('');
+  const p=$('vplay');if(p)p.onclick=()=>this.render(true);
+  $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
+
+/* ---------- self check (run selfTest() in the console) ---------- */
+window.selfTest=function(){const out=[];const keep=S;
+ try{
+ if(Math.abs(63.546+32.06+4*15.999-MM_TRUE)>0.001)out.push('MM CuSO4');if(Math.abs(MM_BOX-MM_TRUE)>0.02)out.push('MM box');
+ [['0.0123',3],['-73.25',4],['40.',2],['1.0',2],['-4.2',2]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
+ /* energy bookkeeping: a sealed cup (no leak) recovers the reaction heat exactly */
+ S=fresh();S.env.UA=0;S.env.UAo=0;const R=newRun('s1');R.Tth=S.env.room;pourIn(R,40,C_W,22);R.wet=0;const g=3,C0=R.m*C_W+S.env.Ccup;R.c=S.env.cS;R.s=g;R.salt=g;R.m+=g;R.hpg=hpgS1();R.tAdd=0;R.stir=true;R.loc='cup';
+ const T0=R.T;tick(R,600);const q=(R.m*R.c+S.env.Ccup)*(R.T-T0);if(Math.abs(q-g*hpgS1())>0.5)out.push('energy '+q.toFixed(1));
+ /* the step ΔH per mole for pure CuSO4 matches the table values, and Hess holds for the true values */
+ S.env.fa=1;if(Math.abs(-hpgS1()/molPerG()/1000-DH1)>0.01)out.push('dH1');if(Math.abs(-hpgComp()/molPerG()/1000-(DH1+S.env.dH2))>0.01)out.push('Hess');
+ /* a careful run loses only a few % of its heat to the room */
+ S=fresh();const R2=newRun('comp');R2.Tth=S.env.room;pourIn(R2,38.8,C_W,S.env.nh);pourIn(R2,39.9,C_W,S.env.di);R2.c=S.env.cN;R2.lid=true;R2.stir=true;R2.loc='cup';tick(R2,90);
+ R2.s=3;R2.salt=3;R2.m+=3;R2.hpg=hpgComp();R2.tAdd=R2.t;const Ti=R2.T;let pk=Ti;for(let i=0;i<40;i++){tick(R2,5);pk=Math.max(pk,R2.T)}
+ const loss=1-((R2.m*R2.c+S.env.Ccup)*(pk-Ti))/(3*hpgComp());if(!(loss>0&&loss<0.05))out.push('loss '+loss.toFixed(3));
+ if(!(pk-Ti>6&&pk-Ti<11))out.push('dT complete '+(pk-Ti).toFixed(2));
+ }finally{S=keep}
+ return out.length?out:'OK'};
+/* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
+   Treat a second tap within 700 ms as a plain click on whatever button is under it. */
+let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+ const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
+ if(tg.closest&&tg.closest('input,textarea,select'))return;
+ const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
+ e.preventDefault();if(b)b.click()},{passive:false});
+window.Exp7b={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,answerFor,doAct,tick,disp,topRead,anaRead,curRun,slopeNow,sinceAdd};
+
+function tourKey(){const s=S.station;if(s==='cal')return preDone()?'cal':'prelab';return s}
+const TOURS={
+ prelab:[['#station','First, the pre-lab check: five questions about Exp 7b. Finish them to open the bench.']],
+ cal:[['#scene','The bench: your coffee-cup calorimeter on a stir plate, with a cardboard lid and a digital thermometer.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],
+  ['#station .wait','Time only moves when you tap Wait. Watch the thermometer while you wait.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .nb','Your notebook: the manual’s data table. Copy each value into your Lab Manual too.']],
+ comp:[['#station .steps','Same calorimeter, now with ammonia. Record the starting temperature only when it is steady.'],['#tHint','💡 Hint gives a tip for the step you are on.']],
+ steps:[['#station .chips','Step 1 first, then Step 2. Save the Step 1 solution: Step 2 needs it.']],
+ calc:[['#station .calcsec','Tables 5–9 from the manual. Every value comes from your notebook; each box opens when the one before it is right.']],
+ disc:[['#station .qbox','Answer each question in your own words (pasting is off). The checklist under each box shows the key ideas you covered.'],['#det','🔍 Lab detective: see what really happened.']],
+ report:[['#nm','Type your name and email. They go on your PDFs.'],['#pData','Make your two PDFs here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};
+const TOUR_INTRO=[['#modes','These are the stations. Do them in order: each one unlocks the next, and ✓ Done marks the ones you have finished. Your work saves on this device as you go.'],
+ ['.howto','“How to use this lab” has the rules: what you turn in and how the checks work.']];
+const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station you are on.'],['#refPanel','📋 References: equations, specific heats and atomic masses from the Lab Manual.'],
+ ['#srcPanel','📚 Where the numbers in this lab come from.']];
+const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
+let tourI=-1,tourL=[],tourK='';
+function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
+ if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
+ el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
+ const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
+ p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
+addEventListener('resize',()=>{if(tourI>=0)showTour(false)});
+let tourT=0;
+function tourHook(){const tr=document.querySelector('#station .toprow');if(tr&&!tr.querySelector('.tourbtn')){const b=document.createElement('button');b.type='button';b.className='tourbtn';b.textContent='🧭 Tour';b.title='A short tour of this station';b.onclick=()=>startTour(!(S.tours&&Object.keys(S.tours).length));tr.append(b)}
+ if(tourI>=0){if(tourK!==tourKey())endTour();else showTour(false);return}
+ clearTimeout(tourT);tourT=setTimeout(()=>{if(tourI>=0||document.querySelector('dialog[open]'))return;const k=tourKey();S.tours=S.tours||{};if(!S.tours[k]&&TOURS[k])startTour(!Object.keys(S.tours).length)},600)}
+new MutationObserver(tourHook).observe($('station'),{childList:true});
+render();VIDEO.pickFor(S.station==='steps'?'steps':S.station);
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>
