@@ -14,11 +14,17 @@ let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 async function robot(page,mode){return page.evaluate(async mode=>{
  const L=window.Exp2a,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0)),S=()=>L.S,careful=mode==='careful';
- const said=[],alts={};const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at reaction '+S().cur+': '+($('obs')||{}).textContent);if(e.disabled)throw new Error('disabled '+id);e.click();await tick();const o=$('obs'),sc=$('scene');if(o)said.push(o.textContent);if(sc&&S().station==='bench')alts[S().cur]=sc.getAttribute('aria-label')};
+ const said=[],alts={};let taps=0;const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at reaction '+S().cur+': '+($('obs')||{}).textContent);if(e.disabled)throw new Error('disabled '+id);e.click();taps++;await tick();const o=$('obs'),sc=$('scene');if(o)said.push(o.textContent);if(sc&&S().station==='bench')alts[S().cur]=sc.getAttribute('aria-label')};
  const q=s=>document.querySelector(s);
  const read=()=>$('balRead').textContent.replace(' g','').replace('−','-');
  const type=async(id,t)=>{const e=$('tx_'+id);if(!e)throw new Error('no text box '+id);e.value=t;e.dispatchEvent(new Event('input'));await tick()};
  const pick=async(k,v)=>{await click(q(`[data-sq="${k}"][data-v="${v}"]`));if(!S().q[k].ok)throw new Error('choice '+k+' rejected')};
+ /* Batch 5: a hold counts as one tap; the careful robot lets go near the line and finishes with the dropper, the sloppy one does not */
+ const holdUntil=async(id,cond,max)=>{if(!$(id))throw new Error('no hold button '+id+' at reaction '+S().cur);L.holdUntil(id,cond,max);taps++;await tick()};
+ const fill=async(k,lo,hi,stop)=>{const c=()=>(k==='acid'?S().r1:S().r2).cyl||0;
+  if(!careful){await holdUntil(k+'Pour',()=>c()>=stop,10);return}
+  await holdUntil(k+'Pour',()=>c()>=stop,10);let n=0;while((c()<lo||c()>hi)&&n++<30)await click(c()>hi?k+'Out':k+'Drop')};
+ const waste=async(k,v)=>{await click(q(`[data-waste="${k}"][data-wv="${v}"]`));if(S().waste[k]!==v)throw new Error('waste '+k+' not recorded')};
  const multi=async(k,vs)=>{for(const v of vs)await click(q(`[data-mq="${k}"][data-v="${v}"]`));await click(q(`[data-mc="${k}"]`));if(!S().q[k].ok)throw new Error('multi '+k+' rejected')};
  /* pre-lab */
  for(const k of ['pp0','pp1','pp2'])$(k).value='0';await click(q('[data-pc=pur]'));
@@ -27,25 +33,30 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  const P=S().pre.v;$('pre_prc').value=Number(P.fin/P.ini*100).toPrecision(5);await click(q('[data-pc=prc]'));
  if(!['pur','haz','bump','floc','prc'].every(k=>S().pre.ok[k]))throw new Error('pre-lab not accepted '+JSON.stringify(S().pre.ok));
  /* Reaction 1 */
+ taps=0;if(careful)await click('gog');
  if(careful){await click('w1Rub');await click('w1Rub');await click('w1Rinse');await click('w1Dry')}
  await click('balTare');await click('w1On');$('recWire').value=read();await click('w1Rec');if(!S().recOK.wire)throw new Error('wire not recorded: '+$('obs').textContent);
- await click('w1Hood');await click('w1Acid');await click('w1Curl');
+ await click('w1Hood');
+ if(!careful){await holdUntil('acidPour',()=>false,0.6);if(S().r1.cyl)throw new Error('acid poured without goggles');await click('gog')}
+ await fill('acid',3.92,4.12,careful?3.75:4.6);await click('w1Acid');await click('w1Curl');
  while(S().r1.dis<1)await click(careful?'w1Swirl':'w1Hard');await click('w1Water');
  await pick('r1c',0);await pick('r1k',4);
  await type('e1','A reddish-brown gas rose from the beaker while the copper wire dissolved in the acid.');
  await type('o1','The shiny copper wire dissolved in 4.0 mL of 16 M nitric acid. A brown gas formed and the solution turned green, then blue when water was added.');
  await click('nextRx');
  /* Reaction 2 */
- if(careful){for(let i=0;i<3;i++)await click('n2p5');await click('n2Slow')}else{await click('n2p5');await click('n2p1');await click('n2p1');await click('n2p1');await click('n2Dump')}
+ await fill('naoh',14.75,15.35,careful?14.4:8.5);await click(careful?'n2Slow':'n2Dump');
  await click('n2Settle');
  await pick('r2c',0);await pick('r2k',L.SEL.r2k.want());
  await type('o2','15 mL of 6 M NaOH was added slowly with stirring. A light blue gelatinous precipitate formed and the supernatant was colorless.');
  await click('nextRx');
  /* Reaction 3 */
- for(let i=0;i<16&&S().r3.conv<0.97&&!S().r3.removed;i++)await click(careful?'h3Stir':'h3No');
+ /* Batch 5: the hot plate runs on the lab clock; the careful robot holds "stir" the whole time (one hold = one tap), the sloppy one never stirs */
+ await click('h3On');await click(q('[data-clk="4"]'));if(careful)taps++;
+ for(let i=0;i<16&&S().r3.conv<0.97;i++){L.heatFor(0.5,careful);await tick()}
  await click('h3Off');await click('h3After');await click('f3Set');
  if(careful){await click('f3Wet');await click('f3Vac');await click('f3Slow');await click('f3Rinse');await click('f3VacOff')}else{await click('f3Vac');await click('f3Fast')}
- await click('f3Lift');
+ await click('f3Lift');await waste('filt',careful?'aq':'sol');
  await type('e3','The light blue gelatinous solid turned into a black solid when the mixture was heated.');
  await multi('m3',[4,6,7]);
  await type('o3','The blue mixture was heated until it boiled and the solid turned black. The black solid was filtered and the filtrate was colorless.');
@@ -53,21 +64,26 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  /* Reaction 4 */
  await click('a4Acid');
  if(careful)while(S().r4.dis<1)await click('a4Swirl');else await click('a4Swirl');
- await click('a4Lift');for(let i=0;i<(careful?3:1);i++)await click('a4Rinse');await click('a4Trash');await click('a4Water');
+ await click('a4Lift');await holdUntil('a4Rinse',careful?()=>S().r4.pc/S().r4.pc0<0.05:()=>false,careful?8:0.5);await click('a4Trash');await click('a4Water');
  await pick('r4c',0);await pick('r4k',4);
  await type('o4','15 mL of 6 M sulfuric acid was added and the black solid dissolved, forming a transparent blue solution.');
  await click('nextRx');
  /* Reaction 5 */
- await click('z5Weigh');await click('z5Bath');
- if(careful){for(let i=0;i<20&&S().r5.cu2>=0.01;i++)await click('z5Add');for(let i=0;i<12&&S().r5.znM+S().r5.trap>0.0005;i++)await click('z5Wait')}
+ const rd=()=>+read();
+ const weighZn=async()=>{await click('z5Weigh');await click('zpOn');if(careful)await click('balTare');await click('zS');await click('zS');
+  if(careful){let n=0;while((rd()<0.93||rd()>1.08)&&n++<30)await click(rd()>1.08?'zLess':'zSs')}await click('zpOff')};
+ await weighZn();await click('z5Bath');
+ if(careful){for(let i=0;i<20&&S().r5.cu2>=0.01;i++){if(L.znLeft()<0.005)await weighZn();await click('z5Add')}for(let i=0;i<12&&S().r5.znM+S().r5.trap>0.0005;i++)await click('z5Wait')}
  else{await click('z5Dump');for(let i=0;i<3;i++)await click('z5Wait')}
  await click('z5Dec');
  await click('balTare');await click('b5On');$('recBk').value=read();await click('b5Rec');if(!S().recOK.bk)throw new Error('beaker not recorded: '+$('obs').textContent);
- for(let i=0;i<(careful?3:1);i++)await click('c5Trans');
+ await holdUntil('c5Trans',careful?()=>S().r5.transLeft<0.02:()=>false,careful?8:0.6);
  if(careful){for(let i=0;i<3;i++)await click('c5DI');for(let i=0;i<3;i++)await click('c5Ac');for(let i=0;i<5&&!L.dryNow();i++)await click('c5Heat');await click('c5Tilt');await click('c5Wipe');await click('c5Cool')}
  else{await click('c5DI');await click('c5DIf');await click('c5Acf');await click('c5Heat')}
  await click('c5Weigh');await click('balTare');await click('f5On');$('recFin').value=read();await click('f5Rec');
  if(!S().recOK.fin)throw new Error('final mass not recorded: '+$('obs').textContent);
+ if(careful){await waste('aq','aq');await waste('ac','org');await waste('cu','sol')}else{await waste('aq','sol');await waste('ac','aq');await waste('cu','aq')}
+ const benchTaps=taps;
  await multi('m5',[1,5,6]);
  await type('o5','Gray zinc was added slowly while stirring. Bubbles formed and a reddish-brown solid formed as the blue color faded.');
  /* the lab is about observing: the status line must not do the observing (Batch 1); the picture's accessible name still describes it */
@@ -84,7 +100,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  await type('cm',`My percent recovery was ${S().calc.v.pr} %, which is below 100 % because a little copper was lost when decanting.`);
  L.S.station='report';L.render();await tick();
  const tech=L.techniqueList();
- return {pr:+S().calc.v.pr,wire:+S().rec.wire,techBad:tech.filter(t=>!t[0]).map(t=>t[1]),stations:document.querySelectorAll('.mode:not(:disabled)').length};
+ return {benchTaps,pr:+S().calc.v.pr,wire:+S().rec.wire,techBad:tech.filter(t=>!t[0]).map(t=>t[1]),stations:document.querySelectorAll('.mode:not(:disabled)').length};
 },mode)}
 
 /* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
@@ -156,7 +172,7 @@ function a11yChecks(page,fail){
   const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
   /* to the reaction beaker */
   await js(()=>{const $=id=>document.getElementById(id);['w1Rub','w1Rinse','w1Dry'].forEach(id=>$(id).click());if($('w1Off'))$('w1Off').click();$('balTare').click();$('w1On').click();
-   $('recWire').value=$('balRead').textContent.replace(' g','');$('w1Rec').click();['w1Hood','w1Acid','w1Curl'].forEach(id=>$(id).click())});
+   $('recWire').value=$('balRead').textContent.replace(' g','');$('w1Rec').click();$('gog').click();$('w1Hood').click();Exp2a.holdUntil('acidPour',()=>Exp2a.S.r1.cyl>=4,8);$('w1Acid').click();$('w1Curl').click()});
   await A.keyFocus('#w1Swirl',{same:true});
   const sr2=await srAfter();if(!/swirled.*Picture: Beaker in the fume hood/i.test(sr2))fail('swirl must be heard with the beaker description: "'+sr2+'"');
   await A.sceneAfterTap('#w1Swirl');await A.reflow('beaker bench');
@@ -179,6 +195,64 @@ function a11yChecks(page,fail){
   const hn=await js(()=>(document.querySelector('[data-sh="r1c"]')||{getAttribute:()=>''}).getAttribute('aria-label'));if(!/^Hint: Clarity/.test(hn))fail('Data Record Hint is not named: '+hn);
   await A.reflow('data record');
   console.log(`a11y: keyboard focus, live region, picture heard once per tap, 🗣 words + report note, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ /* 1c. Batch 5 gestures: goggles block, hold to pour into a cylinder (keyboard hold and the VoiceOver tap), the cylinder close-up words,
+    hold to stir on the lab clock (runs, stays quiet, pauses), the wash bottle, the zinc balance, waste choices; axe on each bench */
+ {const A=a11yChecks(page,fail),f0=fails,js=(fn,arg)=>page.evaluate(fn,arg);
+  const ax=async l=>{const res=await js(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});if(res.length)fail('axe on '+l+': '+res.join('; '))};
+  const verdict=/\b(good|enough|right|correct|perfect|too (much|little|high|low)|overshot|well done)\b|✓/i;
+  await fresh();
+  await js(()=>{const S=Exp2a.S;S.tours={prelab:1,bench:1,calc:1,disc:1,report:1};S.pre=null;Exp2a.render();['pur','haz','bump','floc','prc'].forEach(k=>Exp2a.S.pre.ok[k]=true);
+   const $=id=>document.getElementById(id);Exp2a.render();['w1Rub','w1Rub','w1Rinse','w1Dry'].forEach(id=>$(id).click());$('balTare').click();$('w1On').click();$('recWire').value=$('balRead').textContent.replace(' g','');$('w1Rec').click();$('w1Hood').click()});
+  await A.keyFocus('#acidPour',{same:true});                  /* no goggles: the one instant safety warning, nothing poured */
+  const g0=await js(()=>({cyl:Exp2a.S.r1.cyl,obs:document.getElementById('obs').textContent,f:Exp2a.S.flags.noGog}));
+  if(g0.cyl||!/^⚠️ Stop! Put on your goggles/.test(g0.obs)||!g0.f)fail('pouring 16 M HNO₃ without goggles should warn and pour nothing '+JSON.stringify(g0));
+  await js(()=>document.getElementById('gog').click());
+  await js(()=>document.getElementById('acidPour').focus());await page.keyboard.down('Space');await page.waitForTimeout(900);
+  const m1=await js(()=>({p:document.getElementById('acidPour').getAttribute('aria-pressed'),lab:document.getElementById('scene').getAttribute('aria-label')}));
+  await page.keyboard.up('Space');await page.waitForTimeout(150);
+  const c1=await js(()=>({cyl:Exp2a.S.r1.cyl,p:document.getElementById('acidPour').getAttribute('aria-pressed'),body:document.activeElement===document.body,sr:document.getElementById('sr').textContent,lab:document.getElementById('scene').getAttribute('aria-label')}));
+  if(m1.p!=='true'||c1.p!=='false')fail('Space held should press the pour button and letting go should release it ('+m1.p+' / '+c1.p+')');
+  if(!(c1.cyl>0.3&&c1.cyl<3))fail('holding Space for 0.9 s should pour some acid into the cylinder ('+c1.cyl+' mL)');if(c1.body)fail('focus fell to <body> after the keyboard hold');
+  if(!/10-mL graduated cylinder of 16 M HNO₃\. Close-up of the scale: The bottom of the meniscus is (between|on)/.test(c1.lab)||verdict.test(c1.lab))fail('cylinder words missing or judging: "'+c1.lab+'"');
+  if(!/meniscus/.test(c1.sr))fail('letting go of the pour was not announced with the cylinder words: "'+c1.sr+'"');
+  await page.waitForTimeout(1600);const t0=await js(()=>Exp2a.S.r1.cyl);await js(()=>document.getElementById('acidPour').click());const t1=await js(()=>Exp2a.S.r1.cyl);   /* VoiceOver double-tap */
+  if(!(t1-t0>=0.19&&t1-t0<=0.41))fail('a tap on "Hold to pour" should pour a short splash of 0.2–0.4 mL ('+(t1-t0).toFixed(3)+')');
+  await ax('acid cylinder bench');await A.reflow('acid cylinder bench');await A.sceneAfterTap('#acidDrop');await A.keyFocus('#acidDrop',{same:true});
+  /* Reaction 3 on the clock: hold to stir, 4× runs, quiet, ⏸ stops */
+  const itemsDone=n=>js(n=>{const S=Exp2a.S,K={1:['r1c','r1k','e1','o1'],2:['r2c','r2k','o2'],3:['e3','m3','o3'],4:['r4c','r4k','o4']}[n];
+   K.forEach(k=>{if(Exp2a.TX[k])S.tx[k]='The solution was observed closely and the color was recorded after each step.';else S.q[k]={ok:true,v:0,pick:[],tries:0,as:false,fb:''}});Exp2a.save()},n);
+  await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);let n=0;while(S.r1.cyl<3.9&&++n<40)$('acidDrop').click();$('w1Acid').click();$('w1Curl').click();n=0;while(S.r1.dis<1&&++n<40)$('w1Swirl').click();$('w1Water').click()});
+  await itemsDone(1);
+  await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.cur=2;Exp2a.render();Exp2a.holdUntil('naohPour',()=>S.r2.cyl>=15,10);$('n2Slow').click();$('n2Settle').click()});
+  await itemsDone(2);await js(()=>{const S=Exp2a.S;S.cur=3;S.clk=1;Exp2a.render();document.getElementById('h3On').click()});
+  await ax('hot plate and clock (Reaction 3)');
+  await js(()=>document.getElementById('h3Stir').focus());await page.keyboard.down('Space');await page.waitForTimeout(500);
+  const st=await js(()=>document.getElementById('scene').getAttribute('aria-label'));await page.keyboard.up('Space');await page.waitForTimeout(120);
+  if(!/stir rod moving/.test(st))fail('holding "stir" should show the rod moving: "'+st+'"');
+  await js(()=>document.querySelector('[data-clk="4"]').click());const h0=await js(()=>Exp2a.S.r3.t);await page.waitForTimeout(1500);const h1=await js(()=>Exp2a.S.r3.t);
+  if(!(h1-h0>0.9&&h1-h0<2.2))fail(`clock at 4× ran ${(h1-h0).toFixed(2)} lab min in 1.5 s`);
+  const ck=await js(()=>{const c=document.querySelector('#station .clock');return c?c.textContent+'|'+(c.closest('[aria-live]')?'live':''):'none'});if(!/^⏱ \d+ min/.test(ck)||/live/.test(ck))fail('clock text missing or inside a live region: '+ck);
+  await js(()=>document.querySelector('[data-clk="0"]').click());await A.quiet(1500);const h2=await js(()=>Exp2a.S.r3.t);await page.waitForTimeout(700);if(await js(()=>Exp2a.S.r3.t)!==h2)fail('⏸ did not stop the clock');
+  await A.reflow('hot plate bench');await A.sceneAfterTap('[data-clk="1"]');await js(()=>document.querySelector('[data-clk="0"]').click());
+  /* filtrate waste: a wrong pick is recorded quietly and judged only in the technique summary */
+  await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);Exp2a.heatFor(4,true);$('h3Off').click();$('h3After').click();['f3Set','f3Wet','f3Vac','f3Slow','f3Rinse','f3VacOff','f3Lift'].forEach(id=>$(id).click())});
+  await ax('filtrate waste choice');
+  const wc=await js(()=>[...document.querySelectorAll('[data-waste="filt"]')].map(b=>b.textContent).join('|'));if(wc!=='Aqueous waste|Non-halogenated organic waste|Halogenated waste|Solid waste')fail('filtrate waste choices: '+wc);
+  await js(()=>document.querySelector('[data-waste="filt"][data-wv="hal"]').click());
+  const wf=await js(()=>({w:Exp2a.S.waste.filt,o:document.getElementById('obs').textContent,t:Exp2a.techniqueList().filter(x=>!x[0]).map(x=>x[1]).join(' / ')}));
+  if(wf.w!=='hal'||/^(✅|⚠️)/.test(wf.o)||!/The filtrate went in the halogenated waste \(it belongs in the aqueous waste\)/.test(wf.t))fail('waste pick not recorded quietly / judged later '+JSON.stringify(wf));
+  /* the wash bottle over the filter paper: a keyboard hold rinses copper back into the beaker */
+  await itemsDone(3);await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.cur=4;Exp2a.render();$('a4Acid').click();let n=0;while(S.r4.dis<1&&++n<20)$('a4Swirl').click();$('a4Lift').click()});
+  const p0=await js(()=>Exp2a.S.r4.pc);await js(()=>document.getElementById('a4Rinse').focus());await page.keyboard.down('Space');await page.waitForTimeout(800);await page.keyboard.up('Space');await page.waitForTimeout(120);
+  const p1=await js(()=>Exp2a.S.r4.pc);if(!(p1<p0*0.7))fail('holding the wash bottle did not rinse the paper ('+p0+' → '+p1+')');
+  await ax('wash bottle bench');
+  /* the zinc balance: paper, tare, scoops */
+  await js(()=>{const $=id=>document.getElementById(id);$('a4Trash').click();$('a4Water').click()});await itemsDone(4);
+  await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.cur=5;Exp2a.render();$('z5Weigh').click();$('zpOn').click();$('balTare').click();$('zS').click()});
+  const zb=await js(()=>({lab:document.getElementById('scene').getAttribute('aria-label'),f:Exp2a.S.flags.znNoTare,t:Exp2a.S.flags.taredLoaded}));
+  if(!/weighing paper is on the pan with gray zinc/.test(zb.lab)||zb.f||zb.t)fail('zinc on a tared paper: picture words or flags wrong '+JSON.stringify(zb));
+  await ax('zinc balance');await A.reflow('zinc balance');await A.keyFocus('#zSs',{same:true});
+  console.log(`Batch 5 gestures (goggles, keyboard hold + tap pour, cylinder words, stir on the clock, quiet clock, ⏸, wash bottle, zinc balance, waste choice)${fails===f0?' OK':': see FAIL lines'}`)}
  await fresh();
  /* axe on the pre-lab and on each reaction mid-way is covered by the finished-lab pass below */
  const pre=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
@@ -192,11 +266,11 @@ function a11yChecks(page,fail){
   const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${s}${n||''} scrolls sideways at 375 px (${wide} px)`)}
  console.log('axe + 375 px: checked pre-lab + '+views.length+' views');
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
- const pr=runs.map(r=>r.pr).sort((a,b)=>a-b);console.log('careful % recovery:',pr.join(', '));
+ console.log('bench taps, careful runs:',runs.map(r=>r.benchTaps).join(', '));const pr=runs.map(r=>r.pr).sort((a,b)=>a-b);console.log('careful % recovery:',pr.join(', '));
  if(runs.some(r=>r.pr<85||r.pr>100))fail('a careful robot landed outside 85–100 %');
  if(new Set(runs.map(r=>r.pr)).size<Math.min(3,runs.length))fail('careful robots all got the same answer (no scatter)');
  runs.forEach(r=>{if(r.techBad.length)fail('careful robot flagged: '+r.techBad.join(' / '))});
- await fresh();const s=await robot(page,'sloppy');console.log('sloppy:',s.pr+' % recovery,',s.techBad.length+' habits flagged');
+ await fresh();const s=await robot(page,'sloppy');console.log('sloppy:',s.pr+' % recovery,',s.benchTaps+' bench taps,',s.techBad.length+' habits flagged');
  if(s.techBad.length<8)fail('sloppy robot only flagged '+s.techBad.length+' habits: '+s.techBad.join(' / '));
  if(Math.abs(s.pr-92)<4)fail('sloppy robot landed in the careful band');
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
