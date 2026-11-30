@@ -8,6 +8,10 @@
    - careful robots must land within ±10 % of the accepted molar mass with no technique notes,
    - a sloppy robot (thermometer on the bottom, no stirring, big foil skirt, 2 pipets, shallow clamp, temperature read early,
      flask pulled out with liquid left, short cooling, wet outside) must get flagged and land further off.
+   - Batch 5 (A7, B7): setup and bench choice chips give no verdict on the bench; the reasons show in the report's technique summary
+     (careful: all ✅, sloppy: ⚠️ for each bad choice). The flask comes out with the clamp; a bare hand gets a burn warning and the flask
+     stays in. Cooling is press-and-hold under the tap (one real hold per run, quick taps after), judged with ✋ Touch the flask.
+     A close-up of the flask bottom shows while it is in the bath. No message says whether liquid was left when it came out.
    Run from github/:  ~/.local/node/bin/node virtuallabs/tools/check-volatile.js [careful runs]
    (or ~/.local/node/bin/node run-checks.js virtuallabs) */
 const path=require('path');
@@ -33,22 +37,25 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  const run=async(sec,dt=1)=>{for(let x=0;x<sec;x+=dt)L.clockStep(dt);await tick()};
  const weigh=async()=>{if(careful){await click('bZero');if($('bDoors')&&L.BAL.doors!=='closed')await click('bDoors')}
   await click('bPan');for(let k=0;k<12;k++)L.balTick();$("balRec").value=L.balText();await click('bRec')};
+ const hold=async(id,done,max=15000)=>{const b=$(id);if(!b)throw new Error('no hold button '+id);b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,button:0}));
+  const t0=Date.now();while(!done()&&Date.now()-t0<max)await new Promise(r=>setTimeout(r,25));b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,button:0}));await tick()};
+ const verdicts=[];const noVerdict=w=>{const tx=$('station').textContent;const m=tx.match(/Careful: the bottom glass|Stirring keeps|Without stirring|Small and snug|Make a small cap|That’s the spot|Too much flask above|If water touches the foil|liquid still inside\. That liquid|Fill it to the very top|Yes, all the way/);if(m)verdicts.push(w+': '+m[0])};
  /* ---- station 1: set up ---- */
  await click('[data-heat=plate]');await click(careful?'[data-therm=ok]':'[data-therm=bottom]');await click(careful?'[data-stir=on]':'[data-stir=off]');
  await click('plateBtn');
  $('pRec').value=S().env.P.toFixed(2);await click('pBtn');
- await click(careful?'[data-foil=cap]':'[data-foil=skirt]');
+ await click(careful?'[data-foil=cap]':'[data-foil=skirt]');noVerdict('setup chips');
  await weigh();if(!S().empty_OK)throw new Error('empty flask not recorded: '+($('balFb')||{}).textContent);
  await click(`[data-unk=${S().unk}]`);await snap('setup');
  if(!q('[data-go=trials]'))throw new Error('setup not done');await click('[data-go=trials]');
  /* ---- station 2: four trials ---- */
- const notes=[];
+ const notes=[],cools=[];
  for(let i=0;i<4;i++){
   if($('hole'))await click('hole');
   const want=careful?5:2;for(let k=0;k<want;k++)await click('pump');await click('addDone');if(L.curTrial().step==='add')await click('addDone');
-  await click(careful?'[data-depth=good]':'[data-depth=low]');
+  await click(careful?'[data-depth=good]':'[data-depth=low]');noVerdict('depth chip');
   let g=0;while((L.thermoRead())<87&&g++<400)await run(4);await click('lower');if(L.curTrial().step!=='heat')throw new Error('flask not lowered: '+($('lowFb')||{}).textContent);
-  if(i===0)await snap('heat');
+  if(i===0)await snap('heat');if(!/bottom of the flask/.test(($('sceneSvg')||{}).textContent||''))throw new Error('no close-up of the flask bottom while it is in the bath');
   const t=()=>L.curTrial();let steps=0,c0=null;
   while(t().step==='heat'&&steps++<6000){
    const before=S().clock;L.clockStep(0.25);speeds.push(+((S().clock-before)/0.25).toFixed(3));
@@ -59,17 +66,23 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
    if(!t().Trec){const early=!careful&&/liquid/.test(obs),late=careful&&/one small drop|a few drops/.test(obs);
     if(early||late){await tick();$('tRec').value=$('thermo2').textContent.replace(' °C','');await click('tBtn');if(!t().Trec)throw new Error('temperature not recorded: '+$('heatFb').textContent)}}
    if(careful&&/no liquid visible/.test(obs)&&t().Trec){await click('remove');break}
-   if(!careful&&/a small puddle|a few drops|one small drop/.test(obs)&&t().Trec){await click('remove');break}}
+   if(!careful&&/a small puddle|a few drops|one small drop/.test(obs)&&t().Trec){
+    if(i===0){await click('grab');if(t().step!=='heat'||!/Ouch/.test($('obs').textContent))throw new Error('a bare hand should get a burn warning and leave the flask in: '+$('obs').textContent)}
+    await click('remove');break}}
   if(t().step!=='cool')throw new Error('flask never removed (trial '+(i+1)+')');
-  if(i===0)await snap('cool');
-  await click(careful?'[data-cool="120"]':'[data-cool="30"]');if(careful&&$('dry').getAttribute('aria-pressed')!=='true')await click('dry');   /* a toggle button now (Batch 2) */
+  if(i===0)await snap('cool');noVerdict('out of the bath');
+  /* cool under the tap: a real hold in trial 1 (15× time while held), quick taps after; the careful robot touches the flask until it feels cool */
+  if(careful){if(i===0)await hold('tap',()=>t().cool>=60);let k=0;while(k++<12){await click('feel');if(/feels cool, about room temperature/.test($('obs').textContent))break;await click('tap')}
+   if(!/feels cool/.test($('obs').textContent))throw new Error('the flask never felt cool: '+$('obs').textContent)}
+  else await click('tap');
+  if(careful&&$('dry').getAttribute('aria-pressed')!=='true')await click('dry');   /* a toggle button now (Batch 2) */
   await click('toBal');if(i===0)await snap('balance');
   await weigh();if(t().step!=='done')throw new Error('trial mass not recorded: '+($('balFb')||{}).textContent);
-  notes.push(...t().notes);
+  notes.push(...t().notes);cools.push(t().cool);
   if($('nextT'))await click('nextT')}
  if(!q('[data-go=water]'))throw new Error('trials not done');await click('[data-go=water]');
  /* ---- station 3: flask volume ---- */
- await click('[data-waste=halo]');await click('[data-fill=brim]');
+ await click('[data-waste=halo]');await click(careful?'[data-fill=brim]':'[data-fill=neck]');noVerdict('water fill chip');
  if($('lid').getAttribute('aria-pressed')!=='true')await click('lid');
  if($('wdry')&&careful&&$('wdry').getAttribute('aria-pressed')!=='true')await click('wdry');
  await click('[data-bal=top]');await weigh();if(!S().water.recOK)throw new Error('water mass not recorded: '+($('balFb')||{}).textContent);
@@ -80,7 +93,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
   e.value=L.answerFor(k);e.dispatchEvent(new Event('input'));await click(q(`[data-ck="${k}"]`));
   if(!S().calc.ok[k])throw new Error('calc '+k+' rejected '+e.value+' '+($('f_'+k)||{}).textContent)}
  const v=S().calc.v;
- return {perr:+v.perr,favg:+v.favg,unk:S().unk,notes,views,giveaways,speeds:[...new Set(speeds)]}
+ return {perr:+v.perr,favg:+v.favg,unk:S().unk,notes,views,giveaways,speeds:[...new Set(speeds)],verdicts,cools,tech:L.techSummary(),report:L.dataRecordHTML()}
 },[mode,axeAt])}
 
 
@@ -182,14 +195,21 @@ function a11yChecks(page,fail){
     return new Promise(r=>setTimeout(()=>{m.disconnect();r(log.filter(t=>/last of the liquid/.test(t)).length)},300))});
    if(said!==1)fail(`"The last of the liquid just vaporized" should be read out once, was ${said} times`);
    await A.keyFocus('#remove');
-   await A.keyFocus('[data-cool="120"]',{same:true});
-   const cp=await js(()=>document.querySelector('[data-cool="120"]').hasAttribute('aria-pressed'));if(cp)fail('the +2 min cooling chip is an action, not a toggle: no aria-pressed');
+   /* Batch 5: cooling under the tap. A quick Enter = 30 s; holding Space runs 15× time while held; focus stays on the button */
+   const c0=await js(()=>Exp6a.curTrial().cool||0);await A.keyFocus('#tap',{same:true});const c1=await js(()=>Exp6a.curTrial().cool||0);
+   if(c1-c0!==30)fail(`a quick Enter on the tap should add 30 s of cooling (${c0} → ${c1})`);
+   await js(()=>document.getElementById('tap').focus());await page.keyboard.down(' ');await page.waitForTimeout(1000);
+   const pr=await js(()=>document.getElementById('tap').getAttribute('aria-pressed'));await page.keyboard.up(' ');await page.waitForTimeout(120);
+   const c2=await js(()=>Exp6a.curTrial().cool||0),fo=await js(()=>document.activeElement.id);
+   if(pr!=='true')fail('holding Space does not press the tap button');if(!(c2-c1>=11&&c2-c1<=19))fail(`1 s of Space hold should add about 15 s of cooling (${c1} → ${c2})`);if(fo!=='tap')fail('focus left the tap button after the hold: '+fo);
+   if(!/Under the cold tap for/.test(await srText()))fail('letting go of the tap was not read out');
+   await A.keyFocus('#feel',{same:true});const fl=await srText();if(!/feels (hot|warm|slightly warm|cool)/.test(fl))fail('✋ Touch the flask did not say how it feels: "'+fl+'"');
    /* "Dry the outside" is a toggle button, not a checkbox (iOS quick taps) */
    const isBtn=await js(()=>{const d=document.getElementById('dry');return d&&d.tagName==='BUTTON'});if(!isBtn)fail('"Dry the outside" is not a toggle button');
    else{await A.keyFocus('#dry',{same:true});const d1=await js(()=>document.getElementById('dry').getAttribute('aria-pressed')+'/'+Exp6a.curTrial().dried);
     await A.keyFocus('#dry',{same:true});const d2=await js(()=>document.getElementById('dry').getAttribute('aria-pressed')+'/'+Exp6a.curTrial().dried);
     if(d1!=='true/true'||d2!=='false/false')fail(`dry toggle: ${d1} then ${d2}`)}
-   await A.sceneAfterTap('[data-cool="30"]');await A.reflow('trials: cool')}
+   await A.sceneAfterTap('#feel');await A.reflow('trials: cool')}
   /* particle view ⏸/▶ */
   const pv=await js(()=>{const b=document.getElementById('pvPause');if(!b)return 'none';const t0=b.textContent;b.click();return t0+' → '+b.textContent});
   if(!/⏸ Pause the motion → ▶ Play the motion/.test(pv))fail('particle view pause button: '+pv);
@@ -215,7 +235,11 @@ function a11yChecks(page,fail){
  runs.forEach(r=>{if(Math.abs(r.perr)>10)fail(`careful % error over 10 % (unknown ${r.unk}): ${r.perr}`);
   if(r.notes.length)fail('careful robot got technique notes: '+r.notes.join(' / '));
   if(r.giveaways.length)fail('giveaway on screen: '+[...new Set(r.giveaways)].join(' / '));
-  if(r.speeds.length!==1)fail('clock speed changed while the flask was in the bath: '+r.speeds.join(', '))});
+  if(r.speeds.length!==1)fail('clock speed changed while the flask was in the bath: '+r.speeds.join(', '));
+  if(r.verdicts.length)fail('a verdict shows on the bench: '+r.verdicts.join(' / '));
+  if(r.tech.some(x=>/^⚠️/.test(x))||!r.tech.every(x=>/^✅/.test(x)))fail('careful technique summary has a ⚠️: '+r.tech.join(' / '));
+  if(!/Technique summary/.test(r.report))fail('the Data Record has no technique summary')});
+ console.log('careful cooling (s per trial):',runs.map(r=>r.cools.join('/')).join(', '));
  console.log('clock speed in the bath (sim s per real s):',[...new Set(runs.flatMap(r=>r.speeds))].join(', '));
  /* 4. sloppy robot */
  await fresh('A');const s=await robot(page,'sloppy',false);
@@ -223,6 +247,10 @@ function a11yChecks(page,fail){
  if(s.notes.length<12)fail('sloppy robot only got '+s.notes.length+' technique notes');
  if(!(Math.abs(s.perr)>Math.max(...runs.map(r=>Math.abs(r.perr)))))fail('sloppy robot was not further off than the careful ones ('+s.perr+' %)');
  if(!s.notes.some(n=>/still in the flask/.test(n)))fail('sloppy robot pulled the flask out with liquid but was not flagged');
+ if(s.verdicts.length)fail('a verdict shows on the sloppy bench: '+s.verdicts.join(' / '));
+ for(const [w,re] of [['thermometer',/Thermometer tip resting on the bottom/],['stirring',/No stirring/],['foil',/big foil lid/],['shallow clamp',/clamped shallow \(4 of 4/],['bare hand',/by hand 1 time/],['water fill',/up to where the neck starts/]])
+  if(!s.tech.some(x=>/^⚠️/.test(x)&&re.test(x)))fail(`sloppy technique summary has no ⚠️ for the ${w}: `+s.tech.join(' / '));
+ console.log('sloppy technique summary:',s.tech.filter(x=>/^⚠️/.test(x)).length,'⚠️ lines');
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Exp 6a check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

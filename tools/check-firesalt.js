@@ -6,6 +6,10 @@
      the safety box is there, the How-to box states the 3-tries rule, the discussion hint names no ion, "Plot it for me" waits for 3 misses,
    - careful robots fill the flask to the mark and finish every station; a sloppy robot who overfills must lose the solution and start over,
      one who stoppers below the mark gets it noted in the report, and one who skips cleaning the loop gets a two-color flame that is not recorded.
+   - Batch 5 (B6): the loop is cleaned by press-and-hold. Careful robots hold until the picture's name says the flame around the loop is
+     plain (as a blind student would hear it), a sloppy one lets go at "a faint tint" and the trace shows up in the report's technique
+     notes. The status line never says clean/dirty or a color. The wash bottle is press-and-hold too and can overshoot. Retests vary
+     (brightness, sodium flashes that can swamp potassium).
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
    (or from this repo: NODE_PATH=../node_modules node tools/check-firesalt.js [careful runs]) */
 const path=require('path');
@@ -21,11 +25,16 @@ const neutral=(lab,where)=>{const m=String(lab||'').split(/meniscus/)[1];if(m==n
 const HELPERS=()=>{
  const $=id=>document.getElementById(id),tick=(ms=0)=>new Promise(r=>setTimeout(r,ms));
  const F=window.FireSalt;
- const click=async (el)=>{const e=typeof el==='string'?($(el)||document.querySelector(el)):el;if(!e)throw new Error('no button '+el+' at '+F.S.station+': '+$('station').textContent.slice(0,200));if(e.disabled)throw new Error('button disabled: '+el);e.click();await tick()};
+ const click=async (el)=>{const e=typeof el==='string'?($(el)||document.querySelector(el)):el;if(!e)throw new Error('no button '+el+' at '+F.S.station+': '+$('station').textContent.slice(0,200));if(e.disabled)throw new Error('button disabled: '+el);window.__taps=(window.__taps||0)+1;e.click();await tick()};
+ /* press and hold a .hold button (pointer events, as a finger would) until done() is true or max ms pass; then hold extra ms and let go */
+ const hold=async(id,done,max=10000,extra=0)=>{const b=$(id);if(!b)throw new Error('no hold button '+id);window.__taps=(window.__taps||0)+1;
+  b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,button:0}));const t=Date.now();while(!done()&&Date.now()-t<max)await tick(25);
+  if(extra)await tick(extra);(($(id))||b).dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,button:0}));await tick(30);return (Date.now()-t)/1000};
+ const sceneName=()=>(document.querySelector('#scene svg')||{getAttribute:()=>''}).getAttribute('aria-label')||'';
  const until=async(fn,ms=8000,what='')=>{const t=Date.now();while(!fn()){if(Date.now()-t>ms)throw new Error('timed out: '+what);await tick(30)}};
- const idle=()=>until(()=>{const b=$('bClean');return b&&!b.disabled&&b.getAttribute('aria-disabled')!=='true'},8000,'flame bench busy');
+ const idle=()=>until(()=>{const b=$('bClean');return b&&!b.disabled&&!F.BUSY&&b.getAttribute('aria-disabled')!=='true'},8000,'flame bench busy');
  const goBtns=()=>[...document.querySelectorAll('#station button.go, #station .btn.go')].map(b=>b.id||b.textContent.trim());
- window.__R={$,tick,click,until,idle,goBtns,F};
+ window.__R={$,tick,click,hold,sceneName,until,idle,goBtns,F};
 };
 
 async function prepMath(page){return page.evaluate(async()=>{const {$,click,F}=window.__R;
@@ -33,23 +42,24 @@ async function prepMath(page){return page.evaluate(async()=>{const {$,click,F}=w
   if(!(F.S.sol[s.id].mmOK&&F.S.sol[s.id].gOK))throw new Error('Step A math refused for '+s.id)}})}
 
 /* weigh the salt carefully, then fill the flask. how = 'careful' | 'over' | 'under' */
-async function weighFill(page,how){return page.evaluate(async how=>{const {$,click,until,goBtns,F}=window.__R;const out={go:[],readout:[]};
+async function weighFill(page,how){return page.evaluate(async how=>{const {$,click,hold,until,goBtns,F}=window.__R;const out={go:[],readout:[]};
  const s=saltBy(F.S.mine),target=s.grams;
  out.go.push(...goBtns());
  await click('tare');out.go.push(...goBtns());
  for(let k=0;k<200;k++){const a=F.BAL.added;if(a>target+0.05)await click(document.querySelector('[data-add="-0.2"]'));else if(a<target-1.3)await click(document.querySelector('[data-add="1"]'));
   else if(a<target-0.15)await click(document.querySelector('[data-add="0.1"]'));else if(a<target-0.04)await click(document.querySelector('[data-add="0.01"]'));else break}
  if(Math.abs(F.BAL.added-target)>0.05)throw new Error('could not weigh to within 0.05 g: '+F.BAL.added);
- await click('transfer');
+ await click('transfer');window.__taps=0;
  const look=()=>{const t=$('weighArea').textContent.replace(/100(\.00)? mL/g,'');const m=t.match(/.{0,30}(≈|\d+(\.\d+)?\s*mL|On the line).{0,20}/);if(m)out.readout.push(m[0]);out.go.push(...goBtns())};
  look();
  const W=()=>F.BAL.water;
- if(how==='over'){for(let k=0;k<120&&W()<100.2;k++){await click(W()<85?'pour':W()<99?'little':'drop')}look()}
+ if(how==='over'){for(let k=0;k<20&&W()<85;k++)await click('pour');out.held=await hold('squeeze',()=>W()>100.2,15000);look()}   /* squeezes too long: the stream runs past the mark */
  else{
   for(let k=0;k<20&&W()+20<91;k++)await click('pour');
-  for(let k=0;k<40&&W()+3<99.5;k++)await click('little');look();
+  const stop=how==='careful'?99.2:97.2;for(let k=0;k<6&&W()<stop;k++)await hold('squeeze',()=>W()>=stop,8000);look();
   if(how==='careful'){for(let k=0;k<200&&W()<99.95&&W()+0.07<=100+F.FILL_TOL;k++)await click('drop');look()}
  }
+ out.fillTaps=window.__taps+1;   /* + the stopper */
  out.levelSay=($('sr')||{}).textContent||'';out.svgLabel=(document.querySelector('#weighArea .scene svg')||{}).getAttribute?.('aria-label')||'';
  out.water=W();out.hasZoom=/Zoom on the mark/.test($('weighArea').innerHTML);
  await click('stopper');
@@ -57,8 +67,9 @@ async function weighFill(page,how){return page.evaluate(async how=>{const {$,cli
  out.msg=$('weighArea').textContent.slice(0,400);
  return out},how)}
 
-async function flameTest(page,id,clean=true){return page.evaluate(async([id,clean])=>{const {$,click,idle,F}=window.__R;
- await idle();if(clean){await click('bClean');await idle()}
+async function flameTest(page,id,clean=true){return page.evaluate(async([id,clean])=>{const {$,click,hold,sceneName,idle,F}=window.__R;
+ await idle();if(clean==='early'){await hold('bClean',()=>/faint tint/.test(sceneName()),12000);await idle()}
+ else if(clean){const s=await hold('bClean',()=>/plain blue/.test(sceneName()),12000,300);if(!/plain blue/.test(sceneName())&&F.resOf()>=F.RES_SEEN)throw new Error('loop never burned plain ('+s+' s)');await idle()}
  await click('bCool');await idle();
  await click(document.querySelector(`[data-sel="${id}"]`));await click('bDip');await idle();
  await click('bFlame');await idle();
@@ -192,7 +203,8 @@ function a11yChecks(page,fail){
   await js(async()=>{const {click,F}=window.__R;const t=saltBy(F.S.mine).grams;let n=0;
    while(Math.abs(F.BAL.added-t)>0.05&&n++<300){const a=F.BAL.added;await click(document.querySelector(a>t?'[data-add="-0.2"]':a<t-1.3?'[data-add="1"]':a<t-0.15?'[data-add="0.1"]':'[data-add="0.01"]'))}});
   await A.keyFocus('#transfer');                                   /* replaced by the fill buttons */
-  await js(async()=>{const {click,F}=window.__R;let n=0;while(F.BAL.water<96&&n++<40)await click(F.BAL.water<78?'pour':'little')});
+  await js(async()=>{const {click,F}=window.__R;let n=0;while(F.BAL.water<78&&n++<20)await click('pour');n=0;while(F.BAL.water<96&&n++<80)await click('squeeze')});   /* a plain click on the wash bottle = a small squirt (VoiceOver path) */
+  await A.keyFocus('#squeeze',{same:true});                        /* a quick Enter = a small squirt; focus stays on the wash bottle */
   await A.keyFocus('#drop',{same:true});
   const sr2=await srText();if(!/1 drop in/.test(sr2)||!/meniscus/.test(sr2))fail('a drop did not announce the meniscus: "'+sr2+'"');neutral(sr2,'drop announcement');
   neutral(await js(()=>document.querySelector('#weighArea .scene svg').getAttribute('aria-label')),'flask picture');
@@ -206,8 +218,22 @@ function a11yChecks(page,fail){
   await js(()=>{const F=window.FireSalt;for(const s of SALTS){const o=F.S.sol[s.id];o.mmOK=o.gOK=true;o.M=o.M||1}F.S.tours=Object.assign(F.S.tours||{},{flame:1});F.go('flame')});
   await A.reflow('flame bench');
   const srLog=await js(()=>{const sr=document.getElementById('sr'),log=[];window.__srLog=log;if(!sr)return false;new MutationObserver(()=>{if(sr.textContent)log.push(sr.textContent)}).observe(sr,{childList:true,characterData:true,subtree:true});window.__srLog=log;return true});
-  await A.keyFocus('#bClean',{same:true});await js(()=>window.__R.idle());
-  const ticks=await js(()=>window.__srLog.filter(t=>/Burning off/.test(t)).length);if(ticks>1)fail(`the cleaning countdown spoke ${ticks} times (timers must not talk)`);
+  await A.keyFocus('#bClean',{same:true});await js(()=>window.__R.idle());await page.waitForTimeout(250);
+  const ticks=await js(()=>window.__srLog.filter(t=>/in the flame: \d/.test(t)).length);if(ticks)fail(`the cleaning clock spoke ${ticks} times (timers must not talk)`);
+  if(!(await js(()=>window.__srLog.some(t=>/Out of the flame after 1\.0 seconds\. Just before it came out, /.test(t)))))fail('a quick Enter on 🔥 Clean did not give 1 s in the flame and read out the flame words: '+(await js(()=>window.__srLog.slice(-3).join(' / '))));
+  /* Batch 5 (B6): keyboard hold (Space down … up) keeps the loop in the flame; the status line stays neutral; the picture's name carries the flame words */
+  await js(()=>{const F=window.FireSalt;F.S.loop.residue='SrCl2';F.S.loop.res=1;F.S.loop.tau=1.2;document.getElementById('bClean').focus()});
+  await page.keyboard.down(' ');await page.waitForTimeout(700);
+  const mid=await js(()=>({fb:document.getElementById('flameFb').textContent,name:document.querySelector('#scene svg').getAttribute('aria-label'),pressed:document.getElementById('bClean').getAttribute('aria-pressed'),res:window.FireSalt.resOf(),st:document.querySelector('#station .status').textContent}));
+  await page.keyboard.up(' ');await js(()=>window.__R.idle());
+  const aft=await js(()=>({fb:document.getElementById('flameFb').textContent,res:window.FireSalt.resOf(),st:document.querySelector('#station .status').textContent,focus:document.activeElement.id}));
+  if(mid.pressed!=='true')fail('holding Space does not press the 🔥 Clean hold button');
+  if(!(mid.res<1&&mid.res>0.3))fail('holding Space did not burn the salt off at the expected pace: '+mid.res);
+  if(!/The loop is in the flame: the flame around the loop (is strongly colored|has a clear tint)/.test(mid.name))fail('picture name while cleaning: '+mid.name);
+  const verdict=/clean|dirty|ready|plain|blue|colou?r|tint|red|green|yellow|violet|lilac|orange/i;
+  for(const [w,t] of [['status line while holding',mid.fb],['status line after letting go',aft.fb],['loop tags while holding',mid.st],['loop tags after',aft.st]])if(verdict.test(t))fail(`${w} names a color or a verdict: "${t}"`);
+  if(!(aft.res>0.2))fail('letting go early should leave salt on the loop: '+aft.res);if(aft.focus!=='bClean')fail('focus left 🔥 Clean after the keyboard hold: '+aft.focus);
+  await js(()=>{const F=window.FireSalt;F.S.loop.residue=null;F.S.loop.res=0;F.S.loop.hot=false;F.render()});
   await A.keyFocus('#bCool',{same:true});await js(()=>window.__R.idle());
   await A.keyFocus('[data-sel="NaCl"]',{same:true});
   const pr=await js(()=>[...document.querySelectorAll('[data-sel]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.sel).join());if(pr!=='NaCl')fail('salt chips: aria-pressed should mark only NaCl, got "'+pr+'"');
@@ -250,7 +276,8 @@ function a11yChecks(page,fail){
   if(Math.abs(f.mass-f.target)>0.05)fail(`run ${i}: mass off target`);
   if(!r.done.stations.every(Boolean))fail(`run ${i}: stations 1-4 not all done: ${r.done.stations}`);
   if(/below the mark/.test(r.done.report))fail(`run ${i}: careful report says the flask was below the mark`)});
- console.log('careful fills (mL):',runs.map(r=>r.fill.vol).join(', '),'| M:',runs.map(r=>r.fill.M.toFixed(3)).join(', '));
+ console.log('careful fills (mL):',runs.map(r=>r.fill.vol).join(', '),'| M:',runs.map(r=>r.fill.M.toFixed(3)).join(', '),'| fill taps after transfer:',runs.map(r=>r.fill.fillTaps).join(', '));
+ runs.forEach((r,i)=>{if(/trace of|Two colors/.test(r.done.report))fail(`run ${i}: careful run has a loop-trace note in the report`)});
  const g=r0.graph;
  if(g.showEarly)fail('"Plot it for me" shows before any miss');if(!g.showAfter3)fail('"Plot it for me" did not open after 3 misses');
  if(!g.pasteNote)fail('no "pasting is off" note near the answer boxes');
@@ -276,7 +303,28 @@ function a11yChecks(page,fail){
  const t2=await flameTest(page,'LiCl',false);
  const lic=await page.evaluate(()=>!!window.FireSalt.S.obs.LiCl);
  if(!/Two colors/.test(t2.fb)||t2.rec||lic)fail('dirty loop did not give a two-color flame that blocks recording: '+t2.fb);
- console.log(`sloppy: overfill ruined (water ${over.water.toFixed(2)} mL), low fill noted (${under.vol} mL), dirty loop gave two colors`);
+ /* sloppy robot 4 (Batch 5): lets go of 🔥 Clean while a faint tint still shows -> the next salt is tested with a trace; it can be recorded,
+    the flame picture differs from a clean test, and the report's technique notes say so (no verdict on the bench) */
+ await page.evaluate(async()=>{const {click,idle}=window.__R;await idle()});
+ const t4=await flameTest(page,'BaCl2','early');
+ const tr=await page.evaluate(()=>({trace:window.FireSalt.S.flameTrace,fb:document.getElementById('flameFb').textContent}));
+ if(!tr.trace||tr.trace.id!=='LiCl')fail('letting go at a faint tint did not carry a LiCl trace into the BaCl2 test: '+JSON.stringify(tr));
+ if(/trace|dirty|clean|leftover/i.test(tr.fb))fail('the bench names the trace right away: '+tr.fb);
+ if(!t4.rec)fail('a test with a faint trace should still be recordable');else await recordAll(page);
+ const notes=await page.evaluate(()=>window.FireSalt.techNotes().join(' '));
+ if(!/BaCl.{0,20} was tested with a trace of LiCl/.test(notes))fail('technique notes do not mention the trace: '+notes);
+ if(!/Two colors showed at once 1 time/.test(notes))fail('technique notes do not count the two-color test: '+notes);
+ /* retests vary: 20 KCl tests in a row (same salt, so no trace) must differ in brightness and show at least one sodium flash that tints the flame */
+ const vary=await page.evaluate(async()=>{const {$,click,idle,F}=window.__R;const out=[];
+  for(let k=0;k<20;k++){await idle();await click('bCool');await idle();await click(document.querySelector('[data-sel="KCl"]'));await click('bDip');await idle();await click('bFlame');await idle();
+   const g=[...document.querySelectorAll('#scene stop')].slice(0,2).map(s=>s.getAttribute('stop-color')).join('/');out.push({na:F.S.flameNa,I:F.S.flameI,g})}
+  return out});
+ const nas=vary.filter(v=>v.na),Is=new Set(vary.map(v=>v.I)),gs=new Set(vary.map(v=>v.g));
+ if(!nas.length)fail('20 KCl retests never showed a sodium flash');if(Is.size<5)fail('KCl retests do not vary in brightness: '+[...Is].join());
+ if(gs.size<2)fail('the flame picture is identical on every KCl retest');
+ if(nas.length&&vary.find(v=>!v.na)&&nas[0].g===vary.find(v=>!v.na).g)fail('a sodium flash does not change the KCl flame picture');
+ console.log(`sloppy: overfill ruined by the squeeze stream (water ${over.water.toFixed(2)} mL after ${over.held.toFixed(1)} s), low fill noted (${under.vol} mL), dirty loop gave two colors, early release carried a trace into the report`);
+ console.log(`retests: 20 KCl flames, ${nas.length} with a sodium flash, ${Is.size} brightness levels, ${gs.size} different flame pictures`);
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Fire Salt check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

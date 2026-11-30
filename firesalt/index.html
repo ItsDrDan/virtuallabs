@@ -143,6 +143,9 @@ button,.btn,.chip,input,select,label{touch-action:manipulation}
 .scib:active{background:#eaf4fc}
 .sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}/* a11y kit v1: shared focus rule (the older two labs had none) */
+/* Batch 5: press-and-hold buttons (copied from Exp 0a). touch-action:none so iOS does not scroll or long-press-select while you hold. */
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold[aria-pressed="true"]{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
 .sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
@@ -190,6 +193,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Fire Salt Activity in the Lab Manual.</li>
  <li>You weigh your own salt and decide what color each flame is. Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
  <li>Near the mark on the flask, add one drop at a time and watch the zoomed-in view. Clean and cool the loop before every salt.</li>
+ <li>Some buttons are press-and-hold: 🔥 Clean and 🧴 Wash bottle. Hold with your finger, or hold Space on a keyboard. A quick tap also works, in small steps.</li>
  <li>Your work saves on this device as you go. Stuck? Tap <b>💡 Hint</b>. After 3 tries, <b>👀 Show answer</b> opens. Your report will say you used it.</li>
  <li>Station 5 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
@@ -308,7 +312,7 @@ SALTS.forEach(s=>{s.mm=Math.round((ATOM[s.el]+s.n*ATOM.Cl)*100)/100;s.grams=s.mm
 /* ---------- state ---------- */
 const KEY='fireSaltLab.v2';
 const DQ_LAMS=[589.0,670.8,766.5,460.7,553.5,621.4,455.5,510.6];
-const fresh=()=>({station:'prep',name:'',email:'',mine:null,sol:{},loop:{residue:null,hot:false,wet:null,mix:false},obs:{},
+const fresh=()=>({station:'prep',name:'',email:'',mine:null,sol:{},loop:{residue:null,res:0,tau:1.2,hot:false,wet:null,mix:false,trace:null},obs:{},tech:{},
  unknown:{id:SALTS[Math.floor(Math.random()*SALTS.length)].id,guess:null,tries:0},calc:{},plot:{},
  ans:['','','','','',''],ansAssist:[0,0,0,0,0,0],dq4:{lam:DQ_LAMS[Math.floor(Math.random()*DQ_LAMS.length)],v:'',ok:false,as:false},
  started:new Date().toISOString(),flameNow:null,flameMix:null,sent:null});
@@ -439,7 +443,24 @@ function checkPrep(id){
 }
 /* the volumetric fill: the student pours and adds drops and decides when to stopper it. No mL readout; the zoom on the mark
    shows the meniscus. Past the mark (more than the ± 0.08 mL flask tolerance) the solution is ruined and must be made again. */
-const FILL_TOL=0.08,NECK_AT=92,POUR=[14,20],LITTLE=[1.5,3],DROP=[0.04,0.07];
+const FILL_TOL=0.08,NECK_AT=92,POUR=[14,20],SQUIRT=[0.3,0.8],DROP=[0.04,0.07];
+/* Batch 5: press-and-hold buttons (Exp 0a's wireHold, copied here, plus a tap path).
+   Hold with a finger or the mouse, or hold Space/Enter (keyboard). touchstart preventDefault ({passive:false}) stops iOS's long press
+   from eating the next tap. A press shorter than 0.25 s, or a plain click (VoiceOver double-tap), runs h.tap() instead. */
+let HOLD=null;
+function stopHold(){if(!HOLD)return;const H0=HOLD,{btn,h,id}=H0;HOLD=null;clearInterval(id);btn.setAttribute('aria-pressed','false');
+ const dur=(performance.now()-H0.t0)/1000,short=dur<0.25&&!!h.tap;h.stop(dur,short);if(short)h.tap()}
+function wireHold(btn,h){if(!btn)return;let lastPtr=-1e9;
+ const start=()=>{if(HOLD||(h.can&&!h.can()))return;btn.setAttribute('aria-pressed','true');if(h.start)h.start();const H0=HOLD={btn,h,t0:performance.now(),last:performance.now(),id:0};
+  H0.id=setInterval(()=>{const t=performance.now(),dt=Math.min(0.2,(t-H0.last)/1000);H0.last=t;h.tick(dt)},50)};
+ btn.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ btn.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();lastPtr=performance.now();try{btn.setPointerCapture(e.pointerId)}catch(_){}start()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,()=>{lastPtr=performance.now();stopHold()}));
+ btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();lastPtr=performance.now();if(!e.repeat)start()}});
+ btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();lastPtr=performance.now();stopHold()}});
+ btn.addEventListener('blur',stopHold);btn.addEventListener('contextmenu',e=>e.preventDefault());
+ btn.onclick=e=>{e.preventDefault();if(HOLD||performance.now()-lastPtr<800)return;if(h.tap&&!(h.can&&!h.can()))h.tap()}}
+window.addEventListener('blur',stopHold);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHold()});
 const rndIn=([a,b])=>a+Math.random()*(b-a);
 /* a11y kit v1, lab part: where the meniscus is, in words. Same geometry as meniscusZoom (52 drawn px per 0.6 mL, circle radius 66).
    Position only: no digits, no "good". It goes in the flask picture's name and is read out after each pour or drop. */
@@ -473,11 +494,11 @@ function renderWeigh(){
    <div class="btnrow"><button class="btn lab" data-add="0.01">Tap spatula (about 0.01 g)</button><button class="btn lab" data-add="-0.2">↩ Remove a little</button></div>
    <div class="btnrow"><button class="btn dark" id="transfer" ${inRange&&BAL.tared?'':'disabled'}>Transfer to flask →</button></div>
    <p class="tip" data-obs tabindex="-1">${!BAL.tared?'The empty weigh boat has mass. Tap Tare (zero) first, so the reading is only your salt.':inRange?'In range. Transfer it!':BAL.added<target?'Keep adding until the reading is close to your number. Smaller scoops as you get near.':'That is past your number. Remove a little.'}</p>`
-  :`<div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water</button><button class="btn lab" id="little">🚰 Pour a little</button></div>
+  :`<div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water</button><button type="button" class="btn lab hold" id="squeeze" aria-pressed="false">🧴 Wash bottle: hold to squeeze</button></div>
    <div class="btnrow"><button class="btn lab" id="drop">💧 One drop</button><button class="btn lab" id="stopper">Stopper it and mix</button></div>
    <div class="btnrow"><button class="btn hint" id="fillHint">💡 Hint</button></div>
-   ${BAL.water>=NECK_AT?`<svg class="zoomi" viewBox="22 0 156 150" aria-hidden="true" focusable="false"><rect x="22" y="0" width="156" height="150" rx="12" fill="#22303d"/>${meniscusZoom(s.id==='CuCl2'?'#5fc2d6':'#a9d4ff',true)}</svg>`:''}
-   <p class="tip">Swirl to dissolve as you go. Water you add cannot be taken back out.</p><div id="fillFb" data-obs tabindex="-1"></div>`}
+   ${BAL.water>=NECK_AT?zoomI(s):''}
+   <p class="tip" id="fillTip">The longer you squeeze the wash bottle, the faster it flows. A quick tap gives a small squirt (keyboard: hold Space). Swirl to dissolve as you go. Water you add cannot be taken back out.</p><div id="fillFb" data-obs tabindex="-1"></div>`}
  </div><div class="scenecol"><div class="scene" id="scene">${BAL.step==='weigh'?balanceSVG(s):flaskSVG(s)}</div></div></div>`;
  if(BAL.step==='weigh'){
   $('tare').onclick=()=>{BAL.tared=true;BAL.reading=0;BAL.added=0;renderWeigh();A11Y.say('Tared. The balance reads 0.0000 g.')};
@@ -492,8 +513,19 @@ function renderWeigh(){
   const fill=(add,what)=>{BAL.water=Math.round((BAL.water+add)*1000)/1000;BAL.dropped=add<1;
    if(BAL.water>104){toast('The flask overflowed.');ruin('⚠️ The flask overflowed. This solution is ruined: dump it in the aqueous waste and make it again, starting from the weighing.');return}
    renderWeigh();A11Y.say(`${what}. Flask: ${levelWords()}`)};
-  $('pour').onclick=()=>fill(rndIn(POUR),'Water poured in');$('little').onclick=()=>fill(rndIn(LITTLE),'A little water poured in');$('drop').onclick=()=>fill(rndIn(DROP),'1 drop in');
-  $('fillHint').onclick=()=>{BAL.hint=(BAL.hint||0)+1;const h=['Pour until the liquid is up in the narrow neck. Near the mark, switch to one drop at a time.',
+  $('pour').onclick=()=>fill(rndIn(POUR),'Water poured in');$('drop').onclick=()=>fill(rndIn(DROP),'1 drop in');
+  /* Batch 5 (B6): the wash bottle is a press-and-hold. The stream speeds up the longer you squeeze (0.25 → 1.85 mL/s), so it can
+     overshoot the mark. Only the picture and the zoom change while you hold (the button is not redrawn, so the hold is not lost). */
+  const WB={t:0,over:false};
+  const live=add=>{BAL.water=Math.round((BAL.water+add)*1000)/1000;BAL.dropped=false;
+   if(BAL.water>104){WB.over=true;stopHold();return}
+   const sc=$('scene');if(sc)sc.innerHTML=flaskSVG(s);const zi=area.querySelector('.zoomi'),zh=BAL.water>=NECK_AT?zoomI(s):'';
+   if(zi)zi.outerHTML=zh;else if(zh&&$('fillTip'))$('fillTip').insertAdjacentHTML('beforebegin',zh)};
+  wireHold($('squeeze'),{start:()=>{WB.t=0;WB.over=false},tick:dt=>{WB.t+=dt;live((0.25+1.6*Math.min(1,WB.t/1.5))*dt*rndIn([0.9,1.1]))},
+   stop:(d,short)=>{if(WB.over){toast('The flask overflowed.');ruin('⚠️ The flask overflowed. This solution is ruined: dump it in the aqueous waste and make it again, starting from the weighing.');return}
+    if(short)return;renderWeigh();A11Y.say(`You squeezed the wash bottle for ${WB.t.toFixed(1)} s. Flask: ${levelWords()}`)},
+   tap:()=>fill(rndIn(SQUIRT),'A small squirt from the wash bottle')});
+  $('fillHint').onclick=()=>{BAL.hint=(BAL.hint||0)+1;const h=['Pour until the bulb is nearly full. Then squeeze the wash bottle in short bursts until the liquid is up in the narrow neck. Near the mark, switch to one drop at a time.',
    'Get your eye level with the mark and watch the zoom. Stop when the <b>bottom</b> of the curved meniscus sits on the line.',
    'If the meniscus goes past the line, the solution is too dilute and has to be made again.'];
    $('fillFb').innerHTML=`<div class="hintbox">${h.slice(0,Math.min(BAL.hint,3)).join('<br>')}${BAL.hint<3?'<br><small>Tap 💡 Hint for the next step.</small>':''}</div>`;A11Y.say($('fillFb').innerHTML)};
@@ -542,6 +574,8 @@ function flaskSVG(s){const f=Math.min(1.045,BAL.water/100);const tint=s.id==='Cu
  <path d="M150 196 C140 210 138 222 140 232" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
  ${BAL.water>=NECK_AT?meniscusZoom(tint):`<text x="330" y="160" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id}</text>
  <text x="330" y="180" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${BAL.added.toFixed(4)} g</text>`}</svg>`}
+/* the small copy of the zoom beside the buttons on phones */
+const zoomI=s=>`<svg class="zoomi" viewBox="22 0 156 150" aria-hidden="true" focusable="false"><rect x="22" y="0" width="156" height="150" rx="12" fill="#22303d"/>${meniscusZoom(s.id==='CuCl2'?'#5fc2d6':'#a9d4ff',true)}</svg>`;
 function meniscusZoom(tint,inline){
  // magnified neck around the mark (same scale as Exp 5b): ±0.6 mL fills the circle, mark at y=104. No verdict text.
  // inline = the small copy beside the buttons on phones (the bench picture is below the buttons there)
@@ -569,23 +603,31 @@ function meniscusZoom(tint,inline){
    ========================================================= */
 let SEL=null,BUSY=false;
 const nameOf=id=>id==='UNK'?'the Unknown':saltBy(id).f;
+/* Batch 5 (B6): the loop carries an amount of salt (S.loop.res, 0 to 1) that burns off at its own pace (tau 0.9–1.5 s, new for each
+   salt) while you hold it in the flame. Let go early and a trace stays on. No status line says "clean" or "dirty": the flame shows it. */
+const RES_SEEN=0.03,RES_HEAVY=0.3,NA_CHANCE=0.25;
+const tech=()=>S.tech||(S.tech={});
+const realOf=id=>id==='UNK'?S.unknown.id:id;
+function resOf(){const L=S.loop;if(!L.residue)return 0;if(L.res==null)L.res=1;return L.res}
+/* hex colour blend, for a trace or a sodium flash mixed into a flame */
+const mixHex=(a,b,w)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((x,i)=>Math.round(x+(B[i]-x)*w).toString(16).padStart(2,'0')).join('')};
+/* neutral words for the flame around the loop while it is in the flame (picture name + read out when you let go). No verdict. */
+function flameAround(){const r=resOf();return r>=0.4?'the flame around the loop is strongly colored':r>=0.1?'the flame around the loop has a clear tint of color':r>=RES_SEEN?'a faint tint of color still flickers in the flame around the loop':'the flame around the loop is plain blue'}
 function loopText(){const L=S.loop;
- if(L.wet)return `<span class="pill warn">Loop: dipped in ${nameOf(L.wet)}${L.mix?' (dirty!)':''}</span>`;
- if(L.residue)return `<span class="pill bad">Loop: dirty (${nameOf(L.residue)} left on it)</span>`;
- return `<span class="pill good">Loop: clean</span>`}
+ return L.wet?`<span class="pill warn">Loop: dipped in ${nameOf(L.wet)}</span>`:`<span class="pill">Loop: not dipped</span>`}
 function renderFlame(){
  const st=$('station');const tested=testedIds();const all=tested.length===SALTS.length;
  st.innerHTML=`<div class="toprow"><h2>🔥 Flame tests</h2><span class="pill">${tested.length}/${SALTS.length} salts recorded${all?` · Unknown ${S.unknown.guess===S.unknown.id?'✓':'next'}`:''}</span></div>
  <p class="safety" role="note">🔥 <b>Open flame:</b> long hair and sleeves tied back, goggles on. The salts are irritants. Waste: all solutions go in the aqueous waste.</p>
  <div class="bench benchgrid"><div class="ctl">
   <div class="status">${loopText()} <span class="pill ${S.loop.hot?'bad':'good'}">${S.loop.hot?'🔥 Loop is hot':'❄️ Loop is cool'}</span></div>
-  <div class="btnrow"><button class="btn lab" id="bClean">🔥 Clean loop in flame</button><button class="btn lab" id="bCool">💧 Cool in water</button></div>
+  <div class="btnrow"><button type="button" class="btn lab hold" id="bClean" aria-pressed="false">🔥 Clean: hold in the flame</button><button class="btn lab" id="bCool">💧 Cool in water</button></div>
   <p class="prompt" style="margin-top:12px">Pick a solution</p>
   <div class="chips">${SALTS.map(s=>`<button class="chip ${SEL===s.id?'on':''} ${tested.includes(s.id)?'done':''}" data-sel="${s.id}" aria-pressed="${SEL===s.id}">${s.f}${tested.includes(s.id)?'<span class="sr"> (recorded)</span>':''}</button>`).join('')}
    <button class="chip ${SEL==='UNK'?'on':''} ${S.unknown.guess===S.unknown.id?'done':''}" data-sel="UNK" aria-pressed="${SEL==='UNK'}" ${all?'':'disabled'} title="${all?'':'Test all seven first'}">❓ Unknown${all?'':'<span class="sr"> (opens after all seven are recorded)</span>'}</button></div>
   <div class="btnrow"><button class="btn lab" id="bDip" ${SEL?'':'disabled'}>🧪 Dip loop</button><button class="btn check" id="bFlame">Into the flame 🔥</button></div>
   <div id="flameFb" data-obs tabindex="-1"></div>
-  <p class="tip" style="margin-bottom:0">For each salt:</p><ol class="tip"><li>Clean the loop in the flame until it glows red (about 10 s).</li><li>Cool it in the water.</li><li>Dip it in a solution.</li><li>Hold it in the hot (blue) part of the flame.</li><li>Record the color.</li></ol>
+  <p class="tip" style="margin-bottom:0">For each salt:</p><ol class="tip"><li>Press and hold 🔥 Clean to keep the loop in the flame. Let go when the flame around the loop shows no color. (Keyboard: hold Space. A quick tap is 1 s in the flame.)</li><li>Cool it in the water.</li><li>Dip it in a solution.</li><li>Hold it in the hot (blue) part of the flame.</li><li>Record the color.</li></ol>
  </div>
  <div class="scenecol"><div class="scene" id="scene">${benchSVG()}</div></div></div>
  <div id="recArea"></div>
@@ -593,7 +635,7 @@ function renderFlame(){
  <h3 style="margin:16px 0 6px">📓 Your data (MyOpenMath Table 1)</h3>${obsTable()}
  ${flameDone()?nextBtn('calc','Go to calculations'):''}`;
  st.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{SEL=b.dataset.sel;renderFlame();if(!BUSY)A11Y.say(nameOf(SEL)+' picked.')});
- $('bClean').onclick=cleanLoop;$('bCool').onclick=coolLoop;$('bDip').onclick=dipLoop;$('bFlame').onclick=intoFlame;
+ wireHold($('bClean'),{can:()=>!BUSY,start:cleanStart,tick:cleanTick,stop:cleanStop,tap:cleanTap});$('bCool').onclick=coolLoop;$('bDip').onclick=dipLoop;$('bFlame').onclick=intoFlame;
  pfHook();
  renderRecord();wireGo();
 }
@@ -604,15 +646,20 @@ function obsTable(){
 function benchSVG(mode){
  const salt=S.flameNow&&S.flameNow!=='UNK'?saltBy(S.flameNow):(S.flameNow==='UNK'?saltBy(S.unknown.id):null);
  const mix=S.flameMix?saltBy(S.flameMix==='UNK'?S.unknown.id:S.flameMix):null;
- let outer='#6fa8ff',edge='#b9d6ff',op=.5,glow=false;
- if(mode==='flame'&&salt){outer=salt.flame;edge=mix?mix.flame:salt.edge;op=salt.op;glow=true}
- if(mode==='clean'&&S.loop.residue){const r=saltBy(S.loop.residue==='UNK'?S.unknown.id:S.loop.residue);outer=r.flame;edge='#9cc4ff';op=.5;glow=true}
+ let outer='#6fa8ff',edge='#b9d6ff',op=.5,glow=false,na=0;
+ /* Batch 5 (B6): every test differs a little. Brightness varies (flameI), a trace left on the loop tints the bottom of the flame,
+    and a sodium flash (flameNa) adds yellow-orange; it can swamp potassium's faint lilac. */
+ if(mode==='flame'&&salt){outer=salt.flame;edge=mix?mix.flame:salt.edge;op=salt.op*(S.flameI||1);glow=true;
+  const tr=!mix&&S.flameTrace?saltBy(realOf(S.flameTrace.id)):null;if(tr)edge=mixHex(edge,tr.flame,Math.min(0.75,0.35+S.flameTrace.amt*1.5));
+  na=S.flameNa||0;if(na){edge=mixHex(edge,'#ffb31a',na);if(salt.id==='KCl')outer=mixHex(outer,'#ffb31a',na*0.85)}}
+ const inFl=mode==='clean'||(mode==='flame'&&!salt),a=inFl?resOf():0;
+ if(inFl&&a>=RES_SEEN){const r=saltBy(realOf(S.loop.residue));outer=r.flame;edge='#9cc4ff';op=Math.min(.6,.12+.55*a);glow=a>=0.1}
  /* CSS px in an SVG transform are user units, so these line up with the drawing */
  const pos={rest:'translate(0px,0px)',flame:'translate(116px,-62px)',clean:'translate(116px,-62px)',cool:'translate(212px,52px)',dip:'translate(-46px,48px)'}[mode||'rest'];
  const hot=mode==='clean'||mode==='flame';const wire=hot?'#ff7a2b':(S.loop.hot?'#ff9f66':'#c9cfe0');
  const wet=S.loop.wet?`<circle cx="98" cy="196" r="4.5" fill="${S.loop.wet==='CuCl2'?'#6fd0e0':'#e6f4ff'}" stroke="#fff" stroke-opacity=".6"/>`:'';
  const tube=(x,c)=>`<path d="M${x} 190 L${x} 246 a7 7 0 0 0 14 0 L${x+14} 190" fill="#ffffff14" stroke="#e6f1fb" stroke-width="2"/><path d="M${x+2} 226 L${x+2} 246 a5 5 0 0 0 10 0 L${x+12} 226 Z" fill="${c}" opacity=".85"/><rect x="${x-2}" y="187" width="18" height="4" rx="2" fill="#e6f1fb"/>`;
- return `<svg viewBox="0 0 400 300" role="img" aria-label="Bunsen burner bench${salt&&mode==='flame'?', flame is lit and colored':''}">
+ return `<svg viewBox="0 0 400 300" role="img" aria-label="Bunsen burner bench${inFl?'. The loop is in the flame: '+flameAround():salt&&mode==='flame'?', flame is lit and colored':''}">
  <defs>
   <linearGradient id="fgr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${edge}" stop-opacity="${op}"/><stop offset=".55" stop-color="${outer}" stop-opacity="${op}"/><stop offset="1" stop-color="${outer}" stop-opacity="0"/></linearGradient>
   <radialGradient id="glw" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="${outer}" stop-opacity=".45"/><stop offset="1" stop-color="${outer}" stop-opacity="0"/></radialGradient>
@@ -623,7 +670,8 @@ function benchSVG(mode){
  ${glow?'<ellipse cx="200" cy="118" rx="80" ry="96" fill="url(#glw)"/>':''}
  <g class="flick"><path d="M200 34 C228 76 238 114 229 146 C224 164 212 174 200 174 C188 174 176 164 171 146 C162 114 172 76 200 34Z" fill="url(#fgr)"/>
   <path d="M200 104 C211 124 213 146 207 162 C204 169 196 169 193 162 C187 146 189 124 200 104Z" fill="#4f8dff" opacity=".9"/>
-  <path d="M200 132 C205 142 206 154 203 162 C201 165 199 165 197 162 C194 154 195 142 200 132Z" fill="#cfe2ff" opacity=".7"/></g>
+  <path d="M200 132 C205 142 206 154 203 162 C201 165 199 165 197 162 C194 154 195 142 200 132Z" fill="#cfe2ff" opacity=".7"/>
+  ${na?`<path d="M184 150 C178 136 182 122 188 114 C188 128 192 138 190 150Z" fill="#ffc21f" opacity="${(0.35+na).toFixed(2)}"/><path d="M214 146 C220 130 216 116 211 108 C212 124 208 134 209 146Z" fill="#ffc21f" opacity="${(0.25+na).toFixed(2)}"/>`:''}</g>
  <path d="M230 240 C262 240 268 266 300 266" stroke="#e0673c" stroke-width="7" fill="none" stroke-linecap="round"/>
  <rect x="210" y="236" width="24" height="8" rx="3" fill="url(#mtl)"/>
  <rect x="189" y="174" width="22" height="80" rx="3" fill="url(#mtl)"/>
@@ -655,26 +703,42 @@ const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: 
 function fb(html,kind='info',quiet){if(kind==='bad'&&!/^⚠️/.test(html))html='⚠️ '+html;else if(kind==='good'&&!/^✅/.test(html))html='✅ '+html;   /* Batch 3: words, not only color */
  $('flameFb').innerHTML=`<div class="fb ${kind}">${html}</div>`;if(!quiet)A11Y.say(html)}
 /* busy: aria-disabled, not disabled, so keyboard focus stays on the button you pressed (each action checks BUSY itself) */
-function lock(on){BUSY=on;$('station').querySelectorAll('#bClean,#bCool,#bDip,#bFlame').forEach(b=>{b.disabled=b.id==='bDip'&&!SEL;if(on)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')})}
+function lock(on,except){BUSY=on;$('station').querySelectorAll('#bClean,#bCool,#bDip,#bFlame').forEach(b=>{b.disabled=b.id==='bDip'&&!SEL;if(on&&b.id!==except)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')})}
 function renderFlameStatus(){const st=$('station').querySelector('.status');if(st)st.innerHTML=`${loopText()} <span class="pill ${S.loop.hot?'bad':'good'}">${S.loop.hot?'🔥 Loop is hot':'❄️ Loop is cool'}</span>`}
-async function cleanLoop(){if(BUSY)return;lock(true);S.flameNow=null;S.flameMix=null;$('recArea').innerHTML='';
- const had=S.loop.residue||S.loop.wet;S.loop.residue=had||null;S.loop.wet=null;
- for(let t=10;t>=0;t--){setScene('clean');fb(`Burning off the loop… glowing red. <b>${t} s</b> ${had?'(the leftover color is fading)':''}`,'info',t<10);await wait(260);if(t===4)S.loop.residue=null}
- S.loop.residue=null;S.loop.mix=false;S.loop.hot=true;save();setScene();lock(false);
- fb('✅ Clean: the flame is plain blue again. The loop is very hot, so cool it in the water before you dip.','good');renderFlameStatus()}
+const CL={t:0,n:0,pulse:0};
+function cleanStart(){const L=S.loop;S.flameNow=null;S.flameMix=null;S.flameTrace=null;$('recArea').innerHTML='';
+ if(L.wet){L.residue=L.wet;L.res=1;L.tau=+rndIn([0.9,1.5]).toFixed(2);L.wet=null}L.mix=false;L.trace=null;   /* a dipped, untested loop: the drop burns off too */
+ CL.t=0;CL.n=0;lock(true,'bClean');setScene('clean');fb('🔥 The loop is in the flame: <b>0.0 s</b>','info',true);A11Y.say('The loop is in the flame.')}
+function cleanTick(dt){const L=S.loop;CL.t+=dt;
+ if(L.residue){L.res=resOf()*Math.exp(-dt/(L.tau||1.2));if(L.res<0.004){L.residue=null;L.res=0}}
+ if(CL.t>0.8)L.hot=true;
+ if(++CL.n%2===0){setScene('clean');fb(`🔥 The loop is in the flame: <b>${CL.t.toFixed(1)} s</b>`,'info',true)}}   /* a timer: shown, never read out */
+function cleanStop(dur,short){const words=flameAround();save();setScene();lock(false);renderFlameStatus();
+ if(short)return;   /* a quick tap: cleanTap() takes over */
+ const hot=S.loop.hot?' The loop is very hot.':'';
+ fb(`Out of the flame after <b>${CL.t.toFixed(1)} s</b>.${hot}`,'info',true);
+ A11Y.say(`Out of the flame after ${CL.t.toFixed(1)} seconds. Just before it came out, ${words}.${hot}`)}
+/* a tap with no hold (VoiceOver double-tap, a quick click or key press): 1 s in the flame */
+function cleanTap(){if(BUSY)return;cleanStart();let k=0;CL.pulse=setInterval(()=>{cleanTick(0.1);if(++k>=10){clearInterval(CL.pulse);CL.pulse=0;cleanStop(1)}},100)}
 async function coolLoop(){if(BUSY)return;lock(true);setScene('cool');await wait(700);S.loop.hot=false;save();setScene();lock(false);
- fb(S.loop.residue?'Cooled, but the loop is still dirty from the last salt. Clean it in the flame first.':'✅ Cool and ready. Pick a solution and dip.',S.loop.residue?'bad':'good');renderFlameStatus()}
+ fb('The loop is cooled in the water.','info');renderFlameStatus()}
 async function dipLoop(){if(BUSY||!SEL)return;
- if(S.loop.hot){fb('Tssss! The drop boiled away. A hot loop won’t pick up solution (and it can splatter). Cool it in the water first.','bad');return}
+ if(S.loop.hot){tech().hotDip=(tech().hotDip||0)+1;save();fb('Tssss! The drop boiled away. A hot loop won’t pick up solution (and it can splatter). Cool it in the water first.','bad');return}
  lock(true);setScene('dip');await wait(650);
- S.loop.mix=!!(S.loop.residue&&S.loop.residue!==SEL);S.flameMix=S.loop.mix?S.loop.residue:null;S.loop.wet=SEL;S.loop.residue=null;save();setScene();lock(false);
- fb(S.loop.mix?'Dipped… but the loop still had the last salt on it. Watch what that does to the flame.':`Dipped in ${nameOf(SEL)}. Now hold it in the flame.`,S.loop.mix?'bad':'info');renderFlameStatus()}
-async function intoFlame(){if(BUSY)return;
- if(!S.loop.wet){lock(true);setScene('flame');await wait(600);setScene();lock(false);
-  fb(S.loop.residue?'A little leftover color flashes from the last salt. That is why you clean between salts.':'Nothing on the loop, so the flame stays blue. Dip it in a solution first.',S.loop.residue?'bad':'info');return}
- lock(true);S.flameNow=S.loop.wet;S.flameMix=S.loop.mix?S.flameMix:null;S.loop.residue=S.loop.wet;S.loop.wet=null;S.loop.hot=true;
+ /* salt still on the loop goes along into the new test: a lot = two colors at once; a little = a trace that tints the flame */
+ const L=S.loop,r=resOf(),other=!!(L.residue&&L.residue!==SEL&&r>=RES_SEEN);
+ L.mix=other&&r>=RES_HEAVY;S.flameMix=L.mix?L.residue:null;L.trace=other&&!L.mix?{id:L.residue,amt:+r.toFixed(3)}:null;
+ L.wet=SEL;L.residue=null;L.res=0;save();setScene();lock(false);
+ fb(`Dipped in ${nameOf(SEL)}. Now hold it in the flame.`,'info');renderFlameStatus()}
+async function intoFlame(){if(BUSY)return;const L=S.loop;
+ if(!L.wet){lock(true);setScene('flame');await wait(600);if(L.residue){L.res=resOf()*Math.exp(-0.6/(L.tau||1.2));if(L.res<0.004){L.residue=null;L.res=0}}save();setScene();lock(false);
+  fb('The loop was in the flame for a moment. Dip it in a solution to test one.','info');return}
+ lock(true);S.flameNow=L.wet;S.flameTrace=L.trace||null;S.flameMix=L.mix?S.flameMix:null;
+ /* every test is a little different: brightness, and now and then a sodium flash (sodium is on skin, dust and in tap water) */
+ S.flameNa=realOf(L.wet)!=='NaCl'&&Math.random()<NA_CHANCE?+rndIn([0.25,0.6]).toFixed(2):0;S.flameI=+rndIn([0.7,1]).toFixed(2);
+ L.residue=L.wet;L.res=1;L.tau=+rndIn([0.9,1.5]).toFixed(2);L.wet=null;L.trace=null;L.mix=false;L.hot=true;
  setScene('flame');await wait(2600);lock(false);
- if(S.flameMix){fb('⚠️ Two colors at once! The loop had leftover salt from before. Clean it until it glows red, cool it, and test this one again.','bad');S.flameNow=null;S.flameMix=null;save();setTimeout(()=>{setScene();renderFlameStatus()},1800);return}
+ if(S.flameMix){tech().mixed=(tech().mixed||0)+1;fb('⚠️ Two colors show in the flame at once. You can’t tell which color is from this salt, so this test can’t be recorded. Test it again.','bad');S.flameNow=null;S.flameMix=null;S.flameTrace=null;save();setTimeout(()=>{setScene();renderFlameStatus()},1800);return}
  save();fb('Look closely at the flame color, then record it below. (The flame keeps glowing while you choose.)','info');renderRecord();renderFlameStatus();
 }
 function specBar(color){const c=colorInfo(color);const L=v=>((v-380)/(700-380)*100).toFixed(1);
@@ -695,7 +759,8 @@ function renderRecord(){
   <div class="btnrow mini"><button class="btn check" id="recBtn">Record</button><button class="btn hint" id="recHint" aria-label="Hint: wavelength">💡</button><span></span></div></div>`}
  <div id="recFb"></div></div>`;
  $('bWords').onclick=()=>{const real=id==='UNK'?S.unknown.id:id;S.wordsUsed=S.wordsUsed||{};S.wordsUsed[id]=wordsN(id)+1;save();
-  fb(`🗣 ${FLAME_WORDS[real]} <small>(Your report notes that you used the words.)</small>`,'words')};
+  const extra=(S.flameNa?(real==='KCl'?' Bright yellow-orange flashes mix in and make it hard to see.':' Bright yellow-orange flashes show near the bottom of the flame.'):'')+(S.flameTrace?' A faint second color flickers near the bottom.':'');
+  fb(`🗣 ${FLAME_WORDS[real]}${extra} <small>(Your report notes that you used the words.)</small>`,'words')};
  area.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{REC.color=b.dataset.col;if(isU){recordUnknown(b.dataset.col)}else{renderRecord();const l=$('lamIn');if(l)l.focus({preventScroll:true})}});
  if(!isU&&REC.color){$('recBtn').onclick=()=>recordObs(id);$('lamIn').onkeydown=e=>{if(e.key==='Enter')recordObs(id)};
   $('recHint').onclick=()=>{const c=colorInfo(REC.color);$('recFb').innerHTML=`<div class="hintbox">Any value from ${c[1]} to ${c[2]} nm counts for ${c[0]}. A brighter, more ${c[0].toLowerCase().split(' ')[0]} flame sits near the middle (${Math.round((c[1]+c[2])/2)} nm). Classmates who saw this salt used ${saltBy(id).cls.l} nm.</div>`;A11Y.say($('recFb').innerHTML)}}
@@ -706,7 +771,7 @@ function recordObs(id){
  if(isNaN(r.v)){bad(r.msg);return}
  if(r.v<c[1]||r.v>c[2]){bad(`${r.v} nm is outside the ${c[0]} range (${c[1]}–${c[2]} nm). MyOpenMath would mark it wrong. Pick a value inside the range, or choose a different color.`);return}
  const okColor=s.expect.includes(c[0]);
- S.obs[id]={color:c[0],lam:r.v,words:$('words').value.trim(),matched:okColor,at:new Date().toISOString()};
+ S.obs[id]={color:c[0],lam:r.v,words:$('words').value.trim(),matched:okColor,at:new Date().toISOString(),trace:S.flameTrace?S.flameTrace.id:null,na:!!S.flameNa};
  delete S.calc[id];delete S.plot[id];S.flameNow=null;REC.color=null;SEL=null;save();
  const rf=`<div class="fb ${okColor?'good':'bad'}">${okColor?'✅':'⚠️'} Recorded <b>${c[0]}, ${r.v} nm</b> for ${s.f}. ${okColor?'That matches what observers report.':`Most observers describe this flame as <b>${s.looks}</b>, and MyOpenMath accepts ${s.expect.join(' or ')} for ${s.ion}. Test it again (or watch the real flame in 🎬) and re-record it before you move on.`}<br><small>${s.why}</small>
   <div class="class">👥 Classmates (${s.cls.n} reports): ${s.cls.c}; wavelengths ${s.cls.l} nm.</div></div>`;
@@ -756,7 +821,7 @@ function pfInit(g){PF.p=[];PF.ph=[];PF.dg={};PF.photons=0;
  if(g.v==='clean'&&g.a)add(g.a,5,true);
  PF.p.filter(q=>q.feat).forEach(q=>PF.dg[q.id]={ph:'g',t:0})}
 function pfStep(dt,g){
- if(g.v==='clean'&&!S.loop.residue)PF.p.forEach(q=>{if(q.k==='m')q.fade+=dt*0.8});
+ if(g.v==='clean'){const keep=S.loop.residue?Math.ceil(5*resOf()):0;let n=0;PF.p.forEach(q=>{if(q.k!=='m')return;if(q.fade>0||n>=keep)q.fade+=dt*0.8+1e-4;else n++})}   /* Batch 5: atoms leave as the salt burns off */
  PF.p=PF.p.filter(q=>!(q.k==='m'&&q.fade>=1));
  const ms=PF.p.filter(q=>q.k==='m'&&q.born<=0);
  for(const q of PF.p){
@@ -835,10 +900,10 @@ function pfCaption(g){const nm=id=>id==='UNK'?'the unknown':saltBy(id).f;
  const yours=id=>{if(id==='UNK')return '';const o=S.obs[id];return o&&o.lam?` You recorded <b>${o.color}, ${o.lam} nm</b> for this one.`:' You estimate its wavelength from the color you see.'};
  if(g.v==='drop'){const s=pfReal(g.a);return `In the drop, the metal is an <b>ion</b> (${g.a==='UNK'?'?':saltBy(s).ion}) surrounded by water molecules, with Cl⁻ ions nearby. At room temperature nothing hits it hard enough to excite an electron, so the drop does not glow.`}
  if(g.v==='flame')return `<b>1.</b> The heat dries the drop and breaks the salt apart into metal atoms. <b>2.</b> Fast, hot gas molecules slam into the atoms and bump an electron up to a higher energy level (<b>excited state</b>). <b>3.</b> The electron falls back to the <b>ground state</b> and gives off a <b>photon</b>. Each metal has its own energy gap, so each gives its own color.${yours(g.a)}${mol(g.a)}`;
- if(g.v==='mix')return `Two kinds of metal atoms are in the flame: ${nm(g.a)} and leftover ${nm(g.b)}. Each has its own energy gap, so you see two colors of light at once. That is why you clean the loop between salts.`;
- if(g.v==='flash')return `A few atoms of leftover ${nm(g.a)} were still on the loop. They glow briefly. Clean the loop (glow red) until no color is left.`;
- if(g.v==='clean')return S.loop.residue?`Cleaning: the flame heats the leftover ${nm(g.a)} until its atoms are gone. While they last they still glow, so the flame shows a little color.`:`The last leftover atoms are burning off. When they are gone the flame is plain blue again.`;
- return `The blue flame is hot gas (CO₂, H₂O, N₂) zooming around at about 1500 °C.${S.loop.residue?' The loop still has leftover salt on it, so clean it before the next one.':' With no metal in the flame there is nothing to give off a color.'}`}
+ if(g.v==='mix')return `Two kinds of metal atoms are in the flame: ${nm(g.a)} and leftover ${nm(g.b)}. Each has its own energy gap, so you see two colors of light at once.`;
+ if(g.v==='flash')return `Any metal atoms left on the loop glow briefly in the flame.`;
+ if(g.v==='clean')return `Cleaning: the flame heats whatever salt is left on the loop. While its metal atoms last, they glow and color the flame. When they are all gone, nothing is left to give off a color.`;
+ return `The blue flame is hot gas (CO₂, H₂O, N₂) zooming around at about 1500 °C. With no metal in the flame there is nothing to give off a color.`}
 /* a11y kit v1: the particle view starts paused when the device asks for reduced motion; ⏸/▶ button; caption is plain text (not live) */
 const pfPaused=()=>S.pfPause==null?A11Y.reduced:!!S.pfPause;
 function pfLoop(ts){const cv=$('pfcv'),det=$('pfBox');if(!cv||!det||!det.open||S.station!=='flame'){PF.raf=0;return}
@@ -1048,7 +1113,16 @@ function dataRecordHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};
  return header('Data Record')+`<section><h2>Table 1. Flame Test Observations</h2><table><tr><th>Metal ion</th><th>Salt solution (1 M)</th><th>Observed flame color</th><th>Estimated wavelength (nm)</th></tr>
  ${SALTS.map(s=>{const o=S.obs[s.id]||{};return `<tr><td>${s.ion}</td><td>${s.f}</td><td>${o.color||''}${o.words?' ('+esc(o.words)+')':''}${W(s.id)}</td><td>${o.lam||''}</td></tr>`}).join('')}</table>
  <p><b>Unknown:</b> flame color ${S.unknown.color||'—'}${W('UNK')}; identified as <b>${S.unknown.guess?saltBy(S.unknown.guess).ion:'—'}</b>.</p></section>
- <section><h2>Solution I prepared</h2><p>${mine.f}: weighed ${ms.mass?ms.mass.toFixed(4):'—'} g on the analytical balance (tared weigh boat), transferred to a 100-mL volumetric flask, ${ms.vol!=null&&ms.vol<100-FILL_TOL?`stoppered with the meniscus <b>below the mark</b> (about ${(100-ms.vol).toFixed(1)} mL short of 100.00 mL)`:'diluted to the mark (100.00 mL)'}.${S.ruined?` Overfilled past the mark and remade: ${S.ruined} time(s).`:''}</p></section>`}
+ <section><h2>Solution I prepared</h2><p>${mine.f}: weighed ${ms.mass?ms.mass.toFixed(4):'—'} g on the analytical balance (tared weigh boat), transferred to a 100-mL volumetric flask, ${ms.vol!=null&&ms.vol<100-FILL_TOL?`stoppered with the meniscus <b>below the mark</b> (about ${(100-ms.vol).toFixed(1)} mL short of 100.00 mL)`:'diluted to the mark (100.00 mL)'}.${S.ruined?` Overfilled past the mark and remade: ${S.ruined} time(s).`:''}</p></section>
+ <section><h2>Technique notes</h2><ul>${(n=>n.length?n.map(x=>`<li>${x}</li>`).join(''):'<li>Nothing unusual.</li>')(techNotes())}</ul></section>`}
+/* Batch 5 (B6): what the flame bench did, said after the fact in the report (never as a verdict on the bench) */
+function techNotes(){const T=S.tech||{},n=[];
+ SALTS.forEach(s=>{const o=S.obs[s.id];if(o&&o.trace)n.push(`${s.f} was tested with a trace of ${nameOf(o.trace)} still on the loop. The loop came out of the flame before the flame around it burned plain, so that color may be mixed.`)});
+ if(T.mixed)n.push(`Two colors showed at once ${T.mixed} time(s), because salt from the test before was still on the loop. Those tests were done again.`);
+ if(T.hotDip)n.push(`A hot loop was dipped ${T.hotDip} time(s). The drop boiled away (a hot loop can also splatter).`);
+ const na=SALTS.filter(s=>s.id!=='NaCl'&&S.obs[s.id]&&S.obs[s.id].na);
+ if(na.length)n.push(`Yellow-orange sodium flashes showed in the recorded test of ${na.map(s=>s.f).join(', ')}. Sodium is on skin and dust and in tap water, and its bright light can hide a faint color.`);
+ return n}
 function calcResultsHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};const w=want(S.mine);
  return header('Calculations & Results')+`<section><h2>Table 3. Solution Preparation</h2><p>mol = 1.00 mol/L × 0.1000 L = 0.100 mol; mass = 0.100 mol × molar mass</p>
  <table><tr><th>Salt</th><th>Molar mass work</th><th>Molar mass (g/mol)</th><th>Mass for 100 mL of 1 M (g)</th></tr>
@@ -1100,7 +1174,7 @@ async function sendCopy(){
  const b=$('send');b.disabled=true;f.innerHTML='<div class="fb info">Sending…</div>';
  const data={obs:S.obs,unknown:{id:S.unknown.id,guess:S.unknown.guess,color:S.unknown.color,tries:S.unknown.tries},mine:S.mine,flask:S.sol[S.mine],
   sol:Object.fromEntries(SALTS.map(s=>[s.id,{mm:S.sol[s.id].mmIn,g:S.sol[s.id].gIn,as:!!(S.sol[s.id].mmAs||S.sol[s.id].gAs)}])),
-  calc:Object.fromEntries(SALTS.map(s=>[s.id,{nu:S.calc[s.id]?.nu,J:S.calc[s.id]?.J,E:S.calc[s.id]?.E,as:S.calc[s.id]?.as}])),dq4:S.dq4,ans:S.ans,ansAssist:S.ansAssist,wordsUsed:S.wordsUsed||{},started:S.started};
+  calc:Object.fromEntries(SALTS.map(s=>[s.id,{nu:S.calc[s.id]?.nu,J:S.calc[s.id]?.J,E:S.calc[s.id]?.E,as:S.calc[s.id]?.as}])),dq4:S.dq4,ans:S.ans,ansAssist:S.ansAssist,wordsUsed:S.wordsUsed||{},tech:S.tech||{},ruined:S.ruined||0,started:S.started};
  const payload={kind:'vlab-report',lab:'Fire Salt Activity',name:S.name.trim(),email:S.email,help:helpCount(),
   summary:SALTS.map(s=>`${s.ion} ${S.obs[s.id]?.color} ${S.obs[s.id]?.lam}nm`).join('; '),data,
   html:dataRecordHTML()+calcResultsHTML().replace(/<section><h2>Graph[\s\S]*?<\/section>/,'')+answersHTML()};
@@ -1140,12 +1214,15 @@ const VIDEO={list:[
 /* ---------- hook for the robot check (tools/check-firesalt.js) ---------- */
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it. */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
+   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
- if(tg.closest&&tg.closest('input,textarea,select'))return;
+ if(tg.closest&&tg.closest('input,textarea,select,.hold'))return;   /* press-and-hold buttons handle their own touches */
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
-window.FireSalt={get S(){return S},get BAL(){return BAL},render,go,want,eform,QUESTIONS,FILL_TOL,levelWords};
+ e.preventDefault();if(b)b.click()}
+window.FireSalt={get S(){return S},get BAL(){return BAL},render,go,want,eform,QUESTIONS,FILL_TOL,levelWords,resOf,flameAround,techNotes,RES_SEEN,get BUSY(){return BUSY}};
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  const mm={NaCl:58.44,KCl:74.55,LiCl:42.39,CaCl2:110.98,SrCl2:158.52,CuCl2:134.45,BaCl2:208.23};
@@ -1160,7 +1237,7 @@ const tourKey=()=>S.station==='prep'&&!S.mine?'prep0':S.station;
 const TOURS={
  prep0:[['#station','Your lab table splits up the seven salts. Pick the one you will make. You still do the math for all seven, because MyOpenMath Table 3 asks for every one.']],
  prep:[['#station .salts','Step A: for each salt, find the molar mass and the grams for 100.00 mL of a 1 M solution. Type your answers, then tap Check. Tap 💡 Hint for the next step.'],['#weighArea','Step B: weigh your own salt on the balance and fill the volumetric flask to the line.']],
- flame:[['#scene','The bench: the Bunsen burner, your solutions, and a beaker of water to cool the loop.'],['#station .status','These tags say whether the loop is clean or dirty, and hot or cool.'],['#bClean','Before every salt: clean the loop in the flame until it glows red, then cool it in the water.'],['#station .chips','Pick a solution, dip the loop, and put it into the flame. Then record the color and a wavelength inside that color’s range.'],['#pfBox','🔬 Particle view: what the atoms are doing in the flame. Tap its title to hide it.'],['#station table','Your data, the same as MyOpenMath Table 1.']],
+ flame:[['#scene','The bench: the Bunsen burner, your solutions, and a beaker of water to cool the loop.'],['#station .status','These tags say what the loop was dipped in, and whether it is hot or cool.'],['#bClean','Before every salt: press and hold to keep the loop in the flame. Watch the flame around the loop and let go when it shows no color. Then cool the loop in the water.'],['#station .chips','Pick a solution, dip the loop, and put it into the flame. Then record the color and a wavelength inside that color’s range.'],['#pfBox','🔬 Particle view: what the atoms are doing in the flame. Tap its title to hide it.'],['#station table','Your data, the same as MyOpenMath Table 1.']],
  calc:[['#station .qbox','One row per ion: the frequency, the energy of one photon, and kJ/mol. For powers of ten, tap ×10ⁿ and type the exponent (6.022 ×10ⁿ 23). In MyOpenMath, type it as 6.022E23. Tap 💡 Hint for the next step.']],
  graph:[['#graph','Pick an ion, then tap the graph where its point goes.'],['#gHint','Stuck? 💡 Hint helps you place the point.']],
  report:[['#nm','Type your name and email. They go on your PDFs.'],['#pData','Make your two PDFs here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};

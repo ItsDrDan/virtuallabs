@@ -176,6 +176,9 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .scib:active{background:#eaf4fc}
 .sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}/* a11y kit v1: shared focus rule (the older two labs had none) */
+/* Batch 5: press-and-hold buttons (copied from Exp 0a). touch-action:none so iOS does not scroll or long-press-select while you hold. */
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold[aria-pressed="true"]{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
 .sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
@@ -215,6 +218,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 6a.</li>
  <li>The hot plate and your trials run in sped-up time. While the flask is in the bath, the clock runs at one steady speed. Watch the flask and decide for yourself when the liquid is gone.</li>
  <li>Record exactly what the instruments show. Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
+ <li>Your setup choices are not marked right or wrong on the bench. You see what they do in your data. The report’s technique summary explains each one.</li>
+ <li>🚰 Hold under the cold tap is press-and-hold. Hold with your finger, or hold Space on a keyboard. A quick tap is 30 s.</li>
  <li>Your work saves on this device as you go. Stuck? Tap <b>💡 Hint</b>. After 3 tries, <b>👀 Show answer</b> opens. Your report will say you used it.</li>
  <li>Station 6 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
@@ -348,6 +353,8 @@ function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{
 const prettyNum=raw=>{const p=sciParts(raw);return p&&p.e?`${esc(p.m)} × 10<sup>${esc(supE(p.e))}</sup>`:esc(raw||'')};
 const momNum=raw=>{const p=sciParts(raw);return p&&p.e?esc(p.m+'E'+p.e.replace(/^\+/,'')):esc(raw||'')};
 function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+/* a whole number with trailing zeros and no decimal point (400) is ambiguous: it can stand for 1, 2 or 3 significant figures */
+function sfOK(r,n){if(sigFigs(r)===n)return true;if(!r||isNaN(r.v))return false;const m=r.mant.replace(/^[-+]/,'');if(m.includes('.')||!/0$/.test(m))return false;return m.replace(/^0+/,'').length>=n&&sigFigs(r)<=n}
 const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
 const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
 const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
@@ -376,7 +383,7 @@ let THERMO=null;
 /* ---------- stations ---------- */
 const setupDone=()=>S.heat==='plate'&&S.plate.on&&S.therm&&S.stir&&S.P_OK&&S.foil&&S.empty_OK&&S.unk_OK;
 const trialsDone=()=>S.trials.length===4&&S.trials.every(t=>t.step==='done');
-const waterDone=()=>!!(S.water.waste==='halo'&&S.water.recOK&&S.water.plate==='bench');
+const waterDone=()=>!!(S.water.waste==='halo'&&S.water.fill&&S.water.recOK&&S.water.plate==='bench');
 const cdone=k=>!!S.calc.ok[k];
 const CALC_KEYS=()=>['P','V','TK','m0','m1','m2','m3','n0','n1','n2','n3','M0','M1','M2','M3','avg','sd','sus','gcrit','gexp','dec','favg','fsd','perr'];
 const calcDone=()=>CALC_KEYS().every(cdone);
@@ -407,6 +414,23 @@ const fb=(html,kind='info')=>`<div class="fb ${kind}">${mark(html,kind)}</div>`;
 let OBS={msg:'',cls:''},PAUSED=false;
 function say(msg,cls){msg=mark(msg,cls);OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
 const put=(id,html)=>{const el=$(id);if(el)el.innerHTML=html;A11Y.say(html)};   /* write a feedback box and read it out */
+/* Batch 5: press-and-hold buttons (Exp 0a's wireHold, copied here, plus a tap path).
+   Hold with a finger or the mouse, or hold Space/Enter (keyboard). touchstart preventDefault ({passive:false}) stops iOS's long press
+   from eating the next tap. A press shorter than 0.25 s, or a plain click (VoiceOver double-tap), runs h.tap() instead. */
+let HOLD=null;
+function stopHold(){if(!HOLD)return;const H0=HOLD,{btn,h,id}=H0;HOLD=null;clearInterval(id);btn.setAttribute('aria-pressed','false');
+ const dur=(performance.now()-H0.t0)/1000,short=dur<0.25&&!!h.tap;h.stop(dur,short);if(short)h.tap()}
+function wireHold(btn,h){if(!btn)return;let lastPtr=-1e9;
+ const start=()=>{if(HOLD||(h.can&&!h.can()))return;btn.setAttribute('aria-pressed','true');if(h.start)h.start();const H0=HOLD={btn,h,t0:performance.now(),last:performance.now(),id:0};
+  H0.id=setInterval(()=>{const t=performance.now(),dt=Math.min(0.2,(t-H0.last)/1000);H0.last=t;h.tick(dt)},50)};
+ btn.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ btn.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();lastPtr=performance.now();try{btn.setPointerCapture(e.pointerId)}catch(_){}start()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,()=>{lastPtr=performance.now();stopHold()}));
+ btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();lastPtr=performance.now();if(!e.repeat)start()}});
+ btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();lastPtr=performance.now();stopHold()}});
+ btn.addEventListener('blur',stopHold);btn.addEventListener('contextmenu',e=>e.preventDefault());
+ btn.onclick=e=>{e.preventDefault();if(HOLD||performance.now()-lastPtr<800)return;if(h.tap&&!(h.can&&!h.can()))h.tap()}}
+window.addEventListener('blur',stopHold);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHold()});
 /* a choice chip was tapped: read out the verdict box right after its row of chips (if any), else "<chip> chosen." */
 function sayChip(b){const a=[...b.attributes].find(x=>x.name.startsWith('data-')),txt=A11Y.plain(b.innerHTML);
  const c=a&&$('station').querySelector(`[${a.name}="${CSS.escape(a.value)}"]`),row=c&&c.closest('.chips,.choice'),n=row&&row.nextElementSibling;
@@ -472,9 +496,7 @@ function renderSetup(){
   const T=S.plate.on?THERMO??thermoRead():S.env.room;
   body+=`<div class="panel"><h3>2. Water bath</h3><p class="tip">A 600-mL beaker about ⅔ full of water and a stir bar sit on the hot plate. Turn it on first, so it heats while you work (Lab Manual step 1).</p>
   <label style="font-weight:800">Thermometer clamp: where does the tip go?</label>${chipRow('therm',[['ok','In the water, not touching the glass'],['bottom','Resting on the bottom of the beaker']],S.therm)}
-  ${S.therm==='bottom'?fb('Careful: the bottom glass sits right on the hot plate, so the thermometer reads hotter than the water around your flask. Move it up?','bad'):S.therm==='ok'?fb('✅ Good: it measures the water around the flask.','good'):''}
   <label style="font-weight:800">Stirrer</label>${chipRow('stir',[['on','Stir bar spinning'],['off','No stirring']],S.stir)}
-  ${S.stir==='off'?fb('Without stirring, the water has hot and cool spots, so the temperature jumps around. Turn it on?','bad'):S.stir==='on'?fb('✅ Stirring keeps the whole bath at one temperature.','good'):''}
   <label for="dial" style="font-weight:800">Hot plate dial: <span id="dialV">${S.plate.dial}</span></label>
   <input id="dial" type="range" min="1" max="10" step="1" value="${S.plate.dial}" aria-valuetext="setting ${S.plate.dial} of 10" style="width:100%">
   <div class="btnrow"><button class="btn ${S.plate.on?'lab':'dark'}" id="plateBtn">${S.plate.on?'♨️ Hot plate is ON':'Turn on hot plate + stirrer'}</button></div>
@@ -484,9 +506,9 @@ function renderSetup(){
   <p class="tip">The barometer reads in inches of mercury (in. Hg).</p><div class="inline" style="margin-top:8px"><div><label for="pRec" style="font-weight:800;font-size:14px">📝 Atmospheric pressure (in. Hg)</label><input class="num ${S.P_OK?'ok':''}" id="pRec" inputmode="decimal" value="${esc(S.P_rec)}" ${S.P_OK?'readonly':''} aria-describedby="pFb"></div>
   ${S.P_OK?'<span class="ok-dot">✓</span>':'<button class="btn check" id="pBtn">Record</button>'}</div><div id="pFb"></div></div>`}
  if(S.P_OK){
-  body+=`<div class="panel"><h3>4. Foil lid</h3><p class="tip">The flask must be dry. Make a lid from aluminum foil.</p>
+  body+=`<div class="panel"><h3>4. Foil lid</h3><p class="tip">The flask must be dry. Make a lid from aluminum foil. Your choices here show up in your data and in the report’s technique summary.</p>
   ${chipRow('foil',[['cap','A small cap, like a bottle cap'],['skirt','A big lid folded far down the sides']],S.foil)}
-  ${S.foil==='skirt'?fb('The Lab Manual says to keep the lid as small as possible. Foil that hangs down the sides can dip into the bath, get wet, and add mass. Make a small cap?','bad'):S.foil==='cap'?fb('✅ Small and snug, like a bottle cap.','good'):''}</div>`}
+</div>`}
  if(S.foil){
   balSetup('empty','ana',S.env.empty);
   body+=S.empty_OK?`<div class="panel"><h3>5. Empty flask + foil lid</h3><p>✅ Recorded: <b>${esc(S.empty_rec)} g</b></p></div>`
@@ -520,7 +542,6 @@ function renderSetup(){
    STATION 2: four trials
    ========================================================= */
 const DEPTH={low:'Shallow: half the flask above the water',good:'Deep: water up the neck, just below the foil',deep:'All the way: water touches the foil'};
-const COOL={30:'+30 s',60:'+1 min',120:'+2 min'};
 const fmtCool=c=>!c?'0 s':c<60?c+' s':(c%60?(c/60).toFixed(1):c/60)+' min';
 function newTrial(){const prev=S.trials[S.trials.length-1];return {step:'add',pumps:0,L:prev?Math.max(0,prev.condMass||0)/UNK[S.unk].rho:0,depth:null,tIn:null,tGone:null,tOut:null,
  Lrem:null,Tout:null,Trec:'',TrecL:null,cool:null,dried:false,massRec:'',parts:null,notes:[]}}
@@ -561,6 +582,16 @@ function sceneSVG(t){
  const z=tb-14,colTop=z-(Math.max(0,Math.min(110,Tr))/110)*(z-84);
  const ticks=Array.from({length:12},(_,k)=>{const y=z-k*(z-84)/11;return `<path d="M270 ${y}h${k%5===0?4:2.5}" stroke="#1f2a35" stroke-width=".7"/>`}).join('');
  const knob=-135+S.plate.dial*27;
+ /* Batch 5 (B7): a close-up of the bottom of the flask while it is in the bath, so the student can judge the last drop at the steady
+    clock speed. Same liquid amount as the main picture, about 2.6 times bigger. Picture only (aria-hidden): the words are in the svg name. */
+ const zoom=inB?(()=>{const cx=58,cy=82,r=46,yb=cy+22,Lz=t.L,hz=Lz>0.15?Math.min(40,(4.5+Lz*2.8)*2.6):0,boilz=T>UNK[S.unk].bp&&Lz>0;
+  const pz=hz?`<rect x="${cx-r}" y="${yb-hz}" width="${2*r}" height="${hz}" fill="url(#liqG)" opacity=".9"/><path d="M${cx-r} ${yb-hz}H${cx+r}" stroke="#fff" stroke-width="2"/>`
+   :Lz>0?`<ellipse cx="${cx+4}" cy="${yb-3}" rx="${((1+Lz*33)*2.6).toFixed(1)}" ry="${(2+Lz*10).toFixed(1)}" fill="#cdeeff" stroke="#9fd4f2" stroke-width="1.2"/>`:'';
+  const bz=boilz?[0,1,2].map(i=>`<circle cx="${cx-18+((i*19+clk*11)%36)}" cy="${yb-2-((clk*9+i*4)%Math.max(3,hz||5))}" r="${1.5+i%2}" fill="#fff" opacity=".85"/>`).join(''):'';
+  return `<g aria-hidden="true"><path d="M${cx+r*0.7} ${cy+r*0.7} L196 ${baseY-6}" stroke="#ffd36b" stroke-width="1.4" stroke-dasharray="4 4" opacity=".75"/>
+  <clipPath id="zclip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#zclip)"><rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="#3f97d1"/>
+  <rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${yb-cy+r}" fill="#26323d"/>${pz}${bz}<path d="M${cx-r} ${yb+1.5}H${cx+r}" stroke="#dcecf7" stroke-width="3"/></g>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffd36b" stroke-width="2.5"/><text x="${cx}" y="${cy-r-6}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" stroke="#1f2a35" stroke-width="2.4" paint-order="stroke">🔍 bottom of the flask</text></g>`})():'';
  const bk='M84 135 Q90 136 92 143 V291 Q92 299 100 299 H270 Q278 299 278 291 V143 Q280 137 287 135';
  return `<svg viewBox="0 0 400 360" role="img" aria-label="Water bath with the flask ${inB?'in the bath':post?'out of the bath':'above the bath'}${t?'. In the flask: '+liqWords(L):''}">
  <defs>
@@ -599,9 +630,13 @@ function sceneSVG(t){
  <path d="M340 72 H271" stroke="#aeb8c2" stroke-width="4"/><path d="M340 70.8 H271" stroke="#e8edf2" stroke-width="1"/><rect x="333" y="66" width="20" height="11" rx="2" fill="#5d6873"/>
  <rect x="262.5" y="58" width="8" height="${tb-60}" rx="4" fill="#f3f7fa" fill-opacity=".9" stroke="#8a96a3" stroke-width=".8"/>${ticks}
  <rect x="265.3" y="${colTop}" width="2.4" height="${tb-colTop}" fill="#e2312a"/><ellipse cx="266.5" cy="${tb}" rx="4.6" ry="6.5" fill="#e2312a" stroke="#a51f1a" stroke-width=".8"/><ellipse cx="265" cy="${tb-2}" rx="1.2" ry="2" fill="#fff" opacity=".6"/>
- <rect x="263.5" y="66" width="6" height="12" rx="1.5" fill="#3d4650"/>
+ <rect x="263.5" y="66" width="6" height="12" rx="1.5" fill="#3d4650"/>${zoom}
  ${inB?'':`<text x="16" y="36" font-size="13" fill="#e9f3fb" font-weight="700">${post?'flask out of the bath':'flask raised'}</text>`}
  </svg>`}
+/* Batch 5 (B7): what the flask feels like (same cooling curve as computeParts: tap water 18 °C, 45-s time constant) */
+const WARM_AT=25.5;
+function feelOf(t){const T=18+((t.Tout??bathT())-18)*Math.exp(-(t.cool||0)/45);
+ return {T,hot:T>55,w:T>40?'hot':T>30?'warm':T>WARM_AT?'slightly warm':'cool, about room temperature'}}
 function noteFor(t){const n=[];const u=UNK[S.unk];
  if(t.pumps<4)n.push(`Only about ${t.pumps} mL of unknown was added (the Lab Manual says 4 to 5 mL).`);
  if(t.depth==='low')n.push('Much of the flask stuck out of the water, and droplets condensed on the cool neck.');
@@ -611,7 +646,7 @@ function noteFor(t){const n=[];const u=UNK[S.unk];
  if(t.Lrem===0&&t.wait>30)n.push(`The flask stayed in the bath about ${Math.round(t.wait)} s after the last drop was gone.`);
  if(t.TrecL!=null&&t.TrecL>1.5)n.push('The temperature was written down early, while there was still a lot of liquid.');
  if(t.resub)n.push(`The flask was put back into the bath ${t.resub===1?'once':t.resub+' times'} before it was weighed.`);
- if(t.cool<120)n.push('The flask was cooled for less than 2 minutes and still felt warm on the balance. The reading crept up.');
+ if(feelOf(t).T>WARM_AT)n.push('The flask was still warm when it was weighed. The reading crept up.');
  if(!t.dried)n.push('Water drops were still on the outside of the flask when it was weighed.');
  return n}
 function computeParts(t){const u=UNK[S.unk],P=S.env.P*25.4/760,V=S.env.V/1000,Tk=t.Tout+273.15;
@@ -648,21 +683,23 @@ function renderTrials(){
   <p class="tip">When the liquid is <b>nearly</b> gone, record the bath temperature. When the <b>last drop</b> disappears, pull the flask out right away.</p>
   <p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p>
   ${t.Trec?`<p>📝 Temperature recorded: <b>${esc(t.Trec)} °C</b></p>`:`<div class="inline"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 Water temperature (°C)</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off" placeholder="like 96.4" aria-describedby="heatFb"></div><button class="btn check" id="tBtn">Record</button></div>`}
-  <div class="btnrow"><button class="btn dark" id="remove">🧲 Remove the flask now</button><button class="btn lab" id="pause">${PAUSED?'▶ Resume the clock':'⏸ Pause the clock'}</button></div><div id="heatFb"></div></div>`}
+  <div class="btnrow"><button class="btn lab" id="remove">🗜️ Lift it out with the clamp</button><button class="btn lab" id="grab">✋ Lift it out by hand</button></div>
+  <div class="btnrow"><button class="btn lab" id="pause">${PAUSED?'▶ Resume the clock':'⏸ Pause the clock'}</button></div><div id="heatFb"></div></div>`}
  else if(t.step==='cool'){
   ctl=`<div class="panel"><h3>Trial ${i+1}: cool, then dry</h3>
-  ${t.Lrem>0?fb('You took it out with liquid still inside. That liquid will be weighed as if it were vapor.','bad'):fb('Out of the bath. The vapor will condense as it cools.','info')}
+  ${fb('Out of the bath. The vapor will condense as it cools.','info')}
   ${t.Trec?'':`<div class="inline"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 You still need the water temperature (°C): read the bath now</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off" aria-describedby="heatFb"></div><button class="btn check" id="tBtn">Record</button></div><p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p><div id="heatFb"></div>`}
-  <p class="tip">Run cold water over the sides (or dip it in a cold-water bath). <b>Keep the foil lid dry.</b> The flask should feel cool to the touch.</p>
-  <p>Cooled so far: <b>${fmtCool(t.cool)}</b>${t.cool>=120?' · feels cool to the touch':t.cool?' · still warm':''}</p>
-  ${chipRow('cool',Object.entries(COOL),null,false)}
+  <p class="tip">Hold the flask under the cold tap, water on the sides only. <b>Keep the foil lid dry.</b> The flask should feel cool to the touch.</p>
+  <p>Under the cold tap so far: <b id="coolT">${fmtCool(Math.round(t.cool||0))}</b></p>
+  <div class="btnrow"><button type="button" class="btn lab hold" id="tap" aria-pressed="false">🚰 Hold under the cold tap</button><button class="btn lab" id="feel">✋ Touch the flask</button></div>
+  <p class="tip">While you hold, time runs 15 times faster. A quick tap is 30 s under the tap (keyboard: hold Space).</p>
   <div class="btnrow"><button type="button" class="btn lab tog" id="dry" aria-pressed="${!!t.dried}"><span class="box" aria-hidden="true">${t.dried?'✓':''}</span>🧻 Dry the outside of the flask with a paper towel</button></div>
   <div class="btnrow"><button class="btn dark" id="toBal" ${t.cool&&t.Trec?'':'disabled'}>Take it to the balance →</button></div>
   <div class="btnrow"><button class="btn lab" id="resub">↩️ Put it back in the bath</button></div>
-  <p class="tip">${t.Lrem>0?'Liquid still inside? Put it back in the bath and let it finish boiling away.':'Put it back only if something went wrong: the condensed liquid will boil again.'}</p></div>`}
+  <p class="tip">Liquid still inside? Put it back in the bath and let it finish boiling away. Otherwise, put it back only if something went wrong: the condensed liquid will boil again.</p></div>`}
  else if(t.step==='weigh'){
   balSetup('trial'+i,'ana',t.trueMass,t.parts.warm);
-  ctl=`<div class="panel"><h3>Trial ${i+1}: weigh the flask, lid, and condensed liquid</h3>${t.cool<120?fb('The flask still feels warm.','info'):''}${balanceHTML('Mass of flask, lid, and condensed liquid')}
+  ctl=`<div class="panel"><h3>Trial ${i+1}: weigh the flask, lid, and condensed liquid</h3>${balanceHTML('Mass of flask, lid, and condensed liquid')}
   <div class="btnrow"><button class="btn lab" id="coolMore">❄️ Take it off and cool it more</button><button class="btn lab" id="resub">↩️ Put it back in the bath</button></div></div>`}
  else if(t.step==='done'){
   ctl=`<div class="panel"><h3>Trial ${i+1} done ✓</h3><p>T = <b>${esc(t.Trec)} °C</b>, mass = <b>${esc(t.massRec)} g</b> → liquid is about ${(+t.massRec-+S.empty_rec).toFixed(4)} g</p>
@@ -682,7 +719,7 @@ function renderTrials(){
  if($('addDone'))$('addDone').onclick=()=>{if(t.pumps<4&&!t.warned){t.warned=true;put('addFb',fb('The Lab Manual says 4 to 5 mL (4 or 5 pipets). With too little, the liquid can run out before all the air is pushed out of the flask. Add more, or tap Done again to go on anyway.','bad'));return}
   t.step='lower';t.Lstart=t.L;save();renderTrials();say('Done adding. Choose how deep to clamp the flask.')};
  st.querySelectorAll('[data-depth]').forEach(b=>b.onclick=()=>{t.depth=b.dataset.depth;save();renderTrials();
-  const m={low:'Too much flask above the water: vapor will condense on the cool glass up top and stay there as liquid.',deep:'If water touches the foil, the lid gets wet and that water gets weighed too.',good:'✅ That’s the spot: flask deep in the bath, foil dry.'}[t.depth];put('lowFb',fb(m,t.depth==='good'?'good':'bad'))});
+  sayChip(b)});   /* Batch 5 (A7): the choice is recorded; what it does shows in the picture, the data and the report's technique summary */
  if($('lower'))$('lower').onclick=()=>{const r=THERMO??thermoRead();if(r<85){put('lowFb',fb(`Not yet: the bath is ${r.toFixed(1)} °C. The Lab Manual says to wait until it reaches at least <b>85 °C</b>.${tset()<85?' At this dial setting it will never get there: turn the dial up.':''}`,'bad'));return}
   t.tIn=S.clock;t.step='heat';save();renderTrials();say('The flask is in the bath. The clock runs at one steady speed. ⏸ Pause stops it.')};
  if($('tBtn'))$('tBtn').onclick=()=>{const raw=$('tRec').value,r=readNum(raw);const no=m=>{put('heatFb',fb(m,'bad'));A11Y.invalid($('tRec'),true,'heatFb')};
@@ -692,9 +729,16 @@ function renderTrials(){
   t.Trec=raw.trim();t.TrecL=t.step==='heat'?t.L:0;save();renderTrials();if(t.step==='heat'&&t.L>1.5)toast('Recorded. Tip: the Lab Manual says to record it when the liquid is nearly gone.');say(`Temperature recorded: ${esc(t.Trec)} °C.`)};
  if($('pause'))$('pause').onclick=()=>{PAUSED=!PAUSED;$('pause').textContent=PAUSED?'▶ Resume the clock':'⏸ Pause the clock';const sp=$('speed');if(sp)sp.textContent=speedText(t);lastTs=performance.now();
   say(PAUSED?`Paused. In the flask: ${liqWords(t.L)}. Bath ${(THERMO??thermoRead()).toFixed(1)} °C.`:'The clock is running again.')};
+ /* Batch 5 (B7): out of the bath with the clamp. A bare hand gets a burn warning (safety) and the flask stays in; the clock keeps running.
+    No message says whether liquid was left: the picture shows it, and the report's observations say it afterward. */
  if($('remove'))$('remove').onclick=()=>{t.tOut=S.clock;t.Lrem=t.L;t.Tout=bathT(t.tOut-0.01);t.wait=(t.waitPrev||0)+(t.L>0?0:Math.max(0,S.clock-t.tGone));t.step='cool';save();renderTrials();
-  say('Flask removed from the bath. '+(t.Lrem>0?'You took it out with liquid still inside. That liquid will be weighed as if it were vapor.':'The vapor will condense as it cools.'),t.Lrem>0?'bad':'')};
- st.querySelectorAll('[data-cool]').forEach(b=>b.onclick=()=>{t.cool=(t.cool||0)+(+b.dataset.cool);save();renderTrials();say(`Cooled ${fmtCool(t.cool)} so far: ${t.cool>=120?'it feels cool to the touch':'still warm'}.`)});
+  say('The clamp lifts the flask out of the bath. The vapor will condense as it cools.')};
+ if($('grab'))$('grab').onclick=()=>{t.burn=(t.burn||0)+1;save();say('Ouch! The flask and the bath water are near 100 °C. You pull your hand back, and the flask is still in the bath. Use the clamp.','bad')};
+ /* Batch 5 (B7): hold under the cold tap (15× time while held; a quick tap = 30 s). Only the time line changes while you hold. */
+ wireHold($('tap'),{tick:dt=>{t.cool=(t.cool||0)+dt*15;const el=$('coolT'),x=fmtCool(Math.round(t.cool));if(el&&el.textContent!==x)el.textContent=x},
+  stop:(d,short)=>{t.cool=Math.round(t.cool||0);save();if(short)return;renderTrials();say(`Under the cold tap for ${fmtCool(t.cool)} so far.`)},
+  tap:()=>{t.cool=Math.round((t.cool||0)+30);save();renderTrials();say(`Under the cold tap for ${fmtCool(t.cool)} so far.`)}});
+ if($('feel'))$('feel').onclick=()=>{const f=feelOf(t);say(f.hot?'Ouch! It is still too hot to hold for more than a moment.':'✋ The flask feels '+f.w+'.',f.hot?'bad':'')};
  if($('coolMore'))$('coolMore').onclick=()=>{BAL.ctx=null;t.step='cool';save();renderTrials();say('Off the balance, back to cooling.')};
  if($('resub'))$('resub').onclick=()=>{const u=UNK[S.unk];
   /* the vapor that condensed while it cooled boils off again, along with anything left over */
@@ -829,10 +873,9 @@ function renderWater(){const st=$('station');const W=S.water;let body='';
  if(W.waste==='halo'){
   body+=`<div class="panel"><h3>2. Fill the flask with deionized water</h3><p class="tip">The water tells you the flask’s volume, which is the volume your vapor filled.</p>
   <div class="choice">${Object.entries(FILL).map(([k,l])=>`<button class="chip ${W.fill===k?'on':''}" data-fill="${k}" aria-pressed="${W.fill===k}">${l}</button>`).join('')}</div>
-  ${W.fill==='brim'?fb('✅ “Yes, all the way to the top.” The vapor filled the whole flask, so the water has to as well.','good'):W.fill?fb('The vapor filled the <b>whole</b> flask, up to the foil. Fill it to the very top.','bad'):''}
-  ${W.fill==='brim'?`<div class="btnrow"><button type="button" class="btn lab tog" id="lid" aria-pressed="${!!W.lid}"><span class="box" aria-hidden="true">${W.lid?'✓':''}</span>Put the foil lid back on (weigh it with the lid)</button></div>
+  ${W.fill?`<div class="btnrow"><button type="button" class="btn lab tog" id="lid" aria-pressed="${!!W.lid}"><span class="box" aria-hidden="true">${W.lid?'✓':''}</span>Put the foil lid back on (weigh it with the lid)</button></div>
   <div class="btnrow"><button type="button" class="btn lab tog" id="wdry" aria-pressed="${!!W.dried}"><span class="box" aria-hidden="true">${W.dried?'✓':''}</span>🧻 Dry the outside of the flask</button></div>`:''}</div>`}
- if(W.fill==='brim'&&W.lid){
+ if(W.fill&&W.lid){
   if(!W.recOK){
    body+=`<div class="panel"><h3>3. Weigh it</h3>${chipRow('bal',[['ana','Analytical balance'],['top','Top-loading balance']],W.bal)}</div>`;
    if(W.bal){if(W.trueM==null)W.trueM=waterTrue();balSetup('water-'+W.bal,W.bal,W.trueM);body+=balanceHTML('Mass of flask, lid, and water')}}
@@ -849,7 +892,7 @@ function renderWater(){const st=$('station');const W=S.water;let body='';
  /* a11y kit v1: toggle buttons, not checkboxes (iOS quick taps miss checkboxes) */
  if($('lid'))$('lid').onclick=()=>{W.lid=!W.lid;save();renderWater();A11Y.say(W.lid?'The foil lid is back on.':'The foil lid is off.')};
  if($('wdry'))$('wdry').onclick=()=>{W.dried=!W.dried;W.trueM=null;save();const b=$('wdry');b.setAttribute('aria-pressed',W.dried);b.querySelector('.box').textContent=W.dried?'✓':'';A11Y.say(W.dried?'The outside of the flask is dry.':'Not dried.')};
- if(W.bal&&!W.recOK&&W.fill==='brim'&&W.lid)wireBalance((raw)=>{W.rec=raw;W.recOK=true;BAL.ctx=null;save();render();toast('Mass with water recorded.');A11Y.say('Mass with water recorded. Next: clean up the hot plate.')});
+ if(W.bal&&!W.recOK&&W.fill&&W.lid)wireBalance((raw)=>{W.rec=raw;W.recOK=true;BAL.ctx=null;save();render();toast('Mass with water recorded.');A11Y.say('Mass with water recorded. Next: clean up the hot plate.')});
  wire();
 }
 
@@ -918,7 +961,7 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  else if(def.dec!=null&&k!=='favg'){const tol=def.tol?Math.abs(w)*def.tol:0.5*10**-def.dec+1e-9;ok=Math.abs(r.v-w)<=tol;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.dec} decimal places</b> here.`}}
  else if(k==='favg'){const s=stats();ok=close(r.v,w,0.02)&&decs(r)===s.place;if(close(r.v,w,0.02)&&!ok)msg=`Close: round to the same decimal place as your final sₓ rounded to 1 significant figure.`;
   else if(!ok&&s.rej&&close(r.v,mean(s.a),0.005))msg='You rejected the outlier, so leave it out of the final average.'}
- else{ok=close(r.v,w,def.tol||0.0005)||(!!def.sf&&sigFigs(r)===def.sf&&+sfmt(r.v,def.sf)===+sfmt(w,def.sf)); /* the correctly rounded answer always counts (e.g. 1.75 % typed as 1.8) */if(ok&&def.sf&&sigFigs(r)!==def.sf){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.sf} significant figures</b> in this box (yours has ${sigFigs(r)}). Don’t round in the middle. Round only the final answers.`}}
+ else{ok=close(r.v,w,def.tol||0.0005)||(!!def.sf&&sfOK(r,def.sf)&&+sfmt(r.v,def.sf)===+sfmt(w,def.sf)); /* the correctly rounded answer always counts (e.g. 1.75 % typed as 1.8) */if(ok&&def.sf&&!sfOK(r,def.sf)){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.sf} significant figures</b> in this box (yours has ${sigFigs(r)}). Don’t round in the middle. Round only the final answers.`}}
  if(!ok&&!msg){const why=def.wrong&&def.wrong(r.v,d);msg=why?'Not quite. '+why:'Not quite. '+wants(k)+' Tap 💡 Hint for the first step.'}
  c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct. '+def.hints(d)[0],'good'):fb(msg+tryNote(k,true),'bad')}
 const SHOW_AFTER=3;
@@ -1034,7 +1077,19 @@ function dataRecordHTML(){const tr=[0,1,2,3].map(k=>S.trials[k]||{});
  <tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(x=>`<td>${esc(x.massRec||'')}</td>`).join('')}</tr></table>
  <p>Mass of flask, lid, and water (g): <b>${esc(S.water.rec)}</b></p>
  <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>
- <section><h2>Observations</h2><ul>${S.trials.map((t,i)=>`<li>Trial ${i+1}: ${t.notes.length?esc(t.notes.join(' ')):'nothing unusual.'}</li>`).join('')}</ul></section>`}
+ <section><h2>Observations</h2><ul>${S.trials.map((t,i)=>`<li>Trial ${i+1}: ${t.notes.length?esc(t.notes.join(' ')):'nothing unusual.'}</li>`).join('')}</ul></section>
+ <section><h2>Technique summary</h2><ul>${techSummary().map(x=>`<li>${x}</li>`).join('')}</ul></section>`}
+/* Batch 5 (A7): the setup and bench choices, with the reason, said after the fact (on the bench a choice is only recorded) */
+function techSummary(){const L=[],ok=x=>'✅ '+x,bad=x=>'⚠️ '+x;
+ if(S.therm)L.push(S.therm==='bottom'?bad('Thermometer tip resting on the bottom of the beaker. The bottom glass sits right on the hot plate, so it read hotter than the water around the flask.'):ok('Thermometer tip in the water, not touching the glass, so it measured the water around the flask.'));
+ if(S.stir)L.push(S.stir==='off'?bad('No stirring. The bath had hot and cool spots, so the temperature jumped around.'):ok('Stir bar spinning, so the whole bath stayed at one temperature.'));
+ if(S.foil)L.push(S.foil==='skirt'?bad('A big foil lid folded far down the sides. The Lab Manual says to keep the lid small: foil that hangs down can dip into the bath, get wet, and add mass.'):ok('A small foil cap, like a bottle cap.'));
+ const d=S.trials.map(t=>t.depth).filter(Boolean);
+ [...new Set(d)].forEach(k=>{const w=`(${d.filter(x=>x===k).length} of ${d.length} trials)`;
+  L.push(k==='good'?ok(`Flask clamped deep in the bath, water up the neck and the foil dry ${w}.`):k==='low'?bad(`Flask clamped shallow ${w}. Much of it stuck out of the water, so vapor condensed on the cool glass up top and stayed there as liquid.`):bad(`Flask clamped all the way down ${w}. The water touched the foil, and that water was weighed too.`))});
+ const burns=S.trials.reduce((a,t)=>a+(t.burn||0),0);if(burns)L.push(bad(`Reached for the flask in the bath by hand ${burns} time(s). The flask and the water are near 100 °C: use the clamp.`));
+ const F=S.water.fill;if(F)L.push(F==='brim'?ok('Flask filled with water all the way to the top, the same volume the vapor filled.'):bad(`Flask filled with water only ${F==='neck'?'up to where the neck starts':'to the 125-mL mark'}. The vapor filled the whole flask up to the foil, so the volume came out too small.`));
+ return L.length?L:['Nothing recorded yet.']}
 function calcResultsHTML(){const d=data(),t=d.tr[0];
  return header('Calculations & Results')+`<section><h2>CALCULATIONS (Trial 1)</h2><p>
  Condensed liquid mass: ${d.tr[0].mass.toFixed(4)} g − ${d.E.toFixed(4)} g = <b>${cv('m0')} g</b>${SA('m0')}<br>
@@ -1138,12 +1193,15 @@ window.selfTest=function(){const out=[];
 /* hook for the robot check (tools/check-volatile.js) */
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it. */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
+   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
- if(tg.closest&&tg.closest('input,textarea,select'))return;
+ if(tg.closest&&tg.closest('input,textarea,select,.hold'))return;   /* press-and-hold buttons handle their own touches */
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
-window.Exp6a={get S(){return S},set S(v){S=v},render,save,fresh,go,clockStep,curTrial,thermoRead,bathT,balTick,balText,answerFor,CALC_KEYS,stats,liqWords,get BAL(){return BAL}};
+ e.preventDefault();if(b)b.click()}
+window.Exp6a={get S(){return S},set S(v){S=v},render,save,fresh,go,clockStep,curTrial,thermoRead,bathT,balTick,balText,answerFor,CALC_KEYS,stats,liqWords,techSummary,feelOf,dataRecordHTML,get BAL(){return BAL}};
 const tourKey=()=>S.station;
 const TOURS={
  setup:[['#station .steps','Your setup steps. The one marked ▶ is next.'],['#station .panel','Work down the page one numbered box at a time. The next box opens when you finish one.'],['#plateBtn','Turn the hot plate on first, so the bath heats while you do the rest.'],['#thermo','The bath thermometer. The flask can go in once the bath is at least 85 °C.']],
