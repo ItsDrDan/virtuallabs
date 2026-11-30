@@ -193,6 +193,15 @@ const MOMC={Hg:{v:420,b:450,g:545,y:580},H:{v:435,bg:485,r:655},He:{v:450,b:473,
  /* 3. a whole careful lab, then axe on every station */
  await fresh();const r0=await robot(page,'careful');
  for(const s of ['pre','hg','lamps','graph','calc','disc','report']){await page.evaluate(s=>{Exp8a.S.station=s;Exp8a.S.cur=null;Exp8a.render()},s);await axeHere(s);await a11yChecks(page,fail).reflow(s+' (after a careful run)')}
+ /* Batch 4: the 📜 Credits & license card sits in the 📚 sources panel and links to ../credits.html; every PDF carries the CC BY 4.0 line */
+ {const lic=await page.evaluate(async([H,btns])=>{const X=window[H],$=id=>document.getElementById(id),c=$('licCard');
+   const out={card:!!c,title:!!c&&/📜 Credits & license/.test(c.textContent),link:!!c&&[...c.querySelectorAll('a')].some(a=>a.getAttribute('href')==='../credits.html'),inSrc:!!c&&!!c.closest('#srcPanel'),pdf:{}};
+   X.S.station='report';X.render();const op=window.print;
+   for(const b of btns){let h='';window.print=()=>{h=$('report').innerHTML};$(b).click();await new Promise(r=>setTimeout(r,0));out.pdf[b]=/CC BY 4\.0/.test(h)&&/virtuallabs\/credits\.html/.test(h);$('report').innerHTML=''}
+   window.print=op;$('srcPanel').open=true;return out},['Exp8a',['pData','pCalc']]);
+  if(!lic.card||!lic.title)fail('no 📜 Credits & license card');if(!lic.link)fail('the Credits & license card does not link to ../credits.html');if(!lic.inSrc)fail('the Credits & license card is not in the sources panel');
+  for(const [b,ok] of Object.entries(lic.pdf))if(!ok)fail('PDF from #'+b+' has no CC BY 4.0 license line');
+  await axeHere('sources panel open');console.log('credits card + PDF license line'+(lic.card&&lic.link&&lic.inSrc&&Object.values(lic.pdf).every(Boolean)?' OK':': see FAIL lines'))}
  console.log('axe + 375 px: checked 7 stations and 6 bench views');
  /* 4. careful robots (both scale directions) */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh('&rev='+(i%2));runs.push(await robot(page,'careful'))}

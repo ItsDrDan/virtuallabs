@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="In this virtual lab you react zinc with iodine, weigh the zinc iodide you make, and find its empirical formula and check the law of conservation of mass.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 3a Virtual Lab: Determination of a Chemical Formula (zinc iodide), CHEM 1A make-up.
      Matches the MyOpenMath report "Exp 3a - Determination of Chemical Formula" (aid 23137766, cid 334694; questions 1319592 Data Record upload,
      958227 Data (6 masses, 4 decimals; empty flask 40–120 g, flask + zinc = flask + 2.0 ± 0.5 g, + iodine = 2.0 ± 0.5 g more, empty beaker 80–150 g,
@@ -102,6 +105,8 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 #refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
 .refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
 .refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.refcard p.lic{margin:4px 0}
+.refcard ul.rl{margin:2px 0 2px;padding-left:18px}
 .vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
 .vidbtn.on{border:2px solid #c0645a}
 .vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
@@ -147,6 +152,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
+ #report .licline{font-size:9px;color:#555;margin:10px 0 0;break-before:avoid;page-break-before:avoid}
 }
 .nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
@@ -723,7 +729,7 @@ function renderPrelab(st){
 /* =========================================================
    NOTEBOOK (Table 1 + descriptions, MOM questions 2 and 3)
    ========================================================= */
-const DESC=[['zn','Zinc:'],['io','Iodine:'],['zi','Zinc iodide:'],['all','What did you observe that indicated that all of the iodine reacted?']];
+const DESC=[['zn','Zinc:'],['io','Iodine:'],['zi','Zinc iodide:'],['all','Which observation showed that all of the iodine had reacted?']];
 const descOpen=k=>k==='zn'?S.w.znIn>0:k==='io'?S.w.ioIn>0:k==='zi'?recOK('BZ'):S.rx.done;
 function notebookHTML(){const cell=r=>recOK(r)?esc(S.rec[r].rec):'';
  return `<div class="panel"><h3>📓 Your data: Table 1</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="nb"><tr><th></th><th>Mass (g)</th></tr>
@@ -766,7 +772,7 @@ function renderWeigh(){const st=$('station');preInit();if(!preDone()){renderPrel
  else{L=[[true,'Flask, zinc and iodine weighed']];ctl=fb('✅ All three masses are recorded. Describe the zinc and the iodine in 📓 Your data below, if you have not yet.','good')+closeup('zn')+closeup('io')}
  SCENE_NOW=ph!=='E'&&w.tip&&w.tip.ph===ph?tipScene:()=>balanceScene(b.load,'');scene=SCENE_NOW();
  st.innerHTML=`<div class="toprow"><h2>⚖️ Part I: weigh the reactants</h2><span class="pill">${['E','FZ','FZI'].filter(recOK).length}/3 recorded</span></div>
- <p class="tip">${ph==='E'?'A clean, dry 125-mL Erlenmeyer flask with your name on it.':ph==='zn'?'Zinc: any mass between 1.5 g and 2.5 g is good.':ph==='io'?'Iodine: any mass between 1.5 g and 2.5 g is good. <b>Clean up any iodine spill immediately.</b> It corrodes the balance pans and burns skin.':'Part I weighing is done.'}</p>
+ <p class="tip">${ph==='E'?'A clean, dry 125-mL Erlenmeyer flask with your name on it.':ph==='zn'?'Zinc: aim for about 2 g. Anything from 1.5 to 2.5 g works.':ph==='io'?'Iodine: aim for about 2 g. Anything from 1.5 to 2.5 g works. <b>Clean up any iodine spill right away.</b> It corrodes the balance pans and burns skin.':'Part I weighing is done.'}</p>
  ${benchHTML(scene,stepList(L),ctl,obsD)}${notebookHTML()}<div id="stNext">${stationNext()}</div>`;
  wireWeigh();wireNotebook();wire()}
 function wireWeigh(){const w=S.w,b=S.bal,ph=w.ph;
@@ -788,7 +794,7 @@ function wireWeigh(){const w=S.w,b=S.bal,ph=w.ph;
     paper and some bounces off the flask mouth: iodine lands on the balance pan, zinc granules roll onto the bench. Release levels the paper. */
  const sub=ph==='zn'?'zinc':'iodine';
  const tipBegin=()=>{if(w.tip&&w.tip.ph===ph)return w.tip;const amt=w[ph];if(b.load!=='paper'||!amt){say('Weigh the '+sub+' on the paper first.','warn');return null}
-  if(amt<1.5||amt>2.5){say(`The manual says about 2 g: any mass between 1.5 g and 2.5 g. You have ${fmtBal(balRead())} g. ${amt<1.5?'Add':'Take out'} a little first.`,'warn');return null}
+  if(amt<1.5||amt>2.5){say(`The manual says about 2 g, so anything from 1.5 to 2.5 g. You have ${fmtBal(balRead())} g. ${amt<1.5?'Add':'Take out'} a little first.`,'warn');return null}
   const stick=r4(amt*rnd(0.001,0.004));return w.tip={ph,stick,left:r4(amt-stick),inF:0,spill:0,bounce:0}};
  const tipH={start(){if(!tipBegin()){stopHold();return}TILT.a=0;TILT.on=true},
   tick(dt){const T=w.tip;if(!T||!TILT.on)return;TILT.a=Math.min(1,TILT.a+dt/2.2);const f=Math.min(T.left,TILT.a<0.15?0:6*(TILT.a-0.15)**2*dt);
@@ -848,7 +854,7 @@ function renderReact(){const st=$('station'),rx=S.rx;rxInit();
    <div class="grp">When you decide it is done</div><div class="btnrow">${B('rOff','Take the flask off the hot plate')}</div>`}`;
  const bar=`<span class="clock">${clockText()}</span><span class="speed">${rx.hood?'Hot plate: '+HEAT[rx.heat]:'At your bench'}</span>`;
  st.innerHTML=`<div class="toprow"><h2>🔥 Part I: the reaction</h2></div>
- <p class="tip">Methanol is only the solvent. <b>Methanol is flammable.</b> No open flames: use the hot plate in the fume hood. The reaction is complete when the dark brown iodine color is gone. The methanol is then pale yellow or colorless. This takes about 15 to 20 minutes.</p>
+ <p class="tip">Methanol is only the solvent. <b>Methanol is flammable.</b> No open flames: use the hot plate in the fume hood. The reaction is done once the dark brown color of iodine disappears. The methanol is then pale yellow or colorless. This takes about 15 to 20 minutes.</p>
  ${benchHTML((SCENE_NOW=rx.hood?()=>hoodScene('rx'):()=>benchScene('rxBench'))(),stepList(L),ctl,!rx.meoh?'Your flask holds the zinc and iodine.':!rx.hood?'Get it ready at your bench.':rx.heat==='off'?'The hot plate is off.':'Your flask is on the hot plate. Watch the liquid.',bar)}${pmPanel()}
  ${rx.done?fb('Next: decant the solution and wash the zinc that is left.','info')+nextBtn('wash','Go to station 3: unreacted zinc'):''}${notebookHTML()}`;
  wireReact();wireNotebook();wire();pmHook()}
@@ -934,7 +940,7 @@ function renderWash(){const st=$('station'),z=S.zn,b=S.bal;znInit();let L,ctl=''
   ctl=`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','med','high'].map(h=>`<button type="button" class="chip ${z.heat===h?'on':''}" data-zheat="${h}" aria-pressed="${z.heat===h}">${HEAT[h]}</button>`).join('')}</div>
    <div class="btnrow">${B('zSwirl','Swirl the flask')}</div>${clockChips()}${z.wet<0.02&&z.resid>0.008?`<div class="btnrow">${B('zRinse','Rinse with more methanol (add it to the beaker)')}</div>`:''}<div class="grp">Off the hot plate, onto a heat-resistant pad</div><div class="btnrow">${B('zOffT','Lift it off with tongs')}${B('zOffH','Lift it off by hand')}</div>`;
   obsD='Your flask is on the hot plate in the hood. Look at the zinc.'}
- else if(z.ph==='cool'){const onB=b.load==='flask';L=[[onB||recOK('FU'),'Let it cool to room temperature (about 10 min)'],[onB||recOK('FU'),'Place it on the balance'],[recOK('FU'),'Record the precise mass'],[z.disposed,'Dispose of the zinc in the solid waste']];
+ else if(z.ph==='cool'){const onB=b.load==='flask';L=[[onB||recOK('FU'),'Let it cool to room temperature (about 10 min)'],[onB||recOK('FU'),'Place it on the balance'],[recOK('FU'),'Record the precise mass'],[z.disposed,'Put the leftover zinc in the solid waste container']];
   SCENE_NOW=onB?()=>balanceScene('flask',''):()=>benchScene('cool');scene=SCENE_NOW();bar=`<span class="clock">${clockText()}</span>`;
   ctl=recOK('FU')?(z.disposed?fb(`The zinc went into the ${wasteName(z.waste)} container.`,'info'):onB?`<div class="btnrow">${B('bOffF','Take the flask off')}</div>`:wasteChips('zn','Dispose of the zinc: tap the container'))
    :`${onB?readoutHTML()+recBox('FU',true):''}<div class="btnrow">${B('zFeel','Touch the bottom of the flask')}</div>${clockChips()}<div class="btnrow">${onB?B('bOffF','Take the flask off'):B('bOnF','Place the flask on the balance')}</div>`;
@@ -1002,13 +1008,13 @@ function renderIso(){const st=$('station'),z=S.zi,b=S.bal;ziInit();let L,ctl,sce
   ctl=`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','ml','med','high'].map(h=>`<button type="button" class="chip ${z.heat===h?'on':''}" data-iheat="${h}" aria-pressed="${z.heat===h}">${HEAT[h]}</button>`).join('')}</div>
    <div class="btnrow">${B('iSwirl','Swirl the beaker (tongs)')}</div>${clockChips()}<div class="grp">Off the hot plate, onto a heat-resistant pad</div><div class="btnrow">${B('iOffT','Lift it off with tongs')}${B('iOffH','Lift it off by hand')}</div>`;
   obsD='Your beaker is on the hot plate in the hood. Watch the liquid.'}
- else{const onB=b.load==='beaker';L=[[onB||recOK('BZ'),'Let it cool (about 10 min)'],[recOK('BZ'),'Weigh it as soon as it is cool: zinc iodide absorbs water from the air'],[descOK('zi'),'Describe the zinc iodide'],[z.disposed,'Dissolve it in a little water and pour it into the aqueous waste']];
+ else{const onB=b.load==='beaker';L=[[onB||recOK('BZ'),'Let it cool (about 10 min)'],[recOK('BZ'),'Weigh it right after it cools, because zinc iodide pulls water from the air'],[descOK('zi'),'Describe the zinc iodide'],[z.disposed,'Dissolve it in a little water and pour it into the aqueous waste']];
   SCENE_NOW=onB?()=>balanceScene('beaker',''):()=>benchScene('coolB');scene=SCENE_NOW();bar=`<span class="clock">${clockText()}</span>`;
   ctl=recOK('BZ')?`${closeup('zi')}${z.disposed?fb(`You dissolved it in a little water and poured it into the ${wasteName(z.waste)} container.`,'info'):onB?'':wasteChips('zi','Dissolve it in a little water, then pour it into: tap the container')}${onB?`<div class="btnrow">${B('bOffZ','Take the beaker off')}</div>`:''}`
    :`${onB?readoutHTML()+recBox('BZ',true):''}<div class="btnrow">${B('iFeel','Touch the beaker')}</div>${clockChips()}<div class="btnrow">${onB?B('bOffZ','Take the beaker off'):B('bOnZ','Place the beaker on the balance')}</div>`;
   obsD=onB?balanceNote(z.T)+(z.coolT>20?' The last digit creeps <b>up</b> slowly.':''):'The beaker is cooling on a heat-resistant pad.'}
  st.innerHTML=`<div class="toprow"><h2>🧂 Part II: zinc iodide</h2><span class="pill">${recOK('BZ')?'1/1':'0/1'} recorded</span></div>
- <p class="tip">${z.ph==='evap'?'Evaporate the methanol in the hood (methanol is flammable). Swirl now and then. When all the methanol is gone, heat 2 more minutes.':'Mass the beaker as soon as it is cool: zinc iodide absorbs moisture from the air.'}</p>
+ <p class="tip">${z.ph==='evap'?'Evaporate the methanol in the hood (methanol is flammable). Swirl now and then. When all the methanol is gone, heat 2 more minutes.':'Weigh the beaker right after it cools. Zinc iodide pulls water out of the air.'}</p>
  ${benchHTML(scene,stepList(L),ctl,obsD,bar)}${z.ph==='evap'?pmPanel():''}${notebookHTML()}<div id="stNext">${stationNext()}</div>`;
  wireIso();wireNotebook();wire();if(z.ph==='evap')pmHook()}
 function isoLook(){const z=S.zi;if(z.V>0)return `${z.V>15?'A layer of pale liquid covers the bottom of the beaker':z.V>5?'A shallow layer of liquid is left in the beaker':'Only a thin film of liquid is left'}${z.V<8?', and white solid is forming around the edge':''}.`+(z.heat!=='off'?' Vapor rises from it.':'')+(z.heat==='high'||z.heat==='med'?' Bubbles rise in the liquid.':'');
@@ -1027,7 +1033,7 @@ function wireIso(){const z=S.zi,b=S.bal;
  on('nRecB',()=>{const lo=+S.rec.B.rec,hi=lo+(+S.rec.FZI.rec)-(+S.rec.E.rec);if(!record('BZ',v=>v<=lo||v>=hi?'MyOpenMath expects this mass to be more than the empty beaker and less than the beaker plus all of the zinc and iodine. Zero the empty balance and weigh again.':''))return;
   z.recT=z.T;z.recCool=z.coolT;say('Recorded. Now describe the zinc iodide in 📓 Your data.','ok');act()});
  $('station').querySelectorAll('[data-waste="zi"]').forEach(x=>x.onclick=()=>{z.waste=x.dataset.wv;z.disposed=true;b.load='';say(`You dissolved the zinc iodide in a little water and poured it into the ${wasteName(z.waste)} container.`,'');act()});
- on('tHint',()=>hint(z.ph==='evap'?(z.heat!=='ml'?'The manual says medium-low. Higher heat spatters, and “smoke” means the solid itself is being lost: turn the heat down a bit if you see it.':'Wait, and swirl now and then to prevent splattering. Watch the liquid. When it is all gone, heat 2 more minutes (watch the clock), then take it off.'):
+ on('tHint',()=>hint(z.ph==='evap'?(z.heat!=='ml'?'The manual says medium-low. Higher heat spatters. “Smoke” means the solid itself is being lost, so lower the heat a little if you see it.':'Wait, and swirl now and then to prevent splattering. Watch the liquid. When it is all gone, heat 2 more minutes (watch the clock), then take it off.'):
   !recOK('BZ')?(z.T>27?'Let it cool to room temperature (touch it). Then weigh it right away: it picks up water from the air.':'It is cool. Weigh it now and copy the display.'):!descOK('zi')?'Describe the zinc iodide: color, form. Look at the close-up.':'Answer the last question in 📓 Your data: what told you all of the iodine reacted? Then dispose of the solid.','warn'))}
 
 /* =========================================================
@@ -1131,7 +1137,7 @@ function QUESTIONS(){const v=S.calc.v,fI=+v.fI,fZn=+v.fZn,whole=fZn<=fI?`ZnI${Ma
   hint:`1. Your percent error is ${esc(v.pErr)} %. Is that small or large? <br>2. ${pe>0?'A positive error means the zinc iodide weighed less than it should, or more zinc seemed to react.':'A negative error means the zinc iodide weighed more than it should, or less zinc seemed to react.'} <br>3. Which step could cause that?`,
   ideas:[['Gives your percent error',num(v.pErr)],['Says whether that is small or large',/small|close|good|within|high|low|large|big|accurate/i],['A possible cause from your own lab',/because|cause|might|could|lost|loss|spatter|moist|water|wet|residue|decant|warm|iodine|zinc/i]],
   sample:`My percent error was ${v.pErr} %. ${Math.abs(pe)<=2?'That is small, so my result is close to the theoretical value.':'That is larger than I would like.'} ${pe>0?'My experimental percent was high, which could happen if some zinc iodide was lost by spattering, or if some fine zinc was carried into the beaker when I decanted, which makes it look like more zinc reacted.':'My experimental percent was low, which could happen if the zinc iodide picked up water from the air before I weighed it, or if some zinc was left damp so it seemed less zinc reacted.'}`},
- {t:'Law of conservation of mass',q:'Does your data support the law of conservation of mass? Use the total mass of reactants, total mass of products, and the percent error, to support your statement. (Keep in mind that all measurements have some uncertainty, so 0 % error is not expected. For chemistry students, 1 % or less would be very good.)',
+ {t:'Law of conservation of mass',q:'Does your data support the law of conservation of mass? Back up your answer with three numbers: your total mass of reactants, your total mass of products and your percent error. (Every measurement has some uncertainty, so do not expect 0 % error. For chemistry students, 1 % or less is very good.)',
   hint:`1. Reactants: ${esc(v.mR)} g. <br>2. Products: ${esc(v.mP)} g. <br>3. Percent error: ${esc(v.cErr)} %. <br>4. Is it within about 1 %?`,
   ideas:[['Total mass of reactants',num(v.mR)],['Total mass of products',num(v.mP)],['Your percent error',num(v.cErr)],['Says whether it supports the law',/support|conserv|agree|consistent|does not|doesn.t/i]],
   sample:`The total mass of my reactants was ${v.mR} g and the total mass of my products was ${v.mP} g, a percent error of ${v.cErr} %. ${Math.abs(ce)<=1?'Because that is within 1 %, my data support the law of conservation of mass: mass was not created or destroyed.':'That is more than 1 %, so my data only partly support the law. Some mass was '+(ce<0?'lost, for example iodine vapor escaping or spattered zinc iodide':'gained, for example water absorbed by the zinc iodide or methanol left in the zinc')+'.'}`},
@@ -1226,7 +1232,7 @@ function header(title){const date=new Date().toLocaleDateString(undefined,{year:
  <small>Completed with the Zinc Iodide Formula Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
 const recS=r=>esc((S.rec[r]||{}).rec||'');
 const lensMark=k=>S.lensW[k]?' <i>(🗣 read the word description)</i>':'';
-function descHTML(){return `<p>Zinc: ${esc(S.desc.zn)||'—'}${lensMark('zn')}<br>Iodine: ${esc(S.desc.io)||'—'}${lensMark('io')}<br>Zinc iodide: ${esc(S.desc.zi)||'—'}${lensMark('zi')}<br>What did you observe that indicated that all of the iodine reacted? ${esc(S.desc.all)||'—'}</p>`}
+function descHTML(){return `<p>Zinc: ${esc(S.desc.zn)||'—'}${lensMark('zn')}<br>Iodine: ${esc(S.desc.io)||'—'}${lensMark('io')}<br>Zinc iodide: ${esc(S.desc.zi)||'—'}${lensMark('zi')}<br>Which observation showed that all of the iodine had reacted? ${esc(S.desc.all)||'—'}</p>`}
 function dataRecordHTML(){return header('Data Record')+`<section><h2>DATA</h2><table><tr><th>Table 1. Data</th><th>Mass (g)</th></tr>${ROWS.map(r=>`<tr><td>${ROWLAB[r]}</td><td>${recS(r)}</td></tr>`).join('')}</table>
  <h2>Describe the appearance of each substance</h2>${descHTML()}<p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section><section><h2>Notes from the lab</h2><ul>${allNotes()}</ul></section>`}
 function calcResultsHTML(){return header('Calculations & Results')+techniqueHTML()+`<section><h2>CALCULATIONS</h2><p>
@@ -1275,7 +1281,7 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const pr=html=>{$('report').innerHTML=html+'<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
@@ -1300,7 +1306,8 @@ $('refBody').innerHTML=`<div class="refcard"><b>Reaction</b><br>Zinc + iodine �
  <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul class="rl"><li>Masses: 4 decimal places</li><li>Moles: 6 significant figures</li><li>Mole ratios: 4 decimal places</li><li>Mass %: 4 significant figures</li><li>% errors: 2 significant figures</li></ul></div>
  <div class="refcard"><b>Safety</b><br>Iodine is corrosive. Clean up spills immediately.<br>Methanol is flammable. Use the hot plate in the fume hood, and no flames.</div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 3a, and the MyOpenMath report “Exp 3a - Determination of Chemical Formula” and its pre-lab quiz (same boxes, ranges and rounding).</div>
- <div class="refcard"><b>Physics behind the numbers:</b> the iodine reacts 1 : 1 with zinc at a rate set by the heat and your swirling; vapor escapes without foil or when boiling. Decanting carries a little fine zinc over, washing removes zinc iodide from the zinc, damp zinc and warm glass change the balance reading, and dry zinc iodide picks up water from the air. Calibrated to 25 FCC CHEM 1A Fall 2026 class reports (median ratio I : Zn 1.96, % Zn 20.56).</div>`;
+ <div class="refcard"><b>Physics behind the numbers:</b> the iodine reacts 1 : 1 with zinc at a rate set by the heat and your swirling; vapor escapes without foil or when boiling. Decanting carries a little fine zinc over, washing removes zinc iodide from the zinc, damp zinc and warm glass change the balance reading, and dry zinc iodide picks up water from the air. Calibrated to 25 FCC CHEM 1A Fall 2026 class reports (median ratio I : Zn 1.96, % Zn 20.56).</div>
+ <div class="refcard" id="licCard"><b>📜 Credits &amp; license</b><p class="lic">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p class="lic">The procedure follows Exp 3a of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p class="lic">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul class="rl"><li>Molar mass of zinc: the MyOpenMath chemistry library.</li><li>Class ranges: anonymous, combined results from 25 FCC CHEM 1A Fall 2026 reports (no names).</li></ul><a href="../credits.html">Full credits</a></div>`;
 const VIDEO={list:[
   {id:'r5ciwMWV8Ns',t:0,lab:'Dr. Dan',title:'Finding the empirical and molecular formula',for:['weigh','calc']},
   {id:'mvdjSfWFdaU',t:0,lab:'Dr. Dan',title:'How to calculate molar mass',for:['react','wash']},

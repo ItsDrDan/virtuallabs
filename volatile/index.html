@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Students find the molar mass of an unknown volatile liquid by boiling it into a foil-capped flask in a hot-water bath (Dumas method), then test their four trials with the Grubbs test.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 6a Virtual Lab: Molar Mass of a Volatile Liquid (Dumas method), CHEM 1A.
      Matches the MyOpenMath report "Exp 6a - Molar Mass of a Volatile Liquid" (aid 23137771; questions 1333809 Data,
      1333811 Results, + Discussion, Conclusion, 2 PDF uploads): unknowns A/B/C, P = inHg × 25.4/760, V = (water − empty)/0.99777,
@@ -158,7 +161,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
- #report section{break-inside:avoid}
+ #report section{break-inside:avoid}#report .licline{font-size:9px;color:#444;margin:10px 0 0;break-before:avoid;page-break-before:avoid}
 }
 .nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .obs{margin-top:10px;border-radius:14px;padding:11px 14px;border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff);font-weight:600}
@@ -669,7 +672,7 @@ function renderTrials(){
  if(t.step==='add'){
   ctl=`<div class="panel"><h3>Trial ${i+1}: add the unknown</h3>
   ${i>0?'<p class="tip">Don’t rinse the flask between trials: same liquid, just add more.</p>':''}
-  ${!S.hole?`<p class="tip">First, gently poke a small hole in the foil with the pipet tip. Use the same hole every time.</p><div class="btnrow"><button class="btn dark" id="hole">📌 Poke a small hole</button></div>`
+  ${!S.hole?`<p class="tip">First, use the pipet tip to poke one small hole in the foil. Use that one hole for every trial.</p><div class="btnrow"><button class="btn dark" id="hole">📌 Poke a small hole</button></div>`
   :`<p>Pipets added: <b>${t.pumps}</b> (about ${t.pumps} mL). The Lab Manual says 4 to 5 mL.</p>
    <div class="btnrow"><button class="btn lab" id="pump" ${t.pumps>=6?'disabled':''}>💧 Add one pipet (about 1 mL)</button><button class="btn dark" id="addDone" ${t.pumps<1?'disabled':''}>Done adding →</button></div>
    <div id="addFb"></div>`}</div>`}
@@ -980,7 +983,7 @@ function renderCalc(){const st=$('station');const d=data();const s=stats();
  const statsOpen=[0,1,2,3].every(i=>cdone('M'+i));const finalOpen=['avg','sd','sus','gcrit','gexp','dec'].every(cdone);
  st.innerHTML=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${CALC_KEYS().filter(cdone).length}/${CALC_KEYS().length}</span></div>
  <p class="tip">Same boxes and rounding as the MyOpenMath Results page. Every value comes from <b>📓 Your data</b>. Don’t round until the final answers.</p>
- <p class="tip" style="margin-bottom:0"><b>Rounding (same as MyOpenMath)</b></p><ul class="rules tip"><li>P, V, moles, molar masses, average, sₓ and suspect: <b>6 significant figures</b> (sig figs)</li><li>Liquid mass: 4 decimal places</li><li>G<sub>crit</sub> and G<sub>exp</sub>: 3 decimal places</li><li>Final sₓ: 1 sig fig. Then round the final average to the same decimal place.</li><li>% error: 2 sig figs</li></ul>
+ <p class="tip" style="margin-bottom:0"><b>Rounding (same as MyOpenMath)</b></p><ul class="rules tip"><li>P, V, moles, molar masses, average, sₓ and suspect: <b>6 significant figures</b> (sig figs)</li><li>Liquid mass: 4 decimal places</li><li>G<sub>crit</sub> and G<sub>exp</sub>: 3 decimal places</li><li>Final sₓ: 1 sig fig. Then give the final average that many decimal places too.</li><li>% error: 2 sig figs</li></ul>
  <p class="tip">For powers of ten, tap ×10ⁿ and type the exponent (6.022 ×10ⁿ 23). In MyOpenMath, type it as 6.022E23.</p>
  <div class="calcsec"><h3>The flask</h3><div class="cgrid">${cInput('P')}${cInput('V')}${cInput('TK')}</div></div>
  <h3 style="margin:12px 0 0">Table 2. Results</h3>${[0,1,2,3].map(grp).join('')}
@@ -1135,7 +1138,8 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Report preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const LICLINE='<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';
+ const pr=html=>{$('report').innerHTML=html+LICLINE;window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();render()}};
@@ -1157,12 +1161,13 @@ window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
 /* ---------- side panels ---------- */
 $('refBody').innerHTML=`<div class="refcard"><b>Equations (Lab Manual)</b><br>(1) PV = nRT → n = PV ÷ RT<br>(2) Molar mass = grams ÷ moles<br>G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s<sub>x</sub><br>% error = (exp − accepted) ÷ accepted × 100</div>
  <div class="refcard"><b>Constants and conversions</b><br>R = 0.08206 L·atm/(mol·K)<br>1 in = 25.4 mm<br>760 mm Hg = 1 atm<br>K = °C + 273.15<br>Density of water = 0.99777 g/mL<br>1 L = 1000 mL</div>
- <div class="refcard"><b>Critical values for G (95 %)</b><table><tr><th># values</th><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>G<sub>crit</sub></th><td>1.463</td><td>1.672</td><td>1.822</td><td>1.938</td></tr></table>If G<sub>exp</sub> &gt; G<sub>crit</sub>, reject the outlier and recalculate. Round the final s<sub>x</sub> to 1 significant figure. Then round the average to the same decimal place.</div>
+ <div class="refcard"><b>Critical values for G (95 %)</b><table><tr><th># values</th><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>G<sub>crit</sub></th><td>1.463</td><td>1.672</td><td>1.822</td><td>1.938</td></tr></table>If G<sub>exp</sub> &gt; G<sub>crit</sub>, reject the outlier and recalculate. Round the final s<sub>x</sub> to 1 significant figure. Then give the average that many decimal places too.</div>
  <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul class="rules"><li>P, V, moles, molar masses, average, s<sub>x</sub>, suspect: 6 significant figures (sig figs)</li><li>Liquid mass: 4 decimal places</li><li>G: 3 decimal places</li><li>Final s<sub>x</sub>: 1 sig fig</li><li>% error: 2 sig figs</li></ul></div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 6a and the Grubbs test section, and the MyOpenMath report “Exp 6a - Molar Mass of a Volatile Liquid” (same unknowns, conversions, and rounding).</div>
- <div class="refcard"><b>Method:</b> OpenStax <i>Chemistry 2e</i> §9.3, Example “Determining the Molar Mass of a Volatile Liquid” (the Dumas method). Real-gas behavior: §9.6. Vapor pressure: §10.3. OpenStax content is CC BY 4.0, openstax.org.</div>
+ <div class="refcard"><b>Method:</b> OpenStax <i>Chemistry 2e</i> by Flowers, Theopold, Langley and Robinson, §9.3, Example “Determining the Molar Mass of a Volatile Liquid” (the Dumas method). Real-gas behavior: §9.6. Vapor pressure: §10.3. CC BY 4.0. Access for free at openstax.org.</div>
  <div class="refcard"><b>Physics behind the numbers:</b> each trial’s mass comes from PV = nRT at your bath temperature, plus the real effects a lab has: small non-ideal behavior of the vapor, vapor that stays uncondensed when the flask cools (from each liquid’s vapor pressure), and whatever your technique added.</div>
- <div class="refcard"><b>Realistic ranges:</b> pressure, flask masses, and flask volumes match the ranges in anonymous CHEM 1A MyOpenMath reports (Fall 2026). No names are stored in this lab.</div>`;
+ <div class="refcard"><b>Realistic ranges:</b> pressure, flask masses, and flask volumes match the ranges in anonymous CHEM 1A MyOpenMath reports (Fall 2026). No names are stored in this lab.</div>
+ <div class="refcard" id="creditsCard"><b>📜 Credits &amp; license</b><p style="margin:4px 0">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p style="margin:4px 0">The procedure follows Exp 6a of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p style="margin:4px 0">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul class="rules" style="margin:4px 0"><li>Method, real gases and vapor pressure: OpenStax <i>Chemistry 2e</i> by Flowers, Theopold, Langley and Robinson, CC BY 4.0. Access for free at openstax.org. (§9.3, §9.6, §10.3)</li><li>Grubbs critical values: the Grubbs test section of the FCC CHEM 1A Lab Manual.</li></ul><a href="../credits.html">Full credits</a></div>`;
 const VIDEO={list:[
   {id:'T0fOuTmNY6g',t:55,lab:'Dr. Dan',title:'Introduction to the Ideal Gas Law',for:['calc']},
   {id:'efgNeWjlsGY',t:0,lab:'Dr. Dan',title:'Tips and tricks for gas law problems',for:['setup','trials','water']},

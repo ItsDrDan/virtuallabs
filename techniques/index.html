@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Practice reading a buret, a graduated cylinder and a volumetric pipet, dispense four volumes, weigh 10 mL of pipetted water, and fill in the Exp 0a MyOpenMath report.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 0a Virtual Lab: Laboratory Techniques Exercise, CHEM 1A make-up.
      Matches the MyOpenMath report "Exp 0a" (aid 23137762, cid 334694): 1299673 Data Record + lab-room sketch upload,
      1298713 Data (water level in the classroom buret: instructor answer 5.23 ± 0.05 mL, 2 decimals; Trial 1 initial 0.01–5.01 mL;
@@ -148,6 +151,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
+ #report .licline{margin-top:14px;padding-top:4px;border-top:1px solid #bbb;font-size:9.5px;color:#444;break-inside:avoid}
 }
 .nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
@@ -597,7 +601,7 @@ const icon=it=>{const k=Art.kit(),body=it.art(k);return `<svg viewBox="0 0 100 1
 function renderSupplies(st){const U=S.sup;if(!U.shelf){U.shelf=shuffle(Object.keys(SHELF));save()}
  const target=SUPPLY.find(x=>!U.got.includes(x.id));
  st.innerHTML=`<div class="toprow"><h2>🧺 Pre-lab &amp; lab tour: Supplies</h2><span class="pill ${supDone()?'good':''}">${U.got.length}/${SUPPLY.length}</span></div>
- <p class="tip">The Supply List for Exp 0a. Some items are in the bin at your bench. Others are shared with the class, so return them when you are done. The wash bottle holds DI (deionized, very pure) water.</p>
+ <p class="tip">The Supply List for Exp 0a. Your bench bin holds some of these items. Others are shared with the class, so return them when you are done. The wash bottle holds DI (deionized, very pure) water.</p>
  <ul class="supl">${SUPPLY.map(x=>`<li class="${U.got.includes(x.id)?'got':''}">${U.got.includes(x.id)?'✓ ':''}${esc(x.name)} <small>(${x.where})</small></li>`).join('')}</ul>
  <div class="findbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0">${target?`<b style="font-size:19px">Find the ${esc(target.name.replace(/^./,c=>c.toLowerCase()).replace(/^(\d)/,'$1'))}.</b>`:'<b style="font-size:19px">✓ Everything on the list.</b>'}<span class="pill ${U.miss?'warn':''}" id="supMiss">${U.miss} wrong pick${U.miss===1?'':'s'}</span></div>
  <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${mark(OBS.msg,OBS.cls)||'Tap the drawing that matches the name.'}</div>
@@ -857,7 +861,7 @@ function notebookD(){const D=S.D,c=v=>esc(v||'');let rows='',k=0;
  return `<div class="panel"><h3>📓 Your data: Table 1. Data for Dispensing Volumes from a Buret</h3><p style="margin:0 0 6px">Water level in buret: <b>${esc(S.cls.rec)} mL</b></p><div class="tablewrap" tabindex="0" role="region" aria-label="Table 1"><table class="nb"><tr><th>Trial</th><th>Initial buret reading (mL)</th><th>Final buret reading (mL)</th><th>Volume in cylinder (mL)</th></tr>${rows||'<tr><td colspan="4">—</td></tr>'}</table></div>
  <p class="tip" style="margin-bottom:0">${D.trials.some(t=>t.bad)?'A crossed-out row is a trial you redid. In your Lab Manual, draw one line through it and write the new values. ':''}Copy each value into your Lab Manual in ink as you record it.</p></div>`}
 function wireDisp(){const D=S.D,b=S.B,n=tnum(),N=TARGET[n-1],t=curT();
- on('dAdd',()=>{if(D.ph!=='level'){D.addTried++;say('Do not add any water to the buret between trials. The new initial reading is the last final reading.','warn');save();return}
+ on('dAdd',()=>{if(D.ph!=='level'){D.addTried++;say('Leave the buret alone between trials: no refilling. The new initial reading is the last final reading.','warn');save();return}
   b.funnel=true;b.R=+(b.R-rnd(2,4)).toFixed(3);if(b.R<-1.9){b.R=-1.9;say('It is filled all the way to the top, above the 0 mL line. Drain some into the waste beaker.','warn')}else say('DI water poured in through the funnel.','');act()});
  on('dFoff',()=>{b.funnel=false;OBS={msg:'Funnel off.',cls:'ok'};act()});
  on('dRead',()=>{const ph=D.ph;
@@ -934,12 +938,12 @@ function pipetCtl(where){const P=S.P;
 function renderPip(){const st=$('station'),P=S.P,ph=P.ph;
  const later=ph==='pipW'||ph==='weigh'||P.done;   /* Batch 3: one action per step */
  const L=[[P.demo,'Practice: pipet 10 mL from the beaker into the Erlenmeyer flask (instructor check)'],[later||(ph==='tare'&&P.load==='beaker'),'Put the empty 50-mL beaker on the balance'],[later||!!P.taredEmpty,'Tare (zero) the balance'],[later,'Take the beaker off'],
-  [ph==='weigh'||P.done,'Pipet 10 mL of DI water into the beaker'],[P.done||(ph==='weigh'&&P.load==='beaker'),'Put the beaker back on the balance'],[P.done,'Record the mass (9.9300 to 10.0000 g)']];
+  [ph==='weigh'||P.done,'Fill the beaker with 10 mL of DI water from the pipet'],[P.done||(ph==='weigh'&&P.load==='beaker'),'Put the beaker back on the balance'],[P.done,'Record the mass (9.9300 to 10.0000 g)']];
  let ctl='',def='';
  if(P.done)ctl=fb(`✅ Mass of 10 mL of water from the pipet: <b>${esc(P.rec)} g</b>. You can pipet 10.00 mL.`,'good')+nextBtn('calc','Go to station 5: calculations');
  else if(ph==='prac'){ctl=pipetCtl('Erlenmeyer flask');def='Practice first. Never pipet by mouth: use the bulb.'}
  else if(ph==='tare'){ctl=`<div class="readout" id="balRead">${fmtBal(balRead())} g</div><div class="grp">Analytical balance</div><div class="btnrow">${P.load==='beaker'?B('wOff','Take the beaker off the balance'):B('wOn','Place the empty, dry 50-mL beaker on the balance')}${B('wTare','Tare (zero)')}</div>`;def='Bring the empty beaker, the beaker of DI water, the pipet and the bulb to the balance.'}
- else if(ph==='pipW'){ctl=pipetCtl('50-mL beaker');def='Pipet 10 mL of DI water into the empty beaker.'}
+ else if(ph==='pipW'){ctl=pipetCtl('50-mL beaker');def='Use the pipet to add 10 mL of DI water to the empty beaker.'}
  else{ctl=`<div class="readout" id="balRead">${fmtBal(balRead())} g</div>${P.load==='beaker'?`<div class="inline" style="margin:4px 0 8px"><div><label for="wRec" style="font-weight:800;font-size:14px">📝 Mass of 10 mL of water from pipet (g)</label><input class="num" id="wRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(P.rec)}"></div><button class="btn check" id="wRecB">Record</button></div>`:''}
   <div class="btnrow">${P.load==='beaker'?'':B('wOn','Put the beaker back on the tared balance')}</div>${P.retry?`<div class="btnrow">${B('wRetry','Pour it out, dry the beaker, and try again')}</div>`:''}`;def='Record all the digits the analytical balance shows.'}
  st.innerHTML=`<div class="toprow"><h2>⚖️ Volumetric pipet</h2><span class="pill ${P.done?'good':''}">${L.filter(x=>x[0]).length}/${L.length}</span></div>
@@ -1049,7 +1053,7 @@ function extremes(){const a=[1,2,3,4].map(i=>[i,Math.abs(pdv(i))]);const lo=a.re
 function QUESTIONS(){const v=S.calc.v,E=extremes(),dfs=[1,2,3,4].map(i=>+v['df'+i]||0),spread=Math.max(...dfs)-Math.min(...dfs);
  const trialRe=n=>new RegExp('(trial|#|number|no\\.?)\\s*'+n+'\\b|\\b'+['','one','two','three','four'][n]+'\\b|\\b'+n+'(st|nd|rd|th)?\\s*trial','i');
  return [
- {t:'Discussion',q:'In your own words: Were the differences between the volume dispensed from the buret and the volume contained in the cylinder close to the same for each trial? Why would we expect that they are similar?',
+ {t:'Discussion',q:'In your own words: In each trial, compare the buret volume with the cylinder volume. Was that difference about the same every time? Why should the two volumes be similar?',
   hint:`Look at your four differences: ${[1,2,3,4].map(dfv).join(', ')} mL. Are they about the same size? Then think: where did the water in the cylinder come from? How exactly can each piece of glassware be read?`,
   ideas:[['Says whether the differences were about the same',/(about|roughly|nearly|close to|fairly|pretty)?\s*(the )?same|similar|close|consistent|equal|did not change|varied|not the same|different/i],['Uses your numbers (the differences)',/-?\d?\.\d\d/],
    ['The cylinder holds the same water the buret delivered',/same water|water (that|which)? ?(was )?(came|come|dispensed|delivered|from the buret)|went (in)?to the cylinder|into the cylinder|(should|would) (be|hold|contain|measure) the same|same (amount|volume)|no water (was )?lost/i],
@@ -1135,7 +1139,7 @@ function header(title){const date=new Date().toLocaleDateString(undefined,{year:
  <small>Completed with the Lab Techniques Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
 function table1HTML(){const T=T4();return `<table><tr><th>Trial</th><th>Initial buret reading (mL)</th><th>Final buret reading (mL)</th><th>Volume in cylinder (mL)</th></tr>${T.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.ti)}</td><td>${esc(t.tf)}</td><td>${esc(t.cy)}</td></tr>`).join('')}</table>`}
 function mapHTML(){return `<div class="mapprint">${ROOM.map(c=>`<div>${c.ic||''}<br>${c.bench?'bench':esc(c.name)}</div>`).join('')}</div><p><small>Front of the room at the bottom.</small></p>`}
-function glassTableHTML(){return `<table><tr><th>Device</th><th>Precision</th></tr><tr><td>Graduated measuring devices</td><td>Estimate 1 place beyond the markings shown</td></tr><tr><td>Volumetric flasks (Class A)</td><td>10.00 ± 0.02, 25.00 ± 0.03, 50.00 ± 0.05, 100.00 ± 0.08, 250.0 ± 0.12 mL</td></tr><tr><td>Volumetric pipets (Class A)</td><td>1.000 ± 0.002, 2.000 ± 0.005, 5.00 ± 0.01, 10.00 ± 0.02, 25.00 ± 0.03 mL</td></tr><tr><td>Burets (Class A)</td><td>25.00 ± 0.03, 50.00 ± 0.05 mL</td></tr><tr><td>Autopipets</td><td>Same as Class A volumetric pipets</td></tr></table>`}
+function glassTableHTML(){return `<table><tr><th>Device</th><th>Precision</th></tr><tr><td>Graduated measuring devices</td><td>Estimate one digit past the smallest marks</td></tr><tr><td>Volumetric flasks (Class A)</td><td>10.00 ± 0.02, 25.00 ± 0.03, 50.00 ± 0.05, 100.00 ± 0.08, 250.0 ± 0.12 mL</td></tr><tr><td>Volumetric pipets (Class A)</td><td>1.000 ± 0.002, 2.000 ± 0.005, 5.00 ± 0.01, 10.00 ± 0.02, 25.00 ± 0.03 mL</td></tr><tr><td>Burets (Class A)</td><td>25.00 ± 0.03, 50.00 ± 0.05 mL</td></tr><tr><td>Autopipets</td><td>Same as Class A volumetric pipets</td></tr></table>`}
 function dataRecordHTML(){return header('Data Record')+`<section><h2>DATA</h2><p>Water level in buret: <b>${esc(S.cls.rec)} mL</b></p><h3>Table 1. Data for Dispensing Volumes from a Buret</h3>${table1HTML()}
  <p>Mass of 10 mL of water from pipet: <b>${esc(S.P.rec)} g</b>${S.P.att.filter(a=>!a.ok).length?` &nbsp; <small>(earlier tries, crossed out: ${S.P.att.filter(a=>!a.ok).map(a=>'<s>'+esc(a.rec)+'</s>').join(', ')})</small>`:''}</p>
  <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section><section><h2>Lab notes</h2><ul>${allNotes()}</ul></section>
@@ -1171,7 +1175,7 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Report preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const pr=html=>{$('report').innerHTML=html+LIC_LINE;window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
@@ -1187,7 +1191,8 @@ async function sendCopy(){const f=$('sendFb');
   if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and type your answers into MyOpenMath.','good')}
  catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
  b.disabled=false}
-window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=dispDone()&&pipDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+const LIC_LINE='<footer class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</footer>';
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=(dispDone()&&pipDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>')+LIC_LINE});
 window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
 
 /* ---------- side panels ---------- */
@@ -1195,11 +1200,12 @@ $('refBody').innerHTML=`<div class="refcard"><b>Reading glassware</b><ul style="
  <div class="refcard"><b>Equations</b><br>Volume dispensed = final − initial buret reading<br>Difference = buret volume − cylinder volume<br>Average = (buret + cylinder) ÷ 2<br>% difference = difference ÷ average × 100</div>
  <div class="refcard"><b>Table 1 (Exp 0a): precision for volumetric glassware</b>${glassTableHTML()}</div>
  <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul style="margin:4px 0 0;padding-left:20px">${ROUND_LI}</ul></div>`;
-$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, rules:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 0a and its Table 1, and the MyOpenMath report “Exp 0a” and its pre-lab quiz (same boxes, ranges and rounding).</div>
+$('srcBody').innerHTML=`<div class="refcard" id="licCard"><b>📜 Credits &amp; license</b><p style="margin:4px 0">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p style="margin:4px 0">The procedure follows Exp 0a of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p style="margin:4px 0">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul style="margin:4px 0 0;padding-left:20px"><li>Lab-safety video: FCC Chemistry Department (Dr. Nicholas Corsepius).</li><li>Glassware tolerances: Table 1 of the Lab Manual (Exp 0a).</li><li>Glassware drawings: CHEM 3A Virtual Lab Hub (Dr. Dan).</li></ul><p style="margin:4px 0 0"><a href="../credits.html" target="_blank" rel="noopener">Full credits</a></p></div>
+ <div class="refcard"><b>Procedure, tables, rules:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 0a and its Table 1, and the MyOpenMath report “Exp 0a” and its pre-lab quiz (same boxes, ranges and rounding).</div>
  <div class="refcard"><b>Physics behind the numbers:</b> the buret level moves with every drop that leaves the tip; the 10-mL graduated cylinder has a small calibration error, and a wet cylinder keeps a film of water from the last trial, the same pattern as real FCC class data (the cylinder usually reads a little more than the buret delivered). The pipet delivers its own true volume, and water’s density at your lab temperature turns that into grams. Your technique decides the rest: air in the tip, a funnel left on, hanging drops, parallax, and how you set and drain the pipet.</div>
  <div class="refcard"><b>Pictures:</b> glassware drawings from the CHEM 3A Virtual Lab Hub (Exp 0a).</div>`;
 const VIDEO={list:[
-  {id:'brAOcl5vYhs',t:0,lab:'FCC Chemistry',title:'FCC chemistry lab safety',for:['start']},
+  {id:'brAOcl5vYhs',t:0,lab:'FCC Chemistry (Dr. Nicholas Corsepius)',title:'FCC chemistry lab safety',for:['start']},
   {id:'c3m2L5Ni3wk',t:0,lab:'Dr. Dan',title:'Significant Figures (Math Skills to Ace Chemistry)',for:['buret','disp','pip']},
   {id:'SsLd_YRnLtw',t:0,lab:'Dr. Dan',title:'Rounding Significant Figures',for:['calc','disc','report']}],
  cur:null,

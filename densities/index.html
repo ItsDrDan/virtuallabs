@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="In this virtual lab you make a stock NaCl solution and four dilutions, weigh 10.00 mL of each, graph density versus molarity and find the molarity of an unknown.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 5b Virtual Lab: Densities of NaCl Solutions, CHEM 1A make-up.
      Matches the MyOpenMath report "Exp 5b - Densities of NaCl Solutions (2026)" (aid 23137882, cid 334694; questions 1342484 Data Record upload,
      1326347 Data (unknown ID 1–4 first, then 8 masses, 4 decimals; NaCl 14.0–16.2 g, empty flask 10–25 g, water = flask + 9 to 12 g),
@@ -98,6 +101,8 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 #refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
 .refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
 .refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.refcard p.lic{margin:4px 0}
+.refcard ul.rl{margin:2px 0 2px;padding-left:18px}
 .vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
 .vidbtn.on{border:2px solid #c0645a}
 .vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
@@ -143,6 +148,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
+ #report .licline{font-size:9px;color:#555;margin:10px 0 0;break-before:avoid;page-break-before:avoid}
 }
 .nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
@@ -1193,7 +1199,7 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const pr=html=>{$('report').innerHTML=html+'<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
@@ -1217,7 +1223,8 @@ $('refBody').innerHTML=`<div class="refcard"><b>Equations</b><br>Molarity = mol 
  <div class="refcard"><b>Table 1 (Exp 0a): Class A glassware</b> (Class A is the most exact glassware)<table><tr><th>Volumetric flasks</th><td>10.00 ± 0.02 mL<br>25.00 ± 0.03 mL<br>50.00 ± 0.05 mL<br>100.00 ± 0.08 mL</td></tr><tr><th>Volumetric pipets</th><td>2.000 ± 0.005 mL<br>5.00 ± 0.01 mL<br>25.00 ± 0.03 mL</td></tr><tr><th>Balance</th><td>read all 4 decimals (g)</td></tr></table></div>
  <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul style="margin:2px 0 0;padding-left:18px"><li>Masses: 4 decimal places</li><li>Densities and molarities: 6 significant figures</li><li>m, b and R²: as your chart shows them (MyOpenMath allows 2 %)</li><li>Unknown molarity: 4 significant figures</li><li>% error: 2 significant figures</li></ul></div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 5b and Exp 0a Table 1, and the MyOpenMath report “Exp 5b - Densities of NaCl Solutions” and its pre-lab quiz (same unknowns, molar mass and rounding).</div>
- <div class="refcard"><b>Physics behind the numbers:</b> each flask holds the NaCl you really put in it. Densities come from the CRC table for NaCl in water at 20 °C, adjusted to a 22 °C lab, so the real curve bends slightly, just like real data. Your technique decides the rest: lost crystals, where you stop at each mark, pipet handling, mixing, and water on the outside of the flask.</div>`;
+ <div class="refcard"><b>Physics behind the numbers:</b> each flask holds the NaCl you really put in it. Densities come from the CRC table for NaCl in water at 20 °C, adjusted to a 22 °C lab, so the real curve bends slightly, just like real data. Your technique decides the rest: lost crystals, where you stop at each mark, pipet handling, mixing, and water on the outside of the flask.</div>
+ <div class="refcard" id="licCard"><b>📜 Credits &amp; license</b><p class="lic">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p class="lic">The procedure follows Exp 5b of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p class="lic">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul class="rl"><li>NaCl solution densities: CRC Handbook of Chemistry and Physics (CRC Press), NaCl in water at 20 °C, adjusted to a 22 °C lab.</li><li>Glassware tolerances: Exp 0a, Table 1, of the same lab manual.</li></ul><a href="../credits.html">Full credits</a></div>`;
 const VIDEO={list:[
   {id:'qwkB_gLdg6s',t:0,lab:'Dr. Dan',title:'Solution Dilutions: M1V1 = M2V2',for:['make']},
   {id:'USaNyE1y6gE',t:0,lab:'Dr. Dan',title:'What is Density?',for:['dens']},

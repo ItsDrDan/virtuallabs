@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Students measure the heat capacity of a coffee-cup calorimeter, then the enthalpy of dissolving copper(II) sulfate with and without ammonia, and test Hess’s law.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 7b Virtual Lab: Calorimetry – Hess's Law (CuSO4), CHEM 1A make-up.
      Follows the FCC CHEM 1A Lab Manual (Fall 2026, Exp 7b, p. 83): heat capacity of a 2-cup Styrofoam calorimeter (40. mL cold + 40. mL warm water,
      q_cal + q_cold + q_warm = 0, q_cal = C·ΔT), then the complete reaction CuSO4(s) + 4NH3(aq) (40. mL 4.0 M NH3 + 40. mL water + ~3 g CuSO4),
@@ -147,7 +150,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
- #report section{break-inside:avoid}
+ #report section{break-inside:avoid}#report .licline{font-size:9px;color:#444;margin:10px 0 0;break-before:avoid;page-break-before:avoid}
 }
 .nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
@@ -735,7 +738,7 @@ function hintFor(R){const h=k=>has(R,k);
  if(R.k==='s2'&&R.tAdd==null){const d=R.side?R.side.T-(RV('s2','Ti')-S.env.off):0;return R.loc!=='side'&&Math.abs(d)>=0.3?'Measure the temperature of the Step 1 solution in the beaker.':Math.abs(d)>=0.3?d>0?'It is warmer than the ammonia. Swirl it in the cold-water bath, then check again.':'Now it is a little colder than the ammonia. Wait: it warms back up slowly in the room.':R.loc!=='cup'?'Put the thermometer back in the calorimeter.':R.lid?'Lift the lid, then pour.':'Pour the Step 1 solution in, then lower the lid.'}
  if(R.tAdd==null)return R.lid?'Lift the lid, then add the CuSO₄.':'Add the CuSO₄, then lower the lid.';
  if(R.paperLeft>0.003)return 'Some crystals are still on the weighing paper. Tap them in too.';
- if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':!R.stir?'Keep it stirring so the CuSO₄ dissolves.':R.s>0.02?'Keep stirring until all of the solid dissolves.':'Watch the reading. Record the highest temperature once it stops going up. You can only write down what the display shows at that moment.';
+ if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':!R.stir?'Keep it stirring so the CuSO₄ dissolves.':R.s>0.02?'Keep stirring. Some of the solid has not dissolved yet.':'Watch the reading. Record the highest temperature once it stops going up. You can only write down what the display shows at that moment.';
  return 'Weigh the calorimeter and its contents.'}
 /* ---------- Batch 5 (B14): the graduated cylinder, filled by holding ---------- */
 function cylFlow(R,sec,kind){const n=cylNeed(R);if(!n)return;if(!R.cyl||R.cyl.liq!==n.liq)R.cyl={liq:n.liq,v:0};
@@ -792,7 +795,7 @@ function doAct(a){const R=curRun(),E=S.env;OBS={msg:'',cls:''};const out=(m,c)=>
  case 'heatOff':if(R.side)R.side.heat=false;out('You take the beaker off the flame.');break;
  case 'pour3':{const s=R.side;s.heat=false;s.m-=rnd(0.2,0.4);s.T=(s.m*C_W*s.T+5*E.room)/(s.m*C_W+5);s.Cv=5;s.UA=0.10;s.where='cup3';out('The warm water is in the third Styrofoam cup. Measure its temperature.');tick(R,3);break}
  case 'pourWarm':{if(!needPlate()||!needLidOff())break;const s=R.side;if(!R.cooled&&R.loc!=='cool')flag(R,'thWarm');if(R.twT!=null&&R.t-R.twT>60)flag(R,'slow',Math.round(R.t-R.twT));
-  pourIn(R,s.m-rnd(0.1,0.25),C_W,s.T);R.side=null;R.tAdd=R.t;R.T0mix=R.T;out('You poured the warm water into the cold water. Lower the lid and watch the temperature.');tick(R,1);break}
+  pourIn(R,s.m-rnd(0.1,0.25),C_W,s.T);R.side=null;R.tAdd=R.t;R.T0mix=R.T;out('The warm water is now mixed with the cold water. Put the lid down and watch the temperature.');tick(R,1);break}
  case 'addN':{if(!needPlate()||!needLidOff())break;const v=cylPour(R);if(v==null)break;pourIn(R,v*0.970,C_W,E.nh);R.liq.N=1;if(R.liq.W){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}
   out('You poured in the 4.0 M ammonia. It smells sharp. Keep the lid on as much as you can.');break}
  case 'addW':{if(!needPlate()||!needLidOff())break;const v=cylPour(R);if(v==null)break;pourIn(R,v*0.9978,C_W,E.di);R.liq.W=1;if(R.liq.N){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}out('You poured in the DI water.');break}
@@ -1111,7 +1114,8 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const LICLINE='<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';
+ const pr=html=>{$('report').innerHTML=html+LICLINE;window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
@@ -1137,7 +1141,8 @@ $('refBody').innerHTML=`<div class="refcard"><b>Equations (Lab Manual Exp 7b)</b
  <div class="refcard"><b>The reactions</b><br>Complete: CuSO₄(s) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + SO₄²⁻(aq)<br>Step 1: CuSO₄(s) + 6H₂O(l) → Cu(H₂O)₆²⁺(aq) + SO₄²⁻(aq)<br>Step 2: Cu(H₂O)₆²⁺(aq) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + 6H₂O(l)</div>
  <div class="refcard"><b>Recording (Lab Manual)</b><ul style="margin:2px 0 0;padding-left:20px"><li>Volumes: 2 significant figures (sig figs), for example 40. mL</li><li>Masses: analytical balance, 4 decimal places</li><li>Temperatures: to 0.1 °C</li><li>Calculations: keep 2 extra digits</li></ul></div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 7b – Calorimetry: Hess’s Law.</div>
- <div class="refcard"><b>Physics behind the numbers:</b> your calorimeter really absorbs heat (2 cups + stir bar), heat leaks to the room faster with the lid off, the thermometer takes a few seconds to catch up, and CuSO₄ dissolves slowly unless it is stirred. The heats of reaction come from standard enthalpy tables: CuSO₄ dissolving is about −73 kJ/mol and Cu²⁺ + 4NH₃ is about −92 kJ/mol. The bottle of “anhydrous” CuSO₄ has picked up a little water from the air, like a real one.</div>`;
+ <div class="refcard"><b>Physics behind the numbers:</b> your calorimeter really absorbs heat (2 cups + stir bar), heat leaks to the room faster with the lid off, the thermometer takes a few seconds to catch up, and CuSO₄ dissolves slowly unless it is stirred. The heats of reaction come from standard enthalpy tables: CuSO₄ dissolving is about −73 kJ/mol and Cu²⁺ + 4NH₃ is about −92 kJ/mol. The bottle of “anhydrous” CuSO₄ has picked up a little water from the air, like a real one.</div>
+ <div class="refcard" id="creditsCard"><b>📜 Credits &amp; license</b><p style="margin:4px 0">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p style="margin:4px 0">The procedure follows Exp 7b of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p style="margin:4px 0">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul class="rules" style="margin:4px 0"><li>Specific heats of the solutions: the FCC CHEM 1A Lab Manual, Exp 7b.</li><li>Calorimeter model: adapted from Dr. Dan’s CHEM 3A Exp 7a virtual lab.</li></ul><a href="../credits.html">Full credits</a></div>`;
 const VIDEO={list:[
   {id:'1xjSCl5hsug',t:0,lab:'Dr. Dan',title:'Introduction to Calorimetry: Lab-based Examples of Heat Transfer',for:['cal','comp']},
   {id:'r7isVoOlWyU',t:0,lab:'Dr. Dan',title:'Specific Heat Capacity and the Two Types of Problems You Will See',for:['steps']},

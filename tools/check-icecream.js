@@ -192,6 +192,15 @@ function a11yChecks(page,fail){
  if(r0.midRock.length)fail('axe on the salt station while rocking: '+r0.midRock.join('; '));if(r0.midW>376)fail('salt station scrolls sideways while rocking ('+r0.midW+' px)');
  for(const s of ['mix','ice','salt','calc','disc','report']){
   await page.evaluate(s=>{Exp14b.S.station=s;Exp14b.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);await ax(s);await a11yChecks(page,fail).reflow(s+' (after a careful run)')}
+ /* Batch 4: the 📜 Credits & license card sits in the 📚 sources panel and links to ../credits.html; every PDF carries the CC BY 4.0 line */
+ {const lic=await page.evaluate(async([H,btns])=>{const X=window[H],$=id=>document.getElementById(id),c=$('licCard');
+   const out={card:!!c,title:!!c&&/📜 Credits & license/.test(c.textContent),link:!!c&&[...c.querySelectorAll('a')].some(a=>a.getAttribute('href')==='../credits.html'),inSrc:!!c&&!!c.closest('#srcPanel'),pdf:{}};
+   X.S.station='report';X.render();const op=window.print;
+   for(const b of btns){let h='';window.print=()=>{h=$('report').innerHTML};$(b).click();await new Promise(r=>setTimeout(r,0));out.pdf[b]=/CC BY 4\.0/.test(h)&&/virtuallabs\/credits\.html/.test(h);$('report').innerHTML=''}
+   window.print=op;$('srcPanel').open=true;return out},['Exp14b',['pData']]);
+  if(!lic.card||!lic.title)fail('no 📜 Credits & license card');if(!lic.link)fail('the Credits & license card does not link to ../credits.html');if(!lic.inSrc)fail('the Credits & license card is not in the sources panel');
+  for(const [b,ok] of Object.entries(lic.pdf))if(!ok)fail('PDF from #'+b+' has no CC BY 4.0 license line');
+  await ax('sources panel open');console.log('credits card + PDF license line'+(lic.card&&lic.link&&lic.inSrc&&Object.values(lic.pdf).every(Boolean)?' OK':': see FAIL lines'))}
  /* a live reading screen (thermometer zoom + record box) */
  await fresh();await page.evaluate(()=>{const S=Exp14b.S;S.pre={v:{fp:-10},a:{},ok:{pur:1,coll:1,vh:1,heat:1,calc:1},tries:{},as:{},fb:{},ord:{p1:[0,1,2,3,4],c:[0,1,2,3],h:[0,1,2,3]},purpose:'The purpose of Exp 14b is to observe freezing point depression and find the molality of salt water here.'};
   Object.assign(S.mix,{sugar:true,van:true,milk:true,seal:'secure'});S.station='ice';S.ice.inBag=true;Exp14b.advance(240,{});S.ice.open=true;S.th.pos='liquid';Exp14b.render()});

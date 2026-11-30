@@ -2,6 +2,18 @@
 
 Interactive make-up labs for CHEM 1A students who can't be in the lab. Each lab follows the FCC CHEM 1A Lab Manual and matches its MyOpenMath report.
 
+## License and credits
+
+- **Text, questions and pictures:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Code:** MIT. See [LICENSE](LICENSE) and the [credits page](https://itsdrdan.github.io/virtuallabs/credits.html).
+- **Not covered:** the Fresno City College name, ram logo and colors (`img/brand/ram.png`, `shared/fcc.css`); embedded videos (videos by ItsDrDan are all rights reserved; embedded, not part of the licensed text); items marked with their own license (OpenStax quotes, CC BY 4.0).
+- **Attribution:** "CHEM 1A Make-up Experiments" by Daniel Kwasniewski (Dr. Dan), Fresno City College, https://itsdrdan.github.io/virtuallabs/, CC BY 4.0.
+- The labs follow the procedures and data tables of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates) and match the MyOpenMath CHEM 1A reports. Neither is included here, and the wording is new.
+- These are make-up and supplemental simulations, not a replacement for hands-on lab work (C-ID CHEM 110 asks for at least 80% hands-on labs).
+
+**Metadata:** subject Chemistry → General Chemistry · level: community college, lower division (C-ID CHEM 110) · language English · format HTML5/JavaScript, no login · author Daniel Kwasniewski, Fresno City College.
+
+**To remix:** copy the repo (static files, no build step), remove the FCC branding, and set `REPORT_URL` to `''` in each lab to hide "Send a copy" (or point it to your own copy of `tools/virtual-lab-reports-apps-script.gs`).
+
 - Make-up Experiments home page: https://itsdrdan.github.io/virtuallabs/ (how a make-up works, one card per experiment). Since 2026-11-29 it uses the FCC look of the CHEM 3A/3B Virtual Lab Hubs: `shared/lab.css`, `fcc.css`, `badges.js`, `art.js`, `frame.js` and `img/brand/ram.png` are copied unchanged from chem3alabs (copy again if those change); `shared/badges1a.js` draws the four CHEM 1A lab badges.
 - Fire Salt Activity: https://itsdrdan.github.io/virtuallabs/firesalt/ (v3, 2026-11-27: answers hidden until 3 tries, meniscus zoom)
 - Exp 6a Molar Mass of a Volatile Liquid: https://itsdrdan.github.io/virtuallabs/volatile/ (v1, 2026-11-27). Instructors can fix the unknown with `?u=A`, `?u=B` or `?u=C`; `?reset=1` starts over. `selfTest()` in the console checks the math.

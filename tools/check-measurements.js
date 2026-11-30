@@ -283,6 +283,18 @@ function a11yChecks(page,fail){
  /* 4. sloppy robot */
  await fresh();const s=await robot(page,'sloppy');console.log('sloppy: % error G',f(s.err.G),'P',f(s.err.P),'B',f(s.err.B),'K',f(s.err.K),'·',s.techBad.length+' habits flagged: '+s.techBad.join(' / '));
  if(s.techBad.length<5)fail('sloppy robot only flagged '+s.techBad.length+' habits: '+s.techBad.join(' / '));
+ /* 5. Batch 4: 📜 Credits & license card in the Sources panel, license line on every PDF, license metadata */
+ {const lic=await page.evaluate(async()=>{const $=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0));const out={};
+   const c=$('licCard');out.card=!!c&&$('srcBody').contains(c)&&/📜 Credits & license/.test(c.textContent);
+   out.link=!!c&&[...c.querySelectorAll('a')].some(a=>a.getAttribute('href')==='../credits.html');out.cc=!!c&&/CC BY 4\.0/.test(c.textContent);
+   out.meta=!!document.querySelector('meta[name=author]')&&!!document.querySelector('meta[name=description]')&&!!document.querySelector('link[rel=license]');
+   const keep=window.print;window.print=()=>{};out.pdf=[];
+   for(const id of ['pData','pCalc']){const b=$(id);if(!b){out.pdf.push(id+' missing');continue}$('report').innerHTML='';b.click();await tick();const h=$('report').innerHTML;
+    if(!/CC BY 4\.0/.test(h)||!/virtuallabs\/credits\.html/.test(h))out.pdf.push(id+' has no license line')}
+   window.print=keep;$('report').innerHTML='';return out});
+  if(!lic.card)fail('no 📜 Credits & license card in the Sources panel');if(!lic.link)fail('Credits card does not link to ../credits.html');if(!lic.cc)fail('Credits card does not name CC BY 4.0');
+  if(!lic.meta)fail('author / description / license metadata missing');if(lic.pdf.length)fail('PDFs: '+lic.pdf.join(', '));
+  if(lic.card&&lic.link&&lic.cc&&lic.meta&&!lic.pdf.length)console.log('credits card, ../credits.html link, metadata, CC BY 4.0 line on both PDFs: OK')}
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Exp 1a check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

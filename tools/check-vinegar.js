@@ -262,6 +262,16 @@ function a11yChecks(page,fail){
  {const A=a11yChecks(page,fail);for(const s of ['setup','p1','p2','calc','disc','report']){await page.evaluate(s=>{Exp5f.S.station=s;Exp5f.render()},s);await ax(s);await A.reflow(s+' (finished lab, side panels open)')}}
  const mid=await page.evaluate(()=>window.__axMid||[]);if(mid.length)fail('axe mid-titration: '+mid.join('; '));
  console.log('axe + 375 px: checked 7 screens + a live titration');
+ /* Batch 4: credits & license card, PDF license line, head metadata */
+ {const r=await page.evaluate(()=>{Exp5f.S.station='report';Exp5f.render();const $=id=>document.getElementById(id);
+  const card=[...document.querySelectorAll('#srcBody .refcard')].find(e=>/📜 Credits & license/.test(e.textContent));
+  const op=window.print;window.print=()=>{};$('pData').click();const p1=$('report').innerHTML;$('pCalc').click();const p2=$('report').innerHTML;$('report').innerHTML='';window.print=op;
+  return {card:!!card,link:!!(card&&card.querySelector('a[href="../credits.html"]')),cc:!!(card&&card.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/"]')),
+   inBench:!!document.querySelector('#station #licCard, .howto #licCard'),p1:/CC BY 4\.0/.test(p1),p2:/CC BY 4\.0/.test(p2),
+   meta:!!document.querySelector('meta[name=author]')&&!!document.querySelector('meta[name=description]')&&!!document.querySelector('link[rel=license]')}});
+  if(!r.card)fail('no 📜 Credits & license card in the sources panel');if(!r.link)fail('credits card does not link to ../credits.html');if(!r.cc)fail('credits card has no CC BY 4.0 link');
+  if(r.inBench)fail('credits card is on the bench or in How to use');if(!r.p1||!r.p2)fail('PDF HTML is missing the CC BY 4.0 line (PDF 1 '+r.p1+', PDF 2 '+r.p2+')');if(!r.meta)fail('head metadata (author, description, license) missing');
+  console.log('credits card + PDF license line + metadata'+(r.card&&r.link&&r.cc&&!r.inBench&&r.p1&&r.p2&&r.meta?' OK':': see FAIL lines'))}
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
  console.log('careful % acetic:',runs.map(r=>r.pct).join(', '),'| vs true:',runs.map(r=>((r.raw/r.known-1)*100).toFixed(1)+'%').join(', '));
  console.log('careful NaOH (M):',runs.map(r=>r.naoh.toFixed(4)+' vs '+r.M.toFixed(4)).join(', '));

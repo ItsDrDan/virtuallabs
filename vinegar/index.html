@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Standardize a sodium hydroxide solution with oxalic acid dihydrate, then titrate vinegar to find its percent acetic acid by mass.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 5f Virtual Lab: Percent Acetic Acid in Vinegar, CHEM 1A make-up.
      Matches the MyOpenMath report "Exp 5f - Percent Acetic Acid in Vinegar" (aid 23137772, cid 334694; questions 1343311 Part 1 Data,
      1343390 Part 2 Data, 1343399 Part 1 Results, 1343402 Part 2 Results, 1343436/1343438/1343439 Discussion, 1343428 Conclusion,
@@ -157,6 +160,8 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .hold.on{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
 /* Batch 5: act on the picture (stopcock, wash bottle). The buttons stay as the keyboard / VoiceOver path. */
 .scene svg [data-hs]{cursor:pointer}.scene svg [data-hs="cock"]{cursor:ew-resize}.scene svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.licline{font-size:10.5px;color:#5c6a75;margin:12px 0 0;break-inside:avoid}
+@media print{#report .licline{font-size:9px}}
 .epbox{margin-top:8px}.epbox p{margin:0 0 6px}
 dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
 dialog::backdrop{background:#0b1a2a88}
@@ -885,7 +890,7 @@ function phase(t){if(t.part===1){if(!t.w.transferred||t.w.back===1)return 'weigh
  if(t.loc!=='buret')return 'prep';return t.final==null?'buret':'finish'}
 function trialLabel(P,t){if(t.rough)return 'Rough run';const k=P.trials.filter(x=>!x.rough&&x.status!=='discarded');const i=k.indexOf(t);return i>=0?'Trial '+(i+1):'Discarded'}
 function stepsFor(t){const p=t.part,w=t.w,f=t.fl,pp=t.pip;const L=[];
- if(p===1){L.push([w.recOK,'Weigh 0.11 to 0.13 g of oxalic acid dihydrate']);L.push([w.transferred,'Move the solid into the flask']);}
+ if(p===1){L.push([w.recOK,'Weigh between 0.11 and 0.13 g of oxalic acid dihydrate']);L.push([w.transferred,'Move the solid into the flask']);}
  else{L.push([pp.state==='set'||pp.state==='delivered','Pipet 2 mL of vinegar']);L.push([pp.recOK,'Deliver it into the flask and record the volume'])}
  L.push([f.water>0,'Add about 10 mL of DI water']);
  L.push([f.ind>=2,'Add 2 or 3 drops of phenolphthalein']);
@@ -898,7 +903,7 @@ function renderBench(part){const st=$('station'),P=S['p'+part];const t=P.trials[
  if(!t||t.status!=='active'){
   if(done)body=fb(`✅ ${part===1?'Four good standardization trials.':'Four good vinegar trials.'} Copy them into your Lab Manual.`,'good')+nextBtn(part===1?'p2':'calc',part===1?'Go to Titrate vinegar (Part 2)':'Go to the calculations');
   else{const anyRec=P.trials.some(x=>!x.rough);
-   body=`<div class="qbox">${part===1?'<p style="margin-top:0">Each trial:</p><ol class="trialsteps"><li>Weigh <b>0.11 to 0.13 g</b> of oxalic acid dihydrate into a clean 125-mL flask.</li><li>Add about 10 mL of DI water and 2 or 3 drops of phenolphthalein.</li><li>Titrate with NaOH until a faint pink stays for 15 seconds.</li></ol>':`<p style="margin-top:0">Your vinegar is <b>Unknown ${S.unk}</b>. Each trial:</p><ol class="trialsteps"><li>Pipet <b>2 mL</b> of vinegar into a clean 125-mL flask.</li><li>Add about 10 mL of DI water and 2 or 3 drops of phenolphthalein.</li><li>Titrate with the same NaOH.</li></ol>`}
+   body=`<div class="qbox">${part===1?'<p style="margin-top:0">Each trial:</p><ol class="trialsteps"><li>Weigh <b>between 0.11 and 0.13 g</b> of oxalic acid dihydrate into a clean 125-mL flask.</li><li>Add about 10 mL of DI water and 2 or 3 drops of phenolphthalein.</li><li>Titrate with NaOH until a faint pink stays for 15 seconds.</li></ol>':`<p style="margin-top:0">Your vinegar is <b>Unknown ${S.unk}</b>. Each trial:</p><ol class="trialsteps"><li>Pipet <b>2 mL</b> of vinegar into a clean 125-mL flask.</li><li>Add about 10 mL of DI water and 2 or 3 drops of phenolphthalein.</li><li>Titrate with the same NaOH.</li></ol>`}
    <p class="tip">The Lab Manual suggests a quick <b>rough run</b> first to see about how much NaOH a trial takes. It is not reported. You need <b>4 good trials</b> (${nk}/4 so far).</p>
    <div class="newtrial">${!anyRec&&!P.rough?`<button class="btn lab" id="bRough">Start a rough run</button>`:''}<button class="btn dark" id="bNew">Start ${nk||P.trials.some(x=>!x.rough&&x.status==='discarded')?'the next trial':'Trial 1'} →</button></div></div>`}
   body+=notebookHTML(part);
@@ -1268,6 +1273,7 @@ function header(title){const date=new Date().toLocaleDateString(undefined,{year:
  return `<section><h1>Exp 5f – Percent Acetic Acid in Vinegar: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
  <small>Completed with the Vinegar Titration Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
 const tcells=(list,f)=>[0,1,2,3].map(i=>`<td>${list[i]?esc(f(list[i])):''}</td>`).join('');
+const LIC_LINE='<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';
 function dataRecordHTML(){const a=kept(1),b=kept(2);
  const others=[1,2].flatMap(p=>S['p'+p].trials.filter(t=>t.rough||t.status==='discarded').map(t=>`<li>${p===1?'Part 1':'Part 2'} ${t.rough?'rough run':'discarded trial'}: ${esc(p===1?t.w.rec+' g':t.pip.rec+' mL')}, ${esc(t.initial??'—')} → ${esc(t.final??'—')} mL${t.end?', '+esc(t.end):''}</li>`)).join('');
  return header('Data Record')+`<section><h2>DATA</h2><table><tr><th>Table 1. Standardization of NaOH</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
@@ -1275,7 +1281,7 @@ function dataRecordHTML(){const a=kept(1),b=kept(2);
  <p>Unknown ID: <b>${S.unk}</b></p><table><tr><th>Table 2. % acetic acid</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
  <tr><td>Vinegar volume (mL)</td>${tcells(b,t=>t.pip.rec)}</tr><tr><td>Initial buret reading (mL)</td>${tcells(b,t=>t.initial)}</tr><tr><td>Final buret reading (mL)</td>${tcells(b,t=>t.final)}</tr></table>
  <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>
- <section><h2>Observations</h2><ul>${allNotes()}${others}</ul></section>`}
+ <section><h2>Observations</h2><ul>${allNotes()}${others}</ul>${LIC_LINE}</section>`}
 function calcResultsHTML(){const a=d1(),b=d2(),t1=kept(1)[0],t2=kept(2)[0];
  return header('Calculations & Results')+techniqueHTML()+`<section><h2>CALCULATIONS (Trial 1)</h2><p><b>Standardization of sodium hydroxide</b><br>
  Moles of NaOH: ${esc(t1.w.rec)} g H₂C₂O₄·2H₂O × (1 mol / ${cv('mm')} g) × (2 mol NaOH / 1 mol H₂C₂O₄·2H₂O) = <b>${cv('n0')} mol</b>${SA('n0')}<br>
@@ -1298,7 +1304,7 @@ function calcResultsHTML(){const a=d1(),b=d2(),t1=kept(1)[0],t2=kept(2)[0];
  ${[['V','Net NaOH volume (L)'],['a','Moles of acetic acid (mol)'],['g','Mass acetic acid (g)'],['mv','Mass of vinegar added (g)'],['p','% Acetic acid (by mass)']].map(([k,l])=>`<tr><td>${l}</td>${[0,1,2,3].map(i=>`<td>${cv(k+i)}${SA(k+i)}</td>`).join('')}</tr>`).join('')}</table>
  <p>Average % acetic acid = ${cv('avg2')}${SA('avg2')} &nbsp; s<sub>x</sub> = ${cv('sd2')}${SA('sd2')} &nbsp; x<sub>suspect</sub> = ${cv('sus2')}${SA('sus2')}<br>G<sub>crit</sub> = ${cv('gc2')} &nbsp; G<sub>exp</sub> = ${cv('ge2')}${SA('ge2')} → ${cv('dec2')}<br>
  Final average % = <b>${cv('fa2')} %</b>${SA('fa2')} &nbsp; Final standard deviation = <b>${cv('fs2')}</b>${SA('fs2')} &nbsp; % error = <b>${cv('perr')} %</b>${SA('perr')}</p></section>`}
-function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}${LIC_LINE}</section>`}
 function momSheet(){const a=kept(1),b=kept(2);const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=(head,rows)=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="momtable" style="margin-top:6px"><tr><th>${head}</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>${rows}</table></div>`;
  const tr=(l,f)=>`<tr><td>${l}</td>${[0,1,2,3].map(i=>`<td>${f(i)}</td>`).join('')}</tr>`;
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1: Data Record</h3>
@@ -1350,11 +1356,12 @@ function act(){save();if(streaming)return;render()}
 $('refBody').innerHTML=`<div class="refcard"><b>Equations (Lab Manual)</b><br>(1) HC₂H₃O₂ + NaOH → NaC₂H₃O₂ + H₂O<br>(2) H₂C₂O₄·2H₂O + 2 NaOH → Na₂C₂O₄ + 4 H₂O<br>Molarity = mol ÷ L<br>G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s<sub>x</sub><br>% error = (exp − accepted) ÷ accepted × 100</div>
  <div class="refcard"><b>Atomic mass table</b><br>H 1.008, C 12.011, O 15.999, Na 22.990<br>Acetic acid HC₂H₃O₂: 60.052 g/mol<br>Density of vinegar: 1.006 g/mL</div>
  <div class="refcard"><b>Appendix Table 1: precision</b><table><tr><th>2-mL volumetric pipet</th><td>2.000 ± 0.005 mL</td></tr><tr><th>25-mL buret</th><td>± 0.03 mL, read to 2 decimal places</td></tr><tr><th>Graduated devices</th><td>1 place past the marks</td></tr></table></div>
- <div class="refcard"><b>Critical values for G (95 %)</b><table><tr><th># values</th><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>G<sub>crit</sub></th><td>1.463</td><td>1.672</td><td>1.822</td><td>1.938</td></tr></table>If G<sub>exp</sub> &gt; G<sub>crit</sub>, reject the outlier and recalculate. Round the final s<sub>x</sub> to 1 significant figure. Then round the average to the same decimal place.</div>
- <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul class="rlist"><li>Net volume: 5 decimal places (in L)</li><li>Moles, molarity, % acetic acid, averages: 6 significant figures (sig figs)</li><li>Standard deviation (s<sub>x</sub>): 4 sig figs</li><li>Mass of vinegar: 4 sig figs</li><li>G<sub>crit</sub> and G<sub>exp</sub>: 3 decimal places</li><li>Final s<sub>x</sub>: 1 sig fig. Then round the final average to the same decimal place.</li><li>% error: 2 sig figs</li></ul></div>`;
+ <div class="refcard"><b>Critical values for G (95 %)</b><table><tr><th># values</th><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>G<sub>crit</sub></th><td>1.463</td><td>1.672</td><td>1.822</td><td>1.938</td></tr></table>If G<sub>exp</sub> &gt; G<sub>crit</sub>, reject the outlier and recalculate. Round the final s<sub>x</sub> to 1 significant figure. Then round the average so its last digit sits in that same decimal place.</div>
+ <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul class="rlist"><li>Net volume: 5 decimal places (in L)</li><li>Moles, molarity, % acetic acid, averages: 6 significant figures (sig figs)</li><li>Standard deviation (s<sub>x</sub>): 4 sig figs</li><li>Mass of vinegar: 4 sig figs</li><li>G<sub>crit</sub> and G<sub>exp</sub>: 3 decimal places</li><li>Final s<sub>x</sub>: 1 sig fig. The final average stops at the same decimal place as s<sub>x</sub>.</li><li>% error: 2 sig figs</li></ul></div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 5f, the Titration Technique Notes, Appendix Table 1 and the Grubbs test, and the MyOpenMath report “Exp 5f - Percent Acetic Acid in Vinegar” (same unknowns, constants and rounding).</div>
  <div class="refcard"><b>Physics behind the numbers:</b> every flask holds a real amount of acid, from your mass or the volume your pipet delivered. NaOH has a molarity near 0.1 M that you have to find. Phenolphthalein turns pink once there is extra hydroxide, and the shade depends on how much extra. Your technique decides the rest: rinsing, bubbles, how you read the scale, and where you stop.</div>
- <div class="refcard"><b>Buret controls</b> adapted from Dr. Dan’s Exp 5i virtual lab practical.</div>`;
+ <div class="refcard"><b>Buret controls</b> adapted from Dr. Dan’s Exp 5i virtual lab practical.</div>
+ <div class="refcard" id="licCard"><b>📜 Credits &amp; license</b><br>Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.<br>The procedure follows Exp 5f of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.<br>The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).<ul class="rlist"><li>Critical values for G (Grubbs test): Lab Manual Appendix.</li><li>Vinegar density, molar masses and the unknown percents: the MyOpenMath Exp 5f report.</li><li>NaOH and endpoint behavior: tuned to anonymous, combined results from 75 CHEM 1A students (no names).</li><li>Buret controls: Dr. Dan’s Exp 5i virtual lab practical.</li></ul><a href="../credits.html">Full credits</a></div>`;
 const VIDEO={list:[
   {id:'Ca7o0AjwhcY',t:0,lab:'Dr. Dan',title:'Acid-Base Titration Stoichiometry: How to find Molarity',for:['setup','p1','calc']},
   {id:'-G1zjTVpkgU',t:0,lab:'Dr. Dan',title:'Solution Concentrations: Percent, Molarity, and Molality',for:['p2','disc']},

@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Calibrate a spectroscope with a mercury lamp, measure the visible lines of hydrogen, helium and neon, and find the Rydberg constant.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 8a Virtual Lab: Emission Spectra, CHEM 1A make-up.
      Matches the MyOpenMath report "Exp 8a - Emission Spectra" (aid 23137775, cid 334694; questions 1355601 Data Record upload,
      1355612 Data (measured wavelengths 3 sig figs, within ±30 nm of MOM's centers (Ne low ends ±50); Hg known wavelengths 1 decimal; two essays:
@@ -145,6 +148,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
 @media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
 @media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+.licline{font-size:10px;color:#555;margin:12px 0 0;border-top:1px solid #ccc;padding-top:4px;break-before:avoid;page-break-before:avoid}
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
@@ -1174,7 +1178,7 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Report preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const pr=html=>{$('report').innerHTML=html+LICLINE;window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with a new spectroscope?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}};buildModes()}
@@ -1189,7 +1193,8 @@ async function sendCopy(){const f=$('sendFb');
   if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and your Excel file, and type your answers into MyOpenMath.','good')}
  catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
  b.disabled=false}
-window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=hgDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+const LICLINE='<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=(hgDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>')+LICLINE});
 window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
 
 /* ---------- side panels ---------- */
@@ -1198,7 +1203,8 @@ $('refBody').innerHTML=`<div class="refcard"><b>Rydberg equation (Equation 1)</b
  <div class="refcard"><b>Calibration</b><br>Graph: known λ on x, measured λ on y. Trendline: y = mx + b<br>Corrected λ: x = (y − b) ÷ m<br>% error = (yours − accepted) ÷ accepted × 100</div>
  <div class="refcard"><b>Light</b><br>c = λν, c = 3.00 × 10⁸ m/s<br>E = hν = hc/λ<br>Visible light: about 400 nm (violet) to 700 nm (red)</div>
  <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul style="margin:2px 0 0;padding-left:20px"><li>Measured λ: whole nm (3 significant figures, or sig figs)</li><li>Known λ: 1 decimal place</li><li>m, b, R²: as your chart shows them (within 0.5 %)</li><li>Corrected λ: 3 or more sig figs</li><li>R<sub>H</sub>: 5 sig figs, in scientific notation</li><li>Average R<sub>H</sub>: 3 sig figs</li><li>% error: 2 sig figs</li></ul></div>`;
-$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 8a, and the MyOpenMath report “Exp 8a - Emission Spectra” and its pre-lab quiz (same tables, boxes, rounding and R<sub>H</sub>).</div>
+$('srcBody').innerHTML=`<div class="refcard" id="licCard"><b>📜 Credits &amp; license</b><p style="margin:4px 0">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p style="margin:4px 0">The procedure follows Exp 8a of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p style="margin:4px 0">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul style="margin:2px 0 4px;padding-left:20px"><li>Line wavelengths: NIST Atomic Spectra Database (rounded).</li><li>Bench, eyepiece and hairline reader: Dr. Dan’s CHEM 3A Virtual Lab Hub (Exp 3a).</li></ul><a href="../credits.html">Full credits</a></div>
+ <div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 8a, and the MyOpenMath report “Exp 8a - Emission Spectra” and its pre-lab quiz (same tables, boxes, rounding and R<sub>H</sub>).</div>
  <div class="refcard"><b>Spectra:</b> real visible emission lines (rounded NIST wavelengths) with typical brightness; nitrogen and air are drawn as bands. Lines are 5–7 nm wide, like a low-resolution classroom spectroscope, so close lines merge.</div>
  <div class="refcard"><b>Your spectroscope:</b> each student gets one with its own scale direction (some are reversed), a small offset and stretch, and a little unevenness in the printed marks, sized from 16 classmates’ anonymous Exp 8a results (typical R<sub>H</sub> within about 2 % of 1.097 × 10⁷). Calibrating with mercury takes most of that error out.</div>
  <div class="refcard"><b>Pictures:</b> the bench and eyepiece view come from the CHEM 3A Virtual Lab Hub (Exp 3a Electrons in Atoms).</div>`;

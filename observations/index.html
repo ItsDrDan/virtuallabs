@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="In this virtual lab you run the copper cycle (five reactions that turn copper wire back into copper metal), record careful observations and calculate your percent recovery of copper.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 2a Virtual Lab: Introduction to Qualitative Observations (the copper cycle), CHEM 1A make-up.
      Matches the MyOpenMath report "Exp 2a - Introduction to Qualitative Observations" (aid 23137764, cid 334694), in order:
      1307355 mass of copper wire (4 decimals, 0.1–0.9 g); 757122 Rxn 1 clarity/color of Cu(NO3)2(aq) (transparent, blue); 757134 what indicated NO2 (essay);
@@ -148,6 +151,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
+ #report .licline{font-size:9px;color:#555;margin:10px 0 0;break-before:avoid;page-break-before:avoid}
 }
 .nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
@@ -221,7 +225,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .sent{font-size:16.5px}
 .haz select{min-height:44px;font-size:15px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%;margin:2px 0}
 .haz p{line-height:2.4;margin:4px 0}
-.refcard ul.rl{margin:2px 0 2px;padding-left:18px}
+.refcard p.lic{margin:4px 0}.refcard ul.rl{margin:2px 0 2px;padding-left:18px}
 /* Batch 5: press-and-hold pour, goggles, waste containers */
 .hold[aria-pressed="true"]{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
 .clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:14px;color:#1d2a36;background:#eaf2f8;border-radius:8px;padding:1px 8px;text-transform:none;letter-spacing:0}
@@ -660,13 +664,13 @@ const SEL={
 const M3=['HNO₃(aq)','Cu(s)','O₂(g)','Cu(NO₃)₂(aq)','H₂O(l)','NO₂(g)','NaNO₃(aq)','NaOH(aq)'];
 const M5=['CuO(s)','H₂SO₄(aq)','CuSO₄(aq)','Zn(s)','Cu(s)','H₂O(l)','ZnSO₄(aq)'];
 const MULTI={
- m3:{t:'What is removed when you filter and wash the CuO? Look at Equations 2 and 3. Select excess reactants and liquid or aqueous products.',opts:M3,want:[4,6,7],
+ m3:{t:'Which substances leave with the liquid when you filter and wash the CuO? Use Equations 2 and 3. Check every excess reactant and every liquid or aqueous product.',opts:M3,want:[4,6,7],
   why:{0:'There is no HNO₃ left by now: the NaOH neutralized the extra acid in Reaction 2.',1:'There is no copper metal left: it all dissolved in Reaction 1.',2:'O₂ was a reactant in Reaction 1. A gas is not something you filter.',3:'Cu(NO₃)₂ was used up in Reaction 2: its copper is now in the solid.',5:'The NO₂ gas left the beaker in the fume hood during Reaction 1.',
    4:'Water is a liquid: it goes through the filter paper.',6:'NaNO₃ is a product, and it is aqueous (dissolved): it goes through with the liquid.',7:'Extra NaOH is an excess reactant dissolved in the liquid.'}},
- m5:{t:'What is removed when the copper is washed and decanted? Look at Equations 4 and 5. Include excess reactants and liquid or aqueous products.',opts:M5,want:[1,5,6],
+ m5:{t:'Which substances do you pour off when you wash and decant the copper? Use Equations 4 and 5. Check every excess reactant and every liquid or aqueous product.',opts:M5,want:[1,5,6],
   why:{0:'The CuO dissolved in Reaction 4 to make CuSO₄. None should be left.',2:'Zinc used up the CuSO₄ (the blue faded). Its copper is the solid you keep.',3:'Zinc should be used up. Leftover zinc is a solid, so it would stay with the copper, not pour off.',4:'Cu(s) is the product you keep!',
    1:'The extra H₂SO₄ is an excess reactant dissolved in the liquid.',5:'Water is a liquid: it pours off.',6:'ZnSO₄ is a product, and it is aqueous: it pours off with the liquid.'}}};
-const QNAME={m3:'What is removed when you filter the CuO',m5:'What is removed when you decant the copper'};
+const QNAME={m3:'Substances that filtering the CuO takes away',m5:'Substances that decanting the copper takes away'};
 const qName=k=>SEL[k]?SEL[k].t:QNAME[k];
 const Qk=k=>S.q[k]||(S.q[k]={v:null,ok:false,tries:0,as:false,fb:''});
 const tryNote=c=>c.tries>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':'';
@@ -723,13 +727,13 @@ function wireSmp(root){root.querySelectorAll('[data-tsm]').forEach(b=>b.onclick=
 const mWire=()=>S.recOK.wire?S.rec.wire:'0.4xxx';
 const OBS_HINT='Include: <br>1. What was done (amounts and names). <br>2. Colors and clarity. <br>3. Any gas, solid or temperature change. <br>4. How fast it happened. <br>Write in past tense, with no I, we or you, and no conclusions. Examples from your Lab Manual: “A flocculent pale pink precipitate quickly formed.” “Effervescence occurred.”';
 const TX={
- e1:{t:'What did you observe that indicated the formation of NO₂ gas?',q:'Write at least one complete sentence.',ideas:()=>[['The color of the gas',/brown|red|orange|amber/i],['That it was a gas (fumes, vapor) rising from the beaker',/gas|fume|vapou?r|smoke|cloud/i]],
+ e1:{t:'Which observation showed that NO₂ gas formed?',q:'Write at least one complete sentence.',ideas:()=>[['The color of the gas',/brown|red|orange|amber/i],['That it was a gas (fumes, vapor) rising from the beaker',/gas|fume|vapou?r|smoke|cloud/i]],
   hint:()=>'Think about what you saw above the liquid while the wire dissolved. NO₂ is a colored gas.',sample:()=>'A reddish-brown gas rose out of the beaker and filled the space above the liquid while the copper wire dissolved in the nitric acid.'},
  o1:{obs:1,t:'Observations for Reaction 1:',q:'Write at least one descriptive observation.',ideas:()=>[['A color (the solution or the wire)',/green|blue|colorless|shiny|copper-colored|orange/i],['The brown gas',/brown|red/i],['What happened to the copper (dissolved, got smaller)',/dissolv|disappear|smaller|shr[ai]nk|gone|consumed/i],['Bubbles or warmth',/bubbl|effervesc|fizz|warm|hot|heat/i]],
   hint:()=>OBS_HINT,sample:()=>{const r=S.r1;return `A ${mWire()} g piece of shiny copper wire was placed in ${acidV().toFixed(1)} mL of 16 M HNO₃ in the fume hood. Bubbles formed on the copper at once and a reddish-brown gas rose from the beaker. The colorless acid turned dark green and the beaker became warm.${r.spill?' Some green liquid splashed out during a hard swirl.':''} The copper dissolved completely in about ${Math.max(2,Math.round(r.t))} minutes. When DI water was added to half full, the solution turned transparent blue.`}},
  o2:{obs:1,t:'Observations for Reaction 2:',q:'Write at least one descriptive observation.',ideas:()=>[['A solid formed (a precipitate)',/precipitat|solid/i],['Its color and texture',/(gelatinous|jell|flocc|powder|thick|lump).*|.*(gelatinous|jell|flocc|powder|thick|lump)/i],['The liquid above it (the supernatant)',/supernatant|liquid above|above the|on top|colorless/i],['What was added and how (15 mL, 6 M, slowly, stirring)',/mL|6 ?M|slow|stir|dropwise/i]],
   hint:()=>OBS_HINT,sample:()=>{const f=r2frac();return `${Math.round(S.r2.added)} mL of 6 M NaOH was added ${S.r2.dump?'all at once':'slowly while stirring'} to the blue solution. The beaker became warm${f>0.05?' and a light blue, gelatinous precipitate formed, making the mixture thick and opaque':' and blue clouds formed and disappeared'}. After settling, the supernatant liquid above the solid was transparent and ${f>=0.995?'colorless':'still blue'}.`}},
- e3:{t:'What did you observe that indicated that the Cu(OH)₂ had transformed into CuO?',q:'Write at least one complete sentence.',ideas:()=>[['The starting color (blue)',/blue/i],['The new color (black)',/black|dark/i],['That the solid changed',/solid|precipitate|particles|powder/i]],
+ e3:{t:'Which observation showed that the Cu(OH)₂ had changed into CuO?',q:'Write at least one complete sentence.',ideas:()=>[['The starting color (blue)',/blue/i],['The new color (black)',/black|dark/i],['That the solid changed',/solid|precipitate|particles|powder/i]],
   hint:()=>'Compare the solid at the start of heating with the solid at the end. Equation 3 says Cu(OH)₂ became CuO.',sample:()=>'The light blue gelatinous precipitate turned into a fine black solid as the mixture was heated, and the liquid above it became nearly colorless.'},
  o3:{obs:1,t:'Observations for Reaction 3:',q:'Write at least one descriptive observation.',ideas:()=>[['The blue solid turned black',/black/i],['Heating or boiling',/heat|boil|hot|steam/i],['What happened in the filter (solid on the paper, filtrate)',/filt|paper|funnel/i],['The liquid became colorless or nearly colorless',/colorless|clear/i]],
   hint:()=>OBS_HINT,sample:()=>{const r=S.r3;return `The mixture was heated on a hot plate${r.nostir?'':' with constant stirring'} until it just began to boil. The light blue precipitate darkened and turned into a fine black solid in a nearly colorless liquid.${r.bumps?' The mixture bumped and some hot liquid and solid splashed out.':''} The black solid was collected on wet filter paper by vacuum filtration and the filtrate was ${r.gray?'gray':'colorless'}.`}},
@@ -743,7 +747,7 @@ const TX={
    ========================================================= */
 const RX_T={1:'Cu → Cu(NO₃)₂',2:'Cu(NO₃)₂ → Cu(OH)₂',3:'Cu(OH)₂ → CuO',4:'CuO → CuSO₄',5:'CuSO₄ → Cu'};
 const RX_EQ={1:'8 HNO₃(aq) + 3 Cu(s) + O₂(g) → 3 Cu(NO₃)₂(aq) + 4 H₂O(l) + 2 NO₂(g)',2:'Cu(NO₃)₂(aq) + 2 NaOH(aq) → Cu(OH)₂(s) + 2 NaNO₃(aq)',3:'Cu(OH)₂(s) → CuO(s) + H₂O(l)',4:'CuO(s) + H₂SO₄(aq) → CuSO₄(aq) + H₂O(l)',5:'CuSO₄(aq) + Zn(s) → ZnSO₄(aq) + Cu(s)'};
-const RX_SAYS={1:'Solid Cu dissolves in HNO₃ to form NO₂ gas and an aqueous solution of Cu(NO₃)₂.',2:'Adding NaOH to aqueous Cu(NO₃)₂ causes a precipitate of Cu(OH)₂ to form.',3:'When heated, solid Cu(OH)₂ changes into solid CuO.',4:'Solid CuO dissolves in H₂SO₄ to form an aqueous solution of CuSO₄.',5:'When solid Zn is added to a solution of CuSO₄, the Zn dissolves and solid Cu is formed.'};
+const RX_SAYS={1:'Solid Cu dissolves in HNO₃ to form NO₂ gas and an aqueous solution of Cu(NO₃)₂.',2:'Adding NaOH to aqueous Cu(NO₃)₂ causes a precipitate of Cu(OH)₂ to form.',3:'When heated, solid Cu(OH)₂ changes into solid CuO.',4:'Solid CuO dissolves in H₂SO₄ to form an aqueous solution of CuSO₄.',5:'Zinc metal dissolves in the CuSO₄ solution, and solid copper forms in its place.'};
 const RX_ITEMS={1:['r1c','r1k','e1','o1'],2:['r2c','r2k','o2'],3:['e3','m3','o3'],4:['r4c','r4k','o4'],5:['m5','o5']};
 const itemDone=k=>TX[k]?txDone(k):qOK(k);
 const benchDone=n=>({1:()=>S.recOK.wire&&S.r1.water,2:()=>S.r2.settled,3:()=>S.r3.lifted&&!!S.waste.filt,4:()=>S.r4.water,5:()=>S.recOK.fin&&['aq','ac','cu'].every(k=>S.waste[k])})[n]();
@@ -769,8 +773,8 @@ function wireGo(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclic
 
 /* ---------- each reaction: picture, steps, controls ---------- */
 function view1(){const r=S.r1,b=S.bal;
- const steps=[[S.gog,'Put on your goggles'],[r.clean>0&&(r.rinsed||S.recOK.wire),'Clean the wire by rubbing it with steel wool'],[r.rinsed&&r.dried,'Rinse it with DI (deionized, very pure) water and dry it'],[S.recOK.wire,'Mass it precisely and record the mass'],[r.acid,'In the fume hood, measure 4.0 mL of 16 M HNO₃ and add it to your 250-mL beaker'],[r.inBk,'Curl the wire into a flat spiral and place it in the beaker'],[r.water,'Swirl now and then until the copper has completely dissolved'],[r.water,'Add DI water until the beaker is half full']];
- if(!S.recOK.wire)return {steps,scene:balanceSVG(),def:'Your copper wire (about 10 cm of 20-gauge) is on the bench next to the balance.',
+ const steps=[[S.gog,'Put on your goggles'],[r.clean>0&&(r.rinsed||S.recOK.wire),'Clean the wire by rubbing it with steel wool'],[r.rinsed&&r.dried,'Rinse it with DI (deionized, very pure) water and dry it'],[S.recOK.wire,'Mass it precisely and record the mass'],[r.acid,'In the fume hood, measure 4.0 mL of 16 M HNO₃ and add it to your 250-mL beaker'],[r.inBk,'Coil the wire flat and drop it into the beaker'],[r.water,'Swirl now and then until the copper has completely dissolved'],[r.water,'Add DI water until the beaker is half full']];
+ if(!S.recOK.wire)return {steps,scene:balanceSVG(),def:'Your copper wire (a 10-cm piece of 20-gauge wire) is on the bench next to the balance.',
   ctl:`${S.gog?'':grp('Safety')+row(B('gog','🥽 Put on your goggles'))}${readoutHTML()}<div class="inline" style="margin:4px 0 8px"><div><label for="recWire" style="font-weight:800;font-size:14px">📝 Mass of copper wire (g)</label><input class="num" id="recWire" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(S.rec.wire)}"></div><button class="btn check" id="w1Rec">Record</button></div>
   ${grp('Prepare the wire')}${row(B('w1Rub','Rub the wire with steel wool'),B('w1Rinse','Rinse it with DI water'))}${row(B('w1Dry','Dry it with a paper towel'))}
   ${grp('Analytical balance')}${row(b.load==='wire'?B('w1Off','Take the wire off'):B('w1On','Put the wire on the balance'),B('balTare','Tare (zero)'))}`};
@@ -783,7 +787,7 @@ function view1(){const r=S.r1,b=S.bal;
  if(!r.hood)o.hood=false;
  let ctl;
  if(!r.acid)ctl=(S.gog?'':grp('Safety')+row(B('gog','🥽 Put on your goggles')))+(r.hood?cylCtl('acid')+grp('Into your beaker')+row(B('w1Acid','Pour the cylinder into your beaker',!r.cyl)):grp('In the fume hood')+row(B('w1Hood','Carry your 250-mL beaker to the fume hood'),B('w1Meas','Measure out the 16 M HNO₃')));
- else if(!r.inBk)ctl=grp('In the fume hood')+row(B('w1Curl','Curl the wire into a flat spiral and drop it in'));
+ else if(!r.inBk)ctl=grp('In the fume hood')+row(B('w1Curl','Coil the wire flat and drop it in'));
  else if(r.dis<1)ctl=grp('Let it react (in the hood)')+row(B('w1Swirl','Swirl gently'),B('w1Hard','Swirl hard'))+row(B('w1Wait','Wait 1 minute'),B('w1Water','Add DI water to half full'))+row(B('feel','✋ Feel the outside of the beaker'))+(maxDis()<1&&r.dis>=maxDis()-1e-6?row(B('w1More','Measure more 16 M HNO₃')):'');
  else if(!r.water)ctl=grp('Dilute')+row(B('w1Water','Add DI water to half full'),B('feel','✋ Feel the outside of the beaker'));
  else ctl=fb('✅ Reaction 1 is done at the bench. Answer the Data Record questions below.','good');
@@ -802,7 +806,7 @@ function view2(){const r=S.r2,f=r2frac(),sol=r.added>0;
  if(r.settled)ctl+=fb('✅ Reaction 2 is done at the bench. Answer the Data Record questions below.','good');
  return {steps,scene:beakerSVG(o),ctl,def:'Your Cu(NO₃)₂ solution is back at your bench.'}}
 function view3(){const r=S.r3,f=r2frac();
- const steps=[[r.removed,'Heat on the hot plate until it just starts to boil'],[r.removed,'Take it off the hot plate when the change is complete'],[r.after,'Keep stirring for a minute, then let it settle'],[r.setup&&(r.wet||r.vac||r.poured),'Set up the vacuum filtration (Figure 1)'],[r.poured,'Pour the mixture into the funnel, then rinse the beaker into it'],[r.lifted,'Put the paper (with the solid) back into the same beaker'],[!!S.waste.filt,'Empty the filter flask into its waste container']];
+ const steps=[[r.removed,'Heat it on the hot plate until the first bubbles of boiling appear'],[r.removed,'Take it off the hot plate when the change is complete'],[r.after,'Keep stirring for a minute, then let it settle'],[r.setup&&(r.wet||r.vac||r.poured),'Set up the vacuum filtration (Figure 1)'],[r.poured,'Pour the mixture into the funnel, then rinse the beaker into it'],[r.lifted,'Put the paper (with the solid) back into the same beaker'],[!!S.waste.filt,'Empty the filter flask into its waste container']];
  if(!r.after){const c=mix('#7fbbe9','#1a1a1a',r.conv);
   const o={plate:r.removed||!r.on?'off':'on',lvl:0.65,c:r.removed&&r.conv>0.9?mix('#eef6ff','#cfe5fb',1-f):c,op:r.removed&&r.conv>0.9?0.3:1,layer:r.removed&&r.conv>0.9?{kind:'dots',c:'#1d1d1d',h:12}:null,steam:r.T>=85&&!r.removed,rod:true,bubbles:r.T>=100&&!r.removed?10:0,bigBub:r.lastNo&&r.T>=70&&!r.removed,
    alt:r.removed&&r.conv>0.9?`Beaker off the heat: a fine black solid${r.conv<0.97?' with a few light blue bits':''} has settled under a nearly colorless liquid.`
@@ -831,8 +835,8 @@ function view4(){const r=S.r4,E=S.env;
  else ctl=fb('✅ Reaction 4 is done at the bench. Answer the Data Record questions below.','good');
  return {steps,scene:beakerSVG(o),ctl,def:'The filter paper with the CuO is back in your beaker.'}}
 function view5(){const r=S.r5,b=S.bal;
- const steps=[[r.weighed,'Weigh out 1.0 g of zinc onto weighing paper'],[r.added>0,'In the hood, add the zinc to the beaker'],[r.decanted,'Let the reaction finish'],[r.decanted,'Decant the liquid into a waste beaker and keep the copper'],
-  [S.recOK.bk,'Record the mass of a clean, dry 250-mL beaker'],[r.moved,'Transfer the copper with DI water, let it settle and decant'],[r.di>=3,'Wash with DI water and decant two more times'],[r.ac>=3,'Wash with acetone three times, decanting each time'],[r.bath,'Set up the hot water bath (400-mL beaker, hot plate on medium)'],[r.mins>0&&(r.weighing||S.recOK.fin),'Dry the copper in the hot water bath'],[S.recOK.fin,'Weigh the beaker and copper and record the mass'],[['aq','ac','cu'].every(k=>S.waste[k]),'Empty both waste beakers and discard the copper in the right containers']];
+ const steps=[[r.weighed,'On weighing paper, weigh about 1.0 g of zinc'],[r.added>0,'In the hood, add the zinc to the beaker'],[r.decanted,'Let the reaction finish'],[r.decanted,'Decant the liquid into a waste beaker and keep the copper'],
+  [S.recOK.bk,'Weigh a clean, dry 250-mL beaker and write down its mass'],[r.moved,'Transfer the copper with DI water, let it settle and decant'],[r.di>=3,'Repeat the DI water wash and decant twice more'],[r.ac>=3,'Wash with acetone three times, decanting each time'],[r.bath,'Set up the hot water bath (400-mL beaker, hot plate on medium)'],[r.mins>0&&(r.weighing||S.recOK.fin),'Dry the copper in the hot water bath'],[S.recOK.fin,'Weigh the beaker with the copper in it and write down the mass'],[['aq','ac','cu'].every(k=>S.waste[k]),'Empty both waste beakers and discard the copper in the right containers']];
  if(r.znPh==='bal'){const onP=b.load==='zpap';
   return {steps,scene:balanceSVG(),def:'At the balance with a weighing paper and the jar of zinc.',
    ctl:`${readoutHTML()}${grp('Analytical balance')}${row(onP?B('zpOff','Take the paper and zinc to the hood'):B('zpOn','Put a weighing paper on the balance'),B('balTare','Tare (zero)'))}${onP?grp('Zinc (20 mesh) and a scoopula')+row(B('zS','🥄 Scoop (about 0.5 g)'),B('zSs','Small scoop (about 0.1 g)'))+row(B('zLess','Take a little out',!(r.znP>0))):''}`}}
@@ -885,7 +889,7 @@ const ACT={
  w1More(){const r=S.r1;r.more=true;r.acid=false;say('Measure more 16 M HNO₃ in the cylinder.','');act()},
  gog(){S.gog=true;say('Goggles on.','');act()},
  acidDrop(){cylDrop('acid')},acidOut(){cylOut('acid')},naohDrop(){cylDrop('naoh')},naohOut(){cylOut('naoh')},
- w1Curl(){const r=S.r1;r.inBk=true;r.dis=0.08;r.t=0.5;say('You curled the wire into a flat spiral and dropped it into the acid. Look at the beaker.','');act()},
+ w1Curl(){const r=S.r1;r.inBk=true;r.dis=0.08;r.t=0.5;say('You coiled the wire flat and dropped it into the acid. Look at the beaker.','');act()},
  w1Swirl(){const r=S.r1;r.dis=Math.min(maxDis(),r.dis+rnd(0.16,0.22));r.t+=0.5;say('You swirled gently for about 30 seconds. Look at the beaker.','');act()},
  w1Hard(){const r=S.r1;r.dis=Math.min(maxDis(),r.dis+rnd(0.28,0.36));r.t+=0.3;r.hard++;
   if(Math.random()<0.5||r.hard>=2&&!r.spill){const m=lose('spill',rnd(0.02,0.05));r.spill+=m;say('Swirled hard: the liquid sloshed up the side and some splashed out onto the hood floor.','bad')}else say('Swirled hard. The liquid sloshed close to the rim.','warn');act()},
@@ -1180,7 +1184,7 @@ function momSheet(){const row2=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;cons
  ${h('Question 6: Reaction 2 observations')}${h('Question 7: what showed Cu(OH)₂ turned into CuO')}<p class="tip">Copy from Station 1.</p>
  ${h('Question 8: removed when you filter and wash the CuO')}${T(row2('Check these boxes',esc(qAns('m3'))))}
  ${h('Question 9: Reaction 3 observations')}${h('Question 10: Reaction 4, CuSO₄(aq)')}${T(row2('Clarity',esc(qAns('r4c')))+row2('Color',esc(qAns('r4k'))))}
- ${h('Question 11: Reaction 4 observations')}${h('Question 12: removed when the copper is washed and decanted')}${T(row2('Check these boxes',esc(qAns('m5'))))}
+ ${h('Question 11: Reaction 4 observations')}${h('Question 12: what washing and decanting the copper takes away')}${T(row2('Check these boxes',esc(qAns('m5'))))}
  ${h('Question 13: Reaction 5 observations')}${h('Question 14: masses')}${T(row2('Mass of beaker (g)',esc(S.rec.bk))+row2('Mass of beaker and recovered copper (g)',esc(S.rec.fin)))}
  ${h('Question 15: upload PDF 1 (Data Record)')}${h('Question 16: Results')}${T(row2('Mass of recovered copper (g)',cv('mr'))+row2('Percent recovered (%)',cv('pr')))}
  ${h('Question 17: upload PDF 2 (Calculations & Results)')}${h('Question 18: Error analysis a–g')}${T(EA.map((e,i)=>row2(String.fromCharCode(97+i)+'. '+esc(EA_NAMES[i])+'…',esc(EA_OPTS[(S.q['ea'+i]||{}).v]||''))).join(''))}
@@ -1198,7 +1202,7 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const pr=html=>{$('report').innerHTML=html+'<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with a new wire?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
@@ -1224,7 +1228,8 @@ $('refBody').innerHTML=`<div class="refcard"><b>The five reactions</b><br>${[1,2
  <div class="refcard"><b>Writing observations</b><ul class="rl"><li>Past tense, no personal pronouns (I, we, you)</li><li>Enough detail that someone else could see the same thing</li><li>No conclusions</li><li>Include amounts, names, colors, clarity, what was done, and how fast</li></ul></div>
  <div class="refcard"><b>Molar masses (atomic mass table)</b><br>Cu 63.55 g/mol<br>Zn 65.38 g/mol<br>CuO 79.55 g/mol</div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, questions, rounding:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 2a, and the MyOpenMath report “Exp 2a - Introduction to Qualitative Observations” and its pre-lab quiz (same questions, ranges and sig-fig rules).</div>
- <div class="refcard"><b>Physics behind the numbers:</b> every milligram of your copper is tracked. 4.0 mL of 16 M HNO₃ is more than the copper needs, so the NaOH first neutralizes the extra acid (about 9 mL of 6 M NaOH before any Cu(OH)₂ forms). Part of the zinc reacts with the extra H₂SO₄, so about 0.6 g of zinc is needed. Small losses at each filtration and decant are real. Ranges were set from last term’s class reports (wires 0.43–0.48 g, median recovery about 78 %).</div>`;
+ <div class="refcard"><b>Physics behind the numbers:</b> every milligram of your copper is tracked. 4.0 mL of 16 M HNO₃ is more than the copper needs, so the NaOH first neutralizes the extra acid (about 9 mL of 6 M NaOH before any Cu(OH)₂ forms). Part of the zinc reacts with the extra H₂SO₄, so about 0.6 g of zinc is needed. Small losses at each filtration and decant are real. Ranges were set from last term’s class reports (wires 0.43–0.48 g, median recovery about 78 %).</div>
+ <div class="refcard" id="licCard"><b>📜 Credits &amp; license</b><p class="lic">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p class="lic">The procedure follows Exp 2a of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p class="lic">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul class="rl"><li>Class ranges: anonymous, combined results from last term’s MyOpenMath reports (no names).</li></ul><a href="../credits.html">Full credits</a></div>`;
 const VIDEO={list:[
   {id:'sCmUQWVB90Q',t:812,lab:'Dr. Dan',title:'Observations need detail (Scientific Method)',for:['bench']},
   {id:'2MsgPQYwsjA',t:0,lab:'Dr. Dan',title:'Types of Chemical Reactions',for:[]},

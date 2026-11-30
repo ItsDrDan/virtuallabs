@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Students hold seven metal-chloride solutions in a Bunsen flame, match each flame color to a wavelength, and find the frequency and photon energy of the light.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Fire Salt Virtual Lab v2 (CHEM 1A Mini Experiment). Matches the MyOpenMath report "Mini Experiment: Fire Salt Activity"
      (questions 1958975 Data, 1958976 Results, 1958977 Discussion, 1958979 Conclusion): 7 salts incl. BaCl2, the MOM color chart,
      wavelength chosen inside the color's range, molar mass ±0.3 %, grams ±1 %, ν / E(J) / kJ/mol ≥3 sig figs ±1 %.
@@ -125,7 +128,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
- #report section{break-inside:avoid}
+ #report section{break-inside:avoid}#report .licline{font-size:9px;color:#444;margin:10px 0 0;break-before:avoid;page-break-before:avoid}
 }
 button,.btn,.chip,input,select,label{touch-action:manipulation}
 .nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
@@ -385,7 +388,7 @@ function wireGo(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclic
    STATION 1: make the 1 M solutions (MOM Table 3)
    ========================================================= */
 let BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};
-const SAFETY=`<div class="safety" role="note"><b>🥽 Safety (Lab Manual)</b><ul><li>Tie long hair and sleeves back, away from the open flame.</li><li>Goggles must be worn during the experiment.</li><li>Most of the chemicals used are irritants. Wash your hands at the end.</li><li>Waste: when your table is done, all solutions go in the <b>aqueous waste</b>.</li></ul></div>`;
+const SAFETY=`<div class="safety" role="note"><b>🥽 Safety (Lab Manual)</b><ul><li>Tie long hair and sleeves back, away from the open flame.</li><li>Wear goggles the whole time.</li><li>Most of these chemicals are irritants. Wash your hands when you finish.</li><li>Waste: when your table is done, all solutions go in the <b>aqueous waste</b>.</li></ul></div>`;
 function renderPrep(){
  const st=$('station');
  if(!S.mine){
@@ -1163,7 +1166,8 @@ function renderReport(){
  <details class="qbox"><summary><b>Preview my report</b></summary><div id="preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const LICLINE='<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';
+ const pr=html=>{$('report').innerHTML=html+LICLINE;window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
  $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over?')){localStorage.removeItem(KEY);S=fresh();BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};render()}};
@@ -1194,9 +1198,10 @@ $('refBody').innerHTML=`<div class="refcard"><b>Flame Color Reference Chart</b> 
  <div class="refcard"><b>Constants</b><br>h = 6.626×10⁻³⁴ J·s<br>c = 2.998×10⁸ m/s<br>N<sub>A</sub> = 6.022×10²³ mol⁻¹<br>1 nm = 1×10⁻⁹ m</div>
  <div class="refcard"><b>Atomic masses (g/mol)</b><br>${Object.entries(ATOM).map(([k,v])=>`${k} ${v.toFixed(2)}`).join(' · ')}</div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables and constants:</b> FCC CHEM 1A Lab Manual (Fall 2026) and the MyOpenMath report “Mini Experiment: Fire Salt Activity.”</div>
- <div class="refcard"><b>Flame colors:</b> OpenStax <i>Chemistry 2e</i> §18.2: sodium gives “a bright yellow color,” lithium “a bright, crimson color,” the other alkali metals “a pale, violet color.” §18.3: “calcium and strontium produce shades of red, whereas barium produces a green color.” Line positions (Na 589 nm, Li 671 nm, K 404/766 nm) are standard emission data.</div>
+ <div class="refcard"><b>Flame colors:</b> OpenStax <i>Chemistry 2e</i> §18.2: sodium gives “a bright yellow color,” lithium “a bright, crimson color,” the other alkali metals “a pale, violet color.” §18.3: “calcium and strontium produce shades of red, whereas barium produces a green color.” Quotes from OpenStax <i>Chemistry 2e</i> by Flowers, Theopold, Langley and Robinson, CC BY 4.0. Access for free at openstax.org. Line positions (Na 589 nm, Li 671 nm, K 404/766 nm) are standard emission data.</div>
  <div class="refcard"><b>Classmates’ data:</b> anonymous counts from 12 CHEM 1A reports in MyOpenMath (Fall 2026). No names are stored in this lab.</div>
- <div class="refcard"><b>Equations:</b> OpenStax <i>Chemistry 2e</i> §6.1. OpenStax content is CC BY 4.0, openstax.org.</div>`;
+ <div class="refcard"><b>Equations:</b> OpenStax <i>Chemistry 2e</i> by Flowers, Theopold, Langley and Robinson, §6.1, CC BY 4.0. Access for free at openstax.org.</div>
+ <div class="refcard" id="creditsCard"><b>📜 Credits &amp; license</b><p style="margin:4px 0">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p style="margin:4px 0">This is the FCC CHEM 1A Fire Salt activity (“Mini Experiment: Fire Salt Activity” in the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates)). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p style="margin:4px 0">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul class="rules" style="margin:4px 0"><li>Flame-color quotes: OpenStax <i>Chemistry 2e</i> by Flowers, Theopold, Langley and Robinson, CC BY 4.0. Access for free at openstax.org. Sodium, lithium and potassium: §18.2. Calcium, strontium and barium: §18.3. Equations: §6.1.</li><li>Classmates’ color counts: anonymous CHEM 1A MyOpenMath reports, Fall 2026.</li><li>“Five colored flames” video: MEL Science (YouTube), embedded, not covered by this license.</li></ul><a href="../credits.html">Full credits</a></div>`;
 const VIDEO={list:[
   {id:'DPH8NZF_99I',t:364,lab:'Dr. Dan',title:'Class demo: flame colors',for:['flame']},
   {id:'faHuLlfzQfg',t:0,lab:'Real flames',title:'Five colored flames (MEL Science)',for:['flame']},

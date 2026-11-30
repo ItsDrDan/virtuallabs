@@ -229,6 +229,18 @@ function a11yChecks(page,fail){
   if(res.length)fail(`axe on ${s}: ${res.join('; ')}`);
   const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${s} scrolls sideways at 375 px (${wide} px)`)}
  console.log('axe + 375 px: checked 6 stations + '+r0.views.length+' bench views');
+ /* Batch 4: 📜 Credits & license card (in 📚 Where this data comes from, links to ../credits.html, axe clean), head metadata,
+    and the "CC BY 4.0" license line at the bottom of both PDFs (Data Record, Show Your Work) */
+ {const r=await page.evaluate(async()=>{const c=document.getElementById('creditsCard'),src=document.getElementById('srcPanel');if(src)src.open=true;
+   const out={card:!!c,inSrc:!!(c&&src&&src.contains(c)),title:!!(c&&/📜 Credits & license/.test(c.textContent)),link:!!(c&&c.querySelector('a[href="../credits.html"]')),
+    cc:!!(c&&c.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/"]')),meta:!!(document.querySelector('meta[name=author]')&&document.querySelector('meta[name=description]')&&document.querySelector('link[rel=license]')),pdf:[]};
+   const ax=await axe.run(src||document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});out.axe=ax.violations.map(v=>v.id);
+   const wp=window.print;window.print=()=>out.pdf.push(document.getElementById('report').innerHTML);
+   ['pData','pCalc'].forEach(id=>{const b=document.getElementById(id);if(b)b.click()});window.print=wp;document.getElementById('report').innerHTML='';return out});
+  const f0=fails;if(!r.card)fail('no 📜 Credits & license card');else{if(!r.inSrc)fail('credits card is not in the 📚 sources panel');if(!r.title)fail('credits card title');if(!r.link)fail('credits card does not link to ../credits.html');if(!r.cc)fail('credits card has no CC BY 4.0 link')}
+  if(!r.meta)fail('head is missing author/description/license metadata');if(r.axe.length)fail('axe on the sources panel: '+r.axe.join(', '));
+  if(r.pdf.length!==2)fail('expected 2 PDFs from the report station, got '+r.pdf.length);r.pdf.forEach((h,i)=>{if(!/CC BY 4\.0/.test(h)||!/licline/.test(h))fail(`PDF ${i+1} has no CC BY 4.0 license line`)});
+  console.log('credits card + metadata + PDF license line'+(fails===f0?' OK':': see FAIL lines'))}
  /* 3. careful robots, one per unknown at least */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh('ABC'[i%3]);runs.push(await robot(page,'careful',false))}
  console.log('careful % error:',runs.map(r=>r.unk+' '+r.perr).join(', '));

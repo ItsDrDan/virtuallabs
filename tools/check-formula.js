@@ -273,6 +273,16 @@ function a11yChecks(page,fail){
  /* 4. sloppy robot */
  await fresh();const s=await robot(page,'sloppy');console.log('sloppy: I:Zn',s.ratio.toFixed(3)+',',s.benchTaps+' bench taps,',s.pErr+' % Zn error,',s.cErr+' % conservation,',s.techBad.length+' habits flagged');
  if(s.techBad.length<10)fail('sloppy robot only flagged '+s.techBad.length+' habits: '+s.techBad.join(' / '));
+ /* Batch 4: the 📜 Credits & license card sits in the sources panel and links to ../credits.html; both PDFs carry the CC BY 4.0 line */
+ {const lc=await page.evaluate(()=>{const X=window.Exp3a,$=id=>document.getElementById(id),c=$('licCard');
+  const out={card:!!c&&!!c.closest('#srcPanel')&&/📜 Credits & license/.test(c.textContent),link:!!c&&[...c.querySelectorAll('a')].some(a=>a.getAttribute('href')==='../credits.html'),cc:!!c&&/CC BY 4\.0/.test(c.textContent),meta:!!document.querySelector('meta[name=author]')&&!!document.querySelector('meta[name=description]')&&!!document.querySelector('link[rel=license]'),pdf:{}};
+  X.S.station='report';X.render();const op=window.print;window.print=()=>{};
+  for(const b of ['pData','pCalc']){$(b).click();const h=$('report').innerHTML;out.pdf[b]=/CC BY 4\.0/.test(h)&&/virtuallabs\/credits\.html/.test(h);$('report').innerHTML=''}
+  window.print=op;return out});
+  if(!lc.card||!lc.link||!lc.cc)fail('📜 Credits & license card missing, outside the sources panel, or without CC BY 4.0 / ../credits.html '+JSON.stringify(lc));
+  if(!lc.meta)fail('author / description / license metadata missing in <head>');
+  if(!lc.pdf.pData||!lc.pdf.pCalc)fail('a PDF is missing the CC BY 4.0 license line '+JSON.stringify(lc.pdf));
+  console.log('Batch 4 credits card, metadata and PDF license line'+(lc.card&&lc.link&&lc.cc&&lc.meta&&lc.pdf.pData&&lc.pdf.pCalc?' OK':': see FAIL lines'))}
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Exp 3a check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Measure how far rock salt lowers the freezing point of ice water, find the molality of the salt water, and make ice cream along the way.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <!-- Exp 14b Virtual Lab: Making Ice Cream, CHEM 1A make-up.
      Follows the FCC CHEM 1A Lab Manual, Fall 2026, Exp 14b (p. 115): procedure, Table 1 (freezing point of ice; of ice/salt mixture),
      calculations (ΔTf = T(ice) − T(ice/salt); m = ΔTf ÷ (i·Kf), Kf = 1.86 °C/m, i = 2 for NaCl) and Table 2. Matches the MOM report
@@ -143,6 +146,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
 @media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
 @media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+.licline{font-size:10px;color:#555;margin:12px 0 0;border-top:1px solid #ccc;padding-top:4px;break-before:avoid;page-break-before:avoid}
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
@@ -676,10 +680,10 @@ function wireReading(R,pfx){
  const ng=$(pfx+'Neg');if(ng){ng.addEventListener('pointerdown',e=>e.preventDefault());ng.addEventListener('mousedown',e=>e.preventDefault());ng.onclick=()=>{const el=$(pfx+'Rec');let v=el.value.trim().replace(/[−–]/g,'-');v=v.startsWith('-')?v.slice(1):'-'+v;el.value=v;R.rec=v;save();el.focus();try{el.setSelectionRange(v.length,v.length)}catch(_){}}}
  const el=$(pfx+'Rec');if(el){el.oninput=()=>{R.rec=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$(pfx+'RecB').click()}}}}
 function renderIce(){const st=$('station'),I=S.ice,b=S.bag;
- const L=[[I.inBag,'Put the quart bag and 1 L of ice into the gallon bag'],[b.W>=25||I.recOK,'Wait until some of the ice has melted'],[S.th.pos!=='out'||I.recOK,'Open the bag and put the thermometer in'],[I.recOK,'Record the temperature of the ice water (Table 1)'],[iceDone(),'Take the thermometer out and close the bag']];
+ const L=[[I.inBag,'Set the quart bag in the gallon bag and pack 1 L of ice around it'],[b.W>=25||I.recOK,'Wait until some of the ice has melted'],[S.th.pos!=='out'||I.recOK,'Open the bag and put the thermometer in'],[I.recOK,'Record the temperature of the ice water (Table 1)'],[iceDone(),'Take the thermometer out and close the bag']];
  const melt=b.W<3?'none yet':b.W<12?'a few drops':b.W<25?'a thin layer':b.W<60?'about 2 cm of water':'a good puddle';
  let ctl=`<div class="gauges"><div class="g"><small>Clock</small><b class="clock">${clock(b.t)}</b></div><div class="g"><small>Water at the bottom</small><b>${melt}</b></div></div>`;
- if(!I.inBag)ctl+=`<div class="btnrow">${B('iIce','🧊 Add the quart bag and 1 L of ice')}</div>`;
+ if(!I.inBag)ctl+=`<div class="btnrow">${B('iIce','🧊 Pack 1 L of ice around the quart bag')}</div>`;
  else if(!I.open&&!I.recOK)ctl+=`<div class="btnrow">${B('iWait','⏱ Wait 1 min')}${B('iRock','🤲 Rock it gently 1 min')}</div><div class="btnrow">${B('iOpen','👐 Open the bag to measure')}</div>`;
  else if(I.open)ctl+=readingCtl(I,'i','ice water')+(I.recOK?`<div class="btnrow">${B('iClose','✔ Thermometer out, close the bag')}</div>`:'');
  const head=`<div class="toprow"><h2>🧊 Ice water: freezing point of ice</h2><span class="pill ${I.recOK?'good':''}">${I.recOK?'Recorded: '+neg(esc(I.rec))+' °C':'Table 1'}</span></div>`;
@@ -706,7 +710,7 @@ function hintIce(){const I=S.ice,b=S.bag;
    ========================================================= */
 function renderSalt(){const st=$('station'),Sa=S.salt,b=S.bag;
  const rockMin=Sa.rockS/60;
- const L=[[!!Sa.quart,'Decide: take the quart bag out while you add salt?'],[Sa.poured,'Add 125 mL of salt to the ice'],[Sa.sealed,'Put the quart bag back and reseal the gallon bag'],[!!Sa.hold,'Hold the bag'],[Sa.open||Sa.recOK,'Rock it 10–15 min, until the mix is ice cream'],[Sa.recOK,'Open the bag and record the ice/salt temperature (Table 1)'],[!!Sa.opened,'Take out the quart bag and open it'],[Sa.photo,'Take a picture of your ice cream']];
+ const L=[[!!Sa.quart,'Decide: take the quart bag out while you add salt?'],[Sa.poured,'Pour 125 mL of rock salt over the ice'],[Sa.sealed,'Put the quart bag back and reseal the gallon bag'],[!!Sa.hold,'Hold the bag'],[Sa.open||Sa.recOK,'Rock it 10–15 min, until the mix is ice cream'],[Sa.recOK,'Open the bag and record the ice/salt temperature (Table 1)'],[!!Sa.opened,'Take out the quart bag and open it'],[Sa.photo,'Take a picture of your ice cream']];
  let ctl=`<div class="gauges"><div class="g"><small>Rocked</small><b class="clock">${clock(Sa.rockS)}</b></div></div>`;
  const feelB=B('sFeel','🤏 Squeeze the quart bag to feel the mix');
  if(!Sa.quart)ctl+=`<div class="btnrow">${B('sOut','Take the quart bag out first')}${B('sLeave','Leave it in the ice')}</div>`;
@@ -758,7 +762,7 @@ function iceCreamSVG(){const b=S.bag,f=b.f,Sa=S.salt;const set=f>=SETF,soft=f>=0
  return `<svg class="photo" viewBox="0 0 300 220" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Picture of your ice cream: ${esc(mixState(f))}">${g}</svg>`}
 function iceCreamCard(){return `<div class="panel">${iceCreamSVG()}<p class="tip">${iceCreamWords()}</p></div>`}
 function hintSalt(){const Sa=S.salt,b=S.bag;
- if(!Sa.quart)return 'The Procedure says you <i>might want to</i> remove the quart bag while you add the salt. Where would the salt land if you don’t?';
+ if(!Sa.quart)return 'The Procedure leaves this up to you: the quart bag can come out while the salt goes in, or it can stay. If it stays, where will the salt land?';
  if(!Sa.poured)return !Sa.cup?'The Procedure calls for <b>125 mL</b> of salt. Pick that measuring cup.':Sa.cup!==125?`That cup holds ${Sa.cup} mL. The Procedure says 125 mL.`:!Sa.scoop?'Scoop the salt.':Sa.scoop==='heap'?'A heaping cup holds more than the cup’s volume. Level it off for 125 mL.':'Pour it on the ice.';
  if(!Sa.sealed)return 'Put the quart bag back in the ice and seal the gallon bag.';
  if(!Sa.hold)return 'The Procedure warns that the bag gets cold enough to damage your skin. Where is it safe to hold?';
@@ -1009,7 +1013,7 @@ function renderReport(){const st=$('station');
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
- const pr=html=>{$('report').innerHTML=html;window.print()};
+ const pr=html=>{$('report').innerHTML=html+LICLINE;window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML()+calcResultsHTML()+answersHTML());
  $('pPic').onclick=async()=>{try{const b=await photoPNG(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Exp14b-ice-cream.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('The picture did not download. It is also on your Show Your Work PDF: screenshot it from there.')}};
  if(REPORT_URL)$('send').onclick=sendCopy;
@@ -1025,7 +1029,8 @@ async function sendCopy(){const f=$('sendFb');
   if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your PDFs and type your answers into MyOpenMath.','good')}
  catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your PDF and picture still work.','bad')}
  b.disabled=false}
-window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=saltDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+const LICLINE='<p class="licline">CHEM 1A Make-up Experiments © 2026 Daniel Kwasniewski · CC BY 4.0 · itsdrdan.github.io/virtuallabs/credits.html</p>';
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=(saltDone()?dataRecordHTML():'<p>Finish the lab to print a report.</p>')+LICLINE});
 window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
 
 /* ---------- side panels ---------- */
@@ -1033,8 +1038,9 @@ $('refBody').innerHTML=`<div class="refcard"><b>Equation (1)</b><br>ΔT<sub>f</s
  <div class="refcard"><b>Van’t Hoff factors</b><br>sugar (molecular) 1, NaCl 2, CaCl₂ 3</div>
  <div class="refcard"><b>Reading the thermometer</b><br>Marks are 1 °C apart: estimate one place past the marks (0.1 °C). Wait until the column stops moving.</div>
  <div class="refcard"><b>Rounding</b><ul style="margin:2px 0 0;padding-left:20px"><li>ΔT<sub>f</sub>: a subtraction keeps the decimal places of your readings (0.1 °C).</li><li>Molality: 3 significant figures (sig figs) from K<sub>f</sub>, or fewer if your ΔT<sub>f</sub> has fewer.</li></ul></div>`;
-$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 14b – Making Ice Cream: supply list, procedure, Table 1, Calculations, Table 2, K<sub>f</sub> = 1.86 °C/m.</div>
- <div class="refcard"><b>Physics behind the numbers:</b> the bag really holds your ice, melt water, dissolved salt and undissolved salt. The salt water always sits at its freezing point, taken from published freezing points of NaCl solutions (the coldest possible is −21.1 °C at 23.3 % NaCl). Heat from the air, your hands and the ice cream mix melts ice, which dilutes the brine; salt dissolves faster when you rock the bag. Your thermometer has a small calibration error of its own, like a real one.</div>`;
+$('srcBody').innerHTML=`<div class="refcard" id="licCard"><b>📜 Credits &amp; license</b><p style="margin:4px 0">Written by Daniel Kwasniewski (Dr. Dan), Fresno City College, for CHEM 1A, with AI assistance; reviewed by the author. Text, questions and pictures: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Code: MIT. Videos by ItsDrDan (all rights reserved; embedded, not part of the licensed text). The Fresno City College name and logo, and items marked with their own license, are not covered.</p><p style="margin:4px 0">The procedure follows Exp 14b of the FCC CHEM 1A Lab Manual (Department of Chemistry, Fresno City College; Kawagoe, Henry, Gruet and Yates). The wording here is new. The data tables follow the manual so you can copy your data into it.</p><p style="margin:4px 0">The report items match the MyOpenMath CHEM 1A assessments (IMathAS Community License).</p><ul style="margin:2px 0 4px;padding-left:20px"><li>Freezing points of salt water (NaCl solutions): CRC Handbook of Chemistry and Physics (CRC Press).</li><li>K<sub>f</sub> of water, 1.86 °C/m: the Lab Manual and MyOpenMath.</li></ul><a href="../credits.html">Full credits</a></div>
+ <div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 14b – Making Ice Cream: supply list, procedure, Table 1, Calculations, Table 2, K<sub>f</sub> = 1.86 °C/m.</div>
+ <div class="refcard"><b>Physics behind the numbers:</b> the bag really holds your ice, melt water, dissolved salt and undissolved salt. The salt water always sits at its freezing point, taken from published freezing points of NaCl solutions (CRC Handbook of Chemistry and Physics, CRC Press) (the coldest possible is −21.1 °C at 23.3 % NaCl). Heat from the air, your hands and the ice cream mix melts ice, which dilutes the brine; salt dissolves faster when you rock the bag. Your thermometer has a small calibration error of its own, like a real one.</div>`;
 const VIDEO={list:[
   {id:'efD7e2XiNsM',t:0,lab:'Dr. Dan',title:'Understanding Colligative Properties',for:['mix','ice']},
   {id:'efD7e2XiNsM',t:698,lab:'Dr. Dan',title:'Freezing Point Depression (from Colligative Properties)',for:['salt','disc']},
