@@ -447,7 +447,22 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);queueMicrotask(()=>clearSticky())}   /* Batch 6: after the redraw settles (the 🧭 Tour button goes into the top row from a MutationObserver) */
+/* Batch 6 (2026-11-30): on phones (900 px wide or less) the picture and status line (.scenecol) stick to the bottom of the
+   screen. When a bench opens (a new station or a new step) and they cover the bench buttons, scroll just enough to show the
+   buttons above the picture, never past the top of the controls. Copied from Exp 0a's clearSticky(). It does nothing on desktop
+   or inside Canvas (the frame does not scroll). A redraw only scrolls when the step changed and the student tapped or pressed a
+   key in the last 1.5 s, so timers never move the page and taps inside a step never jump. Focus is never moved: the a11y kit's
+   focus keep uses preventScroll, so the two do not fight. */
+const STICKY={sc:'#station .benchgrid>.scenecol',ctl:'#station .benchgrid>.ctl'};
+function clearSticky(n=0){if(!matchMedia('(max-width:900px)').matches)return;const sc=document.querySelector(STICKY.sc),c=document.querySelector(STICKY.ctl);if(!sc||!c)return;
+ const s=sc.getBoundingClientRect(),k=c.getBoundingClientRect(),over=k.bottom+6-Math.max(s.top,innerHeight-s.height);if(over<=1)return;const room=k.top-8;if(room<=0)return;window.scrollBy(0,Math.min(over,room));if(n<2)clearSticky(n+1)}
+/* over: the picture settles at the bottom of the screen (innerHeight minus its height) once the bench is scrolled up; before
+   that it is pulled up to the top of the bench, so measuring from where it is now would take several small scrolls */
+const stickyKey=()=>{const c=document.querySelector(STICKY.ctl),now=c&&c.querySelector('.steps li.now,h3');return c?S.station+'|'+(now?now.textContent:''):''};
+(()=>{let key='',t=0;['pointerdown','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{t=performance.now()},true));
+ const st=document.getElementById('station');if(st)new MutationObserver(()=>{const k=stickyKey();if(k===key)return;key=k;if(k&&performance.now()-t<1500)queueMicrotask(()=>clearSticky())}).observe(st,{childList:true,subtree:true});
+ queueMicrotask(()=>{try{key=stickyKey()}catch(e){}})})();
 function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='make';buildModes();({make:renderMake,dens:renderDens,calc:renderCalc,graph:renderGraph,disc:renderDisc,report:renderReport})[S.station]()}
 function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -1193,7 +1208,7 @@ function renderReport(){const st=$('station');
   <p class="tip">Your name goes on both PDFs.</p>
   <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
   <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files. MyOpenMath also wants your Excel file (.xlsx) with the graph: Station 4 has your data as a .csv.</p>
-  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><p class="tip" id="sendNote">This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.</p><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
  <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 5b - Densities of NaCl Solutions” and fill it in from this list, top to bottom.</p>
  ${momSheet()}
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>

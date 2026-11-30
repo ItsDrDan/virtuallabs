@@ -295,6 +295,12 @@ function a11yChecks(page,fail){
   if(!lic.card)fail('no 📜 Credits & license card in the Sources panel');if(!lic.link)fail('Credits card does not link to ../credits.html');if(!lic.cc)fail('Credits card does not name CC BY 4.0');
   if(!lic.meta)fail('author / description / license metadata missing');if(lic.pdf.length)fail('PDFs: '+lic.pdf.join(', '));
   if(lic.card&&lic.link&&lic.cc&&lic.meta&&!lic.pdf.length)console.log('credits card, ../credits.html link, metadata, CC BY 4.0 line on both PDFs: OK')}
+ /* Batch 6 (2026-11-30): the privacy line sits right by 📨 Send a copy to Dr. Dan, in the lab's muted .tip style */
+ {const pv=await page.evaluate(()=>{const X=window.Exp1a;X.S.station='report';X.render();const n=document.getElementById('sendNote'),b=document.getElementById('send');
+   return {txt:n?n.textContent.trim():'',near:!!(n&&b&&n.closest('#sendBox')&&n.previousElementSibling&&n.previousElementSibling.contains(b)),tip:!!n&&n.classList.contains('tip')}});
+  if(pv.txt!=='This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.')fail('privacy line by Send a copy missing or changed: "'+pv.txt+'"');
+  if(!pv.near||!pv.tip)fail('privacy line must be a .tip right after the Send a copy button '+JSON.stringify(pv));
+  console.log('Batch 6 privacy line by Send a copy'+(pv.txt&&pv.near&&pv.tip?' OK':': see FAIL lines'))}
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Exp 1a check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

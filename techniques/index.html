@@ -1169,7 +1169,7 @@ function renderReport(){const st=$('station');
   <p class="tip">Your name goes on both PDFs.</p>
   <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record + lab map</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
   <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
-  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><p class="tip" id="sendNote">This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.</p><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
  <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 0a” in MyOpenMath and fill it in from this list, top to bottom.</p>
  ${momSheet()}
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Report preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>

@@ -10,6 +10,10 @@
      plain (as a blind student would hear it), a sloppy one lets go at "a faint tint" and the trace shows up in the report's technique
      notes. The status line never says clean/dirty or a color. The wash bottle is press-and-hold too and can overshoot. Retests vary
      (brightness, sodium flashes that can swamp potassium).
+   - Batch 6: a wrong flame color gets a reason that names no expected color (👀 Show answer, with the expected colors, opens after 3 misses
+     and is marked "(shown)" in the report); the wavelength scale marks no window and is the same for every color; wrong λ reasons give no
+     band numbers; the privacy line sits by "Send a copy to Dr. Dan"; at 375 × 667 the sticky picture does not cover the first bench
+     buttons after a station opens.
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
    (or from this repo: NODE_PATH=../node_modules node tools/check-firesalt.js [careful runs]) */
 const path=require('path');
@@ -266,6 +270,13 @@ function a11yChecks(page,fail){
  const A=a11yChecks(page,fail);
  for(const s of ['flame','calc','graph','report']){await page.evaluate(s=>window.FireSalt.go(s),s);await axeHere(page,s);await A.reflow(s)}
  console.log('axe + 375 px: checked 9 screens (pick, balance, flask done, live flame test, flame, calc, graph x2, report)');
+ /* Batch 6: the privacy line by the send button */
+ {const r=await page.evaluate(()=>{window.FireSalt.go('report');const b=document.getElementById('send'),p=document.getElementById('sendPriv');
+   return {b:!!b,p:p?p.textContent:'',near:!!(b&&p&&b.closest('#sendBox')===p.closest('#sendBox')),desc:b?b.getAttribute('aria-describedby'):''}});
+  if(!r.b)fail('no 📨 Send a copy button');
+  else if(r.p!=='This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.')fail('privacy line missing or changed: "'+r.p+'"');
+  else if(!r.near||r.desc!=='sendPriv')fail('privacy line is not by the send button (same box, aria-describedby)');
+  else console.log('privacy line by Send a copy OK')}
  /* Batch 4: 📜 Credits & license card (in 📚 Where this data comes from, links to ../credits.html, axe clean), head metadata,
     and the "CC BY 4.0" license line at the bottom of both PDFs (Data Record, Show Your Work) */
  {const r=await page.evaluate(async()=>{const c=document.getElementById('creditsCard'),src=document.getElementById('srcPanel');if(src)src.open=true;
@@ -296,9 +307,31 @@ function a11yChecks(page,fail){
  const ions=/(Na|K|Li|Ca|Sr|Cu|Ba)(⁺|²⁺)|sodium|potassium|lithium|calcium|strontium|copper|barium/i;
  if(ions.test(g.hint1))fail('discussion #2 hint names an ion: '+g.hint1);
  if(!/shortest/.test(g.hint1)||!/longest/.test(g.hint1))fail('discussion #2 hint does not point to shortest/longest wavelength: '+g.hint1);
+ /* Batch 6: on a 375 × 667 phone the sticky picture must not cover the first row of bench buttons right after a station opens */
+ const covered=async(sel,where)=>{const r=await page.evaluate(sel=>{const b=document.querySelector(sel),sc=document.querySelector('#station .benchgrid .scenecol');if(!b||!sc)return null;
+   const k=b.getBoundingClientRect(),s=sc.getBoundingClientRect();return {top:Math.round(k.top),bottom:Math.round(k.bottom),sc:Math.round(s.top),h:innerHeight}},sel);
+  if(!r){fail(`phone: no ${sel} or sticky picture (${where})`);return 'missing'}
+  /* covered = the picture is stuck on screen and the button sits under it (or above the top). A whole bench still below the fold (Step A first) is not covered */
+  if(r.top<0||(r.sc<r.h&&r.bottom>r.sc+1))fail(`phone: ${sel} is covered or off screen after ${where} (button ${r.top}–${r.bottom}, picture top ${r.sc})`);return r.sc>=r.h?`whole bench below the fold (${r.top})`:`${r.bottom}<=${r.sc}`};
+ const stick=[];
+ await page.setViewportSize({width:375,height:667});
+ for(const y of [0,99999]){await page.evaluate(y=>{window.FireSalt.go('calc');window.scrollTo(0,y)},y);await page.evaluate(()=>window.FireSalt.go('flame'));await page.waitForTimeout(60);
+  stick.push(await covered('#bClean','opening the flame station (from scroll '+y+')'));stick.push(await covered('#bCool','opening the flame station (from scroll '+y+')'))}
+ await page.setViewportSize({width:375,height:812});
  /* sloppy robot 1: overfills, stoppers anyway -> the solution is ruined, back to weighing */
  await fresh();await page.evaluate(HELPERS);
  await page.evaluate(()=>window.__R.click(document.querySelector('[data-mine="NaCl"]')));await prepMath(page);
+ await page.setViewportSize({width:375,height:667});
+ await page.evaluate(()=>{window.FireSalt.go('flame');window.scrollTo(0,0)});await page.evaluate(()=>window.FireSalt.go('prep'));await page.waitForTimeout(60);
+ stick.push(await covered('#tare','opening the balance bench'));
+ await page.evaluate(()=>{window.__R.click('tare');window.__R.click(document.querySelector('[data-add="1"]'))});
+ await page.evaluate(async()=>{const {click,F}=window.__R;const t=saltBy(F.S.mine).grams;let n=0;
+  while(Math.abs(F.BAL.added-t)>0.05&&n++<300){const a=F.BAL.added;await click(document.querySelector(a>t?'[data-add="-0.2"]':a<t-1.3?'[data-add="1"]':a<t-0.15?'[data-add="0.1"]':'[data-add="0.01"]'))}
+  const tb=document.getElementById('transfer');window.scrollBy(0,tb.getBoundingClientRect().top-430);await click('transfer')});   /* tapped where a thumb would be, low on the screen */await page.waitForTimeout(60);
+ stick.push(await covered('#pour','Transfer (the fill bench)'));
+ await page.setViewportSize({width:375,height:812});
+ await page.evaluate(()=>{window.FireSalt.BAL.tared=false;window.FireSalt.BAL.added=0;window.FireSalt.BAL.water=0;window.FireSalt.BAL.step='weigh';window.FireSalt.render()});
+ console.log('phone 375 × 667, first bench buttons above the sticky picture:',stick.join(', '));
  const over=await weighFill(page,'over');
  if(over.M||over.step!=='weigh'||over.ruined!==1)fail(`overfilled flask was not ruined (M ${over.M}, step ${over.step}, ruined ${over.ruined}, water ${over.water})`);
  if(!/above the mark/.test(over.svgLabel))fail('overfilled flask label does not say "above the mark": '+over.svgLabel);
@@ -335,6 +368,42 @@ function a11yChecks(page,fail){
  if(!nas.length)fail('20 KCl retests never showed a sodium flash');if(Is.size<5)fail('KCl retests do not vary in brightness: '+[...Is].join());
  if(gs.size<2)fail('the flame picture is identical on every KCl retest');
  if(nas.length&&vary.find(v=>!v.na)&&nas[0].g===vary.find(v=>!v.na).g)fail('a sodium flash does not change the KCl flame picture');
+ /* Batch 6: a wrong flame color names no expected color; 👀 Show answer only after 3 misses; the λ scale marks no window */
+ const miss=await page.evaluate(async()=>{const {$,click,hold,sceneName,idle,F}=window.__R;const out={cases:[],scales:new Set(),tips:[],hints:[],lam:[]};
+  const test=async id=>{await idle();await hold('bClean',()=>/plain blue/.test(sceneName()),12000,300);await idle();await click('bCool');await idle();
+   await click(document.querySelector(`[data-sel="${id}"]`));await click('bDip');await idle();await click('bFlame');await idle()};
+  const pick=async(id,col,lam)=>{await click(document.querySelector(`#recArea [data-col="${col}"]`));
+   out.scales.add($('lamBox').querySelector('.spec').outerHTML+$('lamBox').querySelector('.speclab').outerHTML);out.win=out.win||!!document.querySelector('#recArea .win, #recArea [class*="win"]');
+   out.tips.push($('lamBox').querySelector('.tip').textContent);await click('recHint');out.hints.push($('recFb').textContent);
+   $('lamIn').value=String(lam);await click('recBtn')};
+  /* wrong λ first: the reasons must not give the band's end numbers */
+  await test('BaCl2');
+  for(const [col,lam] of [['Orange',560],['Orange',650],['Green',0.52],['Green',900]]){await click(document.querySelector(`#recArea [data-col="${col}"]`));$('lamIn').value=String(lam);await click('recBtn');const c=colorInfo(col);
+   out.lam.push({col,lam,t:$('recFb').textContent,inv:$('lamIn').getAttribute('aria-invalid'),band:[c[1],c[2]]})}
+  const cases=[['KCl','Red / Crimson',650],['LiCl','Yellow',580],['CuCl2','Orange',600],['KCl','Blue',470],['NaCl','Green',520],['KCl','Orange',600]];
+  for(const [id,col,lam] of cases){await test(id);const sh0=!!document.querySelector('[data-cshowc]');await pick(id,col,lam);
+   out.cases.push({id,col,t:$('flameFb').textContent,show:!!$('flameFb').querySelector('[data-cshowc]'),showTable:!!$('station').querySelector('table [data-cshowc]'),sh0,miss:(F.S.colorMiss||{})[id]||0,matched:F.S.obs[id].matched})}
+  const help0=helpCount();$('flameFb').querySelector('[data-cshowc]')?.click();out.shown={t:$('flameFb').textContent,flag:!!(F.S.colorShown||{}).KCl,help:helpCount()-help0,rep:/K⁺<\/td><td>KCl<\/td><td>Orange.{0,40}\(shown\)/.test(dataRecordHTML()),btnGone:!document.querySelector('[data-cshowc="KCl"]')};
+  out.scales=out.scales.size;return out});
+ {const f0=fails,words={'Violet / Lilac':/violet|lilac/i,'Blue':/\bblue\b(?!-green)/i,'Blue-green':/blue-green/i,'Green':/(?<!blue-|yellow-)green/i,'Yellow-green':/yellow-green/i,'Yellow':/yellow(?!-green)/i,'Orange':/orange/i,'Red / Crimson':/\bred\b|crimson|scarlet|brick/i};
+  const SX=await page.evaluate(()=>Object.fromEntries(SALTS.map(s=>[s.id,{expect:s.expect,looks:s.looks}])));
+  miss.cases.forEach((c,i)=>{const s=SX[c.id];if(c.matched)fail(`wrong-pick case ${i} (${c.id} as ${c.col}) was accepted`);
+   const said=c.t.replace(c.col,'');
+   for(const e of s.expect){if(e===c.col)continue;if(words[e].test(said))fail(`wrong-pick feedback for ${c.id} names the expected color ${e}: "${c.t}"`)}
+   if(/Most observers|Classmates|MyOpenMath accepts/.test(c.t))fail(`wrong-pick feedback gives the answer away: "${c.t}"`);
+   if(!/Look|flashes|cone/.test(c.t))fail(`wrong-pick feedback has no reason: "${c.t}"`)});
+  const k=miss.cases.filter(c=>c.id==='KCl');
+  if(k[0].show||k[1].show||k[0].showTable||k[1].showTable)fail('👀 Show answer for a flame color opened before 3 misses');
+  if(!k[2].show||!k[2].showTable||k[2].miss!==3)fail(`👀 Show answer for a flame color did not open after 3 misses (miss ${k[2].miss})`);
+  if(!/Blue is|burner’s own inner cone/.test(k[1].t))fail('picking Blue does not point at the burner cone: '+k[1].t);
+  if(!/violet|lilac/i.test(miss.shown.t)||!miss.shown.flag||miss.shown.help!==1||!miss.shown.rep||!miss.shown.btnGone)fail('👀 Show answer for the KCl flame color: '+JSON.stringify(miss.shown));
+  if(miss.win)fail('the wavelength box still has a window bar');if(miss.scales!==1)fail(`the wavelength scale changes with the color picked (${miss.scales} versions)`);
+  miss.tips.forEach(t=>{if(/\d{3}\s*[–-]\s*\d{3}/.test(t))fail('the wavelength tip gives a range: '+t)});
+  miss.hints.forEach(t=>{if(/\d{3}/.test(t))fail('the wavelength hint gives numbers: '+t)});
+  miss.lam.forEach(l=>{if(l.inv!=='true')fail(`wrong λ ${l.lam} for ${l.col} was not marked invalid`);if(l.t.includes(String(l.band[0]))||l.t.includes(String(l.band[1])))fail(`wrong λ reason gives the band numbers: "${l.t}"`);
+   if(!/nm|nanometers/.test(l.t))fail('wrong λ reason is empty: '+l.t)});
+  if(!/left of it/.test(miss.lam[0].t)||!/right of it/.test(miss.lam[1].t)||!/meters or micrometers/.test(miss.lam[2].t)||!/outside visible light/.test(miss.lam[3].t))fail('wrong λ reasons are not specific: '+miss.lam.map(l=>l.t).join(' / '));
+  console.log(`wrong picks: ${miss.cases.length} cases name no expected color; 👀 Show answer after 3 misses (shown in report); one plain λ scale, no window; ${miss.lam.length} wrong-λ reasons without band numbers${fails===f0?' OK':': see FAIL lines'}`)}
  console.log(`sloppy: overfill ruined by the squeeze stream (water ${over.water.toFixed(2)} mL after ${over.held.toFixed(1)} s), low fill noted (${under.vol} mL), dirty loop gave two colors, early release carried a trace into the report`);
  console.log(`retests: 20 KCl flames, ${nas.length} with a sodium flash, ${Is.size} brightness levels, ${gs.size} different flame pictures`);
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));

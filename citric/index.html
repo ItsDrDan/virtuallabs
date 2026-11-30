@@ -398,7 +398,22 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);queueMicrotask(()=>clearSticky())}   /* Batch 6: after the redraw settles (the 🧭 Tour button goes into the top row from a MutationObserver) */
+/* Batch 6 (2026-11-30): on phones (900 px wide or less) the picture and status line (.scenecol) stick to the bottom of the
+   screen. When a bench opens (a new station or a new step) and they cover the bench buttons, scroll just enough to show the
+   buttons above the picture, never past the top of the controls. Copied from Exp 0a's clearSticky(). It does nothing on desktop
+   or inside Canvas (the frame does not scroll). A redraw only scrolls when the step changed and the student tapped or pressed a
+   key in the last 1.5 s, so timers never move the page and taps inside a step never jump. Focus is never moved: the a11y kit's
+   focus keep uses preventScroll, so the two do not fight. */
+const STICKY={sc:'#station .benchgrid>.scenecol',ctl:'#station .benchgrid>.ctl'};
+function clearSticky(n=0){if(!matchMedia('(max-width:900px)').matches)return;const sc=document.querySelector(STICKY.sc),c=document.querySelector(STICKY.ctl);if(!sc||!c)return;
+ const s=sc.getBoundingClientRect(),k=c.getBoundingClientRect(),over=k.bottom+6-Math.max(s.top,innerHeight-s.height);if(over<=1)return;const room=k.top-8;if(room<=0)return;window.scrollBy(0,Math.min(over,room));if(n<2)clearSticky(n+1)}
+/* over: the picture settles at the bottom of the screen (innerHeight minus its height) once the bench is scrolled up; before
+   that it is pulled up to the top of the bench, so measuring from where it is now would take several small scrolls */
+const stickyKey=()=>{const c=document.querySelector(STICKY.ctl),now=c&&c.querySelector('.steps li.now,h3');return c?S.station+'|'+(now?now.textContent:''):''};
+(()=>{let key='',t=0;['pointerdown','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{t=performance.now()},true));
+ const st=document.getElementById('station');if(st)new MutationObserver(()=>{const k=stickyKey();if(k===key)return;key=k;if(k&&performance.now()-t<1500)queueMicrotask(()=>clearSticky())}).observe(st,{childList:true,subtree:true});
+ queueMicrotask(()=>{try{key=stickyKey()}catch(e){}})})();
 function render(){buildModes();({setup:renderSetup,p1:()=>renderBench(1),p2:()=>renderBench(2),calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
 function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -1078,7 +1093,7 @@ function d1(){return kept(1).map(t=>{const m=+t.w.rec,L=net2(t)/1000;return {m,V
 const stu=(key,list)=>list.map((x,i)=>cdone(key+i)&&typedV(key+i)!=null?typedV(key+i):x);
 function grubbs(a){const avg=mean(a),sd=stdev(a);const s=[...a].sort((x,y)=>x-y);let sus=s[0],di=0;if(Math.abs(s[0]-avg)<Math.abs(s[3]-avg)){sus=s[3];di=3}
  const gexp=Math.abs(sus-avg)/sd;const rej=gexp>GCRIT;
- const k=rej?s.filter((_,i)=>i!==di):s;const fsd=stdev(k);const fsd1=+sfmt(fsd,1);const place=Math.max(0,Math.ceil(-Math.log10(fsd1)-1e-9));
+ const k=rej?s.filter((_,i)=>i!==di):s;const fsd=stdev(k);const fsd1=+sfmt(fsd,1);const place=fsd1>0?Math.min(8,Math.max(0,Math.ceil(-Math.log10(fsd1)-1e-9))):6;   /* identical kept values give sd 0: log10(0) is -Infinity */
  return {a,avg,sd,sus,gexp,rej,kept:k,fsd,fsd1,place,favg:mean(k)}}
 /* MyOpenMath recalculates the statistics from the data, not from the typed boxes */
 const g1=()=>grubbs(d1().map(x=>x.M));
@@ -1373,7 +1388,7 @@ function renderReport(){const st=$('station');
   <p class="tip">Your name goes on both PDFs.</p>
   <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
   <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
-  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><p class="tip" id="sendNote">This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.</p><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
  <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 5l - Determination of Citric Acid in Soda” and fill it in from this list, top to bottom.</p>
  ${momSheet()}
  <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Report preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>

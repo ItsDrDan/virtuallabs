@@ -91,8 +91,10 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding
 .calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
 .spec{height:18px;border-radius:9px;position:relative;margin:8px 0 2px;background:linear-gradient(90deg,#7a3cff 0%,#3d5bff 22%,#1fb0d0 33%,#2fd06a 42%,#b6e03a 56%,#ffd21f 62%,#ff8a1f 70%,#ff2a2a 82%,#a3001a 100%)}
-.spec .win{position:absolute;top:-4px;bottom:-4px;border:3px solid #223;border-radius:6px;background:#fff3}
-.speclab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+/* Batch 6: a plain wavelength scale (no window marked). Ticks every 10 nm, numbers every 50 nm; the student reads λ under the color. */
+.spec i{position:absolute;bottom:0;width:1px;height:5px;background:#223;transform:translateX(-50%)}.spec i.big{height:9px;width:2px}
+.speclab{position:relative;height:16px;font-size:12px;color:var(--muted)}.speclab span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.speclab span:first-child{transform:none}.speclab span:last-child{transform:translateX(-100%)}
 .graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
 .graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
 textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
@@ -379,7 +381,11 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,4).filter(m=>m.done()).length;$('progBar').style.width=(n/4*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);clearSticky()}
+/* Batch 6 (copied from Exp 0a/1a techniques): on phones the picture sticks to the bottom of the screen. When it covers the bench
+   buttons (a new station, a redo), scroll just enough to show them above the picture, never past the top of the controls. */
+function clearSticky(n=0){if(!matchMedia('(max-width:900px)').matches)return;const sc=document.querySelector('#station .benchgrid .scenecol'),c=document.querySelector('#station .benchgrid .ctl');if(!sc||!c)return;
+ const s=sc.getBoundingClientRect(),k=c.getBoundingClientRect(),over=k.bottom-s.top+6;if(over<=1)return;const room=k.top-8;if(room<=0)return;window.scrollBy(0,Math.min(over,room));if(n<2)clearSticky(n+1)}
 function render(){buildModes();({prep:renderPrep,flame:renderFlame,calc:renderCalc,graph:renderGraph,report:renderReport})[S.station]()}
 function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
 function wireGo(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -481,7 +487,7 @@ function renderWeigh(){
   ${short?`<div class="fb bad">⚠️ You stoppered it with the meniscus <b>below the mark</b>, about ${(100-o.vol).toFixed(1)} mL short. The real volume is less than 100.00 mL. So the solution is more concentrated than your number says. Your report will note it. You can remake the flask.</div>`:''}
   ${allMath?`<div class="fb good">Your table mates finished their flasks too. Time for flame tests!</div>${nextBtn('flame','Go to flame tests')}`:`<div class="fb info">Finish the other calculations above to complete this station.</div>`}
   <div class="btnrow"><button class="btn lab" id="redo">↺ Remake my flask</button></div>`;
-  $('redo').onclick=()=>{delete o.M;delete o.mass;delete o.vol;BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};save();render()};wireGo();return;
+  $('redo').onclick=()=>{delete o.M;delete o.mass;delete o.vol;BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};save();render();clearSticky()};wireGo();return;
  }
  const target=myGrams(s);const inRange=Math.abs(BAL.added-target)<=0.05;
  const steps=[['Put a weigh boat on the balance',true],['Tare the balance',BAL.tared],[`Add ${s.f} until you are within 0.05 g of ${target.toFixed(2)} g`,BAL.step!=='weigh'],
@@ -509,7 +515,7 @@ function renderWeigh(){
    if(!BAL.tared){toast('Tap Tare (zero) first.');return}
    const a=+b.dataset.add;let d=a*(0.75+Math.random()*0.5);if(a<0)d=Math.max(-BAL.added,d);
    BAL.added=Math.max(0,BAL.added+d);BAL.reading=BAL.added;renderWeigh();A11Y.say(`The balance reads ${BAL.reading.toFixed(4)} g.`)});
-  $('transfer').onclick=()=>{BAL.step='fill';BAL.water=0;BAL.hint=0;renderWeigh();A11Y.say('Transferred to the 100 mL volumetric flask. Now add water.')};
+  $('transfer').onclick=()=>{BAL.step='fill';BAL.water=0;BAL.hint=0;renderWeigh();clearSticky();A11Y.say('Transferred to the 100 mL volumetric flask. Now add water.')};
  }else{
   const ruin=msg=>{S.ruined=(S.ruined||0)+1;save();BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};renderWeigh();
    const f=$('weighArea').querySelector('.qbox');if(f)f.insertAdjacentHTML('afterend',`<div class="fb bad">${msg}</div>`);A11Y.say(msg)};
@@ -639,12 +645,12 @@ function renderFlame(){
  ${flameDone()?nextBtn('calc','Go to calculations'):''}`;
  st.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{SEL=b.dataset.sel;renderFlame();if(!BUSY)A11Y.say(nameOf(SEL)+' picked.')});
  wireHold($('bClean'),{can:()=>!BUSY,start:cleanStart,tick:cleanTick,stop:cleanStop,tap:cleanTap});$('bCool').onclick=coolLoop;$('bDip').onclick=dipLoop;$('bFlame').onclick=intoFlame;
- pfHook();
+ pfHook();wireColorShow($('station'));
  renderRecord();wireGo();
 }
 function obsTable(){
  return `<div class="tablewrap"><table><tr><th>Metal ion</th><th>Salt solution (1 M)</th><th>Observed flame color</th><th>Estimated wavelength (nm)</th></tr>
- ${SALTS.map(s=>{const o=S.obs[s.id]||{};return `<tr><td>${s.ion}</td><td>${s.f}</td><td>${o.color?`<span class="sw" style="background:${colorInfo(o.color)[3]}"></span>${o.color}`:'—'}${o.words?` <small>(${esc(o.words)})</small>`:''}${wordsN(s.id)?' <small>🗣 described in words</small>':''}</td><td>${o.lam||'—'}${o.color&&!o.matched?' <span class="pill bad">⚠️ MyOpenMath won’t accept this color: test again</span>':''}</td></tr>`}).join('')}
+ ${SALTS.map(s=>{const o=S.obs[s.id]||{};return `<tr><td>${s.ion}</td><td>${s.f}</td><td>${o.color?`<span class="sw" style="background:${colorInfo(o.color)[3]}"></span>${o.color}`:'—'}${o.words?` <small>(${esc(o.words)})</small>`:''}${wordsN(s.id)?' <small>🗣 described in words</small>':''}</td><td>${o.lam||'—'}${o.color&&!o.matched?' <span class="pill bad">⚠️ MyOpenMath won’t accept this color: test again</span>'+(((S.colorMiss||{})[s.id]||0)>=SHOW_AFTER&&!(S.colorShown||{})[s.id]?` <button class="btn show" data-cshowc="${s.id}" aria-label="Show answer: flame color for ${s.ion}">👀 Show answer</button>`:''):''}</td></tr>`}).join('')}
  <tr><td>${S.unknown.guess===S.unknown.id?saltBy(S.unknown.id).ion+' ✓':'?'}</td><td>Unknown</td><td>${S.unknown.color?`<span class="sw" style="background:${colorInfo(S.unknown.color)[3]}"></span>${S.unknown.color}`:'—'}${wordsN('UNK')?' <small>🗣 described in words</small>':''}</td><td>—</td></tr></table></div>`}
 function benchSVG(mode){
  const salt=S.flameNow&&S.flameNow!=='UNK'?saltBy(S.flameNow):(S.flameNow==='UNK'?saltBy(S.unknown.id):null);
@@ -744,8 +750,10 @@ async function intoFlame(){if(BUSY)return;const L=S.loop;
  if(S.flameMix){tech().mixed=(tech().mixed||0)+1;fb('⚠️ Two colors show in the flame at once. You can’t tell which color is from this salt, so this test can’t be recorded. Test it again.','bad');S.flameNow=null;S.flameMix=null;S.flameTrace=null;save();setTimeout(()=>{setScene();renderFlameStatus()},1800);return}
  save();fb('Look closely at the flame color, then record it below. (The flame keeps glowing while you choose.)','info');renderRecord();renderFlameStatus();
 }
-function specBar(color){const c=colorInfo(color);const L=v=>((v-380)/(700-380)*100).toFixed(1);
- return `<div class="spec" aria-hidden="true">${c?`<div class="win" style="left:${L(c[1])}%;width:${(L(c[2])-L(c[1])).toFixed(1)}%"></div>`:''}</div><div class="speclab"><span>380 nm</span><span>500</span><span>600</span><span>700 nm</span></div>`}
+/* Batch 6: the scale is the same for every color and every salt. It never marks a window or a range: the student finds the color
+   they saw and reads the wavelength under it (the MyOpenMath chart is in 📋 References for screen readers). */
+function specBar(){const L=v=>((v-380)/(700-380)*100).toFixed(2);const t=[];for(let v=380;v<=700;v+=10)t.push(`<i class="${v%50===0?'big':''}" style="left:${L(v)}%"></i>`);
+ return `<div class="spec" aria-hidden="true">${t.join('')}</div><div class="speclab" aria-hidden="true"><span>380</span>${[400,450,500,550,600,650].map(v=>`<span style="left:${L(v)}%">${v}</span>`).join('')}<span style="left:100%">700 nm</span></div>`}
 let REC={color:null};
 function renderRecord(){
  const area=$('recArea');if(!area)return;const id=S.flameNow;
@@ -755,8 +763,8 @@ function renderRecord(){
  <div class="btnrow"><button class="btn lab" id="bWords">🗣 Describe the flame in words</button></div><p class="tip">Can’t see the color well? This tells you what the flame looks like. Your report notes that you used it.</p>
  <div class="chips">${CHART_ORDER.map(n=>colorInfo(n)).map(c=>`<button class="chip ${REC.color===c[0]?'on':''}" data-col="${c[0]}" aria-pressed="${REC.color===c[0]}"><span class="sw" style="background:${c[3]}"></span>${c[0]}</button>`).join('')}</div>
  ${isU?'':`<div id="lamBox" ${REC.color?'':'class="hidden"'}><p class="prompt">2. Estimate its wavelength</p>
-  <p class="tip">Pick a wavelength <b>inside the range</b> for the color you chose (MyOpenMath checks this). ${REC.color?`<b>${REC.color}: ${colorInfo(REC.color)[1]}–${colorInfo(REC.color)[2]} nm.</b>`:''}</p>
-  ${specBar(REC.color)}
+  <p class="tip">Find the color you saw on the scale below, and read the wavelength under it. MyOpenMath checks that it falls inside the band for your color on its Flame Color Reference Chart (📋 References).</p>
+  ${specBar()}
   <div class="two" style="margin-top:8px"><div><label for="lamIn">Wavelength (nm)</label><input class="num" id="lamIn" inputmode="decimal" autocomplete="off" aria-describedby="recFb"></div>
   <div><label for="words">Your own words (optional)</label><input class="num" id="words" autocomplete="off" maxlength="60" style="font-size:16px" placeholder="bright, pinkish red"></div></div>
   <div class="btnrow mini"><button class="btn check" id="recBtn">Record</button><button class="btn hint" id="recHint" aria-label="Hint: wavelength">💡</button><span></span></div></div>`}
@@ -766,23 +774,41 @@ function renderRecord(){
   fb(`🗣 ${FLAME_WORDS[real]}${extra} <small>(Your report notes that you used the words.)</small>`,'words')};
  area.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{REC.color=b.dataset.col;if(isU){recordUnknown(b.dataset.col)}else{renderRecord();const l=$('lamIn');if(l)l.focus({preventScroll:true})}});
  if(!isU&&REC.color){$('recBtn').onclick=()=>recordObs(id);$('lamIn').onkeydown=e=>{if(e.key==='Enter')recordObs(id)};
-  $('recHint').onclick=()=>{const c=colorInfo(REC.color);$('recFb').innerHTML=`<div class="hintbox">Any value from ${c[1]} to ${c[2]} nm counts for ${c[0]}. A brighter, more ${c[0].toLowerCase().split(' ')[0]} flame sits near the middle (${Math.round((c[1]+c[2])/2)} nm). Classmates who saw this salt used ${saltBy(id).cls.l} nm.</div>`;A11Y.say($('recFb').innerHTML)}}
+  /* Batch 6: the hint is a method only. No range numbers and no classmates' wavelengths (those pointed at the expected color). */
+  $('recHint').onclick=()=>{$('recFb').innerHTML=`<div class="hintbox">💡 <ol style="margin:4px 0 0;padding-left:22px"><li>Find ${REC.color} on the scale above, or on the Flame Color Reference Chart in 📋 References.</li><li>Read the numbers under both ends of that band.</li><li>Pick a value between them. A strong, clear color sits near the middle of its band.</li></ol></div>`;A11Y.say($('recFb').innerHTML)}}
 }
 function recordObs(id){
  const s=saltBy(id);const c=colorInfo(REC.color);const r=readNum($('lamIn').value);
- const bad=m=>{$('recFb').innerHTML=`<div class="fb bad">${m}</div>`;A11Y.invalid($('lamIn'),true,'recFb');A11Y.say(m)};
+ const bad=m=>{if(!/^⚠️/.test(m))m='⚠️ '+m;$('recFb').innerHTML=`<div class="fb bad">${m}</div>`;A11Y.invalid($('lamIn'),true,'recFb');A11Y.say(m)};
  if(isNaN(r.v)){bad(r.msg);return}
- if(r.v<c[1]||r.v>c[2]){bad(`${r.v} nm is outside the ${c[0]} range (${c[1]}–${c[2]} nm). MyOpenMath would mark it wrong. Pick a value inside the range, or choose a different color.`);return}
+ /* Batch 6: wrong λ gets a reason (units, outside visible light, which side of the band) but never the band's numbers */
+ if(r.v>0&&r.v<1){bad(`⚠️ ${r.v} looks like meters or micrometers. Type the wavelength in nanometers (nm), read off the scale above.`);return}
+ if(r.v<380||r.v>700){bad(`⚠️ ${r.v} nm is outside visible light, which runs from about 380 to 700 nm on the scale above. Find ${c[0]} on the scale and read the wavelength under it.`);return}
+ if(r.v<c[1]||r.v>c[2]){bad(`⚠️ ${r.v} nm is not in the ${c[0]} band. It is ${r.v<c[1]?'to the left of it, on the shorter-wavelength (violet) side':'to the right of it, on the longer-wavelength (red) side'}. Read the numbers under both ends of the ${c[0]} band on the scale or the chart in 📋 References, or choose a different color.`);return}
  const okColor=s.expect.includes(c[0]);
  S.obs[id]={color:c[0],lam:r.v,words:$('words').value.trim(),matched:okColor,at:new Date().toISOString(),trace:S.flameTrace?S.flameTrace.id:null,na:!!S.flameNa};
+ if(!okColor){S.colorMiss=S.colorMiss||{};S.colorMiss[id]=(S.colorMiss[id]||0)+1}
  delete S.calc[id];delete S.plot[id];S.flameNow=null;REC.color=null;SEL=null;save();
- const rf=`<div class="fb ${okColor?'good':'bad'}">${okColor?'✅':'⚠️'} Recorded <b>${c[0]}, ${r.v} nm</b> for ${s.f}. ${okColor?'That matches what observers report.':`Most observers describe this flame as <b>${s.looks}</b>, and MyOpenMath accepts ${s.expect.join(' or ')} for ${s.ion}. Test it again (or watch the real flame in 🎬) and re-record it before you move on.`}<br><small>${s.why}</small>
-  <div class="class">👥 Classmates (${s.cls.n} reports): ${s.cls.c}; wavelengths ${s.cls.l} nm.</div></div>`;
- renderFlame();$('flameFb').innerHTML=rf+(testedIds().length===SALTS.length&&!S.unknown.guess?'<div class="fb info">All seven recorded! The <b>❓ Unknown</b> is now open. Your instructor prepared it from one of the seven salts.</div>':'');buildModes();A11Y.say($('flameFb').innerHTML);
+ const rf=okColor?`<div class="fb good">✅ Recorded <b>${c[0]}, ${r.v} nm</b> for ${s.f}. That matches what observers report.<br><small>${s.why}</small>
+  <div class="class">👥 Classmates (${s.cls.n} reports): ${s.cls.c}; wavelengths ${s.cls.l} nm.</div></div>`:colorMissFb(s,c[0],S.obs[id].na);
+ renderFlame();$('flameFb').innerHTML=rf+(testedIds().length===SALTS.length&&!S.unknown.guess?'<div class="fb info">All seven recorded! The <b>❓ Unknown</b> is now open. Your instructor prepared it from one of the seven salts.</div>':'');wireColorShow($('flameFb'));buildModes();A11Y.say($('flameFb').innerHTML);
 }
+/* Batch 6: a color MyOpenMath won't accept gets a reason that points at WHAT TO LOOK AT, never at the expected color.
+   The expected colors (and the classmates' line and the OpenStax "why", which name them) open only with 👀 Show answer after 3 misses. */
+function colorMissFb(s,picked,na){const n=(S.colorMiss||{})[s.id]||0;
+ const why=picked==='Blue'?'The burner’s own inner cone is blue. Look at the color in the flame around the loop, above that cone, while the loop is in it.'
+  :na&&s.id!=='NaCl'&&/Yellow|Orange/.test(picked)?'Bright flashes that come and go are sodium from dust, skin or tap water. Look past the flashes at the steady color around the loop.'
+  :'Look again at the flame while the loop is in it. Match the color in the flame around the loop to a swatch on the Flame Color Reference Chart (📋 References).';
+ return `<div class="fb bad">⚠️ Recorded <b>${picked}</b> for ${s.f}. MyOpenMath won’t accept that color for ${s.ion}. ${why}
+  <ol style="margin:6px 0 0;padding-left:22px"><li>Hold 🔥 Clean until the flame around the loop shows no color, then cool it.</li><li>Dip it in ${s.f} again and put it into the flame.</li><li>Record the color again. (You can also watch the real flame in 🎬.)</li></ol>
+  ${n>=SHOW_AFTER&&!(S.colorShown||{})[s.id]?`<small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small><div class="btnrow mini"><button class="btn show" data-cshowc="${s.id}" aria-label="Show answer: flame color for ${s.ion}">👀 Show answer</button></div>`:''}</div>`}
+function colorShownFb(s){return `<div class="fb info">👀 Most observers describe the ${s.f} flame as <b>${s.looks}</b>, and MyOpenMath accepts ${s.expect.join(' or ')} for ${s.ion}. Test it again and record what you see. Your report will say you used 👀 Show answer.<br><small>${s.why}</small>
+  <div class="class">👥 Classmates (${s.cls.n} reports): ${s.cls.c}; wavelengths ${s.cls.l} nm.</div></div>`}
+function wireColorShow(root){(root||document).querySelectorAll('[data-cshowc]').forEach(b=>b.onclick=()=>{const s=saltBy(b.dataset.cshowc);S.colorShown=S.colorShown||{};S.colorShown[s.id]=true;save();
+ renderFlame();$('flameFb').innerHTML=colorShownFb(s);$('flameFb').focus({preventScroll:true});A11Y.say($('flameFb').innerHTML)})}
 function recordUnknown(col){
  const real=saltBy(S.unknown.id);S.unknown.color=col;save();const ok=real.expect.includes(col);
- $('recFb').innerHTML=`<div class="fb ${ok?'good':'info'}">Recorded <b>${col}</b>. ${ok?'':'(Most observers would call this flame '+real.expect.join(' or ')+'.)'} Compare with your table. <b>Which ion is in the unknown?</b></div>
+ $('recFb').innerHTML=`<div class="fb info">Recorded <b>${col}</b>. Compare it with the colors in your table. <b>Which ion is in the unknown?</b></div>
  <div class="chips">${SALTS.map(s=>`<button class="chip" data-guess="${s.id}">${s.ion}</button>`).join('')}</div><div id="gFb"></div>`;A11Y.say($('recFb').firstElementChild.innerHTML);
  $('recFb').querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>{S.unknown.tries++;const g=b.dataset.guess;
   if(g===S.unknown.id){S.unknown.guess=g;S.flameNow=null;REC.color=null;SEL=null;save();toast('Unknown identified! 🎉');renderFlame();buildModes()}
@@ -1108,13 +1134,13 @@ const typed=(raw,fallback,isSci)=>{const r=readNum(raw);const v=isFinite(r.v)?r.
 function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  return `<section><h1>Mini Experiment: Fire Salt Activity: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
  <small>Completed with the Fire Salt Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person activity. ${helpNote()}</small></p></section>`}
-function helpCount(){return SALTS.reduce((a,s)=>{const o=S.sol[s.id]||{},c=S.calc[s.id]||{};return a+(o.mmAs?1:0)+(o.gAs?1:0)+Object.keys(c.as||{}).length+((S.plot[s.id]||{}).assist?1:0)},0)+S.ansAssist.reduce((a,b)=>a+b,0)+(S.dq4.as?1:0)}
+function helpCount(){return SALTS.reduce((a,s)=>{const o=S.sol[s.id]||{},c=S.calc[s.id]||{};return a+(o.mmAs?1:0)+(o.gAs?1:0)+Object.keys(c.as||{}).length+((S.plot[s.id]||{}).assist?1:0)},0)+S.ansAssist.reduce((a,b)=>a+b,0)+(S.dq4.as?1:0)+Object.keys(S.colorShown||{}).length}
 function helpNote(){const n=helpCount(),w=Object.values(S.wordsUsed||{}).reduce((a,b)=>a+b,0);return 'Help used: '+(n?n+' time(s): 👀 Show answer (marked “(shown)” below) or a sample answer.':'none.')+(w?` Flame described in words: ${w} time(s), marked “(W)” in Table 1.`:'')}
 const W=id=>wordsN(id)?' <i>(W)</i>':'';
 const SA=b=>b?' <i>(shown)</i>':'';
 function dataRecordHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};
  return header('Data Record')+`<section><h2>Table 1. Flame Test Observations</h2><table><tr><th>Metal ion</th><th>Salt solution (1 M)</th><th>Observed flame color</th><th>Estimated wavelength (nm)</th></tr>
- ${SALTS.map(s=>{const o=S.obs[s.id]||{};return `<tr><td>${s.ion}</td><td>${s.f}</td><td>${o.color||''}${o.words?' ('+esc(o.words)+')':''}${W(s.id)}</td><td>${o.lam||''}</td></tr>`}).join('')}</table>
+ ${SALTS.map(s=>{const o=S.obs[s.id]||{};return `<tr><td>${s.ion}</td><td>${s.f}</td><td>${o.color||''}${o.words?' ('+esc(o.words)+')':''}${W(s.id)}${SA((S.colorShown||{})[s.id])}</td><td>${o.lam||''}</td></tr>`}).join('')}</table>
  <p><b>Unknown:</b> flame color ${S.unknown.color||'—'}${W('UNK')}; identified as <b>${S.unknown.guess?saltBy(S.unknown.guess).ion:'—'}</b>.</p></section>
  <section><h2>Solution I prepared</h2><p>${mine.f}: weighed ${ms.mass?ms.mass.toFixed(4):'—'} g on the analytical balance (tared weigh boat), transferred to a 100-mL volumetric flask, ${ms.vol!=null&&ms.vol<100-FILL_TOL?`stoppered with the meniscus <b>below the mark</b> (about ${(100-ms.vol).toFixed(1)} mL short of 100.00 mL)`:'diluted to the mark (100.00 mL)'}.${S.ruined?` Overfilled past the mark and remade: ${S.ruined} time(s).`:''}</p></section>
  <section><h2>Technique notes</h2><ul>${(n=>n.length?n.map(x=>`<li>${x}</li>`).join(''):'<li>Nothing unusual.</li>')(techNotes())}</ul></section>`}
@@ -1160,7 +1186,7 @@ function renderReport(){
   <p class="tip">Your name goes on both PDFs. Your email lets Dr. Dan match your copy to your MyOpenMath account.</p>
   <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
   <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
-  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?`<div class="fb good">✅ Copy sent ${new Date(S.sent).toLocaleString()}. You can send again if you change something.</div>`:''}</div></div></div>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send" aria-describedby="sendPriv">📨 Send a copy to Dr. Dan</button></div><p class="tip" id="sendPriv" style="font-size:12.5px;margin-top:2px">This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.</p><div id="sendFb">${S.sent?`<div class="fb good">✅ Copy sent ${new Date(S.sent).toLocaleString()}. You can send again if you change something.</div>`:''}</div></div></div>
  <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Mini Experiment: Fire Salt Activity” in MyOpenMath and fill it in from this list, top to bottom.</p>
  ${momSheet()}
  <details class="qbox"><summary><b>Preview my report</b></summary><div id="preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
