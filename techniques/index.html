@@ -163,6 +163,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
 dialog::backdrop{background:#0b1a2a88}
 .zoom{display:block;width:100%;max-width:280px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .eye{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.eye .btn{min-height:44px;padding:6px 12px;font-size:15px}
 .nb th,.nb td{font-size:13.5px;white-space:nowrap}.nb td.x{text-decoration:line-through;color:#8a97a6}.nb td.rough{color:#6b7883;font-style:italic}
 .newtrial{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
@@ -330,7 +331,10 @@ const r4=x=>Math.round(x*1e4)/1e4;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- constants (Lab Manual + MyOpenMath values) ---------- */
-const CLASS_LEVEL=5.22;              /* the classroom buret. MOM 1298713 answer[0] is 5.23 ± 0.05 mL (the instructor sets it each lab period) */
+/* the classroom buret: each student gets their own level, 3.00–8.00 mL, saved in S.env.cls (see classLevel()).
+   MOM 1298713 answer[0] is 5.23 ± 0.05 mL, the in-class setup; a make-up student's own level will not match it (flagged for Dr. Dan). */
+const CLS_LO=3,CLS_HI=8;
+const newClassLevel=()=>+rnd(CLS_LO,CLS_HI).toFixed(2);
 const TARGET=[2,4,6,8];               /* mL dispensed in Trials 1–4 */
 const BUR_TOL=0.2,CYL_TOL=0.5;        /* MOM: final = initial + target ± 0.2; cylinder = buret volume ± 0.5 */
 const MASS_LO=9.9300,MASS_HI=10.0000; /* Lab Manual: try again until the mass is in this range (MOM 9.9650 ± 0.035) */
@@ -347,7 +351,8 @@ const makeEnv=()=>({T:+rnd(21,23).toFixed(1),drop:+rnd(0.045,0.055).toFixed(4),
  c0:+clamp(0.03+gauss()*0.04,-0.08,0.12).toFixed(3),              /* and is off by this much near the bottom (a 10-mL cylinder is only good to about ±0.1 mL) */
  film:+rnd(0.02,0.05).toFixed(3),                                 /* water left on a wet cylinder that drains into the next reading */
  pip:+(9.978+clamp(gauss()*0.008,-0.02,0.02)).toFixed(4),        /* what the 10-mL pipet really delivers (class median mass 9.957 g) */
- bkm:+rnd(28.5,33.5).toFixed(4),bubble:+rnd(0.08,0.2).toFixed(3),drip:+rnd(0.04,0.09).toFixed(3)});
+ bkm:+rnd(28.5,33.5).toFixed(4),bubble:+rnd(0.08,0.2).toFixed(3),drip:+rnd(0.04,0.09).toFixed(3),
+ cls:newClassLevel()});                                            /* this student's classroom buret level (mL) */
 const freshB=()=>({st:'class',clamped:false,open:Math.random()<0.5,R:null,bubble:0,popped:0,funnel:false,drip:0,dripArm:false,dripped:false,tip:0,under:'none',
  spill:false,flushed:null,drops:0,streamed:0,half:0,halfFell:0,touched:false,bench:0,funnelLeft:false});
 const freshD=()=>({i:0,ph:'level',trials:[],cyl:{v:0,wet:false,under:false},redo:0,restarts:0,addTried:0});
@@ -358,6 +363,9 @@ const fresh=()=>({v:1,station:'start',name:'',email:'',env:makeEnv(),started:new
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},ans:['',''],ansAssist:[0,0],detective:false,sent:null,tours:{}});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
+/* saves from before the per-student level: keep 5.22 if it was already checked, otherwise give this student a level */
+if(!S.env||typeof S.env.cls!=='number'){S.env=S.env||makeEnv();S.env.cls=S.cls&&S.cls.ok?5.22:newClassLevel()}
+const classLevel=()=>S.env.cls;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -592,7 +600,7 @@ function cylPic(cx){const k=Art.kit(),v=S.D.cyl.v,top=258,bot=326,py=v=>bot-4-v*
  for(let m=1;m<=10;m++)s+=`<line x1="${cx-8}" x2="${cx-(m%5?4:1)}" y1="${py(m)}" y2="${py(m)}" stroke="#22303c" stroke-width=".7"/>`;
  s+=`<path d="M${cx-18} ${bot-4} H${cx+18} L${cx+14} ${bot+4} H${cx-14} Z" fill="${k.plastic()}" stroke="#5b7184" stroke-width="1.2"/>`+k.label(cx,top-6,'10 mL',{fs:8.5});
  return `<g>${k.defs()}${s}</g>`}
-const redrawBuret=()=>{const sc=$('scn');if(!sc)return;const sv=sc.querySelector(':scope > svg');const html=S.station==='buret'&&S.B.st==='class'?buretSVG({cls:true,R:CLASS_LEVEL}):buretSVG();if(sv)sv.outerHTML=html;else sc.insertAdjacentHTML('afterbegin',html)};
+const redrawBuret=()=>{const sc=$('scn');if(!sc)return;const sv=sc.querySelector(':scope > svg');const html=S.station==='buret'&&S.B.st==='class'?buretSVG({cls:true,R:classLevel()}):buretSVG();if(sv)sv.outerHTML=html;else sc.insertAdjacentHTML('afterbegin',html)};
 function stopFlow(){if(VLOOP){clearInterval(VLOOP);VLOOP=0}VALVE=0;stopHold()}
 /* each step decides what the flow means: onFlow(dv) for a stream, onDrop() when a drop falls, onClose() when the valve is shut */
 function wireValve(h){const vi=$('valve');if(!vi)return;
@@ -630,14 +638,15 @@ window.addEventListener('blur',stopHold);document.addEventListener('visibilitych
 
 /* ---------- reading a scale up close (eye level / parallax) ---------- */
 let eye=0;
-const EYE_TXT={'-2':'well above the liquid level','-1':'a little above the liquid level','0':'level with the liquid','1':'a little below the liquid level','2':'well below the liquid level'};
+/* what the picture shows, for screen readers: the shape of the ring lines only, never where the eye is */
+const RING_TXT={'-2':'The ring lines look like wide ovals.','-1':'The ring lines look like thin ovals.','0':'The ring lines look like flat, straight lines.','1':'The ring lines look like thin ovals.','2':'The ring lines look like wide ovals.'};
 const PAR={bur:0.035,cyl:0.04};
 /* buret numbers go DOWN the tube; cylinder numbers go UP. Looking from above makes a buret read low and a cylinder read high. */
 const apparent=(kind,r)=>kind==='bur'?r+eye*PAR.bur:r-eye*PAR.cyl;
 function readerSVG(kind,r){const lo=Math.max(-0.3,Math.floor((r-0.6)*10)/10),hi=lo+1.2,px=34,top=20,H=top*2+(hi-lo)*10*px;
  const y=v=>kind==='bur'?top+(v-lo)*10*px:top+(hi-v)*10*px,ry=Math.abs(eye)*5;
  const ring=(yy,front)=>{if(!ry)return front?`M100 ${yy} H190`:'';const sweep=(eye<0)===front?0:1;return `M100 ${yy} A45 ${ry} 0 0 ${sweep} 190 ${yy}`};
- let s=`<svg class="zoom" viewBox="0 0 280 ${H}" role="img" aria-label="Close-up of the ${kind==='bur'?'buret':'graduated cylinder'} scale. Your eye is ${EYE_TXT[eye]}. Read the bottom of the curved liquid surface."><rect x="100" y="0" width="90" height="${H}" fill="#f8fbff" stroke="#94a3b8"/>`;
+ let s=`<svg class="zoom" viewBox="0 0 280 ${H}" role="img" aria-label="Close-up of the ${kind==='bur'?'buret':'graduated cylinder'} scale. ${RING_TXT[eye]} Read the bottom of the curved liquid surface."><rect x="100" y="0" width="90" height="${H}" fill="#f8fbff" stroke="#94a3b8"/>`;
  for(let k=Math.ceil(lo*10);k<=Math.floor(hi*10);k++)if(k%5===0&&ry)s+=`<path d="${ring(y(k/10),false)}" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 3" fill="none"/>`;
  const yl=y(apparent(kind,r));
  s+=`<path d="M100 ${yl-9} Q145 ${yl+9} 190 ${yl-9} L190 ${H} L100 ${H} Z" fill="#cfe8ff" opacity=".75"/><path d="M100 ${yl-9} Q145 ${yl+9} 190 ${yl-9}" stroke="#1e293b" stroke-width="2.6" fill="none"/>`;
@@ -651,7 +660,7 @@ function openDlg(html){$('dlgBody').innerHTML=html;const d=$('dlg');if(!d.open){
 function closeDlg(){const d=$('dlg');if(d.open)d.close();$('dlgBody').innerHTML=''}
 /* opts: kind 'bur'|'cyl', r = true reading, title, rec = label for the Record button (null = look only), note, onRecord(raw,val,par) */
 function openReader(o){const r=o.r;eye=o.eye!=null?o.eye:[-2,-1,-1,1,0][Math.floor(Math.random()*5)];
- const eyeRow=()=>`<button class="btn lab" id="eyeUp">▲ Raise eye</button><button class="btn lab" id="eyeDn">▼ Lower eye</button><span role="status">Your eye is <b>${EYE_TXT[eye]}</b>.</span>`;
+ const eyeRow=()=>`<button class="btn lab" id="eyeUp">▲ Raise eye</button><button class="btn lab" id="eyeDn">▼ Lower eye</button><span class="sr" role="status">${RING_TXT[eye]}</span>`;
  openDlg(`<h3 style="margin-top:0">🔍 ${esc(o.title)}</h3><p class="tip" style="font-size:15px">Get your eye <b>level with the liquid</b>: the ring lines look flat, not like ovals. Read the <b>bottom of the curved surface</b> (the meniscus). Small lines are 0.1 mL; estimate one more digit.${o.kind==='bur'?' Buret numbers increase going <b>down</b>.':' Cylinder numbers increase going <b>up</b>.'}</p>
   <div class="eye" id="eyeRow">${eyeRow()}</div>
   <div class="inline"><div><label for="rd" style="font-weight:800;font-size:14px">📝 Reading (mL)</label><input id="rd" class="num" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="2 decimal places"></div>
@@ -675,8 +684,8 @@ function openReader(o){const r=o.r;eye=o.eye!=null?o.eye:[-2,-1,-1,1,0][Math.flo
 const BST=['class','clamp','fill','funnel','flush','drop','half','touch','done'];
 const bPast=x=>BST.indexOf(S.B.st)>BST.indexOf(x);
 function renderBuret(){const st=$('station'),b=S.B,C=S.cls,s0=b.st;
- const L=[[bPast('class'),'Read the classroom buret (instructor check)'],[bPast('clamp'),'Clamp your buret to the ring stand'],[bPast('fill'),'Close the stopcock, then fill the buret with DI water through a funnel'],
-  [bPast('funnel'),'Take the funnel off'],[bPast('flush'),'Flush the air out of the tip into the waste beaker'],[bPast('drop'),'Add 1 drop at a time to the Erlenmeyer flask'],[bPast('touch'),'Add less than 1 drop: let it hang, then touch it to the flask wall']];
+ const L=[[bPast('class'),'Read the classroom buret (instructor check)'],[bPast('clamp'),'Clamp your buret to the ring stand'],[bPast('fill'),'Fill the buret with DI water through a funnel'],
+  [bPast('funnel'),'The buret is full: get it ready to use'],[bPast('flush'),'Look at the tip'],[bPast('drop'),'Add 1 drop at a time to the Erlenmeyer flask'],[bPast('touch'),'Add less than 1 drop: let it hang, then touch it to the flask wall']];
  let ctl='',def='';
  if(s0==='class'){ctl=`${C.ok?'':`<div class="btnrow"><button class="btn check" id="rdC">🔍 Read the classroom buret</button></div>`}<p class="tip">A buret partly filled with water is set up in the classroom. Read the level, record it, and check with your instructor.</p>`;def='Step 6 of the procedure: reading a buret.'}
  else if(s0==='clamp'){ctl=`<div class="btnrow">${B('bClamp','Clamp the buret to the ring stand')}</div>`;def='Get the 25-mL buret, the buret clamp and the ring stand (Figure 2, titration apparatus).'}
@@ -688,14 +697,14 @@ function renderBuret(){const st=$('station'),b=S.B,C=S.cls,s0=b.st;
  else if(s0==='half'){ctl=`<p class="tip">Open the stopcock a crack. A drop grows on the tip. Close it when the drop is <b>part</b> of a drop, before it falls.</p>${valveHTML()}<div class="btnrow"><button type="button" class="btn lab hold" id="hold" aria-pressed="false">Hold: open a crack</button></div><p class="live" id="live"></p>`;def='Less than one drop: it must not fall.'}
  else if(s0==='touch'){ctl=`<div class="btnrow">${B('bTouch','Touch the hanging drop to the inside wall of the flask')}</div>`;def='A partial drop hangs from the tip.'}
  else ctl=fb('✅ Buret basics done: reading, one drop, and less than one drop.','good')+nextBtn('disp','Go to station 3: dispense volumes');
- const scene=s0==='class'?buretSVG({cls:true,R:CLASS_LEVEL}):buretSVG();
+ const scene=s0==='class'?buretSVG({cls:true,R:classLevel()}):buretSVG();
  st.innerHTML=`<div class="toprow"><h2>🔍 Buret basics</h2><span class="pill ${buretDone()?'good':''}">${L.filter(x=>x[0]).length}/${L.length}</span></div>
  ${benchHTML(scene,stepList(L),ctl,def,['drop','half'].includes(s0))}
  <div class="panel"><h3>📓 Notebook</h3><p style="margin:0">Water level in buret: <b>${C.ok?esc(C.rec)+' mL':'—'}</b>${C.ok?' <span class="pill good">instructor check ✓</span>':''}</p></div>`;
  wireBuret();wire()}
 function wireBuret(){const b=S.B,C=S.cls;const gos=x=>{b.st=x;stopFlow();act()};
- on('rdC',()=>openReader({kind:'bur',r:CLASS_LEVEL,title:'Classroom buret',rec:'Record',note:'Then your instructor checks it.',onRecord:(raw,val,par)=>{
-  C.tries++;if(Math.abs(val-CLASS_LEVEL)>0.03){save();return {err:par?'Instructor check: not quite. Your eye was not level with the liquid (parallax). Move your eye until the ring lines look flat, then read again.':'Instructor check: not quite. Count the small lines again from the last number above the meniscus.'}}
+ on('rdC',()=>openReader({kind:'bur',r:classLevel(),title:'Classroom buret',rec:'Record',note:'Then your instructor checks it.',onRecord:(raw,val,par)=>{
+  C.tries++;if(Math.abs(val-classLevel())>0.03){save();return {err:par?'Instructor check: not quite. Your eye was not level with the liquid (parallax). Move your eye until the ring lines look flat, then read again.':'Instructor check: not quite. Count the small lines again from the last number above the meniscus.'}}
   C.rec=raw;C.ok=true;C.par=par;OBS={msg:`✅ Instructor check: <b>${esc(raw)} mL</b> is right. Buret readings always have 2 decimal places: the second one is your estimate.`,cls:'ok'};b.st='clamp';act()}}));
  on('bClamp',()=>{b.clamped=true;OBS={msg:'The buret is held in the buret clamp on the ring stand, straight up and down.',cls:'ok'};b.st='fill';act()});
  on('bCock',()=>{b.open=!b.open;OBS={msg:b.open?'Stopcock open.':'Stopcock closed: the handle is now across the buret.',cls:''};act()});
@@ -1095,8 +1104,8 @@ const VIDEO={list:[
 window.selfTest=function(){const out=[];
  [['2.04',3],['0.05',1],['10.00',4],['-1.4',2],['9.9650',5]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
  if(Math.abs(rhoW(22)-0.99777)>0.0002)out.push('water at 22 C');
- /* MOM ranges: classroom buret answer 5.23 ± 0.05 must accept a careful reading of CLASS_LEVEL */
- if(Math.abs(CLASS_LEVEL-5.23)>0.05-0.03)out.push('class level vs MOM');
+ /* the classroom buret level is this student's own: 3.00–8.00 mL with 2 decimals, and a fresh one is too */
+ {const c=classLevel(),n=newClassLevel();if(!(c>=CLS_LO&&c<=CLS_HI)&&c!==5.22)out.push('class level range');if(!(n>=CLS_LO&&n<=CLS_HI)||Math.abs(n*100-Math.round(n*100))>1e-6)out.push('class level decimals')}
  /* a perfect pipetting must land inside the manual's mass window for every lab temperature and pipet */
  for(const T of [21,23])for(const v of [9.958,9.998]){const m=v*rhoW(T);if(m<MASS_LO||m>MASS_HI)out.push('pipet mass '+T+' '+v)}
  /* 20 mL plus a 3 mL start fits a 25-mL buret */

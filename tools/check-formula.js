@@ -16,7 +16,8 @@ let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 async function robot(page,mode){return page.evaluate(async mode=>{
  const L=window.Exp3a,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0));
  const S=()=>L.S,careful=mode==='careful';
- const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at '+S().station+': '+(($('obs')||{}).textContent||'').slice(0,160));if(e.disabled)throw new Error('disabled '+id+' at '+S().station);e.click();await tick()};
+ const said=new Set(),steps=new Set();const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at '+S().station+': '+(($('obs')||{}).textContent||'').slice(0,160));if(e.disabled)throw new Error('disabled '+id+' at '+S().station);e.click();await tick();
+  const o=$('obs');if(o&&!/^💡/.test(o.textContent))said.add(o.textContent);document.querySelectorAll('#station .steps li').forEach(li=>steps.add(li.textContent))};
  const setv=(id,v)=>{const e=$(id);if(!e)throw new Error('no field '+id);e.value=v;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))};
  const read=()=>$('balRead').textContent.replace(' g','').replace('−','-');
  const rec=async()=>{setv('nRec',read());await click('nRecB')};
@@ -71,6 +72,10 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   `My percent error was ${v.pErr} %, which is small, possibly because some zinc was lost.`,`My reactants were ${v.mR} g and products ${v.mP} g, a ${v.cErr} % error, so my data support the law.`,
   'The zinc was gray metal and the iodine was purple crystals, but the zinc iodide was a white solid, so it has new properties.'];
  for(let i=0;i<5;i++)setv('ans'+i,ans[i]);
+ /* Batch 1: the sim must not judge the endpoint or the dryness, and the step list must not name the hot-plate settings */
+ const give=[...said].filter(t=>/dark reddish brown|orange-brown|golden yellow|pale yellow|colorless|dry sand|moves freely|still damp|iodine used up|never reacted|methanol is gone|less than 2 minutes/i.test(t));
+ if(give.length)throw new Error('status line makes the call: '+give[0]);
+ const stp=[...steps].filter(t=>/\b(low|medium|medium-low|high)\b|dry sand|iodine color/i.test(t));if(stp.length)throw new Error('step list names a technique answer: '+stp[0]);
  L.S.station='report';L.render();await tick();
  const tech=[...document.querySelectorAll('#station .tech li')].map(x=>x.textContent);
  return {dbg:JSON.stringify({s:S().zi.s,moist:S().zi.moist,fines:S().zn.fines,lost:S().rx.lost,U:S().rx.U,spat:S().zi.spat,dec:S().zi.decomp,Ib:S().zi.Ib,resid:S().zn.resid,wet:S().zn.recWet,zT:S().zn.recT,iT:S().zi.recT,rxt:S().rx.t,zit:S().zi.t,cool:S().zi.recCool}),ratio:+v.fI/+v.fZn,pErr:+v.pErr,cErr:+v.cErr,pExp:+v.pExp,yld:L.W.mZI()/(L.W.znR()+L.W.iA())*100,techBad:tech.filter(t=>t.startsWith('⚠️')),stations:[...document.querySelectorAll('.mode')].map(b=>!b.disabled)};

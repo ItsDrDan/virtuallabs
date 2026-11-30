@@ -46,6 +46,9 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
 .lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
 .lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.safety{margin:10px 0;border-radius:14px;padding:10px 14px;border-left:7px solid #e0675a;background:linear-gradient(90deg,#fff0ec,#fffaf8);font-size:15px}.safety ul{margin:4px 0 0;padding-left:20px}
+.zoomi{display:none;width:150px;height:auto;margin:10px auto 0}@media(max-width:760px){.zoomi{display:block}}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
 .qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
 .tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
@@ -164,7 +167,7 @@ button,.btn,.chip,input,select,label{touch-action:manipulation}
 <details class="howto"><summary>📘 How to use this lab</summary><ul>
  <li>Do the stations in order. Each one unlocks the next.</li>
  <li>Your work saves on this device as you go.</li>
- <li>Stuck? Tap <b>💡 Hint</b>. <b>👀 Show Answer</b> works too, but your report will say you used it.</li>
+ <li>Stuck? Tap <b>💡 Hint</b>. After 3 tries, <b>👀 Show answer</b> opens. Your report will say you used it.</li>
  <li>Station 5 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
 
@@ -295,10 +298,11 @@ function wireGo(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclic
    STATION 1: make the 1 M solutions (MOM Table 3)
    ========================================================= */
 let BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};
+const SAFETY=`<div class="safety" role="note"><b>🥽 Safety (lab manual)</b><ul><li>Tie long hair and sleeves back, away from the open flame.</li><li>Goggles must be worn during the experiment.</li><li>Most of the chemicals used are irritants. Wash your hands at the end.</li><li>Waste: when your table is done, all solutions go in the <b>aqueous waste</b>.</li></ul></div>`;
 function renderPrep(){
  const st=$('station');
  if(!S.mine){
-  st.innerHTML=`<div class="toprow"><h2>⚖️ Make the 1 M solutions</h2></div>
+  st.innerHTML=`<div class="toprow"><h2>⚖️ Make the 1 M solutions</h2></div>${SAFETY}
   <p>Your lab table splits up the seven salts. Each person makes one solution in a 100 mL volumetric flask and shares it. <b>Pick the salt you will make.</b> Your virtual table mates make the others, but you still do the math for all seven (MyOpenMath Table 3 asks for every one).</p>
   <div class="chips">${SALTS.map(s=>`<button class="chip" data-mine="${s.id}">${s.f}</button>`).join('')}</div>`;
   st.querySelectorAll('[data-mine]').forEach(b=>b.onclick=()=>{S.mine=b.dataset.mine;save();renderPrep()});return;
@@ -310,7 +314,7 @@ function renderPrep(){
    <div class="two">${box('mm',o.mmOK,'g/mol','Molar mass (g/mol)')}${box('g',o.gOK,'g','Mass for 100 mL (g)')}</div>
    <div class="btnrow mini">${all?'':`<button class="btn check" data-chk="${s.id}">Check</button><button class="btn hint" data-hint="${s.id}" aria-label="Hint">💡</button>${(o.tries||0)>=SHOW_AFTER?`<button class="btn show" data-show="${s.id}" aria-label="Show answer">👀</button>`:''}`}</div>
    <div id="fb_${s.id}">${o.fb||''}</div></div>`}).join('');
- st.innerHTML=`<div class="toprow"><h2>⚖️ Make the 1 M solutions</h2><span class="pill">You make: ${mine.f}</span></div>
+ st.innerHTML=`<div class="toprow"><h2>⚖️ Make the 1 M solutions</h2><span class="pill">You make: ${mine.f}</span></div>${SAFETY}
  <div class="qbox"><b>Step A. The math (MyOpenMath Table 3).</b> For each salt find the <b>molar mass</b> and the <b>grams needed for 100 mL of 1 M</b>. Use 2 decimal places for molar masses (📋 References has the atomic masses).</div>
  <div class="salts">${cards}</div><div id="weighArea"></div>`;
  SALTS.forEach(s=>['mm','g'].forEach(k=>{const inp=$(k+'_'+s.id);inp.oninput=()=>{(S.sol[s.id]=S.sol[s.id]||{})[k+'In']=inp.value;save()};inp.onkeydown=e=>{if(e.key==='Enter')checkPrep(s.id)}}));
@@ -349,33 +353,46 @@ function checkPrep(id){
  o.fb=(o.mmOK&&o.gOK)?`<div class="fb good">✅ Both numbers check out. Write them in your notebook: this is your data.</div>`:`<div class="fb bad">${msgs.join('<br>')}${left>0?'':'<br><small>Still stuck? 👀 Show Answer is open now (your report will note it).</small>'}</div>`;
  save();renderPrep();buildModes();
 }
+/* the volumetric fill: the student pours and adds drops and decides when to stopper it. No mL readout; the zoom on the mark
+   shows the meniscus. Past the mark (more than the ± 0.08 mL flask tolerance) the solution is ruined and must be made again. */
+const FILL_TOL=0.08,NECK_AT=92,POUR=[14,20],LITTLE=[1.5,3],DROP=[0.04,0.07];
+const rndIn=([a,b])=>a+Math.random()*(b-a);
+function levelWords(){const w=BAL.water,off=w-100;
+ if(w<=0)return 'empty, with only the salt in the bottom';
+ if(w<NECK_AT)return w<60?'liquid in the lower part of the bulb':'liquid filling the bulb, below the neck';
+ if(off<-0.6)return 'liquid up in the neck, below the mark';if(off<-FILL_TOL)return 'liquid level just below the mark';
+ if(off<=FILL_TOL)return 'bottom of the meniscus at the mark';if(off<=0.6)return 'liquid level just above the mark';return 'liquid level well above the mark'}
 function renderWeigh(){
  const area=$('weighArea');if(!area)return;const s=saltBy(S.mine);const o=S.sol[s.id]||{};
  if(!(o.mmOK&&o.gOK)){area.innerHTML=`<div class="fb info">When your ${s.f} math is right, the balance for your flask opens here.</div>`;return}
  if(o.M){
-  const allMath=SALTS.every(x=>S.sol[x.id]?.mmOK&&S.sol[x.id]?.gOK);
-  area.innerHTML=`${BAL.water===100&&BAL.step==='fill'?`<div class="scene" style="max-width:420px;margin:0 auto 10px">${flaskSVG(s)}</div>`:''}<div class="qbox"><b>✅ Your flask is done.</b> You weighed <b>${o.mass.toFixed(4)} g</b> of ${s.f} and diluted to 100.00 mL: ${o.mass.toFixed(4)} g ÷ ${s.mm.toFixed(2)} g/mol ÷ 0.10000 L = <b>${o.M.toFixed(3)} M</b>.</div>
+  const allMath=SALTS.every(x=>S.sol[x.id]?.mmOK&&S.sol[x.id]?.gOK);const short=o.vol!=null&&o.vol<100-FILL_TOL;
+  area.innerHTML=`${BAL.step==='fill'&&BAL.stoppered?`<div class="scene" style="max-width:420px;margin:0 auto 10px">${flaskSVG(s)}</div>`:''}<div class="qbox"><b>✅ Your flask is stoppered, mixed and labeled.</b> You weighed <b>${o.mass.toFixed(4)} g</b> of ${s.f}: ${o.mass.toFixed(4)} g ÷ ${s.mm.toFixed(2)} g/mol ÷ 0.10000 L = <b>${o.M.toFixed(3)} M</b>.</div>
+  ${short?`<div class="fb bad">You stoppered it with the meniscus <b>below the mark</b> (about ${(100-o.vol).toFixed(1)} mL short), so the real volume is less than 100.00 mL and the solution is more concentrated than your number says. Your report will note it. You can remake the flask.</div>`:''}
   ${allMath?`<div class="fb good">Your table mates finished their flasks too. Time for flame tests!</div>${nextBtn('flame','Go to flame tests')}`:`<div class="fb info">Finish the other calculations above to complete this station.</div>`}
   <div class="btnrow"><button class="btn lab" id="redo">↺ Remake my flask</button></div>`;
-  $('redo').onclick=()=>{delete o.M;delete o.mass;BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};save();render()};wireGo();return;
+  $('redo').onclick=()=>{delete o.M;delete o.mass;delete o.vol;BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};save();render()};wireGo();return;
  }
  const target=myGrams(s);const inRange=Math.abs(BAL.added-target)<=0.05;
- const steps=[['Put a weigh boat on the balance',true],['Press TARE so it reads 0.0000 g',BAL.tared],[`Add ${s.f} until you are within 0.05 g of ${target.toFixed(2)} g`,BAL.step!=='weigh'],
-  ['Transfer to the 100 mL volumetric flask',BAL.step==='fill'],['Fill to the line: pour, then finish dropwise',false]];
+ const steps=[['Put a weigh boat on the balance',true],['Tare the balance',BAL.tared],[`Add ${s.f} until you are within 0.05 g of ${target.toFixed(2)} g`,BAL.step!=='weigh'],
+  ['Transfer to the 100 mL volumetric flask',BAL.step==='fill'],['Fill the flask to the mark',false],['Stopper it and mix',false]];
  const nowIdx=steps.findIndex(x=>!x[1]);
  area.innerHTML=`<div class="qbox"><b>Step B. Make your ${s.f} flask.</b> Weigh out <b>your</b> number: <b>${target.toFixed(2)} g</b> (from Step A) in 100.00 mL.</div>
  <div class="bench"><div>
   <ol class="steps">${steps.map((x,i)=>`<li class="${x[1]?'ok':(i===nowIdx?'now':'')}">${x[0]}</li>`).join('')}</ol>
   ${BAL.step==='weigh'?`
    <div class="readout" aria-live="polite" id="balRead">${BAL.reading.toFixed(4)} g</div>
-   <div class="btnrow"><button class="btn lab ${BAL.tared?'':'go'}" id="tare">TARE</button></div>
+   <div class="btnrow"><button class="btn lab" id="tare">TARE</button></div>
    <div class="btnrow"><button class="btn lab" data-add="1">🥄 Scoop (≈1 g)</button><button class="btn lab" data-add="0.1">Small scoop (≈0.1 g)</button></div>
    <div class="btnrow"><button class="btn lab" data-add="0.01">Tap spatula (≈0.01 g)</button><button class="btn lab" data-add="-0.2">↩ Remove a little</button></div>
    <div class="btnrow"><button class="btn dark" id="transfer" ${inRange&&BAL.tared?'':'disabled'}>Transfer to flask →</button></div>
    <p class="tip">${!BAL.tared?'The empty weigh boat has mass. Tare first so the reading is only your salt.':inRange?'In range. Transfer it!':BAL.added<target?'Keep adding until the reading is close to your number. Smaller scoops as you get near.':'That is past your number. Remove a little.'}</p>`
-  :`<div class="readout" id="flaskRead">${BAL.water>=ZOOM_AT?'🔍 Meniscus':'≈ '+BAL.water.toFixed(0)+' mL'}</div>
-   <div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water (≈22 mL)</button><button class="btn lab" id="drop">💧 ${BAL.water>=FINE_AT?'One drop':'Dropwise (≈1 mL)'}</button></div>
-   <p class="tip">${BAL.water>=ZOOM_AT?'Get down to eye level with the mark. Add one drop at a time and stop when the <b>bottom</b> of the curved meniscus sits on the line. One drop too many means starting over.':'Swirl to dissolve as you go. Stop exactly at the 100 mL line: going past it means starting over.'}</p>`}
+  :`<div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water</button><button class="btn lab" id="little">🚰 Pour a little</button></div>
+   <div class="btnrow"><button class="btn lab" id="drop">💧 One drop</button><button class="btn lab" id="stopper">Stopper it and mix</button></div>
+   <div class="btnrow"><button class="btn hint" id="fillHint">💡 Hint</button></div>
+   ${BAL.water>=NECK_AT?`<svg class="zoomi" viewBox="22 0 156 150" aria-hidden="true" focusable="false"><rect x="22" y="0" width="156" height="150" rx="12" fill="#22303d"/>${meniscusZoom(s.id==='CuCl2'?'#5fc2d6':'#a9d4ff',true)}</svg>`:''}
+   <p class="tip">Swirl to dissolve as you go. Water you add cannot be taken back out.</p><div id="fillFb"></div>
+   <p class="sr" aria-live="polite" id="levelSay">Flask: ${levelWords()}.</p>`}
  </div><div class="scene">${BAL.step==='weigh'?balanceSVG(s):flaskSVG(s)}</div></div>`;
  if(BAL.step==='weigh'){
   $('tare').onclick=()=>{BAL.tared=true;BAL.reading=0;BAL.added=0;renderWeigh()};
@@ -383,13 +400,22 @@ function renderWeigh(){
    if(!BAL.tared){toast('Tare the balance first.');return}
    const a=+b.dataset.add;let d=a*(0.75+Math.random()*0.5);if(a<0)d=Math.max(-BAL.added,d);
    BAL.added=Math.max(0,BAL.added+d);BAL.reading=BAL.added;renderWeigh()});
-  $('transfer').onclick=()=>{BAL.step='fill';BAL.water=0;renderWeigh()};
+  $('transfer').onclick=()=>{BAL.step='fill';BAL.water=0;BAL.hint=0;renderWeigh()};
  }else{
-  const fill=add=>{BAL.water=Math.round((BAL.water+add)*100)/100;BAL.dropped=add<5;
-   if(BAL.water>100){toast('Overfilled! Past the line. Dump it and start over.');BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};renderWeigh();return}
-   if(Math.abs(BAL.water-100)<1e-6){BAL.water=100;const o2=S.sol[s.id];o2.mass=Math.round(BAL.added*1e4)/1e4;o2.M=o2.mass/s.mm/0.1;save();toast('Meniscus on the line. Stopper, invert, mix, label.');buildModes();renderWeigh();return}
+  const ruin=msg=>{S.ruined=(S.ruined||0)+1;save();BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};renderWeigh();
+   const f=$('weighArea').querySelector('.qbox');if(f)f.insertAdjacentHTML('afterend',`<div class="fb bad">${msg}</div>`)};
+  const fill=add=>{BAL.water=Math.round((BAL.water+add)*1000)/1000;BAL.dropped=add<1;
+   if(BAL.water>104){toast('The flask overflowed.');ruin('The flask overflowed. This solution is ruined: dump it in the aqueous waste and make it again, starting from the weighing.');return}
    renderWeigh()};
-  $('pour').onclick=()=>fill(22);$('drop').onclick=()=>fill(BAL.water>=FINE_AT?0.25:1);
+  $('pour').onclick=()=>fill(rndIn(POUR));$('little').onclick=()=>fill(rndIn(LITTLE));$('drop').onclick=()=>fill(rndIn(DROP));
+  $('fillHint').onclick=()=>{BAL.hint=(BAL.hint||0)+1;const h=['Pour until the liquid is up in the narrow neck. Near the mark, switch to one drop at a time.',
+   'Get your eye level with the mark and watch the zoom. Stop when the <b>bottom</b> of the curved meniscus sits on the line.',
+   'If the meniscus goes past the line, the solution is too dilute and has to be made again.'];
+   $('fillFb').innerHTML=`<div class="hintbox">${h.slice(0,Math.min(BAL.hint,3)).join('<br>')}${BAL.hint<3?'<br><small>Tap 💡 again for more.</small>':''}</div>`};
+  $('stopper').onclick=()=>{const off=BAL.water-100;
+   if(off>FILL_TOL){ruin('You stopper the flask and look again: the bottom of the meniscus is <b>above the mark</b>. There is too much water, so the solution is too dilute and is ruined. Dump it in the aqueous waste and make it again, starting from the weighing.');return}
+   const o2=S.sol[s.id];o2.mass=Math.round(BAL.added*1e4)/1e4;o2.vol=Math.round(BAL.water*100)/100;o2.M=o2.mass/s.mm/0.1;BAL.stoppered=true;save();
+   toast('Stoppered. Invert to mix, then label it.');buildModes();renderWeigh()};
  }
 }
 function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);const crystal=s.id==='CuCl2'?'#4fae9a':'#fbfbf7';
@@ -402,7 +428,7 @@ function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);const crystal=s.
  <rect x="60" y="196" width="280" height="72" rx="14" fill="url(#balBody)" stroke="#b9c4d2" stroke-width="2"/>
  <rect x="76" y="210" width="156" height="42" rx="8" fill="#0f1c24" stroke="#33424d" stroke-width="2"/>
  <text x="222" y="239" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="21" font-weight="700" text-anchor="end">${BAL.reading.toFixed(4)} g</text>
- <rect x="246" y="214" width="78" height="34" rx="8" fill="${BAL.tared?'#a9b6c6':'#43b6a8'}"/><text x="285" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>
+ <rect x="246" y="214" width="78" height="34" rx="8" fill="#7f93a8"/><text x="285" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>
  <rect x="76" y="62" width="248" height="134" rx="6" fill="url(#balGlass)" stroke="#e8f1fa" stroke-opacity=".55" stroke-width="2"/>
  <line x1="200" y1="64" x2="200" y2="194" stroke="#e8f1fa" stroke-opacity=".35" stroke-width="2"/>
  <rect x="166" y="54" width="68" height="10" rx="5" fill="#c9d3df"/>
@@ -412,12 +438,12 @@ function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);const crystal=s.
  ${pile>0?`<path d="M${200-18-pile*40} 151 Q200 ${148-pile*22} ${200+18+pile*40} 151 Z" fill="${crystal}" stroke="#c8ced8" stroke-width="1"/>`:''}
  <path d="M84 70 L110 70 L84 110 Z" fill="#fff" opacity=".12"/>
  <text x="200" y="30" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.f}</text></svg>`}
-function flaskSVG(s){const f=Math.min(1,BAL.water/100);const tint=s.id==='CuCl2'?'#5fc2d6':'#a9d4ff';
+function flaskSVG(s){const f=Math.min(1.045,BAL.water/100);const tint=s.id==='CuCl2'?'#5fc2d6':'#a9d4ff';
  // volumetric flask: flat-bottomed pear bulb, long narrow neck, ring mark at y=74
  const shape='M188 34 L188 140 C188 152 176 158 162 168 C130 190 118 214 122 236 C126 256 146 266 200 266 C254 266 274 256 278 236 C282 214 270 190 238 168 C224 158 212 152 212 140 L212 34 Z';
  const yBot=264,yNeckBot=146,yMark=74;
  const lvl=f<=0?yBot:(f<0.92?yBot-(f/0.92)*(yBot-yNeckBot):yNeckBot-((f-0.92)/0.08)*(yNeckBot-yMark));
- return `<svg viewBox="0 0 400 300" role="img" aria-label="Volumetric flask with ${BAL.water} mL">
+ return `<svg viewBox="0 0 400 300" role="img" aria-label="100 mL volumetric flask: ${levelWords()}">
  <defs><clipPath id="flaskIn"><path d="${shape}"/></clipPath>
   <linearGradient id="flaskShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs>
  <rect x="0" y="272" width="400" height="28" fill="#4a3a2e"/><rect x="0" y="270" width="400" height="4" fill="#7a6250"/>
@@ -425,21 +451,21 @@ function flaskSVG(s){const f=Math.min(1,BAL.water/100);const tint=s.id==='CuCl2'
  ${f>0?`<g clip-path="url(#flaskIn)"><rect x="100" y="${lvl}" width="200" height="${280-lvl}" fill="${tint}" opacity=".75"/><ellipse cx="200" cy="${lvl}" rx="${lvl<yNeckBot?12:70}" ry="${lvl<yNeckBot?2.5:5}" fill="#fff" opacity=".35"/></g>`:''}
  <path d="${shape}" fill="url(#flaskShine)" stroke="#e8f1fa" stroke-width="3" stroke-linejoin="round"/>
  <ellipse cx="200" cy="${yMark}" rx="13" ry="3" fill="none" stroke="#ffd36b" stroke-width="2.5"/>
- ${BAL.water>=ZOOM_AT?'':`<text x="222" y="${yMark+5}" fill="#ffd36b" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">100 mL mark</text>`}
- <rect x="184" y="20" width="32" height="16" rx="5" fill="#2f8fd0"/><rect x="190" y="32" width="20" height="8" fill="#2a7ab4"/>
+ ${BAL.water>=NECK_AT?'':`<text x="222" y="${yMark+5}" fill="#ffd36b" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">100 mL mark</text>`}
+ ${BAL.stoppered?'<rect x="184" y="20" width="32" height="16" rx="5" fill="#2f8fd0"/><rect x="190" y="32" width="20" height="8" fill="#2a7ab4"/>':''}
  <text x="200" y="228" text-anchor="middle" fill="#ffffff" opacity=".55" font-size="12" font-family="Inter,system-ui,sans-serif">100 mL ± 0.08</text>
  <path d="M150 196 C140 210 138 222 140 232" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
- ${BAL.water>=ZOOM_AT?meniscusZoom(tint):`<text x="330" y="160" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id}</text>
+ ${BAL.water>=NECK_AT?meniscusZoom(tint):`<text x="330" y="160" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id}</text>
  <text x="330" y="180" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${BAL.added.toFixed(4)} g</text>`}</svg>`}
-const ZOOM_AT=96,FINE_AT=98;
-function meniscusZoom(tint){
- // magnified neck around the mark: 14 px per mL, mark at y=104
- const cx=318,cy=104,r=66,yb=cy+(100-BAL.water)*14,on=BAL.water>=100;
- const drop=BAL.dropped&&!on;BAL.dropped=false;
- return `<defs><clipPath id="zoomC"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
- <line x1="214" y1="74" x2="${cx-r+6}" y2="${cy-18}" stroke="#ffd36b" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>
- <circle cx="200" cy="74" r="18" fill="none" stroke="#ffd36b" stroke-width="1.5" opacity=".7"/>
- <g clip-path="url(#zoomC)">
+function meniscusZoom(tint,inline){
+ // magnified neck around the mark (same scale as Exp 5b): ±0.6 mL fills the circle, mark at y=104. No verdict text.
+ // inline = the small copy beside the buttons on phones (the bench picture is below the buttons there)
+ const cx=inline?100:318,cy=inline?72:104,r=66,yb=Math.max(cy-r-10,Math.min(cy+r+10,cy-(BAL.water-100)*(52/0.6))),cid=inline?'zoomI':'zoomC';
+ const drop=!inline&&BAL.dropped;if(!inline)BAL.dropped=false;
+ return `<defs><clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
+ ${inline?'':`<line x1="214" y1="74" x2="${cx-r+6}" y2="${cy-18}" stroke="#ffd36b" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>
+ <circle cx="200" cy="74" r="18" fill="none" stroke="#ffd36b" stroke-width="1.5" opacity=".7"/>`}
+ <g clip-path="url(#${cid})">
   <rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="#16222f"/>
   <path d="M${cx-27} ${cy} A27 5 0 0 1 ${cx+27} ${cy}" fill="none" stroke="#ffd36b" stroke-width="2"/>
   <path d="M${cx-24} ${yb-7} Q${cx} ${yb+7} ${cx+24} ${yb-7} L${cx+24} ${cy+r} L${cx-24} ${cy+r} Z" fill="${tint}" opacity=".7"/>
@@ -451,7 +477,7 @@ function meniscusZoom(tint){
   ${drop?`<circle class="dropfall" cx="${cx}" cy="${cy-38}" r="3.5" fill="${tint}"/>`:''}
  </g>
  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffd36b" stroke-width="3"/>
- <text x="${cx}" y="${cy+r+18}" text-anchor="middle" fill="${on?'#8fe3a8':'#cfe0ef'}" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">${on?'✓ On the line!':'🔍 Zoom on the mark'}</text>`}
+ ${inline?'':`<text x="${cx}" y="${cy+r+18}" text-anchor="middle" fill="#cfe0ef" font-size="14" font-weight="700" font-family="Inter,system-ui,sans-serif">🔍 Zoom on the mark</text>`}`}
 
 /* =========================================================
    STATION 2: flame tests (MOM Table 1)
@@ -465,6 +491,7 @@ function loopText(){const L=S.loop;
 function renderFlame(){
  const st=$('station');const tested=testedIds();const all=tested.length===SALTS.length;
  st.innerHTML=`<div class="toprow"><h2>🔥 Flame tests</h2><span class="pill">${tested.length}/${SALTS.length} salts recorded${all?` · Unknown ${S.unknown.guess===S.unknown.id?'✓':'next'}`:''}</span></div>
+ <p class="safety" role="note">🔥 <b>Open flame:</b> long hair and sleeves tied back, goggles on. The salts are irritants. Waste: all solutions go in the aqueous waste.</p>
  <div class="bench"><div>
   <div class="status">${loopText()} <span class="pill ${S.loop.hot?'bad':'good'}">${S.loop.hot?'🔥 Loop is hot':'❄️ Loop is cool'}</span></div>
   <div class="btnrow"><button class="btn lab" id="bClean">🔥 Clean loop in flame</button><button class="btn lab" id="bCool">💧 Cool in water</button></div>
@@ -813,8 +840,8 @@ function QUESTIONS(){const ex=extremes();const hi=saltBy(ex.hi),lo=saltBy(ex.lo)
   ideas:[['Uses “ground state”',/ground/i],['Uses “excited state”',/excit/i],['Uses “photon” (light released when the electron falls back)',/photon/i],['Each ion has its own energy levels / gaps, so its own wavelength (color)',/(own|unique|different|specific|each|characteristic)[^.]*(level|gap|difference|energ|configur|arrangement)|(level|gap|energ)[^.]*(different|unique|specific)/i]],
   sample:'The flame’s heat gives energy to the electrons in the metal ions. An electron absorbs that energy and moves from its ground state to a higher-energy excited state. The excited state is unstable, so the electron falls back to a lower level and releases the energy difference as a photon of light. Each metal ion has its own set of energy levels, so the energy gaps, and the wavelengths of the photons, are different for each ion, which gives each one a characteristic color.'},
  {q:'Based on your results, which metal ion emitted the highest-energy photons, and which emitted the lowest-energy photons? Explain how the wavelength (color) of the light is related to its energy.',
-  hint:`Look at your kJ/mol column. Your highest is ${hi.ion} (${lamOf(hi.id)} nm) and your lowest is ${lo.ion} (${lamOf(lo.id)} nm). Then explain using E = hc/λ.`,
-  ideas:[[`Names ${hi.ion} as highest energy (your data)`,ION_RE[hi.id]],[`Names ${lo.ion} as lowest energy (your data)`,ION_RE[lo.id]],['Shorter wavelength = higher energy (inverse relationship, E = hc/λ)',/(short|inverse|inversely|hc\/λ|hc\/lambda|smaller wavelength|lower wavelength)/i]],
+  hint:'Look at your Table 1 colors and wavelengths. Which color has the shortest wavelength, and which has the longest? Find those ions in your kJ/mol column, then use E = hc/λ to explain why.',
+  ideas:[['Names your highest-energy ion (from your data)',ION_RE[hi.id]],['Names your lowest-energy ion (from your data)',ION_RE[lo.id]],['Shorter wavelength = higher energy (inverse relationship, E = hc/λ)',/(short|inverse|inversely|hc\/λ|hc\/lambda|smaller wavelength|lower wavelength)/i]],
   sample:`In my data ${hi.ion} emitted the highest-energy photons (${lamOf(hi.id)} nm, ${EOf(lamOf(hi.id)).toFixed(1)} kJ/mol) and ${lo.ion} emitted the lowest-energy photons (${lamOf(lo.id)} nm, ${EOf(lamOf(lo.id)).toFixed(1)} kJ/mol). Energy and wavelength are inversely related (E = hc/λ): shorter wavelengths (violet end) carry more energy, and longer wavelengths (red end) carry less.`},
  {q:'Every salt you tested contained the chloride ion, yet each solution produced a different flame color. What does this tell you about which ion is responsible for the color? Describe an experiment you could do to confirm this.',
   hint:'Chloride was the same in every flask, so it can’t explain a difference. What would you change to test the metal by itself?',
@@ -827,7 +854,7 @@ function QUESTIONS(){const ex=extremes();const hi=saltBy(ex.hi),lo=saltBy(ex.lo)
   sample:'Any metal left on the loop from the previous test would also emit light and mix its color into the next flame, giving a false result. One limitation is mixtures: sodium’s bright yellow-orange can hide fainter colors such as potassium’s lilac. Also, some ions give similar colors (lithium and strontium are both red), and judging a color by eye is subjective.'},
  {q:'Conclusion: state the purpose of the flame test and the technique used, summarize the flame colors you observed for each metal ion, and state which metal ion emitted the highest-energy and lowest-energy light, including the energies (kJ/mol) you calculated.',
   hint:'Three parts: (1) purpose + technique, (2) your colors, (3) highest and lowest with their kJ/mol numbers.',
-  ideas:[['Purpose and technique (identify metal ions from their emission in a flame)',/(identif|purpose|emission|emit|flame test)/i],['Summarizes several of your colors',/(red|violet|lilac|orange|yellow|green)[^]*(red|violet|lilac|orange|yellow|green)/i],[`Names ${hi.ion} and ${lo.ion} with their energies (kJ/mol numbers)`,new RegExp('(?=[^]*'+ION_RE[hi.id].source+')(?=[^]*'+ION_RE[lo.id].source+')(?=[^]*\\d{3})','i')]],
+  ideas:[['Purpose and technique (identify metal ions from their emission in a flame)',/(identif|purpose|emission|emit|flame test)/i],['Summarizes several of your colors',/(red|violet|lilac|orange|yellow|green)[^]*(red|violet|lilac|orange|yellow|green)/i],['Names your highest- and lowest-energy ions with their energies (kJ/mol numbers)',new RegExp('(?=[^]*'+ION_RE[hi.id].source+')(?=[^]*'+ION_RE[lo.id].source+')(?=[^]*\\d{3})','i')]],
   sample:`The purpose of this experiment was to identify metal ions by the color of light they emit when heated, using flame tests with a nichrome loop and a Bunsen burner, and to convert each color into a frequency and an energy. I observed: ${SALTS.map(s=>`${s.ion} ${(S.obs[s.id]?.color||'').toLowerCase()}`).join(', ')}. ${hi.ion} emitted the highest-energy light (${EOf(lamOf(hi.id)).toFixed(1)} kJ/mol) and ${lo.ion} emitted the lowest-energy light (${EOf(lamOf(lo.id)).toFixed(1)} kJ/mol).`}]}
 function renderGraph(){
  const st=$('station');const n=SALTS.filter(s=>S.plot[s.id]?.ok).length;const Q=QUESTIONS();
@@ -840,8 +867,8 @@ function renderGraph(){
  <div class="chips">${SALTS.map(s=>`<button class="chip ${PSEL===s.id?'on':''} ${S.plot[s.id]?.ok?'done':''}" data-ps="${s.id}">${s.ion}</button>`).join('')}</div>
  <div class="graphwrap"><svg id="graph" viewBox="0 0 620 380" role="img" aria-label="Graph of energy versus wavelength with ${n} points plotted">${graphSVG()}</svg></div>
  <div id="gfb"></div>
- <div class="btnrow"><button class="btn hint" id="gHint">💡 Hint</button><button class="btn show" id="gShow" ${PSEL?'':'disabled'}>👀 Plot it for me</button>${plotDone()?`<button class="btn lab" id="gCurve">${SHOWCURVE?'Hide':'Show'} the E = hc/λ curve</button>`:''}</div>
- <h3 style="margin:22px 0 4px">Discussion questions (same as MyOpenMath)</h3><p class="tip">Answer in your own words. “Check my ideas” shows which key ideas you covered; it never blocks you. You will paste these answers into MyOpenMath.</p>
+ <div class="btnrow"><button class="btn hint" id="gHint">💡 Hint</button>${PSEL&&((S.plotMiss||{})[PSEL]||0)>=SHOW_AFTER?'<button class="btn show" id="gShow">👀 Plot it for me</button>':''}${plotDone()?`<button class="btn lab" id="gCurve">${SHOWCURVE?'Hide':'Show'} the E = hc/λ curve</button>`:''}</div>
+ <h3 style="margin:22px 0 4px">Discussion questions (same as MyOpenMath)</h3><p class="tip">Answer in your own words. “Check my ideas” shows which key ideas you covered; it never blocks you. <b>Type your own answer; pasting is off.</b> Later you will copy these answers into MyOpenMath.</p>
  ${qBlock(0)}${qBlock(1)}${qBlock(2)}
  <div class="qbox"><b>4.</b> A flame test produces light with a wavelength of <b>${dq.lam} nm</b>. Calculate the energy of this light in kJ per mole of photons.
   <p class="tip">Your MyOpenMath version may use a different wavelength; the steps are the same. MOM wants 3–4 sig figs.</p>
@@ -853,7 +880,7 @@ function renderGraph(){
  st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{PSEL=b.dataset.ps;renderGraph()});
  $('graph').addEventListener('click',plotTap);
  $('gHint').onclick=()=>{$('gfb').innerHTML=`<div class="hintbox">Find the wavelength on the bottom axis first (gridlines every 50 nm), go straight up to the energy on the left axis (gridlines every 20 kJ/mol), and tap there.${PSEL?` For ${saltBy(PSEL).ion}: x = ${want(PSEL).lam} nm, y ≈ ${Math.round(want(PSEL).E)} kJ/mol.`:''}</div>`};
- $('gShow').onclick=()=>{if(!PSEL)return;const w=want(PSEL);S.plot[PSEL]={x:w.lam,y:w.E,ok:true,assist:true};save();renderGraph();buildModes()};
+ if($('gShow'))$('gShow').onclick=()=>{if(!PSEL)return;const w=want(PSEL);S.plot[PSEL]={x:w.lam,y:w.E,ok:true,assist:true};save();renderGraph();buildModes()};
  const gc=$('gCurve');if(gc)gc.onclick=()=>{SHOWCURVE=!SHOWCURVE;renderGraph()};
  [0,1,2,4,5].forEach(i=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();ta.oninput=()=>{const was=qDone();S.ans[i]=ta.value;save();if(qDone()!==was)buildModes()}});
  st.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qc,q=Q[i],t=S.ans[i]||'';
@@ -901,8 +928,8 @@ function plotTap(ev){
  const okX=Math.abs(l-w.lam)<=15,okY=Math.abs(e-w.E)<=12;
  if(okX&&okY){S.plot[PSEL]={x:w.lam,y:w.E,ok:true};save();const done=saltBy(PSEL).ion;PSEL=null;renderGraph();buildModes();
   $('gfb').innerHTML=`<div class="fb good">✅ ${done} plotted at (${w.lam} nm, ${w.E.toFixed(1)} kJ/mol).${plotDone()?' All points are on the graph. Tap “Show the E = hc/λ curve” to see the trend.':''}</div>`}
- else{S.plot[PSEL]={x:l,y:e,ok:false};save();renderGraph();
-  $('gfb').innerHTML=`<div class="fb bad">You tapped about (${l} nm, ${e} kJ/mol). ${okX?'':`The wavelength should be ${w.lam} nm. `}${okY?'':`The energy should be ${w.E.toFixed(1)} kJ/mol (check the left axis). `}Try again.</div>`}
+ else{S.plot[PSEL]={x:l,y:e,ok:false};S.plotMiss=S.plotMiss||{};const miss=S.plotMiss[PSEL]=(S.plotMiss[PSEL]||0)+1;save();renderGraph();
+  $('gfb').innerHTML=`<div class="fb bad">You tapped about (${l} nm, ${e} kJ/mol). ${okX?'':`The wavelength should be ${w.lam} nm. `}${okY?'':`The energy should be ${w.E.toFixed(1)} kJ/mol (check the left axis). `}Try again.${miss>=SHOW_AFTER?'<br><small>Still stuck? 👀 Plot it for me is open now (your report will note it).</small>':''}</div>`}
 }
 
 /* =========================================================
@@ -919,7 +946,7 @@ function dataRecordHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};
  return header('Data Record')+`<section><h2>Table 1. Flame Test Observations</h2><table><tr><th>Metal ion</th><th>Salt solution (1 M)</th><th>Observed flame color</th><th>Estimated wavelength (nm)</th></tr>
  ${SALTS.map(s=>{const o=S.obs[s.id]||{};return `<tr><td>${s.ion}</td><td>${s.f}</td><td>${o.color||''}${o.words?' ('+esc(o.words)+')':''}</td><td>${o.lam||''}</td></tr>`}).join('')}</table>
  <p><b>Unknown:</b> flame color ${S.unknown.color||'—'}; identified as <b>${S.unknown.guess?saltBy(S.unknown.guess).ion:'—'}</b>.</p></section>
- <section><h2>Solution I prepared</h2><p>${mine.f}: weighed ${ms.mass?ms.mass.toFixed(4):'—'} g on the analytical balance (tared weigh boat), transferred to a 100-mL volumetric flask, diluted to the mark (100.00 mL).</p></section>`}
+ <section><h2>Solution I prepared</h2><p>${mine.f}: weighed ${ms.mass?ms.mass.toFixed(4):'—'} g on the analytical balance (tared weigh boat), transferred to a 100-mL volumetric flask, ${ms.vol!=null&&ms.vol<100-FILL_TOL?`stoppered with the meniscus <b>below the mark</b> (about ${(100-ms.vol).toFixed(1)} mL short of 100.00 mL)`:'diluted to the mark (100.00 mL)'}.${S.ruined?` Overfilled past the mark and remade: ${S.ruined} time(s).`:''}</p></section>`}
 function calcResultsHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};const w=want(S.mine);
  return header('Calculations & Results')+`<section><h2>Table 3. Solution Preparation</h2><p>mol = 1.00 mol/L × 0.1000 L = 0.100 mol; mass = 0.100 mol × molar mass</p>
  <table><tr><th>Salt</th><th>Molar mass work</th><th>Molar mass (g/mol)</th><th>Mass for 100 mL of 1 M (g)</th></tr>
@@ -1008,6 +1035,15 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- hook for the robot check (tools/check-firesalt.js) ---------- */
+/* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
+   Treat a second tap within 700 ms as a plain click on whatever button is under it. */
+let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+ const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
+ if(tg.closest&&tg.closest('input,textarea,select'))return;
+ const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
+ e.preventDefault();if(b)b.click()},{passive:false});
+window.FireSalt={get S(){return S},get BAL(){return BAL},render,go,want,eform,QUESTIONS,FILL_TOL,levelWords};
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  const mm={NaCl:58.44,KCl:74.55,LiCl:42.39,CaCl2:110.98,SrCl2:158.52,CuCl2:134.45,BaCl2:208.23};

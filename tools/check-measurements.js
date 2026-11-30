@@ -108,6 +108,18 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   L.S=JSON.parse(keep);L.render();return out});
  benches.forEach(([n,v,w])=>{if(v.length)fail(`axe on bench ${n}: ${v.join('; ')}`);if(w>376)fail(`bench ${n} scrolls sideways (${w} px)`)});
  console.log('axe + 375 px: checked 6 stations and '+benches.length+' bench screens');
+ /* a rejected mass is not a dead end: pour it out, dry the beaker, redo the trial */
+ const redo=await page.evaluate(async()=>{const L=Exp1a,keep=JSON.stringify(L.S),$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0));
+  const S=JSON.parse(keep);S.station='vol';Object.assign(S.vol,{phase:'weigh',di:0,t:1,inB:4,resid:0,rej:false,redo:0});S.vol.rows.G[1]={V:4,m:4};S.bal.load='';L.S=S;L.render();await tick();
+  const out={};$('bOn').click();await tick();$('vRec').value=$('balRead').textContent.replace(' g','').replace('−','-');$('vRecB').click();await tick();
+  out.rej=L.S.vol.rej;out.btn=!!$('vRedo');const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});out.axe=r.violations.map(v=>v.id);out.wide=document.documentElement.scrollWidth;
+  if($('vRedo')){$('vRedo').click();await tick()}
+  out.phase=L.S.vol.phase;out.row=JSON.stringify(L.S.vol.rows.G[1]);out.t=L.S.vol.t;out.dry=L.S.vol.dried&&L.S.vol.inB===0&&L.S.vol.resid===0;out.n=L.S.vol.redo;
+  L.S=JSON.parse(keep);L.render();return out});
+ if(!redo.rej||!redo.btn)fail('a rejected mass did not offer "Pour it out, dry the beaker, redo this trial"');
+ else if(redo.phase!=='measure'||redo.row!=='{}'||redo.t!==1||!redo.dry||redo.n!==1)fail('redo after a rejected mass did not reset the trial: '+JSON.stringify(redo));
+ else console.log('rejected mass → redo this trial: OK');
+ if(redo.axe.length)fail('axe on the rejected-mass screen: '+redo.axe.join(', '));if(redo.wide>376)fail('rejected-mass screen scrolls sideways');
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
  const f=x=>x.toFixed(2);

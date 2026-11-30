@@ -32,7 +32,12 @@ async function robot(page,mode,stopAt){return page.evaluate(async([mode,stopAt])
   if(!careful&&id==='Hg')await opt('Straighten the glowing tube');
   await opt('Switch on the power supply');
   if(!l().lt){if(careful||id!=='He')await opt(careful?'Turn off the room lights':'Leave the room lights on');else await opt('Leave the room lights on')}
-  while(l().aim!==0)await click(l().aim>0?'aL':'aR');await click('aOK');
+  while(l().aim!==0)await click(l().aim>0?'aL':'aR');
+  /* Batch 1: aiming is the student's call; the page must not say which way the slit points or that it is "on the brightest part" */
+  const seen=[$('aimLive').textContent,($('obs')||{}).textContent||'',document.querySelector('#scene svg').getAttribute('aria-label')].join(' ');
+  if(/\b(left|right)\b of the|brightest part of the tube|centered|a little off/i.test(seen))throw new Error('aiming text gives the answer: '+seen);
+  if(!careful&&id==='N')await click('aR');   /* the sloppy robot stops one notch off */
+  await click('aOK');
   if(!careful&&id==='H'){await opt('Turn the spectroscope');while(l().aim!==0)await click(l().aim>0?'aL':'aR');await click('aOK')}
   await opt('Hold the spectroscope still');
   const rows=window.Exp8a.S.lamps&&L.S.lamps[id];void rows;
@@ -45,6 +50,7 @@ async function robot(page,mode,stopAt){return page.evaluate(async([mode,stopAt])
    const hv=L.scaleAt(l().u,E().rev);
    if(!careful&&E().rev&&id==='Hg'&&k==='v'){$('rdIn').value=String(Math.round(1100-hv));await click('rdRec')}
    if(!careful&&id==='H'&&k==='v'){const f=L.rowPeak(E(),id,'v',{...L.optsFor(id),thr:0.04});void f}
+   if(/centered|a little off|Move to its/i.test(($('hairSt')||{}).textContent||''))throw new Error('hairline text gives a verdict: '+$('hairSt').textContent);
    $('rdIn').value=String(Math.round(hv));await click('rdRec');
    if(!l().rec[k])throw new Error(`row ${id} ${k} not recorded: `+($('rdMsg')||{}).textContent)}
   if(LAMPS_BAND[id]){const sv=$('skSvg');const marks=[[405,'violet'],[427,'violet'],[441,'blue'],[590,'orange'],[607,'orange'],[633,'red'],[655,'red']];

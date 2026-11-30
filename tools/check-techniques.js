@@ -40,8 +40,8 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  if(!S().map.found.length||S().map.found.length<8)throw new Error('map not done');
  /* ---- station 2: buret basics ---- */
  await click(document.querySelector('[data-go=buret]'));
- if(!careful){await click('rdC');L.eye=-2;$('rd').value=f2(L.apparent('bur',5.22));await click('rdRec');L.closeDlg()}
- await readIt('rdC','bur',5.22);
+ if(!careful){await click('rdC');L.eye=-2;$('rd').value=f2(L.apparent('bur',S().env.cls));await click('rdRec');L.closeDlg()}
+ await readIt('rdC','bur',S().env.cls);
  await click('bClamp');
  if(!careful&&!S().B.open)await click('bCock');
  if(!careful)await click('bPour');
@@ -100,7 +100,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  await click(document.querySelector('[data-go=report]'));
  const tech=[...document.querySelectorAll('#station .tech li')].map(x=>x.textContent);
  const T=S().D.trials.filter(t=>t.ok);
- return {pd:[1,2,3,4].map(i=>+v['pd'+i]),df:[1,2,3,4].map(i=>+v['df'+i]),mass:+S().P.rec,massTries:S().P.att.length,level:+S().cls.rec,
+ return {pd:[1,2,3,4].map(i=>+v['pd'+i]),df:[1,2,3,4].map(i=>+v['df'+i]),mass:+S().P.rec,massTries:S().P.att.length,level:+S().cls.rec,cls:S().env.cls,
   mom:{t1i:+T[0].ti,chain:T.map((t,i)=>i?+t.ti-+T[i-1].tf:0),del:T.map((t,i)=>+t.tf-+t.ti-[2,4,6,8][i]),cyl:T.map(t=>+t.cy-(+t.tf-+t.ti))},
   ideas,techBad:tech.filter(t=>t.startsWith('⚠️'))};
 },mode)}
@@ -112,6 +112,8 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ {const a=await page.evaluate(()=>Exp0a.S.env.cls);await page.evaluate(()=>Exp0a.save());await page.goto(URL);const b=await page.evaluate(()=>Exp0a.S.env.cls);await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath});
+  if(a!==b)fail(`classroom buret level changed on reload (${a} → ${b})`);else console.log('classroom buret level',a,'mL survives a reload')}
  /* 2. axe + no sideways scroll on every station, plus the reader dialog, from a finished lab */
  const r0=await robot(page,'careful');
  const axeRun=async label=>{const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
@@ -136,13 +138,15 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   if(Math.abs(r.pd[0])>8)fail(`careful run ${j}: Trial 1 % difference ${r.pd[0]} is outside a realistic band (≤ 8 %)`);
   if(Math.abs(r.pd[3])>4)fail(`careful run ${j}: Trial 4 % difference ${r.pd[3]} is outside a realistic band (≤ 4 %)`);
   if(r.mass<9.93||r.mass>10)fail(`careful run ${j}: pipet mass ${r.mass} outside 9.9300–10.0000 g`);if(r.massTries!==1)fail(`careful run ${j}: needed ${r.massTries} weighings`);
-  if(Math.abs(r.level-5.23)>0.05)fail(`careful run ${j}: classroom buret ${r.level} would fail MOM (5.23 ± 0.05)`);
+  if(!(r.cls>=3&&r.cls<=8))fail(`careful run ${j}: classroom buret level ${r.cls} is outside 3–8 mL`);
+  if(Math.abs(r.level-r.cls)>0.03)fail(`careful run ${j}: classroom buret recorded ${r.level} but this student's level is ${r.cls}`);
   const m=r.mom;if(!(m.t1i>=0.5&&m.t1i<=3))fail(`careful run ${j}: Trial 1 initial ${m.t1i} outside 0.5–3 mL`);
   if(m.chain.some(x=>x<-0.005||x>1.0))fail(`careful run ${j}: initial ≠ previous final (MOM allows 0 to +1.0 mL): ${m.chain}`);
   if(m.del.some(x=>Math.abs(x)>0.2))fail(`careful run ${j}: a trial is outside target ± 0.2 mL: ${m.del}`);
   if(m.cyl.some(x=>Math.abs(x)>0.5))fail(`careful run ${j}: cylinder differs from the buret by more than 0.5 mL: ${m.cyl}`);
   if(r.ideas.some((n,i)=>n<4))fail(`careful run ${j}: model answers hit only ${r.ideas} key ideas`);
   if(r.techBad.length)fail(`careful run ${j} flagged: `+r.techBad.join(' / '))});
+ if(runs.length>=4&&new Set(runs.map(r=>r.cls)).size<3)fail('classroom buret level is not different per student: '+runs.map(r=>r.cls).join(', '));
  if(new Set(runs.map(r=>r.pd.join())).size<Math.min(3,runs.length))fail('careful robots all got the same answers (no scatter)');
  if(runs.length>=6&&med(ap(3))>med(ap(0))+0.5)fail('Trial 4 % differences are not smaller than Trial 1 (the conclusion question expects it)');
  /* 4. sloppy robot */

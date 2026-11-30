@@ -508,6 +508,7 @@ function renderMake(){const st=$('station');preInit();if(!preDone()){renderPrela
  const tabs=`<div class="chips" role="group" aria-label="Solutions">${['A','B','C','D'].map((k,i)=>{const o=S.mk[k],can=i===0||S.mk['ABCD'[i-1]].done;
   return `<button type="button" class="chip ${S.mk.cur===k?'on':''} ${o.done?'done':''}" data-sol="${k}" ${can?'':'disabled'} aria-pressed="${S.mk.cur===k}">${o.done?'✓ ':''}Solution ${k}</button>`}).join('')}</div>`;
  const head=`<div class="toprow"><h2>⚗️ Make the calibration standards</h2><span class="pill ${mkDone()?'good':''}">${['A','B','C','D'].filter(k=>S.mk[k].done).length}/4 made</span></div>
+ <p class="tip" style="margin:0 0 6px">🥽 Splash goggles and a lab coat on, at all times in the lab.</p>
  <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="sheet" style="margin:6px 0"><tr><th>Table 1</th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>Add</th><td>~15 g NaCl</td><td>25 mL “A”</td><td>5 mL “A”</td><td>2 mL “A”</td></tr><tr><th>Flask</th><td>100-mL</td><td>50-mL</td><td>25-mL</td><td>25-mL</td></tr></table></div>${tabs}`;
  if(mkDone()&&S.mk.cur==='done'){st.innerHTML=head+fb('✅ All four standards are made, labeled and mixed. Next: weigh 10.00 mL of each.','good')+nextBtn('dens','Go to station 2: weigh 10.00 mL')+pmPanel();wireMakeTabs(st);wire();pmHook();return}
  if(S.mk.cur==='A')renderA(st,head);else renderDil(st,head,S.mk.cur)}
@@ -517,7 +518,7 @@ function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><d
 let dropFlag=false;
 function renderA(st,head){const A=S.mk.A,b=S.bal;
  const L=[[A.recOK||A.phase!=='weigh'||b.load==='beaker'&&Math.abs(b.zero-S.env.beaker)<0.001,'Tare a small, dry beaker on the balance'],[A.recOK,'Add about 15 g of NaCl and record the precise mass'],[A.phase!=='weigh','Pour the NaCl into the 100-mL volumetric flask'],
-  [A.off!=null||A.rinses>0,'Rinse the beaker into the flask (quantitative transfer)'],[A.dis>=1,'Swirl until all of the NaCl has dissolved'],[A.stop,'Fill to the mark with DI water, dropwise at the end'],[A.inv>=10,'Stopper and invert at least 10 times'],[A.done,'Pour solution A into a labeled, dry beaker']];
+  [A.off!=null||A.rinses>0,'Get all of the NaCl into the flask'],[A.dis>=1,'Dissolve the NaCl'],[A.stop,'Fill to the mark with DI water'],[A.inv>=10,'Stopper and mix'],[A.done,'Pour solution A into a labeled, dry beaker']];
  let ctl='',scene;
  if(A.phase==='weigh'){scene=balanceSVG(b.load==='beaker'?'beaker':'');
   ctl=`${readoutHTML()}<div class="inline" style="margin:4px 0 8px"><div><label for="wRec" style="font-weight:800;font-size:14px">📝 Mass of NaCl added to make solution A (g)</label><input class="num" id="wRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(A.rec)}"></div><button class="btn check" id="wRecB">Record</button></div><div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('wOff','Take the beaker off'):B('wOn','Place a small dry beaker on the balance')}${B('wTare','0 Tare (zero)')}</div>
@@ -573,12 +574,12 @@ function wireA(){const A=S.mk.A,b=S.bal;const on=(id,fn)=>{const e=$(id);if(e)e.
 function hintA(){const A=S.mk.A,b=S.bal;
  if(A.phase==='weigh'){if(b.load!=='beaker')return 'Put a small, dry beaker on the balance.';if(Math.abs(b.zero-S.env.beaker)>0.001)return 'Tare (zero) the balance with the empty beaker on it.';
   if(!A.recOK)return A.salt<14?'Scoop NaCl until the display is near 15 g. Use smaller amounts as you get close.':A.salt>16.2?'That is more than about 15 g. Take a little out.':'Copy the display into the box with all 4 decimals, then tap Record.';return 'Pour the salt into the 100-mL flask.'}
- if(A.phase==='flask'){if(A.off==null)return A.rinses<2?'Quantitative transfer: rinse the beaker into the flask so every crystal ends up in solution A.':A.dis<1?'Add water to about half full and swirl until no crystals are left. Look at the bottom of the flask.':'Add DI water up into the neck.';
+ if(A.phase==='flask'){if(A.off==null)return A.rinses<2?'Quantitative transfer: rinse the beaker into the flask with DI water (more than once) so every crystal ends up in solution A.':A.dis<1?'Add water to about half full and swirl until no crystals are left. Look at the bottom of the flask.':'Add DI water up into the neck.';
   if(A.off>WIN[100]*0.75)return 'Past the mark. Dump it and start over.';return 'Watch the zoomed view. Add one drop at a time near the end. Stopper it when the bottom of the meniscus sits on the line.'}
  return 'Invert at least 10 times so every part of the flask has the same concentration, then pour it into a labeled, dry beaker.'}
 function renderDil(st,head,k){const o=S.mk[k],P=PLAN[k];
- const L=[[o.gotGlass,'Get the right volumetric pipet and flask (Table 1)'],[o.cond>0||o.ps!=='empty','Rinse the pipet with a little solution A'],[o.ps==='set'||o.ps==='delivered','Draw solution A above the line, then let it down to the line'],
-  [o.ps==='delivered','Let the pipet drain into the flask'],[o.stop,'Dilute to the mark with DI water'],[o.done,'Stopper and invert at least 10 times']];
+ const L=[[o.gotGlass,'Get the right volumetric pipet and flask (Table 1)'],[o.cond>0||o.ps!=='empty','Get the pipet ready'],[o.ps==='set'||o.ps==='delivered','Fill the pipet to the line with solution A'],
+  [o.ps==='delivered','Deliver it into the flask'],[o.stop,'Dilute to the mark with DI water'],[o.done,'Stopper and mix']];
  let ctl='',scene;
  if(!o.gotGlass){scene=flaskSVG(P.fl,0,null,{label:k});
   ctl=`<div class="grp">Volumetric pipet</div><div class="chips">${[2,5,25].map(v=>`<button type="button" class="chip ${o.pip===v?'on':''}" data-pip="${v}" aria-pressed="${o.pip===v}">${v}-mL pipet</button>`).join('')}</div>
@@ -586,7 +587,7 @@ function renderDil(st,head,k){const o=S.mk[k],P=PLAN[k];
   <div class="btnrow"><button type="button" class="btn check" id="gGet">Get them and label the flask ${k}</button></div>${o.gfb||''}`}
  else if(o.ps!=='delivered'){scene=flaskSVG(P.fl,0,null,{label:k});
   if(o.ps==='empty')ctl=`<div class="grp">${P.pip}-mL volumetric pipet and bulb</div><p class="tip">${o.cond?`Rinsed with solution A ${o.cond} time${o.cond>1?'s':''}.`:'The pipet is clean but still wet with DI water from washing.'}</p><div class="btnrow">${B('pRinse','Rinse the pipet with a little solution A')}${B('pDraw','Draw solution A above the line')}</div>`;
-  else if(o.ps==='above')ctl=`<div class="grp">Set the meniscus on the line</div>${pipetSVG(P.pip,o.poff)}<p class="tip">Ease your finger off the top to let solution A out until the <b>bottom of the meniscus</b> sits on the line.</p><div class="btnrow">${B('pLot','Let out a little')}${B('pTiny','Let out a tiny bit')}</div><div class="btnrow">${B('pSet','The meniscus is on the line')}</div>`;
+  else if(o.ps==='above')ctl=`<div class="grp">Set the meniscus on the line</div>${pipetSVG(P.pip,o.poff)}<p class="tip">Ease your finger off the top to let solution A out.</p><div class="btnrow">${B('pLot','Let out a little')}${B('pTiny','Let out a tiny bit')}</div><div class="btnrow">${B('pSet','The meniscus is on the line')}</div>`;
   else ctl=`<div class="grp">Deliver into flask ${k}</div>${pipetSVG(P.pip,o.poff)}<p class="tip">Hold the tip against the inside of the flask and let it drain.</p><div class="btnrow">${B('pDrain','Let it drain, touch the tip to the wall')}${B('pBlow','Blow out the last drop with the bulb')}</div>`}
  else if(!o.stop){scene=flaskSVG(P.fl,o.water?P.fl*0.7:P.pip,o.off,{label:k,tint:'#b9dcff',drop:dropFlag});dropFlag=false;
   ctl=o.off==null?`<div class="grp">Dilute</div><div class="btnrow">${B('dNeck','Add DI water up into the neck')}</div>`
@@ -638,7 +639,7 @@ function renderDens(){const st=$('station'),i=S.dn.i,f=S.dn.f,b=S.bal;
   scene=f.onBal?balanceSVG('flask'):balanceSVG('');
   ctl=`${readoutHTML()}${recBox(row)}<div class="grp">Analytical balance</div><div class="btnrow">${f.onBal?B('nOff','Take the flask off'):B('nOn','Place the dry flask + stopper on the balance')}${B('nTare','0 Tare (zero)')}</div>`}
  else{const filled=f.off!=null;
-  L=[[f.rinse>=3||filled,'Rinse the flask 3 times with DI water (~3 mL each)'],[f.stop,`Fill to the line with ${name}`],[f.dried,'Make sure the outside is completely dry'],[false,'Weigh it and record the mass'],[false,'Empty it down the drain']];
+  L=[[f.rinse>=3||filled,'Clean the flask'],[f.stop,`Fill to the line with ${name}`],[f.dried,'Get the flask ready for the balance'],[false,'Weigh it and record the mass'],[false,'Empty it down the drain']];
   if(!f.stop){scene=flaskSVG(10,filled?10:0,f.off,{label:row==='U'?'U':row==='W'?'W':row,tint:row==='W'?'#cfe9ff':'#b9dcff',drop:dropFlag});dropFlag=false;
    ctl=!filled?`<div class="grp">Clean</div><div class="btnrow">${B('nRinse',`Rinse with DI water (${f.rinse}/3)`)}</div><div class="grp">Fill</div>${row==='U'?`<p class="tip">Your unknown bottle is labeled <span class="unkb">Unknown ${S.unk}</span>. Record its ID in your notebook.</p>`:''}<div class="btnrow">${B('nPour',`Pour ${name} in, up into the neck`)}</div>`
    :`${zoomInline(f.off,WIN[10],row==='W'?'#cfe9ff':'#b9dcff')}<div class="grp">Fill to the line (transfer pipet)</div><div class="btnrow">${B('nSev','Add several drops')}${B('nDrop','Add 1 drop')}</div><div class="btnrow">${B('nOut','Draw out a drop')}${B('nStop','Stopper it')}</div>`}
@@ -691,9 +692,9 @@ function wireDens(row){const f=S.dn.f,b=S.bal;const on=(id,fn)=>{const e=$(id);i
 }
 function hintD(row){const f=S.dn.f,b=S.bal;
  if(row==='E')return b.zero!==0&&!f.onBal?'With nothing on the pan, tap Tare so it reads 0.0000 g.':!f.onBal?'Place the dry flask with its stopper on the balance.':'Copy the display, all 4 decimals. Do not tare with the flask on the pan.';
- if(f.off==null)return f.rinse<3?'Rinse the flask with DI water, 3 times.':`Pour ${SOLNAME[row]} into the flask, up into the neck.`;
+ if(f.off==null)return f.rinse<3?'Rinse the flask with DI water, 3 times (about 3 mL each).':`Pour ${SOLNAME[row]} into the flask, up into the neck.`;
  if(!f.stop)return 'Watch the zoomed view and add one drop at a time. If you go over, draw a drop out. Stopper it when the bottom of the meniscus sits on the line.';
- if(!f.onBal)return 'Check the outside of the flask before it goes on the balance. Then place it on the pan.';
+ if(!f.onBal)return 'Check the outside of the flask before it goes on the balance: it must be completely dry. Then place it on the pan.';
  return (S.dn.rows[row]||{}).recOK?'Empty it down the drain and go on.':'Copy the display, all 4 decimals.'}
 let driftT=0;function driftTick(){clearInterval(driftT);const f=S.dn.f;if(S.station!=='dens'||!f.onBal||!(f.wet>0.0005))return;
  driftT=setInterval(()=>{const g=S.dn.f;if(S.station!=='dens'||!g.onBal||!(g.wet>0.0005)){clearInterval(driftT);return}g.wet=Math.max(0,r4(g.wet*0.93-0.0001));const t=$('balTxt'),u=$('balRead');if(t)t.textContent=fmtBal(balRead())+' g';if(u)u.textContent=fmtBal(balRead())+' g';save()},1000)}

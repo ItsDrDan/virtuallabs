@@ -274,7 +274,11 @@ function liq(w){w=clamp(w,0,EUT_W);for(let i=1;i<LIQ.length;i++)if(w<=LIQ[i][0])
 const P={kd:0.4,hAir:1.8,hHand:1.4,hm:6,hmStill:1.6,aStill:0.3,Lf:334,dH:66.7,cpI:2.1,cpB:3.3,bag:60,mixW:214,mixCp:990,Tf0:-2.0};
 const CUPS=[60,80,125,250];
 const SETF=0.4;                                         /* frozen fraction of the mix's water when it counts as ice cream */
-const mixState=f=>f<0.08?'liquid':f<0.22?'slushy':f<SETF?'soft, like a milkshake':'ice cream';
+const mixState=f=>f<0.08?'liquid':f<0.22?'slushy':f<SETF?'soft, like a milkshake':'ice cream';   /* the result, used after the bag is opened */
+/* what the student feels when they squeeze the quart bag (no "done" word: they decide when it is ice cream) */
+const feelWord=f=>f<0.08?'still liquid: it sloshes when you squeeze':f<0.22?'slushy: liquid with icy bits in it':f<0.32?'thick, like a milkshake':f<SETF?'thick and soft: it is starting to hold its shape':f<0.55?'firm: it holds its shape when you squeeze':'hard and icy';
+/* what the picture shows (for its accessible name) */
+const lookWord=f=>f<0.08?'looks liquid':f<0.22?'looks slushy':'looks thick';
 
 /* ---------- state ---------- */
 const KEY='iceCreamLab.v1';
@@ -388,7 +392,8 @@ function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><d
    PICTURES
    ========================================================= */
 function prng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-const mixFill=f=>f<0.08?'#fbf3df':f<0.22?'#f7ecd2':f<SETF?'#f3e4c2':'#fff8ea';
+/* the mix's color changes smoothly as it freezes (no jump at the moment it counts as ice cream) */
+const mixFill=f=>{const k=Math.max(0,Math.min(1,f/0.55)),a=[251,243,223],b=[255,248,234];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',')+')'};
 function quartSVG(x,y,w,h,full){const M=S.mix,b=S.bag,f=b.f||0;const lv=(M.milk?0.62:0)+(M.sugar?0.08:0);let g='';
  g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#ffffff2e" stroke="#c9dbe8" stroke-width="2.5"/>`;
  g+=`<rect x="${x+4}" y="${y+6}" width="${w-8}" height="9" rx="3" fill="${M.seal==='secure'?'#5b8def':M.seal==='quick'?'#c7b3f0':'#d5dde4'}"/>`;
@@ -423,7 +428,7 @@ function bagSVG(){const b=S.bag,I=S.ice,Sa=S.salt,R=prng(S.env.seed);let g='';co
  if(Sa.sealed&&!Sa.open){if(Sa.hold==='seal')g+=hand(110,46)+hand(290,46);else if(Sa.hold==='bag')g+=hand(52,250)+hand(348,250)}
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sceneLabel())}">${g}</svg>`}
 function sceneLabel(){const b=S.bag;if(!S.ice.inBag)return 'The quart bag with the ice cream mix';
- return `Gallon bag with ${Math.round(b.I)} g of ice, ${b.W<12?'almost no':'some'} liquid at the bottom${b.U>1?', undissolved salt':''}, and the quart bag of mix (${mixState(b.f)})`+(S.th.pos!=='out'?', thermometer '+(S.th.pos==='liquid'?'in the liquid':'among the cubes'):'')}
+ return `Gallon bag with ${Math.round(b.I)} g of ice, ${b.W<12?'almost no':'some'} liquid at the bottom${b.U>1?', undissolved salt':''}, and the quart bag of mix (it ${lookWord(b.f)})`+(S.th.pos!=='out'?', thermometer '+(S.th.pos==='liquid'?'in the liquid':'among the cubes'):'')}
 /* zoomed thermometer scale: 1 °C marks, a label every 2 °C, read to 0.1 °C */
 function thZoom(){const t=thShown(),c=Math.round(t),lo=c-5,hi=c+5,W=360,H=96,L=20,R=20,X=v=>L+(v-lo)/(hi-lo)*(W-L-R);let g='';
  g+=`<rect x="${L-10}" y="40" width="${W-L-R+20}" height="18" rx="9" fill="#f8fafc" stroke="#94a3b8"/>`;
@@ -489,7 +494,7 @@ function renderPrelab(st){
    STATION 1: the ice cream mix in the quart bag
    ========================================================= */
 function renderMix(){const st=$('station');preInit();if(!preDone()){renderPrelab(st);return}const M=S.mix;
- const L=[[M.sugar,'Add ¼ cup sugar to the quart bag'],[M.van,'Add ½ teaspoon vanilla'],[M.milk,'Add 1 cup whole milk'],[!!M.seal,'Seal the bag securely']];
+ const L=[[M.sugar,'Add ¼ cup sugar to the quart bag'],[M.van,'Add ½ teaspoon vanilla'],[M.milk,'Add 1 cup whole milk'],[!!M.seal,'Seal the bag']];
  let ctl='';
  if(!M.sugar)ctl=`<div class="btnrow">${B('mSugar','🥄 Add ¼ cup sugar')}</div>`;
  else if(!M.van)ctl=`<div class="btnrow">${B('mVan','🥄 Add ½ tsp vanilla')}</div>`;
@@ -542,7 +547,7 @@ function wireReading(R,pfx){
  const ng=$(pfx+'Neg');if(ng){ng.addEventListener('pointerdown',e=>e.preventDefault());ng.addEventListener('mousedown',e=>e.preventDefault());ng.onclick=()=>{const el=$(pfx+'Rec');let v=el.value.trim().replace(/[−–]/g,'-');v=v.startsWith('-')?v.slice(1):'-'+v;el.value=v;R.rec=v;save();el.focus();try{el.setSelectionRange(v.length,v.length)}catch(_){}}}
  const el=$(pfx+'Rec');if(el){el.oninput=()=>{R.rec=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$(pfx+'RecB').click()}}}}
 function renderIce(){const st=$('station'),I=S.ice,b=S.bag;
- const L=[[I.inBag,'Put the quart bag and 1 L of ice into the gallon bag'],[b.W>=25||I.recOK,'Wait until some of the ice has melted'],[S.th.pos!=='out'||I.recOK,'Open the bag and put the thermometer in the ice water'],[I.recOK,'Record the temperature of the ice water (Table 1)'],[iceDone(),'Take the thermometer out and close the bag']];
+ const L=[[I.inBag,'Put the quart bag and 1 L of ice into the gallon bag'],[b.W>=25||I.recOK,'Wait until some of the ice has melted'],[S.th.pos!=='out'||I.recOK,'Open the bag and put the thermometer in'],[I.recOK,'Record the temperature of the ice water (Table 1)'],[iceDone(),'Take the thermometer out and close the bag']];
  const melt=b.W<3?'none yet':b.W<12?'a few drops':b.W<25?'a thin layer':b.W<60?'about 2 cm of water':'a good puddle';
  let ctl=`<div class="gauges"><div class="g"><small>Clock</small><b class="clock">${clock(b.t)}</b></div><div class="g"><small>Water at the bottom</small><b>${melt}</b></div></div>`;
  if(!I.inBag)ctl+=`<div class="btnrow">${B('iIce','🧊 Add the quart bag and 1 L of ice')}</div>`;
@@ -573,14 +578,15 @@ function hintIce(){const I=S.ice,b=S.bag;
 function renderSalt(){const st=$('station'),Sa=S.salt,b=S.bag;
  const rockMin=Sa.rockS/60;
  const L=[[!!Sa.quart,'Decide: take the quart bag out while you add salt?'],[Sa.poured,'Add 125 mL of salt to the ice'],[Sa.sealed,'Put the quart bag back and reseal the gallon bag'],[!!Sa.hold,'Hold the bag'],[Sa.open||Sa.recOK,'Rock it 10–15 min, until the mix is ice cream'],[Sa.recOK,'Open the bag and record the ice/salt temperature (Table 1)'],[!!Sa.opened,'Take out the quart bag and open it'],[Sa.photo,'Take a picture of your ice cream']];
- let ctl=`<div class="gauges"><div class="g"><small>Rocked</small><b class="clock">${clock(Sa.rockS)}</b></div><div class="g"><small>Mix</small><b><span class="state">${esc(mixState(b.f))}</span></b></div></div>`;
+ let ctl=`<div class="gauges"><div class="g"><small>Rocked</small><b class="clock">${clock(Sa.rockS)}</b></div></div>`;
+ const feelB=B('sFeel','🤏 Squeeze the quart bag to feel the mix');
  if(!Sa.quart)ctl+=`<div class="btnrow">${B('sOut','Take the quart bag out first')}${B('sLeave','Leave it in the ice')}</div>`;
  else if(!Sa.poured){ctl+=`<p class="grp">Measuring cup</p><div class="chips" role="group" aria-label="Measuring cup">${CUPS.map(c=>`<button type="button" class="chip ${Sa.cup===c?'on':''}" data-cup="${c}" id="sCup${c}" aria-pressed="${Sa.cup===c}">${c} mL</button>`).join('')}</div>`;
   if(Sa.cup)ctl+=`<div class="btnrow">${B('sScoop',Sa.scoop?'Scoop again':'🧂 Scoop rock salt')}${Sa.scoop==='heap'?B('sLevel','Level it off'):''}${Sa.scoop?B('sPour','Pour it on the ice'):''}</div>`}
  else if(!Sa.sealed)ctl+=`<div class="btnrow">${B('sSeal',Sa.quart==='out'?'Put the quart bag back, press out the air, seal':'Press out the air and seal the bag')}</div>`;
  else if(!Sa.hold)ctl+=`<p class="grp">How will you hold it? (It gets cold enough to hurt skin.)</p><div class="btnrow">${B('sHoldSeal','Hold it by the top seal')}${B('sHoldBag','Hold it around the ice')}</div>`;
- else if(!Sa.open&&!Sa.recOK)ctl+=`<div class="btnrow">${B('sRock1','🤲 Rock 1 min')}${B('sRock5','🤲 Rock 5 min')}${B('sRest','⏱ Set it down 1 min')}</div>${Sa.rockS>=300?`<div class="btnrow">${B('sOpen','👐 Open the bag to measure')}</div>`:''}${Sa.hold==='bag'?`<div class="btnrow">${B('sHoldSwap','Switch: hold it by the top seal')}</div>`:''}`;
- else if(!Sa.recOK)ctl+=readingCtl(Sa,'s','salt water')+`<div class="btnrow">${B('sMore','Close it and rock 1 more min')}</div>`;
+ else if(!Sa.open&&!Sa.recOK)ctl+=`<div class="btnrow">${B('sRock1','🤲 Rock 1 min')}${B('sRock5','🤲 Rock 5 min')}${B('sRest','⏱ Set it down 1 min')}</div><div class="btnrow">${feelB}</div>${Sa.rockS>=300?`<div class="btnrow">${B('sOpen','👐 Open the bag to measure')}</div>`:''}${Sa.hold==='bag'?`<div class="btnrow">${B('sHoldSwap','Switch: hold it by the top seal')}</div>`:''}`;
+ else if(!Sa.recOK)ctl+=readingCtl(Sa,'s','salt water')+`<div class="btnrow">${feelB}${B('sMore','Close it and rock 1 more min')}</div>`;
  else if(!Sa.opened)ctl+=`<p class="grp">Take out the quart bag. Then…</p><div class="btnrow">${B('sWipe','Wipe the seal dry with a paper towel, then open')}${B('sRight','Open it right away')}</div>`;
  else if(!Sa.photo)ctl+=iceCreamCard()+`<div class="btnrow">${B('sPic','📸 Take a picture')}</div>`;
  else ctl+=iceCreamCard();
@@ -599,10 +605,11 @@ function renderSalt(){const st=$('station'),Sa=S.salt,b=S.bag;
  on('sHoldBag',()=>{Sa.hold='bag';OBS={msg:'Your hands are wrapped around the ice part of the bag.',cls:''};act()});
  on('sHoldSwap',()=>{Sa.hold='seal';OBS={msg:'Now you hold it by the top seal.',cls:'ok'};act()});
  const rock=min=>{for(let k=0;k<min;k++){advance(60,{rock:true,hands:Sa.hold==='bag'});Sa.rockS+=60;if(Sa.hold==='bag')Sa.handS+=60}const f=b.f;
-  OBS={msg:`${min===1?'A minute':min+' minutes'} of rocking (${clock(Sa.rockS)} total). The mix feels <b>${mixState(f)}</b>.`+(Sa.hold==='bag'?' Ouch: your fingers ache from the cold, and they are warming the bag.':'')+(b.T<-6?' Frost is forming on the outside of the bag.':''),cls:Sa.hold==='bag'?'warn':f>=SETF?'ok':''};act()};
+  OBS={msg:`${min===1?'A minute':min+' minutes'} of rocking (${clock(Sa.rockS)} total).`+(Sa.hold==='bag'?' Ouch: your fingers ache from the cold, and they are warming the bag.':'')+(b.T<-6?' Frost is forming on the outside of the bag.':''),cls:Sa.hold==='bag'?'warn':''};act()};
+ on('sFeel',()=>{Sa.feels=(Sa.feels||0)+1;OBS={msg:`You squeeze the quart bag through the gallon bag. The mix is <b>${feelWord(b.f)}</b>.`,cls:''};act()});
  on('sRock1',()=>rock(1));on('sRock5',()=>rock(5));
- on('sRest',()=>{advance(60,{});Sa.restS+=60;OBS={msg:`The bag sits on the bench for a minute. Without rocking, the mix only freezes where it touches the bag. Mix: <b>${mixState(b.f)}</b>.`,cls:''};act()});
- on('sOpen',()=>{Sa.open=true;Sa.sealed=true;Sa.fMeas=b.f;OBS={msg:'The bag is open. Put the thermometer in.'+(b.f<SETF?' (The mix is still '+mixState(b.f)+'. You can close it and rock more.)':''),cls:''};act()});
+ on('sRest',()=>{advance(60,{});Sa.restS+=60;OBS={msg:'The bag sits on the bench for a minute. Without rocking, the mix only freezes where it touches the bag.',cls:''};act()});
+ on('sOpen',()=>{Sa.open=true;Sa.sealed=true;Sa.fMeas=b.f;OBS={msg:'The bag is open. Put the thermometer in.',cls:''};act()});
  on('sMore',()=>{S.th.pos='out';Sa.open=false;rock(1)});
  if(Sa.open&&!Sa.recOK)wireReading(Sa,'s');
  const openBag=wipe=>{S.th.pos='out';Sa.opened=wipe?'wipe':'right';b.inside=false;Sa.salty=!wipe||b.leak;
@@ -625,7 +632,7 @@ function hintSalt(){const Sa=S.salt,b=S.bag;
  if(!Sa.poured)return !Sa.cup?'The Procedure calls for <b>125 mL</b> of salt. Pick that measuring cup.':Sa.cup!==125?`That cup holds ${Sa.cup} mL. The Procedure says 125 mL.`:!Sa.scoop?'Scoop the salt.':Sa.scoop==='heap'?'A heaping cup holds more than the cup’s volume. Level it off for 125 mL.':'Pour it on the ice.';
  if(!Sa.sealed)return 'Put the quart bag back in the ice and seal the gallon bag.';
  if(!Sa.hold)return 'The Procedure warns that the bag gets cold enough to damage your skin. Where is it safe to hold?';
- if(!Sa.open&&!Sa.recOK)return Sa.hold==='bag'?'Your warm hands on the ice part hurt your skin and add heat to the bag. Hold it by the top seal.':b.f<SETF?'Keep rocking. Rocking mixes the salt water and keeps fresh cold brine against the quart bag. 10–15 minutes, or until the mix is ice cream.':'The mix is ice cream. Open the bag and measure the salt water.';
+ if(!Sa.open&&!Sa.recOK)return Sa.hold==='bag'?'Your warm hands on the ice part hurt your skin and add heat to the bag. Hold it by the top seal.':'Rocking mixes the salt water and keeps fresh cold brine against the quart bag. The Procedure says 10–15 minutes, until the mix is ice cream. Squeeze the quart bag now and then: you decide when it is ice cream.';
  if(!Sa.recOK)return S.th.pos==='out'?'You want the temperature of the ice/salt <b>water</b>. Where is the liquid?':S.th.pos==='cubes'?'Among the cubes the bulb sits in air pockets, not in the salt water.':!steady()?'The column is still moving. Wait until it stops.':'Read where the red column ends, to 0.1 °C. It is below 0, so it is negative.';
  if(!Sa.opened)return 'The outside of the quart bag is covered in salt water. What happens to drips on the seal when you open it?';
  return 'Take the picture: it goes with your report.'}
@@ -928,7 +935,7 @@ const TOURS={
  prelab:[['#station','First, the pre-lab check, from the Introduction and Background of Exp 14b. Finish it to open the bench.']],
  mix:[['#scene','The bench: your quart bag.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide how to do each one.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.']],
  ice:[['#station .gauges','The clock and how much ice has melted. ⏱ Wait and 🤲 Rock move the clock forward.'],['#scene','Your gallon bag: ice, melt water, and the quart bag of mix.'],['#pmBox','🔬 Particle view: molecules freezing onto and melting off the ice. Tap its title to hide it.']],
- salt:[['#station .gauges','How long you have rocked, and how the mix feels.'],['#scene','Watch the salt dissolve and the frost form. Your thermometer shows up here when it is in.']],
+ salt:[['#station .gauges','How long you have rocked. To check the mix, squeeze the quart bag: you decide when it is ice cream.'],['#scene','Watch the salt dissolve and the frost form. Your thermometer shows up here when it is in.']],
  calc:[['#station .panel','Your two readings from Table 1. Every calculation uses them.'],['#station .calcsec','Check each box. 💡 gives the next step, never the answer.']],
  disc:[['#bench','The salt test bench: try other amounts of salt and see what the bath does.'],['#det','🔍 Lab detective: what was really in your bag.']],
  report:[['#nm','Type your name and email. They go on your PDF and picture.'],['#pData','Make your Show Your Work PDF and your picture here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};

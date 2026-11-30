@@ -14,7 +14,7 @@ let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>{
  const L=window.Exp7b,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0));
- const S=()=>L.S,careful=mode==='careful',views=[];
+ const S=()=>L.S,careful=mode==='careful',views=[];let pastPeakRefused=false;
  const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at '+S().station+' / '+($('obs')||{}).textContent);if(e.disabled)throw new Error('disabled '+id);e.click();await tick()};
  const snap=async name=>{if(!axeAt)return;const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
   views.push([name,r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | ')),document.documentElement.scrollWidth])};
@@ -32,10 +32,13 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  $('pre_cs').value='3.82';await click(document.querySelector('[data-pc=cs]'));
  ['t0','t1','t2'].forEach(k=>$('pre_'+k).value=String(v.dir));await click(document.querySelector('[data-pc=tmp]'));
  if(!['pur','haz','hot','cs','tmp','lid'].every(k=>S().pre.ok[k]))throw new Error('pre-lab not accepted '+JSON.stringify(S().pre.ok));
- /* watch for the highest temperature */
- const peak=async()=>{let mx=-99,n=0,rose=false;const start=+th();
-  for(let i=0;i<90;i++){await click('w5');const t=+th();if(t>mx){mx=t;n=0}else n++;if(t>start+0.5)rose=true;if(rose&&n>=3&&R().s<0.02)break}
-  return mx};
+ /* watch for the highest temperature: only the reading showing now can be recorded, so stop once the reading has not gone up for two 5-s steps */
+ const peak=async()=>{let prev=+th(),rose=false,flat=0;const start=prev;
+  for(let i=0;i<90;i++){await click('w5');const t=+th();if(t>start+0.5)rose=true;if(t<=prev)flat++;else flat=0;if(rose&&flat>=2&&R().s<0.02)break;prev=t}
+  return +th()};
+ /* after mixing and before Tf is recorded, the graph must not show the trace after mixing (the student watches the thermometer) */
+ const graphHidden=()=>{const tip=[...document.querySelectorAll('#station .panel .tip')].some(p=>/watch the thermometer itself/.test(p.textContent));
+  if(!tip)throw new Error('live graph after mixing is showing before Tf is recorded ('+R().k+')')};
  const weigh=async()=>{await click('toBal');if(careful){if(S().runs[R().k].lid||R().lid)await click('lidOff');if($('dry'))await click('dry')}await snap('balance');await recM()};
  /* ---- station 1: heat capacity ---- */
  await click('toBal');await recM();await click('toPlate');await click('addCold');
@@ -44,7 +47,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  await click('fillCool');await click('heat');while(R().side.T<39)await click('heat');await click('pour3');await click('thSide');
  if(careful){for(let i=0;i<4;i++)await click('w5')}else await click('w5');await recT();
  if(careful){await click('thCool');await click('w5')}await click('thCup');await click('lidOff');await click('pourWarm');if(careful)await click('lidOn');
- if(careful){const mx=await peak();$('tRec').value=mx.toFixed(1);await click('tRecB')}else{await click('w5');await click('w5');await recT()}
+ if(careful){const mx=await peak();graphHidden();$('tRec').value=mx.toFixed(1);await click('tRecB')}else{await click('w5');await click('w5');await recT()}
  if(!R().rec.Tf)throw new Error('cal Tf not recorded: '+$('obs').textContent);
  await weigh();await click('empty');if(!S().runs.cal.done)throw new Error('cal not done');
  /* ---- reactions ---- */
@@ -60,7 +63,13 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
    if(careful){const ti=+r().rec.Ti;let g=0;while(+th()>ti+0.15&&g++<60){await click('bath');await click('w5')}while(+th()<ti-0.1&&g++<90)await click('w5');await click('thCup');await click('w5')}else await click('thCup');
    await click('lidOff');await click('pourS1')}
   if(careful)await click('lidOn');
-  if(careful){const mx=await peak();$('tRec').value=mx.toFixed(1);await click('tRecB')}else{for(let i=0;i<4;i++)await click('w5');await recT()}
+  if(careful){const mx=await peak();graphHidden();$('tRec').value=mx.toFixed(1);await click('tRecB')}
+  else{for(let i=0;i<4;i++)await click('w5');
+   if(k==='comp'){/* wait long past the peak, then try to write down the peak seen earlier: it must be refused */
+    const pk=()=>Math.max(...L.sinceAdd(R()).map(p=>p[1]));for(let i=0;i<60&&+th()>pk()-0.25;i++)await click('w30');const top=pk();
+    if(+th()<top-0.05){$('tRec').value=top.toFixed(1);await click('tRecB');if(r().rec.Tf)throw new Error('a past peak ('+top+') was accepted while the display showed '+th());
+     if(!/earlier/.test($('obs').textContent))throw new Error('no reason given for refusing the past peak: '+$('obs').textContent);pastPeakRefused=true}}
+   await recT()}
   if(!r().rec.Tf)throw new Error(k+' Tf not recorded: '+$('obs').textContent);
   await weigh();if(!r().rec.mT)throw new Error(k+' mT not recorded: '+$('obs').textContent);
   if(k==='s1')await click('save');else{if(!careful)await click('wasteSink');await click('wasteAq')}
@@ -78,7 +87,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  for(let i=0;i<2;i++){const t=$('ans'+i);t.value=ans[i];t.dispatchEvent(new Event('input'))}
  L.S.station='report';L.render();await tick();
  const tech=[...document.querySelectorAll('#station .tech li')].map(x=>x.textContent);
- return {rec:{cal:S().runs.cal.rec,comp:S().runs.comp.rec,s1:S().runs.s1.rec,s2:S().runs.s2.rec},Ccal:+c.Ccal,dHc:+c.compdH,dH1:+c.s1dH,dH2:+c.s2dH,perr:+c.perr,techBad:tech.filter(t=>t.startsWith('⚠️')),views,
+ return {pastPeakRefused,rec:{cal:S().runs.cal.rec,comp:S().runs.comp.rec,s1:S().runs.s1.rec,s2:S().runs.s2.rec},Ccal:+c.Ccal,dHc:+c.compdH,dH1:+c.s1dH,dH2:+c.s2dH,perr:+c.perr,techBad:tech.filter(t=>t.startsWith('⚠️')),views,
   dT:{cal:+c.cdT,comp:+c.compdT,s1:+c.s1dT,s2:+c.s2dT}};
 },[mode,axeAt])}
 
@@ -119,6 +128,8 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  /* 4. sloppy robot */
  await fresh();const s=await robot(page,'sloppy',false);console.log('sloppy: C cal',s.Ccal,'ΔH',s.dHc,s.dH1,s.dH2,'→',s.perr+' % error,',s.techBad.length+' habits flagged:',s.techBad.join(' / '));
  if(s.techBad.length<7)fail('sloppy robot only flagged '+s.techBad.length+' habits');
+ if(!s.pastPeakRefused)fail('the sloppy robot could not test recording a past peak (the reading never fell)');
+ if(!s.techBad.some(t=>/below the highest/.test(t)))fail('recording long after the peak was not flagged');
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Exp 7b check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

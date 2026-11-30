@@ -133,6 +133,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .trialtabs .pill{font-size:13px}
 .thermo{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:800;background:#111b22;color:#ff9b7a;border-radius:10px;padding:4px 12px;display:inline-block;border:3px solid #6b7a86}
 .speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
 .liq{font-weight:800}
 .notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
@@ -187,7 +188,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 
 <details class="howto"><summary>📘 How to use this lab</summary><ul>
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 6a.</li>
- <li>The hot plate and your trials run in sped-up time. When the liquid is almost gone, time slows down so you can catch the last drop.</li>
+ <li>The hot plate and your trials run in sped-up time. While the flask is in the bath, the clock runs at one steady speed: watch the flask and decide for yourself when the liquid is gone.</li>
  <li>Write down what the instruments show, the way you would in your notebook. Your calculations use <b>your</b> numbers.</li>
  <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
  <li>Station 6 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
@@ -335,7 +336,7 @@ function balanceHTML(label){const ana=BAL.type==='ana';
  <div class="status">${ana?`<span class="pill ${BAL.doors==='closed'?'good':'warn'}">${BAL.doors==='closed'?'🚪 Doors closed':'🚪 Doors open'}</span>`:''}
   <span class="pill ${BAL.zeroed?'good':'warn'}">${BAL.zeroed?'0 Zeroed':'Not zeroed yet'}</span><span class="pill">${BAL.on?'Flask on the pan':'Pan empty'}</span></div>
  <div class="btnrow"><button class="btn lab" id="bZero">0 Zero (tare)</button>${ana?`<button class="btn lab" id="bDoors">${BAL.doors==='closed'?'Open doors':'Close doors'}</button>`:''}
-  <button class="btn lab go" id="bPan">${BAL.on?'Take flask off':'Put flask on'}</button></div>
+  <button class="btn lab" id="bPan">${BAL.on?'Take flask off':'Put flask on'}</button></div>
  <div class="inline" style="margin-top:10px"><div><label for="balRec" style="font-weight:800;font-size:14px">📝 ${label} (g)</label>
   <input class="num" id="balRec" inputmode="decimal" autocomplete="off" placeholder="${ana?'all 4 decimals, e.g. 81.0347':'2 decimals, e.g. 231.47'}"></div>
   <button class="btn check" id="bRec">Record</button></div><div id="balFb"></div></div>`}
@@ -426,7 +427,10 @@ const COOL={30:'+30 s',60:'+1 min',120:'+2 min'};
 const fmtCool=c=>!c?'0 s':c<60?c+' s':(c%60?(c/60).toFixed(1):c/60)+' min';
 function newTrial(){const prev=S.trials[S.trials.length-1];return {step:'add',pumps:0,L:prev?Math.max(0,prev.condMass||0)/UNK[S.unk].rho:0,depth:null,tIn:null,tGone:null,tOut:null,
  Lrem:null,Tout:null,Trec:'',TrecL:null,cool:null,dried:false,massRec:'',parts:null,notes:[]}}
-function liqWords(L){return L>2?['a pool of liquid','warn']:L>0.6?['a small puddle','warn']:L>0.15?['a few drops','warn']:L>0?['the last drop','bad']:['no liquid visible: all vapor','good']}
+/* a neutral description of what the picture shows (no verdict); it goes in the picture's accessible name and a hidden status line */
+function liqWords(L){return L>2?'a pool of liquid':L>0.6?'a small puddle of liquid':L>0.15?'a few drops of liquid':L>0?'one small drop of liquid':'no liquid visible'}
+const SPEED_BATH=15,SPEED_HEAT=3;   /* sped-up time; steady while the flask is in the bath (no slow-down near the end) */
+const speedText=t=>S.plate.on?'⏩ sped up ×'+(t&&t.step==='heat'?SPEED_HEAT:SPEED_BATH):'';
 function sceneSVG(t){
  const T=bathT();const bp=bpWater();const boil=S.plate.on&&T>bp-0.25,simmer=S.plate.on&&T>bp-7;
  const inB=t&&t.tIn!=null&&t.tOut==null;const post=t&&['cool','weigh'].includes(t.step);
@@ -461,7 +465,7 @@ function sceneSVG(t){
  const ticks=Array.from({length:12},(_,k)=>{const y=z-k*(z-84)/11;return `<path d="M270 ${y}h${k%5===0?4:2.5}" stroke="#1f2a35" stroke-width=".7"/>`}).join('');
  const knob=-135+S.plate.dial*27;
  const bk='M84 135 Q90 136 92 143 V291 Q92 299 100 299 H270 Q278 299 278 291 V143 Q280 137 287 135';
- return `<svg viewBox="0 0 400 360" role="img" aria-label="Water bath with the flask ${inB?'in':'above'} the bath">
+ return `<svg viewBox="0 0 400 360" role="img" aria-label="Water bath with the flask ${inB?'in the bath':post?'out of the bath':'above the bath'}${t?'. In the flask: '+liqWords(L):''}">
  <defs>
   <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity=".1"/><stop offset=".75" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/></linearGradient>
   <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#3f97d1"/></linearGradient>
@@ -506,7 +510,7 @@ function noteFor(t){const n=[];const u=UNK[S.unk];
  if(t.depth==='low')n.push('Much of the flask stuck out of the water, and droplets condensed on the cool neck.');
  if(t.depth==='deep')n.push('The water touched the foil lid, and it was wet afterward.');
  if(t.depth!=='deep'&&S.foil==='skirt')n.push('The long foil skirt dipped into the bath and got wet.');
- if(t.Lrem>0)n.push(`Liquid was still in the flask when it came out (${liqWords(t.Lrem)[0]}).`);
+ if(t.Lrem>0)n.push(`Liquid was still in the flask when it came out (${liqWords(t.Lrem)}).`);
  if(t.Lrem===0&&t.wait>30)n.push(`The flask stayed in the bath about ${Math.round(t.wait)} s after the last drop was gone.`);
  if(t.TrecL!=null&&t.TrecL>1.5)n.push('The temperature was written down early, while there was still a lot of liquid.');
  if(t.resub)n.push(`The flask was put back into the bath ${t.resub===1?'once':t.resub+' times'} before it was weighed.`);
@@ -535,7 +539,7 @@ function renderTrials(){
   ${i>0?'<p class="tip">Don’t rinse the flask between trials: same liquid, just add more.</p>':''}
   ${!S.hole?`<p class="tip">First, gently poke a small hole in the foil with the pipet tip. Use the same hole every time.</p><div class="btnrow"><button class="btn dark" id="hole">📌 Poke a small hole</button></div>`
   :`<p>Pipets added: <b>${t.pumps}</b> (≈ ${t.pumps} mL). The manual says 4–5 mL.</p>
-   <div class="btnrow"><button class="btn lab go" id="pump" ${t.pumps>=6?'disabled':''}>💧 Add one pipet (≈1 mL)</button><button class="btn dark" id="addDone" ${t.pumps<1?'disabled':''}>Done adding →</button></div>
+   <div class="btnrow"><button class="btn lab" id="pump" ${t.pumps>=6?'disabled':''}>💧 Add one pipet (≈1 mL)</button><button class="btn dark" id="addDone" ${t.pumps<1?'disabled':''}>Done adding →</button></div>
    <div id="addFb"></div>`}</div>`}
  else if(t.step==='lower'){
   ctl=`<div class="panel"><h3>Trial ${i+1}: clamp the flask into the bath</h3><p class="tip">Use the three-finger clamp on the neck. Keep the foil dry, but don’t leave much of the flask above the water.</p>
@@ -543,9 +547,7 @@ function renderTrials(){
   <p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p>
   <div class="btnrow"><button class="btn dark" id="lower" ${t.depth?'':'disabled'}>⬇️ Lower the flask into the bath</button></div><div id="lowFb"></div></div>`}
  else if(t.step==='heat'){
-  const [w,k]=liqWords(t.L);
   ctl=`<div class="panel"><h3>Trial ${i+1}: watch the liquid boil away</h3>
-  <p>In the flask: <span class="pill ${k} liq" id="liq">${w}</span></p>
   <p class="tip">When the liquid is <b>nearly</b> gone, record the bath temperature. When the <b>last drop</b> disappears, pull the flask out right away.</p>
   <p>Bath: <span class="thermo" id="thermo2">${T.toFixed(1)} °C</span></p>
   ${t.Trec?`<p>📝 Temperature recorded: <b>${esc(t.Trec)} °C</b></p>`:`<div class="inline"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 Water temperature (°C)</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off" placeholder="e.g. 96.4"></div><button class="btn check" id="tBtn">Record</button></div>`}
@@ -568,10 +570,9 @@ function renderTrials(){
  else if(t.step==='done'){
   ctl=`<div class="panel"><h3>Trial ${i+1} done ✓</h3><p>T = <b>${esc(t.Trec)} °C</b>, mass = <b>${esc(t.massRec)} g</b> → liquid ≈ ${(+t.massRec-+S.empty_rec).toFixed(4)} g</p>
   ${S.trials.length<4?`<div class="btnrow"><button class="btn dark" id="nextT">Start Trial ${S.trials.length+1} →</button></div>`:''}</div>`}
- const sp=(t.step==='heat'&&t.L<0.45?'🐢 slow motion: watch closely':'⏩ sped up ×15')+(t.step==='heat'?' · '+liqWords(t.L)[0]:'');
  st.innerHTML=`<div class="toprow"><h2>⚗️ Run 4 trials</h2><span class="pill">Unknown ${S.unk}</span></div>${tabs}
  <div class="bench"><div>${ctl}</div>
- <div><div class="scene"><div class="scenebar"><span class="thermo" id="thermo">${T.toFixed(1)} °C</span><span class="speed" id="speed">${S.plate.on?sp:''}</span></div><div id="sceneSvg">${sceneSVG(t)}</div></div>${pvPanel()}
+ <div><div class="scene"><div class="scenebar"><span class="thermo" id="thermo">${T.toFixed(1)} °C</span><span class="speed" id="speed">${speedText(t)}</span></div><div id="sceneSvg" aria-live="off">${sceneSVG(t)}</div><p class="sr" id="liqObs" role="status">${t.step==='heat'?'In the flask: '+liqWords(t.L):''}</p></div>${pvPanel()}
  <div class="panel"><label for="dial2" style="font-weight:800">Hot plate dial: <span id="dialV">${S.plate.dial}</span></label><input id="dial2" type="range" min="1" max="10" value="${S.plate.dial}" style="width:100%"><p class="tip">Water boils at about ${bpWater().toFixed(1)} °C at today’s pressure.</p></div></div></div>
  ${notebookHTML()}
  ${trialsDone()?fb('✅ All four trials done.','good')+nextBtn('water','Go to Station 3: flask volume'):''}
@@ -609,7 +610,7 @@ function renderTrials(){
 }
 function notebookHTML(){const tr=[0,1,2,3].map(k=>S.trials[k]||{});
  return `<div class="notebook" style="margin-top:12px"><b>📓 My notebook: Data</b><br>Unknown ID: <b>${esc(S.unk_OK?S.unk:'')}</b> · Mass of empty flask and lid (g): <b>${esc(S.empty_rec)}</b> · Atmospheric pressure (in. Hg): <b>${esc(S.P_rec)}</b>
- <div class="tablewrap"><table style="margin-top:6px"><tr><th>Table 1. Data</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="Notebook Table 1 data"><table style="margin-top:6px"><tr><th>Table 1. Data</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Trial 4</th></tr>
  <tr><td>Water temperature (°C)</td>${tr.map(x=>`<td>${esc(x.Trec||'')}</td>`).join('')}</tr>
  <tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(x=>`<td>${esc(x.massRec||'')}</td>`).join('')}</tr></table></div>
  Mass of flask, lid, and water (g): <b>${esc(S.water.rec)}</b></div>`}
@@ -668,8 +669,7 @@ function pvDraw(cv,g){const c=cv.getContext('2d');const dpr=cv.width/PW;c.setTra
  if(ph>4)tag('liquid unknown',10,PH-Math.max(4,ph/2-5),'bold 11px system-ui')}
 const PV_CAP={before:'Before heating: the flask is full of room air. A little of the unknown evaporates even at room temperature, but most of the gas inside is air.',
  push:'The unknown is boiling. Its vapor molecules push the air out through the pin hole. The pressure inside never gets higher than the room’s, because extra gas just escapes.',
- almost:'Almost all the air is gone. Extra vapor keeps leaving through the hole. Wait for the last drop.',
- full:'The liquid is gone: the flask holds only the unknown’s vapor, at room pressure (P), bath temperature (T), and the flask’s volume (V). That fixes n = PV/RT. Take it out now!',
+ almost:'Almost all the air is gone. Extra vapor keeps leaving through the hole. Once every drop of liquid has boiled away, the flask holds only the unknown’s vapor, at room pressure (P), bath temperature (T), and the flask’s volume (V). That fixes n = PV/RT.',
  out:'Out of the bath and still hot: the flask is full of vapor. Cool it so the vapor condenses.',
  cool:'Cooling: the vapor molecules slow down and condense into liquid on the glass. The pressure inside dips for a moment, so room air flows back in through the hole.',
  after:'Now the flask holds the condensed liquid plus air again. The extra mass on the balance is the vapor that filled the flask in the bath.'};
@@ -679,7 +679,7 @@ function pvUI(g){const bars=$('pvBars'),cap=$('pvCap');if(!bars)return;
  bars.innerHTML=`<div class="pvrow"><span>Inside</span><div class="pvbar"><i style="width:${sc(Pa)}%;background:#4f86e8"></i><i style="width:${sc(Pv)}%;background:#f07f2e"></i><b style="left:${sc(g.P)}%"></b></div><span>${Pin.toFixed(2)} atm</span></div>
  <div class="pvrow"><span>Room</span><div class="pvbar"><i style="width:${sc(g.P)}%;background:#4f86e8"></i><b style="left:${sc(g.P)}%"></b></div><span>${g.P.toFixed(2)} atm</span></div>
  <p class="pvnum">Inside: air <b>${Pa.toFixed(2)}</b> atm + vapor <b>${Pv.toFixed(2)}</b> atm (Dalton’s law). Molecules inside: <b>${ins.length}</b> ${g.Tin>g.room+3?`(only ${g.Nin} fit when hot; the cool flask holds ${NREF})`:''}</p>`;
- let ph=g.phase;if((ph==='almost'||ph==='full')&&na/Math.max(1,ins.length)>0.1)ph='push';cap.textContent=PV_CAP[ph]}
+ let ph=g.phase;if(ph==='full')ph='almost';if(ph==='almost'&&na/Math.max(1,ins.length)>0.1)ph='push';if(cap.textContent!==PV_CAP[ph])cap.textContent=PV_CAP[ph]}
 function pvLoop(ts){const cv=$('pcv');const det=$('pvBox');if(!cv||!det||!det.open||S.station!=='trials'){PV.raf=0;return}
  const dt=Math.min(0.05,PV.lastT?(ts-PV.lastT)/1000:0.016);PV.lastT=ts;const g=pvTargets();
  const key=S.cur+':'+S.trials.length;if(PV.key!==key){PV.key=key;pvInit(g)}
@@ -692,18 +692,20 @@ function pvPanel(){return `<details class="panel pv" id="pvBox" ${S.pvClosed?'':
  <div class="pvleg"><span><i style="background:#4f86e8"></i>air (N₂, O₂)</span><span><i style="background:#f07f2e"></i>unknown vapor (heavier, so slower)</span></div>
  <div id="pvBars"></div><p class="tip" id="pvCap" aria-live="polite"></p></details>`}
 
-/* the clock: sped-up time for the bath and evaporation */
+/* the clock: sped-up time for the bath and evaporation (steady speed: it never slows down to signal the last drop) */
 let lastTs=performance.now(),tickN=0;
-setInterval(()=>{const now=performance.now();const dt=Math.min(1,(now-lastTs)/1000);lastTs=now;
- if(document.hidden||!S.plate.on||!['setup','trials'].includes(S.station))return;
+function clockStep(dt){
+ if(!S.plate.on||!['setup','trials'].includes(S.station))return;
  const t=curTrial();const watching=S.station==='trials'&&t&&t.step==='heat';
- const sp=watching&&t.L<0.45?2:15;const dS=dt*sp;
+ const dS=dt*(watching?SPEED_HEAT:SPEED_BATH);
  if(watching){const r=4.8e-4*Math.max(0,bathT()-UNK[S.unk].bp+8);t.L=Math.max(0,t.L-r*dS);if(t.L===0&&t.tGone==null)t.tGone=S.clock+dS}
  S.clock+=dS;THERMO=thermoRead();
  ['thermo','thermo2'].forEach(id=>{const el=$(id);if(el)el.textContent=THERMO.toFixed(1)+' °C'});
- if(S.station==='trials'){const sv=$('sceneSvg');if(sv)sv.innerHTML=sceneSVG(t);const lq=$('liq');if(lq&&t){const [w,k]=liqWords(t.L);lq.textContent=w;lq.className='pill liq '+k}
-  const spd=$('speed');if(spd)spd.textContent=(watching&&t.L<0.45?'🐢 slow motion: watch closely':'⏩ sped up ×15')+(watching?' · '+liqWords(t.L)[0]:'')}
- if(++tickN%8===0)save()},250);
+ if(S.station==='trials'){const sv=$('sceneSvg');if(sv)sv.innerHTML=sceneSVG(t);
+  const lo=$('liqObs');if(lo&&watching){const w='In the flask: '+liqWords(t.L);if(lo.textContent!==w)lo.textContent=w}
+  const spd=$('speed');if(spd){const x=speedText(t);if(spd.textContent!==x)spd.textContent=x}}
+ if(++tickN%8===0)save()}
+setInterval(()=>{const now=performance.now();const dt=Math.min(1,(now-lastTs)/1000);lastTs=now;if(document.hidden)return;clockStep(dt)},250);
 
 /* =========================================================
    STATION 3: flask volume, waste, hot plate
@@ -795,7 +797,7 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  else if(def.dec!=null&&k!=='favg'){const tol=def.tol?Math.abs(w)*def.tol:0.5*10**-def.dec+1e-9;ok=Math.abs(r.v-w)<=tol;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.dec} decimal places</b> here.`}}
  else if(k==='favg'){const s=stats();ok=close(r.v,w,0.02)&&decs(r)===s.place;if(close(r.v,w,0.02)&&!ok)msg=`Close: round to the same decimal place as your final sₓ rounded to 1 significant figure.`;
   else if(!ok&&s.rej&&close(r.v,mean(s.a),0.005))msg='You rejected the outlier, so leave it out of the final average.'}
- else{ok=close(r.v,w,def.tol||0.0005);if(ok&&def.sf&&sigFigs(r)!==def.sf){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.sf} significant figures</b> in this box (yours has ${sigFigs(r)}). Don’t round in the middle; round only the final answers.`}}
+ else{ok=close(r.v,w,def.tol||0.0005)||(!!def.sf&&sigFigs(r)===def.sf&&+sfmt(r.v,def.sf)===+sfmt(w,def.sf)); /* the correctly rounded answer always counts (e.g. 1.75 % typed as 1.8) */if(ok&&def.sf&&sigFigs(r)!==def.sf){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.sf} significant figures</b> in this box (yours has ${sigFigs(r)}). Don’t round in the middle; round only the final answers.`}}
  if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v,d))||'Not quite. Tap 💡 for the next step.';
  c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
 const SHOW_AFTER=3;
@@ -856,7 +858,7 @@ function QUESTIONS(){const s=stats();const v=S.calc.v;const pe=+v.perr;
   sample:`The molar mass of volatile liquid Unknown ${S.unk} was determined with the Dumas method: the liquid was vaporized in a foil-capped flask in a hot-water bath so its vapor filled the flask at a known pressure, volume, and temperature, then the vapor was condensed and weighed, and the ideal gas law gave the moles. The final average molar mass was ${v.favg} ± ${v.fsd} g/mol, with a percent error of ${v.perr} %.`}]}
 function detectiveHTML(){const u=UNK[S.unk];const d=data();const g=x=>Math.abs(x)<0.00005?'—':(x>=0?'+':'')+x.toFixed(4);
  const rows=[['ideal','Vapor that filled the flask (ideal gas)'],['nonideal','Real gas: vapor molecules attract, so a bit more fits'],['air','Some vapor stays as vapor after cooling, so less air comes back'],['left','Liquid left in the flask'],['neck','Liquid condensed on the neck above the water'],['wet','Water on the foil lid'],['outside','Water on the outside of the flask'],['diff','Vapor lost after the last drop (waited)'],['flush','Too little liquid: air not all pushed out'],['warm','Warm flask on the balance (reads light)']];
- return `<div class="tablewrap"><table class="detect"><tr><th>What went into the mass (g)</th>${S.trials.map((t,i)=>`<th>Trial ${i+1}</th>`).join('')}</tr>
+ return `<div class="tablewrap" tabindex="0" role="region" aria-label="Lab detective: what went into each mass"><table class="detect"><tr><th>What went into the mass (g)</th>${S.trials.map((t,i)=>`<th>Trial ${i+1}</th>`).join('')}</tr>
  ${rows.filter(([k])=>S.trials.some(t=>Math.abs(t.parts[k])>0.00005)).map(([k,l])=>`<tr><td>${l}</td>${S.trials.map(t=>`<td>${k==='ideal'?t.parts[k].toFixed(4):g(t.parts[k])}</td>`).join('')}</tr>`).join('')}
  <tr><td><b>Your molar mass</b></td>${d.tr.map(x=>`<td><b>${x.M.toFixed(2)}</b></td>`).join('')}</tr></table></div>
  <p class="tip">Your unknown ${S.unk} was <b>${u.name}</b>, ${u.f}, ${u.M} g/mol (boiling point ${u.bp} °C). The first two rows happen even with perfect technique; they are why most classes see results a few percent off. Everything else came from technique.</p>`}
@@ -930,14 +932,14 @@ function calcResultsHTML(){const d=data(),t=d.tr[0];
 function answersHTML(){const Q=['Discussion','Conclusion'];return `<section><h2>Discussion and conclusion</h2>${[0,1].map(i=>`<p><b>${Q[i]}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){const tr=S.trials;const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
- <h3 style="margin:14px 0 6px">Question 2: Data</h3><div class="tablewrap"><table class="momtable">${row('Unknown ID (drop-down)',S.unk)}${row('Mass of empty flask and lid (g)',esc(S.empty_rec))}${row('Atmospheric pressure (in.Hg)',esc(S.P_rec))}</table></div>
- <div class="tablewrap"><table class="momtable" style="margin-top:6px"><tr><th>Table 1</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <h3 style="margin:14px 0 6px">Question 2: Data</h3><div class="tablewrap" tabindex="0" role="region" aria-label="MyOpenMath data boxes"><table class="momtable">${row('Unknown ID (drop-down)',S.unk)}${row('Mass of empty flask and lid (g)',esc(S.empty_rec))}${row('Atmospheric pressure (in.Hg)',esc(S.P_rec))}</table></div>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="MyOpenMath Table 1"><table class="momtable" style="margin-top:6px"><tr><th>Table 1</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
  <tr><td>Water temperature (°C)</td>${tr.map(t=>`<td>${esc(t.Trec)}</td>`).join('')}</tr><tr><td>Mass of flask, lid, and condensed liquid (g)</td>${tr.map(t=>`<td>${esc(t.massRec)}</td>`).join('')}</tr></table></div>
- <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Mass of flask, lid and water (g)',esc(S.water.rec))}</table></div>
- <h3 style="margin:14px 0 6px">Question 3: Results</h3><div class="tablewrap"><table class="momtable">${row('Pressure of gas (atm)',cvM('P'))}${row('Volume of gas (L)',cvM('V'))}</table></div>
- <div class="tablewrap"><table class="momtable" style="margin-top:6px"><tr><th>Table 2</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="MyOpenMath flask volume boxes"><table class="momtable" style="margin-top:6px">${row('Mass of flask, lid and water (g)',esc(S.water.rec))}</table></div>
+ <h3 style="margin:14px 0 6px">Question 3: Results</h3><div class="tablewrap" tabindex="0" role="region" aria-label="MyOpenMath gas boxes"><table class="momtable">${row('Pressure of gas (atm)',cvM('P'))}${row('Volume of gas (L)',cvM('V'))}</table></div>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="MyOpenMath Table 2"><table class="momtable" style="margin-top:6px"><tr><th>Table 2</th><th>Trial 1</th><th>Trial2</th><th>Trial 3</th><th>Trial 4</th></tr>
  <tr><td>Condensed liquid mass (g)</td>${[0,1,2,3].map(i=>`<td>${cvM('m'+i)}</td>`).join('')}</tr><tr><td>Moles of gas</td>${[0,1,2,3].map(i=>`<td>${cvM('n'+i)}</td>`).join('')}</tr><tr><td>Molar mass (g/mol)</td>${[0,1,2,3].map(i=>`<td>${cvM('M'+i)}</td>`).join('')}</tr></table></div>
- <div class="tablewrap"><table class="momtable" style="margin-top:6px">${row('Average molar mass (g/mol)',cvM('avg'))}${row('Standard deviation (sx)',cvM('sd'))}${row('Suspected outlier (xsuspect)',cvM('sus'))}${row('Gcrit',cvM('gcrit'))}${row('Gexp',cvM('gexp'))}${row('Accepted / Rejected',cvM('dec'))}${row('Final average molar mass',cvM('favg'))}${row('Final standard deviation (sx)',cvM('fsd'))}${row('Percent error for molar mass (%)',cvM('perr'))}</table></div>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="MyOpenMath final results"><table class="momtable" style="margin-top:6px">${row('Average molar mass (g/mol)',cvM('avg'))}${row('Standard deviation (sx)',cvM('sd'))}${row('Suspected outlier (xsuspect)',cvM('sus'))}${row('Gcrit',cvM('gcrit'))}${row('Gexp',cvM('gexp'))}${row('Accepted / Rejected',cvM('dec'))}${row('Final average molar mass',cvM('favg'))}${row('Final standard deviation (sx)',cvM('fsd'))}${row('Percent error for molar mass (%)',cvM('perr'))}</table></div>
  <p class="tip">MOM tells you the accepted molar mass (${UNK[S.unk].M} g/mol) after you enter the final average. Type the values exactly as shown: MOM checks the same sig figs this lab did.</p>
  <h3 style="margin:14px 0 6px">Question 4: upload PDF 2 (Calculations & Results)</h3>
  <h3 style="margin:14px 0 6px">Questions 5 and 6: Discussion, Conclusion</h3><p class="tip">Copy your two answers from Station 5.</p>`}
@@ -951,7 +953,7 @@ function renderReport(){const st=$('station');
   <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
  <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 6a - Molar Mass of a Volatile Liquid” and fill it in from this list, top to bottom.</p>
  ${momSheet()}
- <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Report preview">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
  <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
  $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
  const pr=html=>{$('report').innerHTML=html;window.print()};
@@ -1009,6 +1011,15 @@ window.selfTest=function(){const out=[];
  S.unk=keep;S.env=env;
  return out.length?out:'OK'};
 
+/* hook for the robot check (tools/check-volatile.js) */
+/* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
+   Treat a second tap within 700 ms as a plain click on whatever button is under it. */
+let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+ const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
+ if(tg.closest&&tg.closest('input,textarea,select'))return;
+ const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
+ e.preventDefault();if(b)b.click()},{passive:false});
+window.Exp6a={get S(){return S},set S(v){S=v},render,save,fresh,go,clockStep,curTrial,thermoRead,bathT,balTick,balText,answerFor,CALC_KEYS,stats,liqWords,get BAL(){return BAL}};
 const tourKey=()=>S.station;
 const TOURS={
  setup:[['#station .steps','Your setup steps. The highlighted one is next.'],['#station .panel','Work down the page one numbered box at a time. The next box opens when you finish one.'],['#plateBtn','Turn the hot plate on first, so the bath heats while you do the rest.'],['#thermo','The bath thermometer. The flask can go in once the bath is at least 85 °C.']],

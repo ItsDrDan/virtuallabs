@@ -31,9 +31,12 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  await click('sFill');if(has('sFlush'))await click('sFlush');
  if(S().station!=='setup'||!document.querySelector('[data-go=p1]'))throw new Error('setup not done');
  /* read the buret: careful = eye level, sloppy = wherever the eye starts */
- const readBuret=async which=>{await click('bRead');if(careful){for(let k=0;k<4&&!/level with/.test($('eyeRow').textContent);k++){await click(/above/.test($('eyeRow').textContent)?'eyeDn':'eyeUp')}}
-  const r=S().bur.r,eyeTxt=$('eyeRow').textContent,eye=/well above/.test(eyeTxt)?-2:/a little above/.test(eyeTxt)?-1:/a little below/.test(eyeTxt)?1:/well below/.test(eyeTxt)?2:0;
-  $('rd').value=(careful?r:r+eye*0.035).toFixed(2);await click('rdRec');
+ /* the reader no longer names the eye position; the robot "sees" it from the page's eye variable and the ring-line text */
+ const readBuret=async which=>{await click('bRead');if(/your eye is|level with|above the liquid|below the liquid/i.test(document.querySelector('dialog[open]').textContent.replace(/💡[^]*$/,'')))throw new Error('reader names the eye position');
+  if(document.querySelector('#station .btn.lab.go'))throw new Error('green go on a bench button');
+  if(careful){for(let k=0;k<4&&!/look flat/.test($('eyeRow').textContent);k++){await click(eye<0?'eyeDn':'eyeUp')}if(eye!==0)throw new Error('ring lines say flat but eye is '+eye)}
+  const r=S().bur.r,e=eye;
+  $('rd').value=(careful?r:r+e*0.035).toFixed(2);await click('rdRec');
   if(document.querySelector('dialog[open]'))throw new Error(which+' reading refused: '+$('rdMsg').textContent)};
  const titrate=async t=>{
   if(S().bur.r>4)await click('bFill');if(has('bFlush'))await click('bFlush');
@@ -41,7 +44,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   if(careful&&t.part===2&&window.axe&&!window.__axMid){document.querySelectorAll('details').forEach(d=>d.open=true);const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});window.__axMid=r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '));
    if(document.documentElement.scrollWidth>376)window.__axMid.push('scrolls sideways '+document.documentElement.scrollWidth)}
   const eqV=L.eqTotal(t)/S().bur.conc*1000;L.deliver(Math.max(0,eqV-(careful?0.6:0.3)));await tick();L.render();await tick();
-  if(careful){for(let k=0;k<80;k++){await click('b1');if(L.look(t).c>0){await click('bW');if(L.look(t).c>0)break}}}
+  if(careful){for(let k=0;k<80;k++){await click('b1');if(L.look(t).c>0){await click('bW');if(/endpoint|lasted|faint pink/i.test($('obs').textContent))throw new Error('watch gives the verdict: '+$('obs').textContent);if(L.look(t).c>0)break}}}
   else{for(let k=0;k<12;k++)await click('b1')}
   await readBuret('final');await click('kKeep')};
  /* Part 1 */
@@ -65,6 +68,9 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   await click(careful?'pDrain':'pBlow');$('pRec').value='10.00';await click('pRecB');if(!t.pip.recOK)throw new Error('soda volume not recorded: '+$('obs').textContent);
   for(let i=0;i<(careful?2:1);i++)await click('fInd');await click('fGo');await titrate(t)}
  if(L.kept(2).length<4)throw new Error('part 2 trials not kept');
+ /* clean-up: pink waste must be neutralized with citric acid before the sink */
+ await go('p2');await click('wsAdd');await click('wsSink');if(S().p2.waste!==1)throw new Error('pink waste went down the sink');
+ for(let k=0;k<5&&S().p2.waste!==2;k++)await click('wsCit');await click('wsSink');if(S().p2.waste!==3)throw new Error('waste step not finished: '+S().p2.waste);
  /* calculations: type the right numbers, rounded the way MOM wants */
  await go('calc');
  for(const k of L.CALC_KEYS()){const e=$('c_'+k);if(!e)throw new Error('no box c_'+k+': '+$('station').textContent.slice(-300));e.value=L.answerFor(k);e.dispatchEvent(new Event('input'));

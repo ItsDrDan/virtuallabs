@@ -238,7 +238,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 
 <details class="howto"><summary>📘 How to use this lab</summary><ul>
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 3a (Parts I and II).</li>
- <li>You read the balance yourself and decide when each step is finished (is the iodine color gone? is the zinc dry? is it cool yet?). Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
+ <li>You read the balance yourself and decide when each step is finished (is the iodine color gone? is the zinc dry? is it cool yet?). Look at the picture to decide: the words under the buttons say what you did, not what you see. (With a screen reader, the picture's description says what it shows.) Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
  <li>Time moves only when you tap a ⏱ Wait button. The clock shows how long each step has run.</li>
  <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
  <li>Station 7 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
@@ -398,6 +398,7 @@ const readoutHTML=()=>`<div class="readout" id="balRead" aria-live="polite" aria
 const ZN_C='#9aa5b1',I_C='#2e1065',MEOH='#f2f6fa';
 function rxTint(){const rx=S.rx,f=rx.U/Math.max(0.001,S.w.ioIn);if(!rx.meoh)return null;
  if(f>0.5)return '#5a2a12';if(f>0.25)return '#8a3d12';if(f>0.1)return '#c46a1a';if(f>0.04)return '#e3a83a';if(f>0.012)return '#f2d77a';if(f>0.004)return '#f7ecb8';return '#f4f6f2'}
+/* colorWord(), zincLook() and isoLook() describe the picture for screen readers only (aria-label); the visible status line never says them */
 function colorWord(){const f=S.rx.U/Math.max(0.001,S.w.ioIn);return f>0.5?'very dark brown (you cannot see through it)':f>0.25?'dark reddish brown':f>0.1?'orange-brown':f>0.04?'golden yellow':f>0.012?'pale yellow':f>0.004?'very pale yellow, almost colorless':'colorless'}
 function granules(cx,yb,w,g,c,seed=1,flat=1){/* a little heap of zinc granules (g grams) on a floor y = yb */
  const n=Math.round(clamp(g*22,0,60));let s='';for(let i=0;i<n;i++){const a=((i*73+seed*31)%100)/100,b=((i*41+seed*17)%100)/100;const x=cx+(a-.5)*w*(1-b*.5),y=yb-2-b*Math.min(16,g*5)*flat;
@@ -409,6 +410,8 @@ function flaskArt(k,cx,yb,h,o={}){/* the 125-mL Erlenmeyer with whatever is in i
  const znG=S.rx.done&&z.ph!=='B'?Math.max(0,w.znIn-znReactedTrue()-z.fines):w.znIn;
  inner+=granules(cx,yb,bw*1.5,znG,o.wet?'#7d8792':ZN_C,1,o.clump?1.4:1);
  if(!S.rx.meoh&&w.ioIn>0)inner+=crystals(cx,yb-3,bw*1.3,w.ioIn);
+ if(o.stir)for(let i=0;i<9;i++){const x=cx+(((i*37)%100)/100-.5)*bw*1.3,y=yb-8-((i*53)%100)/100*Math.min(h*.4,(o.liq||0)*1.1);inner+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5" fill="${ZN_C}" stroke="#4b5563" stroke-width=".4"/>`}
+ if(o.stuck)inner+=[[-.62,22],[.6,30],[-.5,36],[.52,18]].map(([fx,dy])=>`<circle cx="${(cx+fx*bw*1.4).toFixed(1)}" cy="${yb-dy}" r="1.8" fill="#7d8792" stroke="#4b5563" stroke-width=".4"/>`).join('');
  if(o.residue)inner+=`<path d="M${cx-bw*.6} ${yb-3} q${bw*.6} -5 ${bw*1.2} 0" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/>`;
  if(o.liq!=null&&o.liq>0){ly=yb-4-Math.min(h*.45,o.liq*1.25);tint=o.tint||MEOH}
  let s=k.erlenmeyer(cx,yb,h,{ly,tint,op:.72,inner,marks:false});
@@ -437,29 +440,34 @@ function balanceScene(obj,label){const k=Art.kit(),rd=balRead();let o=k.room(400
  if(obj==='paper'){const g=S.w.paper==='zn'?S.w.zn:S.w.paper==='io'?S.w.io:0;o+=`<path d="M136 212 L200 204 L264 212 L200 218 Z" fill="#fff" stroke="#cbd5e1"/>`+(S.w.paper==='zn'?granules(200,212,60,g,ZN_C,2):crystals(200,212,56,g))}
  if(obj==='beaker')o+=beakerArt(k,200,214,{solid:S.zi.off?beakerSolid():0,V:0,brown:(S.zi.Ib||0)>0.004});
  return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtBal(rd)} grams${label?', '+label:''}">${k.defs()}${o}</svg>`}
-function hoodScene(what){const k=Art.kit();let o=k.room(400,300,262)+k.fumeHood(22,8,356,250,{sash:64});
+function hoodScene(what){const k=Art.kit();let o=k.room(400,300,262)+k.fumeHood(22,8,356,250,{sash:64}),alt='Hot plate in the fume hood';
  const heat=what==='rx'?S.rx.heat:what==='dry'?S.zn.heat:S.zi.heat;o+=hotplate(k,200,222,S.station==='react'&&!S.rx.hood?'off':heat);
  if(what==='rx'){const rx=S.rx;o+=flaskArt(k,200,220,118,{liq:rx.meoh?25:0,tint:rxTint(),foil:rx.foil,name:S.name?S.name.split(' ')[0]:'my flask'});
+  const lit=rx.hood&&heat!=='off'&&rx.meoh;alt=`Your flask on the hot plate in the fume hood, hot plate ${HEAT[heat]||'Off'}. ${rx.foil?'Foil covers the neck.':'The neck is open (no foil).'} Gray zinc granules sit on the bottom under liquid that is ${colorWord()}.${lit&&(heat==='high'||heat==='med')?' Bubbles rise in the liquid'+(heat==='high'?' and it is boiling hard':'')+'.':''}${lit&&(!rx.foil||heat==='high')?(rx.U>0.05?' Purple-brown vapor drifts up out of the flask.':' Wisps of vapor rise from the flask.'):''}`;
   if(rx.hood&&heat!=='off'&&rx.meoh){if(heat==='high'||heat==='med')o+=bubbles(186,160,28,52,heat==='high'?10:5);if(!rx.foil||heat==='high')o+=k.wisp(200,96,{kind:rx.U>0.05?'fume':'steam',h:50})}}
- if(what==='dry'){const z=S.zn;o+=flaskArt(k,200,220,118,{wet:z.wet>0.02,clump:z.wet>0.12,residue:z.resid>0.008&&z.wet<0.02});if(z.heat!=='off'&&z.wet>0.01)o+=k.wisp(200,96,{kind:'steam',h:40})}
- if(what==='iso'){const z=S.zi,solid=beakerSolid();o+=beakerArt(k,200,220,{V:z.V,solid:z.V<20?solid:0,tint:S.zn.beakerI>0.02&&z.V>0?'#f5e7a8':MEOH,brown:(z.Ib||0)>0.004});
+ if(what==='dry'){const z=S.zn;o+=flaskArt(k,200,220,118,{wet:z.wet>0.02,clump:z.wet>0.12,stuck:z.wet>0.002,residue:z.resid>0.008&&z.wet<0.02});if(z.heat!=='off'&&z.wet>0.01)o+=k.wisp(200,96,{kind:'steam',h:40});
+  alt=`Your flask on the hot plate in the fume hood, hot plate ${HEAT[z.heat]}. ${zincLook()}${z.heat!=='off'&&z.wet>0.01?' Vapor rises from the flask.':''}`}
+ if(what==='iso'){const z=S.zi,solid=beakerSolid();alt=`Your 250-mL beaker on the hot plate in the fume hood, hot plate ${HEAT[z.heat]}. ${isoLook()}`;o+=beakerArt(k,200,220,{V:z.V,solid:z.V<20?solid:0,tint:S.zn.beakerI>0.02&&z.V>0?'#f5e7a8':MEOH,brown:(z.Ib||0)>0.004});
   if(z.heat!=='off'){if(z.V>0)o+=k.wisp(200,120,{kind:'steam',h:60});if(z.smoke)o+=k.wisp(200,120,{kind:'smoke',h:70,w:12});if(z.V>0&&(z.heat==='high'||z.heat==='med'))o+=bubbles(178,190,44,26,6)}}
- return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Hot plate in the fume hood">${k.defs()}${o}</svg>`}
-function benchScene(what){const k=Art.kit();let o=k.room(400,300,262);const z=S.zn;
- if(what==='rxBench'){const rx=S.rx;o+=flaskArt(k,200,262,122,{liq:rx.meoh?25:0,tint:rxTint(),foil:rx.foil,name:S.name?S.name.split(' ')[0]:'my flask'})}
- if(what==='decant'){o+=flaskArt(k,130,262,122,{liq:z.liq,tint:z.decants?MEOH:rxTint(),foil:!z.foilOff,name:S.name?S.name.split(' ')[0]:'my flask'});
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="${esc(alt)}">${k.defs()}${o}</svg>`}
+function benchScene(what){const k=Art.kit();let o=k.room(400,300,262),alt='Lab bench';const z=S.zn;
+ if(what==='rxBench'){const rx=S.rx;o+=flaskArt(k,200,262,122,{liq:rx.meoh?25:0,tint:rxTint(),foil:rx.foil,name:S.name?S.name.split(' ')[0]:'my flask'});
+  alt=`Your flask at the bench${rx.foil?', foil over the neck':''}: gray zinc granules${rx.meoh?' under liquid that is '+colorWord():' and dark purple-black iodine crystals'}.`}
+ if(what==='decant'){o+=flaskArt(k,130,262,122,{liq:z.liq,tint:z.decants?MEOH:rxTint(),foil:!z.foilOff,stir:z.liq>0&&!z.settled,name:S.name?S.name.split(' ')[0]:'my flask'});
+  alt=`Your flask${z.foilOff?'':' (foil still on)'}${z.liq>0?`: gray zinc granules in about ${z.liq} mL of liquid; ${z.settled?'the grains sit on the bottom and the liquid above them is clear':'grains are still swirling in the liquid'}`:': wet gray zinc granules with a thin film of liquid'}. A glass stirring rod and your weighed 250-mL beaker stand beside it${z.decants?'; the beaker holds the liquid you poured off':''}.`;
   o+=beakerArt(k,282,262,{V:Math.min(200,25+5*Math.max(0,z.decants-1))*(z.decants?1:0),tint:S.zn.beakerI>0.02?'#f5e7a8':MEOH});
   o+=`<path d="M246 120 L300 255" stroke="#cfe0ec" stroke-width="4" stroke-linecap="round"/><path d="M246 120 L300 255" stroke="#5b7184" stroke-width="1" stroke-linecap="round" opacity=".6"/>`;
   if(z.pour)o+=k.stream('M152 142 Q200 120 250 128','#e5eef6',3)}
- if(what==='cool'){o+=flaskArt(k,200,262,122,{wet:z.wet>0.02,residue:z.resid>0.008&&z.wet<0.02});if(z.T>45)o+=k.wisp(200,140,{kind:'steam',h:30,w:6})}
- if(what==='coolB'){o+=beakerArt(k,200,262,{V:0,solid:beakerSolid(),brown:(S.zi.Ib||0)>0.004})}
- return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Lab bench">${k.defs()}${o}</svg>`}
+ if(what==='cool'){o+=flaskArt(k,200,262,122,{wet:z.wet>0.02,stuck:z.wet>0.002,residue:z.resid>0.008&&z.wet<0.02});if(z.T>45)o+=k.wisp(200,140,{kind:'steam',h:30,w:6});alt='Your flask cooling on a heat-resistant pad. '+zincLook().replace(' when swirled','')}
+ if(what==='coolB'){o+=beakerArt(k,200,262,{V:0,solid:beakerSolid(),brown:(S.zi.Ib||0)>0.004});alt=`Your beaker cooling on a heat-resistant pad: a white crust${(S.zi.Ib||0)>0.004?' with a little yellow-brown in spots':''} coats the bottom.`}
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="${esc(alt)}">${k.defs()}${o}</svg>`}
 function closeup(kind){/* a hand-lens view of each substance, no words, so the student writes her own description */
  const k=Art.kit();let o=`<rect width="200" height="120" rx="12" fill="#f8fafc"/>`;
  if(kind==='zn')o+=granules(100,104,160,3,ZN_C,5,2.4);
  if(kind==='io'){for(let i=0;i<26;i++){const x=20+((i*53)%160),y=20+((i*29)%84),r=(i*17)%40;o+=`<path d="M${x} ${y} l9 -5 11 3 -6 7 -10 1z" transform="rotate(${r} ${x} ${y})" fill="${I_C}" stroke="#c4b5fd" stroke-width=".8"/><path d="M${x+3} ${y-2} l6 -2" stroke="#ddd6fe" stroke-width="1"/>`}}
  if(kind==='zi'){const brown=(S.zi.Ib||0)>0.004;for(let i=0;i<40;i++){const x=12+((i*47)%176),y=14+((i*31)%92);o+=`<path d="M${x} ${y} l6 -3 6 3 -6 4z" fill="${brown?'#efe2bd':'#ffffff'}" stroke="#cbd5e1" stroke-width=".8"/>`}}
- return `<svg class="closeup" viewBox="0 0 200 120" role="img" aria-label="Close-up view through a hand lens">${k.defs()}${o}</svg>`}
+ const say={zn:'small, gray, shiny metal granules with irregular shapes',io:'dark purple-black crystals, flat and flaky, with a metallic shine',zi:(S.zi.Ib||0)>0.004?'small white crystals, some cream to yellow-brown, in a powdery crust':'small white crystals in a powdery crust'}[kind];
+ return `<svg class="closeup" viewBox="0 0 200 120" role="img" aria-label="Close-up view through a hand lens: ${say}">${k.defs()}${o}</svg>`}
 function benchHTML(scene,steps,ctl,obsDefault,bar){return `<div class="benchgrid"><div class="scene">${bar?`<div class="scenebar">${bar}</div>`:''}${scene}</div><div class="ctl">${steps}${ctl}
  <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||obsDefault}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
 
@@ -632,32 +640,32 @@ function rxTick(min){const rx=S.rx;rxInit();const steps=Math.round(min*4);
   if(rx.heat==='high')rx.highMin+=dt;if(!rx.foil&&rx.heat!=='off')rx.noFoilHeat+=dt}
  rx.U=+rx.U.toFixed(6);rx.R=+rx.R.toFixed(6);rx.lost=+rx.lost.toFixed(6)}
 function renderReact(){const st=$('station'),rx=S.rx;rxInit();
- const L=[[rx.meoh,'Add about 25 mL of methanol'],[rx.foil,'Cover the flask with aluminum foil and crimp the edges'],[rx.hood,'Carry it to the hot plate in the fume hood'],[rx.hood&&rx.heat==='low','Set the hot plate to low (less than 75 °C)'],[rx.swirls>=3,'Swirl now and then while it reacts'],[rx.done,'Take it off when the iodine color is gone']];
+ const L=[[rx.meoh,'Add about 25 mL of methanol'],[rx.hood,'Carry it to the hot plate in the fume hood'],[rx.hood&&rx.heat!=='off'||rx.done,'Set the hot plate'],[rx.swirls>=3||rx.done,'Swirl now and then while it reacts'],[rx.done,'Take the flask off when the reaction is complete']];
  let ctl;
- if(rx.done)ctl=fb(`✅ The reaction is over (${mmss(rx.t)} on the hot plate). The liquid is ${colorWord()}.`,'good');
+ if(rx.done)ctl=fb(`The flask came off the hot plate after ${mmss(rx.t)}.`,'info');
  else ctl=`${!rx.hood?`<div class="grp">At your bench</div><div class="btnrow">${B('rMeoh','Add ~25 mL of methanol (graduated cylinder)',rx.meoh)}${B('rFoil','Cover with foil and crimp the edges',rx.foil)}</div><div class="btnrow">${B('rHood','Carry it to the hot plate in the fume hood',!rx.meoh)}</div>`
   :`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','med','high'].map(h=>`<button type="button" class="chip ${rx.heat===h?'on':''}" data-heat="${h}" aria-pressed="${rx.heat===h}">${HEAT[h]}</button>`).join('')}</div>
    ${rx.foil?'':`<div class="btnrow">${B('rFoil','Cover with foil and crimp the edges')}</div>`}
    <div class="grp">While it reacts</div><div class="btnrow">${B('rSwirl','Swirl the flask (hold it by the top)')}</div><div class="btnrow">${B('rW1','⏱ Wait 1 min')}${B('rW5','⏱ Wait 5 min')}</div>
-   <div class="grp">When you decide it is done</div><div class="btnrow">${B('rOff',rx.warn?'Yes, take it off now':'Take the flask off the hot plate')}</div>`}`;
+   <div class="grp">When you decide it is done</div><div class="btnrow">${B('rOff','Take the flask off the hot plate')}</div>`}`;
  const bar=`<span class="clock">⏱ ${mmss(rx.hood?rx.t:0)}</span><span class="speed">${rx.hood?'Hot plate: '+HEAT[rx.heat]:'At your bench'}</span>`;
  st.innerHTML=`<div class="toprow"><h2>🔥 Part I: the reaction</h2></div>
  <p class="tip">Methanol is only the solvent. <b>Methanol is flammable</b>: no open flames, hot plate in the fume hood. The reaction is complete when the dark brown iodine color is gone and the methanol is pale yellow or colorless (about 15–20 minutes).</p>
- ${benchHTML(rx.hood?hoodScene('rx'):benchScene('rxBench'),stepList(L),ctl,!rx.meoh?'Your flask holds the zinc and iodine.':!rx.hood?'Get it ready at your bench.':rx.heat==='off'?'The hot plate is off.':`The liquid is ${colorWord()}.`,bar)}${pmPanel()}
+ ${benchHTML(rx.hood?hoodScene('rx'):benchScene('rxBench'),stepList(L),ctl,!rx.meoh?'Your flask holds the zinc and iodine.':!rx.hood?'Get it ready at your bench.':rx.heat==='off'?'The hot plate is off.':'Your flask is on the hot plate. Watch the liquid.',bar)}${pmPanel()}
  ${rx.done?fb('Next: decant the solution and wash the zinc that is left.','info')+nextBtn('wash','Go to station 3: unreacted zinc'):''}${notebookHTML()}`;
  wireReact();wireNotebook();wire();pmHook()}
 function wireReact(){const rx=S.rx;
- on('rMeoh',()=>{rx.meoh=true;say('You poured about 25 mL of methanol in. The iodine starts to dissolve: the liquid turns dark brown right away.','');act()});
+ on('rMeoh',()=>{rx.meoh=true;say('You poured about 25 mL of methanol in. Look at the flask.','');act()});
  on('rFoil',()=>{rx.foil=true;say('Foil on, edges crimped down tight around the neck.','ok');act()});
  on('rHood',()=>{rx.hood=true;rx.t=0;say('The flask is on the hot plate in the fume hood. Choose a setting.','');act()});
  $('station').querySelectorAll('[data-heat]').forEach(b=>b.onclick=()=>{rx.heat=b.dataset.heat;rx.warn=false;
-  say(rx.heat==='high'?'High: the methanol (it boils at 65 °C) is soon boiling hard. The foil puffs up and wisps of vapor escape.':rx.heat==='med'?'Medium: the methanol bubbles at the edges.':rx.heat==='low'?'Low: the liquid gets warm but does not boil.':'Hot plate off.',rx.heat==='high'?'warn':'');act()});
- on('rSwirl',()=>{rx.swirlT=rx.t;rx.swirls++;rx.t+=0.1;say(`You swirled. The zinc tumbles and fresh metal meets the iodine. The liquid is ${colorWord()}.`,'');act()});
- const wait=m=>{rxTick(m);rx.warn=false;const msg=`${m} min later. The liquid is <b>${colorWord()}</b>.`+(rx.heat==='off'?' (The hot plate is off, so it barely changes.)':'')+(rx.heat==='high'?' It is boiling hard and some vapor escapes.':'')+(!rx.foil&&rx.heat!=='off'?' With no foil, purple-brown vapor drifts up out of the open flask.':'')+(rx.t-rx.swirlT>3&&rx.heat!=='off'?' It has not been swirled for a while.':'');say(msg,'');act()};
+  say(rx.heat==='off'?'Hot plate off.':`Hot plate set to ${HEAT[rx.heat]}. Watch the flask.`,'');act()});
+ on('rSwirl',()=>{rx.swirlT=rx.t;rx.swirls++;rx.t+=0.1;say('You swirled. The zinc tumbles and fresh metal meets the iodine.','');act()});
+ const wait=m=>{rxTick(m);rx.warn=false;const msg=`${m} min later. Look at the flask.`+(rx.heat==='off'?' (The hot plate is off.)':'')+(rx.t-rx.swirlT>3&&rx.heat!=='off'?' It has not been swirled for a while.':'');say(msg,'');act()};
  on('rW1',()=>wait(1));on('rW5',()=>wait(5));
- on('rOff',()=>{const f=rx.U/S.w.ioIn;if(f>0.02&&!rx.warn){rx.warn=true;say(`Look first: the liquid is still ${colorWord()}. Is all of the iodine used up? Tap again if you are sure.`,'warn');act();return}
-  rx.done=true;rx.heat='off';rx.fAtOff=+f.toFixed(4);S.zn.liq=25;S.zn.beakerI=0;say(f>0.02?`Off the hot plate. The liquid is still ${colorWord()}: some iodine never reacted.`:'Off the hot plate and back to your bench. The zinc that is left sits on the bottom.',f>0.02?'warn':'ok');act()});
- on('tHint',()=>say(!rx.meoh?'Add about 25 mL of methanol first. It does not react: it only dissolves the iodine so it can reach the zinc.':!rx.foil?'Cover it with foil and crimp the edges, so methanol and iodine vapor stay in.':!rx.hood?'Carry it to the hot plate in the fume hood.':rx.heat!=='low'?'The manual says low (less than 75 °C). Methanol boils at 65 °C.':rx.t-rx.swirlT>3?'Swirl it now and then: the iodine has to reach the zinc surface.':'Wait, swirl, and watch the color. Take it off when the brown is gone and the liquid is pale yellow or colorless.','warn'))}
+ on('rOff',()=>{const f=rx.U/S.w.ioIn;  /* the student decides; no "are you sure" check that would give the endpoint away */
+  rx.done=true;rx.heat='off';rx.fAtOff=+f.toFixed(4);S.zn.liq=25;S.zn.beakerI=0;say('Off the hot plate and back to your bench. The zinc that is left sits on the bottom.','');act()});
+ on('tHint',()=>say(!rx.meoh?'Add about 25 mL of methanol first. It does not react: it only dissolves the iodine so it can reach the zinc.':!rx.foil?'Cover the flask with aluminum foil and crimp the edges, so methanol and iodine vapor stay in.':!rx.hood?'Carry it to the hot plate in the fume hood.':rx.heat!=='low'?'The manual says low (less than 75 °C). Methanol boils at 65 °C.':rx.t-rx.swirlT>3?'Swirl it now and then: the iodine has to reach the zinc surface.':'Wait, swirl, and watch the color. Take it off when the brown is gone and the liquid is pale yellow or colorless.','warn'))}
 
 /* =========================================================
    PARTICLE VIEW (reaction and evaporation)
@@ -703,14 +711,14 @@ function renderWash(){const st=$('station'),z=S.zn,b=S.bal;znInit();let L,ctl=''
  else if(z.ph==='dec'){L=[[z.foilOff,'Remove the aluminum foil'],[z.decants>=1,'Decant the solution into your weighed beaker'],[z.washes>=3,`Wash the zinc 3 times (${Math.min(3,z.washes)}/3): 5 mL methanol, swirl, settle, decant`],[false,'Dry the zinc on the hot plate']];
   scene=benchScene('decant');z.pour=false;
   ctl=!z.foilOff?`<div class="btnrow">${B('dFoil','Take off the aluminum foil')}</div>`:z.liq>0?`<div class="grp">${z.decants?'Wash '+(z.washes+1):'The reaction solution'}</div><div class="btnrow">${B('dSettle','Let the zinc settle (30 s)',z.settled)}</div><div class="btnrow">${B('dRod','Decant down a glass stirring rod')}${B('dFast','Pour it off quickly')}</div>`
-   :`<div class="grp">Wash the zinc</div><div class="btnrow">${B('dAdd','Add 5 mL methanol and swirl ~15 s')}</div><div class="grp">When the zinc is washed</div><div class="btnrow">${B('dDone','Dry the zinc on the hot plate (medium)')}</div>`;
-  obsD=!z.foilOff?'Foil still on.':z.liq>0?(z.settled?'The zinc has settled on the bottom. The liquid above it is clear.':'Zinc grains are still swirling in the liquid.'):`The zinc is wet with a thin film of liquid.`}
- else if(z.ph==='dry'){L=[[z.heat==='med','Hot plate on medium, in the hood'],[z.wet<=0.002,'Heat until the zinc is dry: it moves freely, like dry sand'],[false,'Take it off and let it cool to room temperature']];
+   :`<div class="grp">Wash the zinc</div><div class="btnrow">${B('dAdd','Add 5 mL methanol and swirl ~15 s')}</div><div class="grp">When the zinc is washed</div><div class="btnrow">${B('dDone','Dry the zinc on the hot plate')}</div>`;
+  obsD=!z.foilOff?'Foil still on.':z.liq>0?'Look at the flask before you pour.':'The liquid is poured off. Look at the zinc.'}
+ else if(z.ph==='dry'){L=[[z.heat!=='off'||z.t>0,'Set the hot plate (in the hood)'],[false,'Heat until the zinc is dry'],[false,'Take it off and let it cool to room temperature']];
   scene=hoodScene('dry');bar=`<span class="clock">⏱ ${mmss(z.t)}</span><span class="speed">Hot plate: ${HEAT[z.heat]}</span>`;
   ctl=`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','med','high'].map(h=>`<button type="button" class="chip ${z.heat===h?'on':''}" data-zheat="${h}" aria-pressed="${z.heat===h}">${HEAT[h]}</button>`).join('')}</div>
    <div class="btnrow">${B('zSwirl','Swirl the flask')}${B('zW1','⏱ Heat 1 min')}</div>${z.wet<0.02&&z.resid>0.008?`<div class="btnrow">${B('zRinse','Rinse with more methanol (add it to the beaker)')}</div>`:''}<div class="btnrow">${B('zOff','Take it off the hot plate to cool')}</div>`;
-  obsD=zincLook()}
- else if(z.ph==='cool'){const onB=b.load==='flask';L=[[z.T<26||recOK('FU'),'Let it cool to room temperature (about 10 min)'],[onB||recOK('FU'),'Place it on the balance'],[recOK('FU'),'Record the precise mass'],[z.disposed,'Dispose of the zinc in the solid waste']];
+  obsD='Your flask is on the hot plate in the hood. Look at the zinc.'}
+ else if(z.ph==='cool'){const onB=b.load==='flask';L=[[onB||recOK('FU'),'Let it cool to room temperature (about 10 min)'],[onB||recOK('FU'),'Place it on the balance'],[recOK('FU'),'Record the precise mass'],[z.disposed,'Dispose of the zinc in the solid waste']];
   scene=onB?balanceScene('flask',''):benchScene('cool');bar=`<span class="clock">⏱ cooling ${mmss(z.coolT)}</span>`;
   ctl=recOK('FU')?(z.disposed?fb('✅ The zinc is in the solid waste container.','good'):`<div class="btnrow">${B('zDisp','Dispose of the zinc in the solid waste container',b.load==='flask')}</div>${onB?`<div class="btnrow">${B('bOffF','Take the flask off')}</div>`:''}`)
    :`${onB?readoutHTML()+recBox('FU',true):''}<div class="btnrow">${B('zFeel','Touch the bottom of the flask')}${B('zC2','⏱ Wait 2 min')}</div><div class="btnrow">${onB?B('bOffF','Take the flask off'):B('bOnF','Place the flask on the balance')}</div>`;
@@ -719,8 +727,8 @@ function renderWash(){const st=$('station'),z=S.zn,b=S.bal;znInit();let L,ctl=''
  <p class="tip">${z.ph==='B'?'Weigh a clean, dry 250-mL beaker first: the zinc iodide will end up in it.':z.ph==='dec'?'<b>Decant</b>: let the solid settle, then pour the liquid off down a stirring rod, leaving the solid behind. Every rinse goes into the same beaker: it carries the zinc iodide for Part II.':z.ph==='dry'?'Dry it in the hood (methanol is flammable). Swirl now and then.':'A flask warmer than the room makes air currents in the balance chamber: the reading comes out slightly low and unstable.'}</p>`;
  st.innerHTML=head+benchHTML(scene,stepList(L),ctl,obsD,bar)+(z.ph==='dec'||z.ph==='dry'?closeup('zn'):'')+notebookHTML()+(znDone()?fb('✅ Unreacted zinc weighed. Next: the zinc iodide in your beaker.','good')+nextBtn('iso','Go to station 4: zinc iodide'):'');
  wireWash();wireNotebook();wire()}
-function zincLook(){const z=S.zn;return (z.wet>0.12?'The zinc is wet: clumps stick to the glass.':z.wet>0.02?'Damp: the zinc clumps, then slides as you swirl.':z.wet>0.002?'Almost dry: a few grains still stick together.':'The zinc moves freely, like dry sand.')+(z.wet<0.02&&z.resid>0.008?' <b>Some granules have a white crust on them.</b>':'')}
-function balanceNote(T){return T>30?`The display reads ${fmtBal(balRead())} g, and the last digits keep changing: the flask is still warm.`:`The display reads ${fmtBal(balRead())} g and is steady.`}
+function zincLook(){const z=S.zn;return (z.wet>0.12?'The gray zinc granules look dark and wet; clumps stick to the glass.':z.wet>0.02?'The zinc granules look damp; they clump, then slide when swirled.':z.wet>0.002?'Light gray granules; a few grains still stick together and to the glass.':'Light gray granules that slide freely across the bottom when swirled.')+(z.wet<0.02&&z.resid>0.008?' Some granules have a white crust on them.':'')}
+function balanceNote(T){return T>30?`The display reads ${fmtBal(balRead())} g, and the last digits keep changing.`:`The display reads ${fmtBal(balRead())} g and is steady.`}
 const feel=T=>T>60?'Too hot to touch: use tongs.':T>40?'Hot.':T>28?'Warm.':T>24?'Barely warmer than your hand… almost room temperature.':'Room temperature.';
 function coolTick(o,min,key){const steps=Math.round(min*4);for(let i=0;i<steps;i++){const dt=0.25;o.coolT+=dt;o.T=22+(o.T-22)*Math.exp(-dt/3.5);
   if(key==='zn'){o.wet=Math.max(0,o.wet-dt*(o.T>40?0.02:0.006));if(o.wet<0.01)o.residI=0}else if(o.T<50)o.moist+=S.env.moist*dt}o.T=+o.T.toFixed(2)}
@@ -733,27 +741,27 @@ function wireWash(){const z=S.zn,b=S.bal;
   if(!record('FU',v=>v<=+S.rec.E.rec||v>=+S.rec.FZ.rec?'MyOpenMath expects this mass to be more than the empty flask and less than the flask with zinc. Zero the empty balance and weigh again.':''))return;
   z.recT=z.T;z.recWet=z.wet;say('Recorded.'+(z.T>30?' (The digits were still drifting.)':''),'ok');act()});
  on('dFoil',()=>{z.foilOff=true;say('Foil off. Keep the stirring rod handy.','');act()});
- on('dSettle',()=>{z.settled=true;say('You set the flask down for 30 s. The zinc grains sank to the bottom.','');act()});
+ on('dSettle',()=>{z.settled=true;say('You set the flask down for 30 s. Look at the flask.','');act()});
  const dec=fast=>{decant(fast);say(fast?'You poured it off fast. Some fine zinc grains washed over into the beaker.':z.unsettledLast?'':'You poured the liquid down the stirring rod into the beaker. The zinc stayed in the flask.'+(z.decants===1?' This liquid holds your zinc iodide: keep it for Part II.':''),fast?'warn':'');act()};
  on('dRod',()=>{const was=z.settled;dec(false);if(!was)say('You poured it down the rod, but the zinc had not settled: some fine grains went over into the beaker.','warn')});
  on('dFast',()=>dec(true));
  on('dAdd',()=>{z.liq=5;z.settled=false;say('5 mL of methanol in, swirled for about 15 s. The zinc is stirred up in the liquid.','');act()});
  on('dDone',()=>{if(!z.decants){say('Decant the reaction solution first.','warn');return}z.ph='dry';z.wet=S.env.wet0;z.heat='off';z.t=0;
-  say(z.washes<3?`You washed it ${z.washes} time${z.washes===1?'':'s'}. The manual says three washes.`:'Washed three times. Into the hood: dry it on medium.',z.washes<3?'warn':'');act()});
- $('station').querySelectorAll('[data-zheat]').forEach(x=>x.onclick=()=>{z.heat=x.dataset.zheat;say(z.heat==='high'?'High: the flask gets very hot (it will take longer to cool).':`Hot plate: ${HEAT[z.heat]}.`,'');act()});
- on('zSwirl',()=>{z.swirlT=z.t;say('Swirled. '+zincLook(),'');act()});
+  say(`You washed it ${z.washes} time${z.washes===1?'':'s'}. Into the hood to dry it.`,'');act()});
+ $('station').querySelectorAll('[data-zheat]').forEach(x=>x.onclick=()=>{z.heat=x.dataset.zheat;say(`Hot plate set to ${HEAT[z.heat]}.`,'');act()});
+ on('zSwirl',()=>{z.swirlT=z.t;say('You swirled the flask. Watch how the zinc moves.','');act()});
  on('zW1',()=>{if(z.heat==='off'){say('The hot plate is off. Turn it on first.','warn');return}const r={low:0.04,med:0.1,high:0.16}[z.heat]*(z.t-z.swirlT<=2?1.3:1);
-  for(let i=0;i<4;i++){z.t+=0.25;z.wet=Math.max(0,z.wet-r/4)}if(z.wet<0.01)z.residI=0;z.wet=+z.wet.toFixed(4);if(z.wet<0.02&&z.resid>0.008)z.sawResidue=true;say('1 min later. '+zincLook(),'');act()});
+  for(let i=0;i<4;i++){z.t+=0.25;z.wet=Math.max(0,z.wet-r/4)}if(z.wet<0.01)z.residI=0;z.wet=+z.wet.toFixed(4);if(z.wet<0.02&&z.resid>0.008)z.sawResidue=true;say('1 min later. Look at the zinc.','');act()});
  on('zRinse',()=>{const m=z.resid*0.88;z.beakerZI+=m;z.resid-=m;z.fines=r4(z.fines+rnd(0.001,0.003));z.rinsesExtra++;z.wet=S.env.wet0*0.8;say('You let it cool a little, rinsed the zinc with 5 mL methanol, swirled, let it settle and decanted the rinse into your beaker. Now dry it again.','');act()});
  on('zOff',()=>{z.ph='cool';z.T=z.heat==='off'?Math.max(30,z.T):{low:62,med:105,high:150}[z.heat];z.offWet=z.wet;z.heat='off';z.coolT=0;
-  say(z.offWet>0.01?'Off the hot plate. The zinc is still damp.':'Off the hot plate. Let it cool to room temperature before you weigh it.',z.offWet>0.01?'warn':'');act()});
+  say('Off the hot plate, onto a heat-resistant pad to cool.','');act()});
  on('zFeel',()=>say(feel(z.T),''));
  on('zC2',()=>{coolTick(z,2,'zn');say(`2 min later. ${feel(z.T)}`+(b.load==='flask'?' '+balanceNote(z.T):''),'');act()});
  on('bOnF',()=>{if(Math.abs(b.zero-S.w.spillAtZero)>0.05){b.load='flask';say('The balance was last tared with something on the pan. Take the flask off and zero the empty balance first.','warn');act();return}b.load='flask';say(balanceNote(z.T),'');act()});
  on('bOffF',()=>{b.load='';say('Flask off the balance.','');act()});
  on('zDisp',()=>{z.disposed=true;b.load='';say('The zinc went into the solid waste container.','ok');act()});
  on('tHint',()=>say(z.ph==='B'?'Zero the empty balance, then weigh the clean, dry 250-mL beaker and record all 4 decimals.':z.ph==='dec'?(!z.foilOff?'Take the foil off.':z.liq>0?'Let the zinc settle first, then pour the liquid down a stirring rod so the solid stays behind.':z.washes<3?'Wash the zinc: 5 mL methanol, swirl, settle, decant. Three washes in all. Every rinse goes into the beaker.':'Three washes done. Dry the zinc.'):
-  z.ph==='dry'?(z.heat!=='med'?'The manual says medium.':z.wet>0.002?'Keep heating and swirling until it moves freely, like dry sand.':z.resid>0.008?'White residue means zinc iodide is still on the zinc. Rinse it a few more times and dry it again.':'Dry. Take it off and let it cool.'):
+  z.ph==='dry'?(z.heat!=='med'?'The manual says medium.':z.resid>0.008&&z.wet<0.02?'White residue means zinc iodide is still on the zinc. Rinse it a few more times and dry it again.':'Heat and swirl until the zinc moves freely, like dry sand, with no grains stuck to the glass. Then take it off and let it cool.'):
   b.load!=='flask'?'Cool it to room temperature first (about 10 min). Touch it to check. Then weigh it.':'Copy the display, all 4 decimals, once it is steady.','warn'))}
 
 /* =========================================================
@@ -771,29 +779,29 @@ function ziTick(min){const z=S.zi;ziInit();const steps=Math.round(min*4),ZI=S.zn
   if(h==='high'&&z.V>0)z.hiMin+=dt}
  if(z.V>0)z.smoke=false}
 function renderIso(){const st=$('station'),z=S.zi,b=S.bal;ziInit();let L,ctl,scene,obsD,bar='';
- if(z.ph==='evap'){L=[[z.heat==='ml','Beaker on the hot plate in the hood, set to medium-low'],[z.swirls>=2,'Swirl now and then to prevent splattering'],[z.V<=0,'Evaporate all of the methanol (about 25 min)'],[z.dryHeat>=2,'Keep heating 2 more minutes'],[false,'Take it off and let it cool ~10 min']];
+ if(z.ph==='evap'){L=[[z.heat!=='off'||z.t>0,'Beaker on the hot plate in the hood; set the hot plate'],[(z.swirls||0)>=2,'Swirl now and then'],[false,'Evaporate all of the methanol (about 25 min)'],[false,'Keep heating 2 more minutes'],[false,'Take it off and let it cool ~10 min']];
   scene=hoodScene('iso');bar=`<span class="clock">⏱ ${mmss(z.t)}</span><span class="speed">Hot plate: ${HEAT[z.heat]}</span>`;
   ctl=`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','ml','med','high'].map(h=>`<button type="button" class="chip ${z.heat===h?'on':''}" data-iheat="${h}" aria-pressed="${z.heat===h}">${HEAT[h]}</button>`).join('')}</div>
    <div class="btnrow">${B('iSwirl','Swirl the beaker (tongs)')}</div><div class="btnrow">${B('iW1','⏱ Wait 1 min')}${B('iW5','⏱ Wait 5 min')}</div><div class="btnrow">${B('iOff','Take the beaker off the hot plate')}</div>`;
-  obsD=isoLook()}
- else{const onB=b.load==='beaker';L=[[z.T<26||recOK('BZ'),'Let it cool (about 10 min)'],[recOK('BZ'),'Weigh it as soon as it is cool: zinc iodide absorbs water from the air'],[descOK('zi'),'Describe the zinc iodide'],[z.disposed,'Dissolve it in a little water and pour it into the aqueous waste']];
+  obsD='Your beaker is on the hot plate in the hood. Watch the liquid.'}
+ else{const onB=b.load==='beaker';L=[[onB||recOK('BZ'),'Let it cool (about 10 min)'],[recOK('BZ'),'Weigh it as soon as it is cool: zinc iodide absorbs water from the air'],[descOK('zi'),'Describe the zinc iodide'],[z.disposed,'Dissolve it in a little water and pour it into the aqueous waste']];
   scene=onB?balanceScene('beaker',''):benchScene('coolB');bar=`<span class="clock">⏱ cooling ${mmss(z.coolT)}</span>`;
   ctl=recOK('BZ')?`${closeup('zi')}${z.disposed?fb('✅ Dissolved in water and poured into the aqueous waste container.','good'):`<div class="btnrow">${B('iDisp','Dissolve it in a little water → aqueous waste',onB)}</div>`}${onB?`<div class="btnrow">${B('bOffZ','Take the beaker off')}</div>`:''}`
    :`${onB?readoutHTML()+recBox('BZ',true):''}<div class="btnrow">${B('iFeel','Touch the beaker')}${B('iC1','⏱ Wait 1 min')}${B('iC5','⏱ Wait 5 min')}</div><div class="btnrow">${onB?B('bOffZ','Take the beaker off'):B('bOnZ','Place the beaker on the balance')}</div>`;
   obsD=onB?balanceNote(z.T)+(z.coolT>20?' The last digit creeps <b>up</b> slowly.':''):'The beaker is cooling on a heat-resistant pad.'}
  st.innerHTML=`<div class="toprow"><h2>🧂 Part II: isolate the zinc iodide</h2><span class="pill">${recOK('BZ')?'1/1':'0/1'} recorded</span></div>
- <p class="tip">${z.ph==='evap'?'Evaporate the methanol in the hood on medium-low. <b>Turn the heat down a bit if you see “smoke.”</b> Swirl now and then to prevent splattering. When all the methanol is gone, heat 2 more minutes.':'Mass the beaker as soon as it is cool: zinc iodide absorbs moisture from the air.'}</p>
+ <p class="tip">${z.ph==='evap'?'Evaporate the methanol in the hood (methanol is flammable). Swirl now and then. When all the methanol is gone, heat 2 more minutes.':'Mass the beaker as soon as it is cool: zinc iodide absorbs moisture from the air.'}</p>
  ${benchHTML(scene,stepList(L),ctl,obsD,bar)}${z.ph==='evap'?pmPanel():''}${notebookHTML()}<div id="stNext">${stationNext()}</div>`;
  wireIso();wireNotebook();wire();if(z.ph==='evap')pmHook()}
-function isoLook(){const z=S.zi;if(z.V>0)return `About ${Math.max(1,Math.round(z.V))} mL of methanol left${z.V<8?' and white solid is forming around the edge':''}.`+(z.heat==='off'?' The hot plate is off.':'');
- return `All of the methanol is gone: a white crust coats the bottom${S.zi.Ib>0.004?' (a little yellow-brown in spots)':''}. It went dry at ${mmss(z.dryAt)} on the clock.`+(z.smoke?' <b>Wisps of “smoke” rise from the solid.</b>':'')}
+function isoLook(){const z=S.zi;if(z.V>0)return `${z.V>15?'A layer of pale liquid covers the bottom of the beaker':z.V>5?'A shallow layer of liquid is left in the beaker':'Only a thin film of liquid is left'}${z.V<8?', and white solid is forming around the edge':''}.`+(z.heat!=='off'?' Vapor rises from it.':'')+(z.heat==='high'||z.heat==='med'?' Bubbles rise in the liquid.':'');
+ return `No liquid is left: a white crust coats the bottom${S.zi.Ib>0.004?' (a little yellow-brown in spots)':''}.`+(z.smoke?' Wisps of “smoke” rise from the solid.':'')}
 function wireIso(){const z=S.zi,b=S.bal;
- $('station').querySelectorAll('[data-iheat]').forEach(x=>x.onclick=()=>{z.heat=x.dataset.iheat;say(`Hot plate: ${HEAT[z.heat]}.`+(z.heat==='high'?' The methanol boils hard.':''),'');act()});
- on('iSwirl',()=>{z.swirlT=z.t;z.swirls=(z.swirls||0)+1;say('Swirled. '+isoLook(),'');act()});
- const wait=m=>{const wasV=z.V,sp=z.spat;ziTick(m);let msg=`${m} min later. `+isoLook();if(z.spat-sp>0.002)msg+=' <b>It pops and spatters</b>: specks of solid fly up the sides and out.';if(wasV>0&&z.V===0)msg+=' Note the time.';say(msg,z.spat-sp>0.002||z.smoke?'warn':'');act()};
+ $('station').querySelectorAll('[data-iheat]').forEach(x=>x.onclick=()=>{z.heat=x.dataset.iheat;say(`Hot plate set to ${HEAT[z.heat]}.`,'');act()});
+ on('iSwirl',()=>{z.swirlT=z.t;z.swirls=(z.swirls||0)+1;say('You swirled the beaker with tongs.','');act()});
+ const wait=m=>{const sp=z.spat;ziTick(m);let msg=`${m} min later. Look at the beaker.`;if(z.spat-sp>0.002)msg+=' You hear it pop: specks of solid fly up the sides and out.';say(msg,'');act()};
  on('iW1',()=>wait(1));on('iW5',()=>wait(5));
  on('iOff',()=>{if(z.V>0){say('There is still methanol in the beaker. Keep heating until all of it is gone.','warn');return}
-  z.ph='cool';z.off=true;z.offDry=z.dryHeat;z.T={off:30,low:70,ml:110,med:140,high:180}[z.heat];z.heat='off';z.coolT=0;z.smoke=false;say(z.offDry<2?'Off the hot plate. It was dry for less than 2 minutes of heating.':'Off the hot plate. Let it cool.',z.offDry<2?'warn':'');act()});
+  z.ph='cool';z.off=true;z.offDry=z.dryHeat;z.T={off:30,low:70,ml:110,med:140,high:180}[z.heat];z.heat='off';z.coolT=0;z.smoke=false;say('Off the hot plate, onto a heat-resistant pad to cool.','');act()});
  on('iFeel',()=>say(feel(z.T),''));
  const cw=m=>{coolTick(z,m,'zi');say(`${m} min later. ${feel(z.T)}`+(b.load==='beaker'?' '+balanceNote(z.T):''),'');act()};on('iC1',()=>cw(1));on('iC5',()=>cw(5));
  on('bOnZ',()=>{b.load='beaker';say(Math.abs(b.zero-S.w.spillAtZero)>0.05?'The balance was last tared with something on the pan. Take the beaker off and zero the empty balance first.':balanceNote(z.T),Math.abs(b.zero-S.w.spillAtZero)>0.05?'warn':'');act()});
@@ -801,7 +809,7 @@ function wireIso(){const z=S.zi,b=S.bal;
  on('nRecB',()=>{const lo=+S.rec.B.rec,hi=lo+(+S.rec.FZI.rec)-(+S.rec.E.rec);if(!record('BZ',v=>v<=lo||v>=hi?'MyOpenMath expects this mass to be more than the empty beaker and less than the beaker plus all of the zinc and iodine. Zero the empty balance and weigh again.':''))return;
   z.recT=z.T;z.recCool=z.coolT;say('Recorded. Now describe the zinc iodide in the notebook.','ok');act()});
  on('iDisp',()=>{z.disposed=true;b.load='';say('Done: the zinc iodide is in the aqueous waste container.','ok');act()});
- on('tHint',()=>say(z.ph==='evap'?(z.heat!=='ml'?'The manual says medium-low. Higher heat spatters, and “smoke” means the solid itself is being lost.':z.V>0?'Wait, and swirl now and then. Watch the volume.':z.dryHeat<2?'All the methanol is gone. Heat 2 more minutes to drive off the last of it, then take it off.':'Take it off and let it cool.'):
+ on('tHint',()=>say(z.ph==='evap'?(z.heat!=='ml'?'The manual says medium-low. Higher heat spatters, and “smoke” means the solid itself is being lost: turn the heat down a bit if you see it.':'Wait, and swirl now and then to prevent splattering. Watch the liquid. When it is all gone, heat 2 more minutes (watch the clock), then take it off.'):
   !recOK('BZ')?(z.T>27?'Let it cool to room temperature (touch it). Then weigh it right away: it picks up water from the air.':'It is cool. Weigh it now and copy the display.'):!descOK('zi')?'Describe the zinc iodide: color, form. Look at the close-up.':'Answer the last notebook question: what told you all of the iodine reacted? Then dispose of the solid.','warn'))}
 
 /* =========================================================
@@ -1100,9 +1108,9 @@ window.Exp3a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,W
 function tourKey(){const s=S.station;if(s==='weigh')return preDone()?'weigh':'prelab';return s}
 const TOURS={
  prelab:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the bench.']],
- weigh:[['#scene','The bench. It shows the analytical balance and what is on its pan.'],['#station .steps','Your steps. The highlighted one is next.'],['#balRead','The balance display. Copy all 4 decimals into the notebook box.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .desc','Describe each substance in your own words as you see it.']],
+ weigh:[['#scene','The bench. It shows the analytical balance and what is on its pan.'],['#station .steps','Your steps. The highlighted one is next.'],['#balRead','The balance display. Copy all 4 decimals into the notebook box.'],['#obs','What you just did shows up here. What you see is in the picture: look at it after every step.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .desc','Describe each substance in your own words as you see it.']],
  react:[['#scene','Your flask. Watch the color of the liquid: it tells you how much iodine is left.'],['#station .steps','The steps from the Lab Manual.'],['#pmBox','🔬 Particle view: what the zinc and iodine are doing.']],
- wash:[['#station .steps','Weigh a beaker, then decant and wash the zinc. Every rinse goes into the beaker.'],['#obs','Watch what happens to the zinc.']],
+ wash:[['#station .steps','Weigh a beaker, then decant and wash the zinc. Every rinse goes into the beaker.'],['#obs','What you just did shows up here. Watch the zinc in the picture.']],
  iso:[['#scene','The beaker with your zinc iodide solution on the hot plate. The ⏱ clock shows how long it has been heating.'],['#station .steps','Evaporate, keep heating 2 more minutes, cool, then weigh it right away.']],
  calc:[['#station .calcsec','The same boxes and rounding as the MyOpenMath Results page. Every value comes from your notebook.']],
  disc:[['#station .qbox','Answer each question in your own words (pasting is off). The checklist under each box shows the key ideas you covered.'],['#det','🔍 Lab detective: see what really happened.']],

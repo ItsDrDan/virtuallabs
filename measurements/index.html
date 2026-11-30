@@ -300,6 +300,7 @@ const fresh=()=>({v:1,station:'pre',name:'',email:'',env:makeEnv(),started:new D
  bal:{zero:0,load:'',noise:0},
  vol:{phase:'empty',emptyRec:'',emptyOK:false,zeroedFirst:false,di:0,t:0,dev:freshDev(),rows:{G:[],P:[],B:[],K:[]},inB:0,resid:0,dried:true,emptied:false,eye:'high',
   bur:{filled:false,lvl:0,bubble:true,loss:0,hang:0},temp:{rec:'',ok:false,tries:0,fb:''},rho:{rec:'',ok:false,tries:0,fb:''},cite:{rec:'',ok:false,fb:''},
+  rej:false,redo:0,
   fl:{gEye:0,pBlow:0,pOff:0,bBubble:0,bHang:0,bEye:0,notDry:0,tareOn:0,gOff:0}},
  pen:{init:false,sel:[],picked:false,pfb:'',ptries:0,i:0,rows:[],onPan:-1,notZero:0,zeroed:false},
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},appx:'',
@@ -410,9 +411,9 @@ function scaleZoom({cx=100,cy=100,r=86,lo,hi,minor,major,label,level,tint='#a9d4
   ${up||thermo?liquid:buretLiquid}<rect x="${cx-64}" y="${cy-r}" width="4" height="${2*r}" fill="#94a3b8"/><rect x="${cx}" y="${cy-r}" width="3" height="${2*r}" fill="#cbd5e1"/>${lines}</g>
  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f59e0b" stroke-width="3"/>${title?T_(cx,cy+r+17,title,'text-anchor="middle" font-size="13" font-weight="700" fill="#334155"'):''}`}
 function zoomBox(inner,label){return `<svg class="zoom" style="max-width:220px" viewBox="0 0 200 222" role="img" aria-label="${esc(label)}"><rect x="0" y="0" width="200" height="222" rx="12" fill="#fff"/>${inner}</svg>`}
-function eyeTag(){const hi=S.vol.eye==='high';return `<p class="tip" style="margin:2px 0">${hi?'👁 You are standing: your eye is <b>above</b> the meniscus.':'👁 Your eye is <b>level</b> with the meniscus.'}</p>`}
-function gradZoom(){const d=S.vol.dev,app=d.lvl+(S.vol.eye==='high'?PAR_G:0),out=app<9.42?'↓ The level is below 9.4 mL: add more.':app>10.58?'↑ The level is above 10.6 mL: draw some out.':'';
- return zoomBox(scaleZoom({lo:9.4,hi:10.6,minor:0.1,major:0.5,label:1,level:app,title:'🔍 Zoom: 9.4 to 10.6 mL'})+(out?`<rect x="22" y="86" width="156" height="28" rx="8" fill="#fff7d6" stroke="#e3c45a"/>${T_(100,105,out.split(':')[0],'text-anchor="middle" font-size="10.5" font-weight="800" fill="#5b4300"')}`:''),'Zoomed view of the graduated cylinder scale near 10 mL'+(out?'. '+out:''))}
+function eyeTag(){const hi=S.vol.eye==='high';return `<p class="tip" style="margin:2px 0">${hi?'👁 You are standing up.':'👁 You are bent down.'}</p>`}
+function gradZoom(){const d=S.vol.dev,app=d.lvl+(S.vol.eye==='high'?PAR_G:0),out=app<9.42?'↓ The level is below the 9.4 mL line.':app>10.58?'↑ The level is above the 10.6 mL line.':'';
+ return zoomBox(scaleZoom({lo:9.4,hi:10.6,minor:0.1,major:0.5,label:1,level:app,title:'🔍 Zoom: 9.4 to 10.6 mL'})+(out?`<rect x="22" y="86" width="156" height="28" rx="8" fill="#fff7d6" stroke="#e3c45a"/>${T_(100,105,out.replace(' line.','').replace('The level is','Level'),'text-anchor="middle" font-size="10.5" font-weight="800" fill="#5b4300"')}`:''),'Zoomed view of the graduated cylinder scale near 10 mL'+(out?'. '+out:''))}
 function gradSVG(){const d=S.vol.dev,lv=d.lvl==null?0:d.lvl,y=v=>250-v*18.5;let t='';
  for(let v=1;v<=10;v++)t+=`<line x1="174" x2="${v%5?186:194}" y1="${y(v)}" y2="${y(v)}" stroke="#e8f1fa" stroke-width="1.5"/>${T_(197,y(v)+4,v,'font-size="11" fill="#e8f1fa"')}`;
  return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="10-mL graduated cylinder${d.lvl==null?', empty':''}">${BENCHTOP}
@@ -447,7 +448,7 @@ function buretSVG(){const b=S.vol.bur,y=v=>36+v*7.4,ly=b.filled?y(Math.max(-1.6,
  <rect x="194" y="${y(25.6)}" width="12" height="14" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2"/><rect x="182" y="${y(25.6)+4}" width="36" height="7" rx="3" fill="#f59e0b"/>
  <path d="M197 ${y(25.6)+14} L199 ${y(25.6)+30} L201 ${y(25.6)+30} L203 ${y(25.6)+14}" fill="${b.filled?'#a9d4ff':'none'}" stroke="#e8f1fa" stroke-width="1.5"/>
  ${b.bubble&&b.filled?`<circle cx="200" cy="${y(25.6)+20}" r="3" fill="#fff" stroke="#1e3a5f"/>`:''}${b.hang>0?`<ellipse cx="200" cy="${y(25.6)+34}" rx="3" ry="4" fill="#a9d4ff"/>`:''}
- ${S.vol.eye==='high'?T_(300,40,'👁 above','font-size="15" fill="#ffd36b"'):T_(300,ly+5,'👁 level','font-size="15" fill="#ffd36b"')}
+ ${S.vol.eye==='high'?T_(300,40,'👁','font-size="18" fill="#ffd36b"'):T_(300,ly+5,'👁','font-size="18" fill="#ffd36b"')}
  ${beakerShape(200,298,64,24,(S.vol.di===2&&S.vol.dev.step!=='init'?Math.min(1,(b.lvl-(S.vol.dev.init||0))/12):0))}</svg>`}
 function beakerZoom(){const d=S.vol.dev,m=S.env.mark10,off=d.V-m;
  const cy=100,yl=clamp(cy-off*13,6,214);
@@ -550,12 +551,12 @@ function renderVol(){const st=$('station'),V=S.vol,b=S.bal;let L,ctl,scene,obs,t
  else{const d=curD();title=`${DNAME[d]}: trial ${V.t+1} of 3`;
   if(V.phase==='measure'){const r=measureUI(d);L=r.L;ctl=r.ctl;scene=r.scene;obs=r.obs}
   else if(V.phase==='weigh'){L=[[true,`Measure 10 mL with the ${DNAME[d]} and pour it in`],[b.load==='beaker','Place the weighing beaker on the balance'],[false,'Record the mass of beaker + water']];
-   scene=balanceSVG(b.load==='beaker'?'beaker':'');ctl=`${readoutHTML()}${b.load==='beaker'?recInput(`Beaker + water, ${DSHORT[d]} trial ${V.t+1}`):''}<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('bOff','Take the beaker off'):B('bOn','Place the weighing beaker on the pan')}${B('bZero','0 Tare (zero)')}</div>`;
+   scene=balanceSVG(b.load==='beaker'?'beaker':'');ctl=`${readoutHTML()}${b.load==='beaker'?recInput(`Beaker + water, ${DSHORT[d]} trial ${V.t+1}`):''}<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('bOff','Take the beaker off'):B('bOn','Place the weighing beaker on the pan')}${B('bZero','0 Tare (zero)')}</div>${V.rej?`<div class="btnrow">${B('vRedo','Pour it out, dry the beaker, redo this trial')}</div>`:''}`;
    obs='The water is in the weighing beaker. Weigh it.'}
-  else{L=[[true,'Recorded the mass'],[V.emptied,'Empty the weighing beaker'],[V.emptied&&V.dried,'Dry it'],[false,'Go on to the next trial']];
+  else{L=[[true,'Recorded the mass'],[V.emptied,'Empty the weighing beaker'],[false,'Go on to the next trial']];
    scene=balanceSVG(b.load==='beaker'?'beaker':'');ctl=`<div class="grp">Empty and dry the weighing beaker</div><div class="btnrow">${B('cEmpty','Empty it into the sink',V.emptied)}${B('cDry','Dry the inside with a paper towel',!V.emptied||V.dried)}</div><div class="btnrow">${B('cNext',nextLabel(),!V.emptied)}</div>`;
    obs=V.emptied?(V.dried?'Empty and dry.':'Emptied. A few drops of water still cling to the inside.'):'Recorded. Now empty the weighing beaker.'}}
- st.innerHTML=head(title)+benchHTML(scene,stepList(L),ctl,obs)+notebookHTML();
+ st.innerHTML=head(title)+'<p class="tip" style="margin:0 0 8px">🥽 Splash goggles and a lab coat on, at all times in the lab.</p>'+benchHTML(scene,stepList(L),ctl,obs)+notebookHTML();
  wireVol();wire();stepScroll(V.phase+V.di+V.t+(V.dev.step||''))}
 /* phones: when the step changes, bring the new controls back into view (they sit above the picture) */
 let lastStep='';function stepScroll(k){if(k===lastStep)return;const first=!lastStep;lastStep=k;if(first)return;const c=document.querySelector('#station .ctl');if(!c)return;const t=c.getBoundingClientRect().top;if(t<0||t>innerHeight*0.75)window.scrollBy(0,t-80)}
@@ -564,19 +565,19 @@ function crcTable(){let h='<tr><th>°C</th>'+[...Array(10).keys()].map(k=>`<th>.
  for(let T=18;T<=28;T++)h+=`<tr><th>${T}</th>${[...Array(10).keys()].map(k=>`<td>${tableRho(T+k/10).toFixed(6)}</td>`).join('')}</tr>`;
  return `<div class="tablewrap" tabindex="0" role="region" aria-label="CRC table of the density of water" style="margin-top:8px"><table class="crc"><caption style="text-align:left;font-weight:800;font-size:13px;padding:4px 0">Density of water (g/mL), CRC Handbook of Chemistry and Physics, 53rd ed.</caption>${h}</table></div>`}
 function measureUI(d){const V=S.vol,dv=V.dev,R={};
- if(d==='G'){R.L=[[dv.lvl!=null,'Pour DI water into the 10-mL graduated cylinder'],[V.eye==='level','Get your eye level with the meniscus'],[false,'Add drops until the bottom of the meniscus is on 10.0 mL'],[false,'Pour it into the weighing beaker']];
+ if(d==='G'){R.L=[[dv.lvl!=null,'Pour DI water into the 10-mL graduated cylinder'],[false,'Bring the level to 10.0 mL'],[false,'Pour it into the weighing beaker']];
   R.scene=gradSVG();
-  R.ctl=dv.lvl==null?`<div class="btnrow">${B('gFill','Pour DI water in, to about 9 mL')}</div>`:`${gradZoom()}${eyeTag()}<div class="btnrow">${B('eyeB',V.eye==='high'?'👁 Bend down to eye level':'Stand back up')}</div>
+  R.ctl=dv.lvl==null?`<div class="btnrow">${B('gFill','Pour DI water in, to about 9 mL')}</div>`:`${gradZoom()}${eyeTag()}<div class="btnrow">${B('eyeB',V.eye==='high'?'👁 Bend down':'Stand back up')}</div>
    <div class="grp">Fill to 10.0 mL (transfer pipet)</div><div class="btnrow">${B('gSev','Add several drops')}${B('gDrop','Add 1 drop')}</div><div class="btnrow">${B('gOut','Draw a little out')}${B('gPour','Pour it into the weighing beaker')}</div>`;
   R.obs=dv.lvl==null?'Measure 10 mL of DI water as closely as you can.':'Use the zoom. Stop when the <b>bottom</b> of the meniscus sits on the 10.0 line.';return R}
- if(d==='P'){R.L=[[dv.ps!=='empty','Draw water above the line with the bulb'],[dv.ps==='set'||dv.ps==='delivered','Let it down until the meniscus is on the line'],[dv.ps==='delivered','Let it drain into the weighing beaker']];R.scene=pipetSVG();
+ if(d==='P'){R.L=[[dv.ps!=='empty','Draw water above the line with the bulb'],[dv.ps==='set'||dv.ps==='delivered','Let it down until the meniscus is on the line'],[dv.ps==='delivered','Deliver it into the weighing beaker']];R.scene=pipetSVG();
   R.ctl=dv.ps==='empty'?`<div class="grp">10-mL volumetric pipet and bulb</div><p class="tip">The pipet is clean and rinsed with DI water.</p><div class="btnrow">${B('pDraw','Draw DI water above the line')}</div>`
    :dv.ps==='above'?`<div class="grp">Set the meniscus on the line</div>${pipetZoom(dv.poff)}<p class="tip">Ease your finger off the top until the <b>bottom of the meniscus</b> sits on the line.</p><div class="btnrow">${B('pLot','Let out a little')}${B('pTiny','Let out a tiny bit')}</div><div class="btnrow">${B('pSet','The meniscus is on the line')}</div>`
    :`<div class="grp">Deliver into the weighing beaker</div>${pipetZoom(dv.poff)}<div class="btnrow">${B('pDrain','Let it drain, touch the tip to the wall')}${B('pBlow','Blow out the last drop with the bulb')}</div>`;
   R.obs=dv.ps==='empty'?'Pipet exactly 10.00 mL into the weighing beaker.':dv.ps==='above'?'Lower it slowly. Use the tiny steps near the line.':'Hold the tip against the inside of the weighing beaker and let it drain.';return R}
  if(d==='B'){const b=V.bur,need=b.lvl>14.5;
-  R.L=[[b.filled,'Fill the buret with DI water'],[b.filled&&!b.bubble,'Clear the air bubble out of the tip'],[!!dv.iRec,'Read the initial volume (2 decimals)'],[!!dv.fRec,'Let out 10 mL and read the final volume']];R.scene=buretSVG();
-  const rdBox=(lab,mid='')=>`${eyeTag()}<div class="btnrow">${B('eyeB',V.eye==='high'?'👁 Bend down to eye level':'Stand back up')}</div><div class="readrow">${buretZoom()}<div><label for="uRd" style="font-weight:800;font-size:14px">📝 ${lab} (mL)</label><input class="num" id="uRd" inputmode="decimal" autocomplete="off" placeholder="2 decimals"><button class="btn check" id="uRdB" style="width:100%;margin-top:6px">Record</button></div></div>${mid}`;
+  R.L=[[b.filled,'Fill the buret with DI water'],[!!dv.iRec,'Read the initial volume'],[!!dv.fRec,'Let out 10 mL and read the final volume']];R.scene=buretSVG();
+  const rdBox=(lab,mid='')=>`${eyeTag()}<div class="btnrow">${B('eyeB',V.eye==='high'?'👁 Bend down':'Stand back up')}</div><div class="readrow">${buretZoom()}<div><label for="uRd" style="font-weight:800;font-size:14px">📝 ${lab} (mL)</label><input class="num" id="uRd" inputmode="decimal" autocomplete="off" placeholder="2 decimals"><button class="btn check" id="uRdB" style="width:100%;margin-top:6px">Record</button></div></div>${mid}`;
   if(!b.filled)R.ctl=`<div class="btnrow">${B('uFill','Fill the buret with DI water (funnel), a little above 0')}</div>`;
   else if(dv.step==='init')R.ctl=need?`<p class="tip">Only ${(25-b.lvl).toFixed(1)} mL is left above the 25 mL line: not enough for 10 mL.</p><div class="btnrow">${B('uRefill','Refill the buret to a little above 0')}</div>`
    :b.lvl<0?`<p class="tip">The level is above the 0.00 line, where there is no scale.</p><div class="btnrow">${B('uBubble','Open the stopcock all the way for a second (waste beaker)')}${B('uWaste','Let a little out into the waste beaker')}</div>`
@@ -600,17 +601,20 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
   if(V.phase==='empty'){if(r.v<30||r.v>70){say(r.v<1?'MyOpenMath expects about 30 to 70 g for the empty beaker. Did you tare with the beaker on the pan? Take it off, zero the empty balance, and weigh again.':'MyOpenMath expects 30 to 70 g. Zero the empty balance and weigh again.','bad');return}
    V.emptyRec=raw;V.emptyOK=true;V.phase='measure';V.di=0;V.t=0;V.dev=freshDev();V.eye='high';b.load='';say('Recorded. That is your empty weighing beaker. Next: 10 mL with the graduated cylinder.','ok');act();return}
   const d=curD(),E=+V.emptyRec,exp=E+10*0.9978;
-  if(Math.abs(r.v-exp)>MOMTOL[d]){say(r.v<E?'MyOpenMath wants the mass of the beaker <b>plus</b> the water. Did you tare with the beaker on? Take it off, zero the empty balance, and weigh again.':`That is far from beaker + 10 mL of water (MyOpenMath allows ± ${MOMTOL[d]} g here). Ask: did all of the water go in?`,'bad');return}
-  Object.assign(V.rows[d][V.t],{rec:raw,ok:true,shown:rd});V.phase='clean';V.emptied=false;V.dried=false;b.load='';say('Recorded. Now empty and dry the weighing beaker for the next trial.','ok');act()});
+  if(Math.abs(r.v-exp)>MOMTOL[d]){V.rej=true;say(r.v<E?'MyOpenMath wants the mass of the beaker <b>plus</b> the water. Did you tare with the beaker on? Take it off, zero the empty balance, and weigh again.':`That is far from beaker + 10 mL of water (MyOpenMath allows ± ${MOMTOL[d]} g here). Ask: did all of the water go in? If not, pour it out and redo this trial.`,'bad');act();return}
+  Object.assign(V.rows[d][V.t],{rec:raw,ok:true,shown:rd});V.rej=false;V.phase='clean';V.emptied=false;V.dried=false;b.load='';say('Recorded. Now empty and dry the weighing beaker for the next trial.','ok');act()});
+ /* a rejected mass: dump the water, dry the beaker, measure this trial again (the slips from the bad try stay counted) */
+ on('vRedo',()=>{const d=curD();V.rows[d][V.t]={};V.inB=0;V.resid=0;V.dried=true;V.emptied=false;V.dev=freshDev();V.eye='high';V.rej=false;V.redo=(V.redo||0)+1;b.load='';V.phase='measure';
+  say(`You poured the water into the sink and dried the weighing beaker. Measure 10 mL with the ${DNAME[d]} again for trial ${V.t+1}.`,'');act()});
  on('cEmpty',()=>{V.inB=0;V.resid=r4(rnd(0.08,0.25));V.emptied=true;V.dried=false;say('Emptied into the sink. A few drops still cling to the inside.','');act()});
  on('cDry',()=>{V.resid=0;V.dried=true;say('Dried with a paper towel. The inside is dry again.','ok');act()});
  on('cNext',()=>{if(!V.dried)V.fl.notDry++;V.dev=freshDev();V.eye='high';
   if(V.t<2)V.t++;else if(V.di<3){V.di++;V.t=0}else{V.phase='temp';say('All 12 trials are done. Now take the temperature of the water you used.','');act();return}
   V.phase='measure';say(V.dried?'Ready for the next trial.':'You skipped drying: the drops left inside will be weighed with the next trial.',V.dried?'':'warn');act()});
- on('eyeB',()=>{V.eye=V.eye==='high'?'level':'high';say(V.eye==='level'?'You bent down. Your eye is now level with the meniscus, so the reading is true.':'Standing again: the meniscus now looks higher on the scale than it really is.','');act()});
+ on('eyeB',()=>{V.eye=V.eye==='high'?'level':'high';say(V.eye==='level'?'You bent down.':'You stood back up.','');act()});
  /* graduated cylinder */
  on('gFill',()=>{dv.lvl=rnd(8.4,9.3);say('Poured in from the beaker of DI water. Finish with the transfer pipet.','');act()});
- const gAdd=x=>{dv.lvl=clamp(dv.lvl+x,0,11);say(dv.lvl>10.6?'Way over 10 mL. Draw some out.':'',dv.lvl>10.6?'warn':'');act()};
+ const gAdd=x=>{dv.lvl=clamp(dv.lvl+x,0,11);say(dv.lvl>10.6?'The level is well above the 10 mL line.':'','');act()};
  on('gSev',()=>gAdd(rnd(0.12,0.25)));on('gDrop',()=>gAdd(rnd(0.035,0.055)));on('gOut',()=>gAdd(-rnd(0.05,0.12)));
  on('gPour',()=>{if(V.eye==='high')V.fl.gEye++;if(Math.abs(dv.lvl-10)>0.08)V.fl.gOff++;const cling=Math.max(0.01,S.env.gcCling+clamp(gauss()*0.02,-0.04,0.04));
   deliver(dv.lvl+S.env.gcCal-cling,'You poured it into the weighing beaker. A thin film of water stays on the cylinder walls.');act()});
@@ -660,12 +664,12 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
  on('tHint',()=>say(hintVol(),'warn'))}
 function hintVol(){const V=S.vol,b=S.bal,d=curD(),dv=V.dev;
  if(V.phase==='empty')return Math.abs(balRead())>0.00005&&!b.load?'With nothing on the pan, tap Tare so it reads 0.0000 g.':!b.load?'Place the dry beaker on the pan.':'Copy the display, all 4 decimals. Do not tare with the beaker on.';
- if(V.phase==='weigh')return !b.load?'Place the weighing beaker on the pan. Do not tare it: you want beaker + water.':'Copy the display, all 4 decimals.';
- if(V.phase==='clean')return !V.emptied?'Empty the water into the sink.':!V.dried?'Water left inside would be weighed with the next trial. Dry it.':'Go on to the next trial.';
+ if(V.phase==='weigh')return !b.load?'Place the weighing beaker on the pan. Do not tare it: you want beaker + water.':V.rej?'If the water did not all go in, or you measured the wrong amount, the mass cannot be fixed on the balance. Pour it out, dry the beaker, and redo this trial.':'Copy the display, all 4 decimals.';
+ if(V.phase==='clean')return !V.emptied?'Empty the water into the sink.':!V.dried?'Water left inside would be weighed with the next trial. Dry the inside with a paper towel.':'Go on to the next trial.';
  if(V.phase==='temp')return !V.temp.ok?'Find the numbered lines just below and above the top of the red column, then estimate tenths.':!V.rho.ok?'Row = the whole degrees of your temperature, column = the tenths digit.':'Give the book’s title and edition, as printed above the table.';
- if(d==='G')return dv.lvl==null?'Pour water in first.':V.eye==='high'?'Your eye is above the meniscus. Bend down so you read it straight on.':'Add one drop at a time near the line. Read the bottom of the meniscus.';
+ if(d==='G')return dv.lvl==null?'Pour water in first.':V.eye==='high'?'Get your eye level with the meniscus: bend down so you read it straight on, not from above.':'Add one drop at a time near the line, and read the bottom of the meniscus.';
  if(d==='P')return dv.ps==='empty'?'Use the bulb to draw water above the line.':dv.ps==='above'?'Let it down slowly; use tiny steps near the line and stop when the bottom of the meniscus touches it.':'Let it drain on its own and touch the tip to the wall. Do not blow out a volumetric pipet.';
- if(d==='B'){const bu=V.bur;return !bu.filled?'Fill the buret first.':bu.bubble?'Air in the tip would leave the buret during your trial. Open the stopcock fully for a moment to push it out.':V.dev.step==='init'?'Read at eye level. Numbers grow downward on a buret.':bu.hang>0?'Touch the tip to the beaker wall so the hanging drop goes in.':'Let it out until the reading is your initial reading + 10.00 mL. Use single drops near the end.'}
+ if(d==='B'){const bu=V.bur;return !bu.filled?'Fill the buret first.':bu.bubble?'Look at the tip. Air in the tip would leave the buret during your trial. Open the stopcock fully for a moment to push it out.':V.dev.step==='init'?'Get your eye level with the meniscus and read to 2 decimals. Numbers grow downward on a buret.':bu.hang>0?'Touch the tip to the beaker wall so the hanging drop goes in.':'Let it out until the reading is your initial reading + 10.00 mL. Use single drops near the end.'}
  return 'A beaker only has rough marks. Get the bottom of the meniscus on the 10 mL mark; the wash bottle adds small amounts.'}
 
 /* =========================================================

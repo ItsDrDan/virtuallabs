@@ -14,7 +14,7 @@ let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 async function robot(page,mode){return page.evaluate(async mode=>{
  const L=window.Exp2a,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0)),S=()=>L.S,careful=mode==='careful';
- const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at reaction '+S().cur+': '+($('obs')||{}).textContent);if(e.disabled)throw new Error('disabled '+id);e.click();await tick()};
+ const said=[],alts={};const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at reaction '+S().cur+': '+($('obs')||{}).textContent);if(e.disabled)throw new Error('disabled '+id);e.click();await tick();const o=$('obs'),sc=$('scene');if(o)said.push(o.textContent);if(sc&&S().station==='bench')alts[S().cur]=sc.getAttribute('aria-label')};
  const q=s=>document.querySelector(s);
  const read=()=>$('balRead').textContent.replace(' g','').replace('−','-');
  const type=async(id,t)=>{const e=$('tx_'+id);if(!e)throw new Error('no text box '+id);e.value=t;e.dispatchEvent(new Event('input'));await tick()};
@@ -70,6 +70,10 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  if(!S().recOK.fin)throw new Error('final mass not recorded: '+$('obs').textContent);
  await multi('m5',[1,5,6]);
  await type('o5','Gray zinc was added slowly while stirring. Bubbles formed and a reddish-brown solid formed as the blue color faded.');
+ /* the lab is about observing: the status line must not do the observing (Batch 1); the picture's accessible name still describes it */
+ const give=said.filter(t=>/\b(blue|green|colorless|gelatinous|opaque|transparent|fizz|gas rose|dry sand|feels? warm|got warm)\b/i.test(t)&&!/^💡/.test(t));
+ if(give.length)throw new Error('status line gives the observation away: '+give[0]);
+ if(!/transparent blue/i.test(alts[4]||''))throw new Error('Reaction 4 picture has no accessible description: '+alts[4]);
  if(!S().q||![1,2,3,4,5].every(n=>document.querySelector('[data-rx="'+n+'"]').classList.contains('done')))throw new Error('reactions not all done');
  /* Results */
  L.S.station='calc';L.render();await tick();

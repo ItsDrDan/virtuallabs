@@ -215,7 +215,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .zoomw{border-radius:10px;margin:4px 0;cursor:ew-resize;touch-action:none}
 .aimz{position:absolute;cursor:ew-resize;touch-action:none;border-radius:10px;z-index:2}.aimz.on{outline:2px solid rgba(47,127,193,.8);background:rgba(47,127,193,.08)}
 .live{margin:4px 0;font-size:14.5px;font-weight:600}
-#aimLive{min-height:3em}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .hm{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}.hm .btn{min-height:46px;padding:6px;font-size:15px}
 .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:6px 0}
 .rows .chip{border-radius:12px;text-align:left;display:flex;align-items:center;gap:4px;justify-content:space-between}
@@ -269,7 +269,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <div id="report"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div id="srSay" class="hidden" aria-live="polite"></div>
+<div id="srSay" class="sr" aria-live="polite"></div>
 <script src="../shared/art.js"></script>
 <script>
 'use strict';
@@ -553,7 +553,7 @@ function benchSVG(id){const K=Art.kit(),l=lamp(id),lit=S.lights==='on',g=LAMPS[i
  o+=K.label(76,79,'spectroscope',{fs:8.5,fill:lit?'#334155':'#cbd5e1'})+K.label(287,93,'power supply',{fs:7.5,fill:lit?'#334155':'#e2e8f0'});
  if(l.on)o+=`<line x1="131" y1="56" x2="${tx}" y2="33" stroke="#60a5fa" stroke-width="1.3" stroke-dasharray="5 4" opacity=".9"/><circle cx="${tx}" cy="33" r="5" fill="none" stroke="#60a5fa" stroke-width="1.6"/>`;
  o+=`<g transform="translate(8 56) scale(.5)"><path d="M-15 0 Q0 -11 15 0 Q0 11 -15 0Z" fill="#fff" stroke="#1e293b" stroke-width="2"/><circle r="5.6" fill="#2f6690"/><circle r="2.4" fill="#0f172a"/></g>`;
- const where=!l.on?'The lamp is off.':a===0?'The slit points at the bright middle of the glowing tube.':`The slit points ${Math.abs(a)>=3?'well ':''}to the ${a<0?'left':'right'} of the glowing tube.`;
+ const where=!l.on?'The lamp is off.':'The tube glows; a dashed sight line runs from the slit of the spectroscope toward the lamp.';
  return `<svg viewBox="0 0 360 96" role="img" aria-label="${esc(`The ${lname(id)} lamp on its power supply, with your spectroscope pointed at it. ${where} Room lights ${lit?'on':'off'}.`)}">${K.defs()}${o}</svg>`}
 function binHTML(P,o,s0,s1,ds,xOf,wpx,y1,y2){let r='';
  for(let s=s0;s<=s1;s+=ds){let I=0,R=0,G=0,B=0;
@@ -597,17 +597,18 @@ function lampSteps(id){const l=lamp(id),nm=lname(id);
    O('Straighten the glowing tube with your fingers',()=>{l.touch=1;gnote(`${nm}: reached for a glowing spectrum tube; the instructor stopped it (high voltage, hot glass).`);say('Your instructor stops you. Spectrum tubes run on about 5000 V and get hot. Only the instructor handles the tubes.','bad')},0)]},
   {txt:'Room lights: on or off?',done:!!l.lt,opts:[O('Turn off the room lights',()=>{S.lights='off';l.lt='off';say('The room is dark now. The scale still catches enough light to read (or shine your phone light on it).')},1),
    O('Leave the room lights on',()=>{l.lt='on';say('The room lights stay on. The inside of the spectroscope looks gray.')},0)]},
-  {txt:'Aim the slit at the brightest point of the lamp.',done:!!l.aimed,html:aimHTML,wire:wireAim},
+  {txt:'Aim the slit at the lamp.',done:!!l.aimed,html:aimHTML,wire:wireAim},
   {txt:'Find the scale: what do you move?',done:!!l.look,opts:[O('Hold the spectroscope still and move my head',()=>{l.look=1;say('You keep the slit on the lamp and move your head until the scale is in view. The lines sit right on the scale.')},1),
    O('Turn the spectroscope until the scale is in view',()=>{l.moved++;l.aim=pick([-3,3]);l.aimed=0;gnote(`${nm}: turned the spectroscope after aiming; the slit left the lamp and the lines faded, so it was aimed again.`);
     say('As the spectroscope turns, the slit swings off the lamp. The lines fade and vanish. Aim it again, then move only your head.','warn')},0)]},
   last]}
-const AIMT=['Bright, sharp lines: the slit is on the brightest part of the tube.','The lines are there but dimmer: the slit is near the edge of the bright part.','Only the brightest lines show, and they are faint.','Almost nothing: the slit is not pointed at the lamp.','Nothing: the slit is pointed away from the lamp.'];
-const aimTxt=a=>AIMT[Math.min(4,Math.abs(a))]+(a?` The slit points to the ${a<0?'left':'right'} of the tube.`:'');
-function aimHTML(id){const l=lamp(id);return `<p class="live" id="aimLive" aria-live="polite">${aimTxt(l.aim)}</p>
- <p class="tip">Drag sideways across the lamp in the picture, or turn it a little at a time.</p>
+/* what the eyepiece shows while aiming (screen readers only): the same words as the view's own description, no direction, no verdict */
+function aimTxt(){const id=S.station==='hg'?'Hg':S.cur||'Hg',l=lamp(id);if(!l.on)return 'Dark: the lamp is off.';const vis=peaks(posOf(E(),id),optsFor(id));
+ return 'Through the eyepiece: '+(vis.length?`${vis.length} line${vis.length>1?'s or bands':''} visible: ${vis.map(p=>`${p.I>.5?'bright':p.I>.2?'':'faint'} ${colName(p.top[0])}`.trim()).join(', ')}.`:'almost nothing.')}
+function aimHTML(id){return `<p class="sr" id="aimLive" aria-live="polite">${aimTxt()}</p>
+ <p class="tip">Drag sideways across the lamp in the picture, or turn it a little at a time. Watch the view through the eyepiece.</p>
  <div class="btnrow"><button class="btn lab" id="aL">◀ Turn it left</button><button class="btn lab" id="aR">Turn it right ▶</button></div>
- <div class="btnrow"><button class="btn lab" id="aOK">The slit is on the brightest part</button></div>`}
+ <div class="btnrow"><button class="btn lab" id="aOK">Done aiming</button><button class="btn hint" id="aHint" style="flex:0 1 auto">💡 Hint</button></div>`}
 function wireAim(id){const l=lamp(id);
  on('aL',()=>{l.aim=Math.max(-4,l.aim-1);say('');save();rer()});on('aR',()=>{l.aim=Math.min(4,l.aim+1);say('');save();rer()});
  const sc=document.querySelector('#station .scene'),sv=sc&&sc.querySelector(':scope > svg');
@@ -616,13 +617,15 @@ function wireAim(id){const l=lamp(id);
   const place=()=>{const m=map();Object.assign(hz.style,{left:(m.ox+226*m.k)+'px',top:(m.oy+2*m.k)+'px',width:(120*m.k)+'px',height:Math.max(44,56*m.k)+'px'})};
   place();requestAnimationFrame(place);
   const setAt=cx=>{const m=map(),x=(cx-m.R.left-(m.R.width-360*m.k)/2)/m.k,a=clamp(Math.round((x-286)/13),-4,4)||0;if(a===l.aim)return;l.aim=a;
-   const v=sc.querySelector(':scope > svg');if(v)v.outerHTML=benchSVG(id);const ev=$('eyeV');if(ev)ev.innerHTML=eyeSVG(id);const lv=$('aimLive');if(lv)lv.textContent=aimTxt(a)};
+   const v=sc.querySelector(':scope > svg');if(v)v.outerHTML=benchSVG(id);const ev=$('eyeV');if(ev)ev.innerHTML=eyeSVG(id);const lv=$('aimLive');if(lv)lv.textContent=aimTxt()};
   let dn=false;
   hz.onpointerdown=e=>{e.preventDefault();dn=true;try{hz.setPointerCapture(e.pointerId)}catch(_){}hz.classList.add('on');setAt(e.clientX)};
   hz.onpointermove=e=>{if(dn)setAt(e.clientX)};
   hz.onpointerup=hz.onpointercancel=hz.onlostpointercapture=()=>{if(!dn)return;dn=false;hz.classList.remove('on');save();rer()};
   hz.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
- on('aOK',()=>{if(l.aim!==0){l.aimTry=(l.aimTry||0)+1;say('The spectrum is still dimmer than it can be. Turn the spectroscope until the lines are as bright as they get.','warn');return}l.aimed=1;say('Aimed. The lines are bright and sharp.','ok');save();rer()})}
+ /* the student decides when it is aimed; a slit off the brightest part just gives dimmer lines (and a note in the technique summary) */
+ on('aOK',()=>{l.aimed=1;l.offAim=l.aim!==0?1:0;if(l.offAim)gnote(`${lname(id)}: started reading with the slit off the brightest part of the tube, so the lines were dimmer.`);say('You set the spectroscope down, aimed.','');save();rer()});
+ on('aHint',()=>say('💡 Turn the spectroscope a little at a time and watch the view through the eyepiece. Stop where the lines are as bright and sharp as they get: then the slit is on the brightest part of the tube.','warn'))}
 
 /* what is under the hairline */
 function underHair(id){const l=lamp(id),o=optsFor(id),P=posOf(E(),id),hv=scaleAt(l.u,E().rev);
@@ -630,11 +633,11 @@ function underHair(id){const l=lamp(id),o=optsFor(id),P=posOf(E(),id),hv=scaleAt
  const pk=peaks(P,o).reduce((a,p)=>!a||Math.abs(p.s-hv)<Math.abs(a.s-hv)?p:a,null);
  if(!pk)return {k:'none'};const d=Math.abs(pk.s-hv);return d<=3?{k:'on',I:pk.I,top:pk.top,pk,d}:d<=8?{k:'edge',pk}:{k:'none'}}
 function hairStatus(id){const h=underHair(id),b=LAMPS[id].band;
- return h.k==='on'?`Under the hairline: ${b?'a band':`a ${h.I>.5?'bright ':h.I>.2?'':'faint '}line`}${b?'':h.d<=1?', centered':', a little off its middle'}.`:h.k==='edge'?'Under the hairline: the edge of a line. Move to its brightest middle.':'Under the hairline: dark, no line.'}
+ return h.k==='on'?`Under the hairline: ${b?'a band':`a ${h.I>.5?'bright ':h.I>.2?'':'faint '}line`}.`:h.k==='edge'?'Under the hairline: the dim edge of a line.':'Under the hairline: dark, no line.'}
 const rowLab=(id,r)=>r.end?`${r.c}, ${r.end} end`:r.c;
 function recHTML(id){const l=lamp(id),d=LAMPS[id];if(!l.sel||!d.rows.some(r=>r.k===l.sel))l.sel=(d.rows.find(r=>!l.rec[r.k])||{}).k||'';
  return `<p class="tip" style="margin-top:0">Tap or drag on the view (or the close-up) to move the hairline onto a line, then fine-tune it. Read the <b>numbers on the scale</b> at the hairline, to the nearest 1 nm.${id==='Ne'?' Neon has groups of lines: record the <b>lowest</b> and <b>highest</b> wavelength of each color group.':''}</p>
-  <p class="live" id="hairSt" aria-live="polite">${hairStatus(id)}</p>
+  <p class="sr" id="hairSt" aria-live="polite">${hairStatus(id)}</p>
   <div class="lab2">🔍 Close-up at the hairline</div>
   <div class="zoomw" id="zoomV" role="slider" tabindex="0" aria-label="Hairline position, close-up: drag left or right, or use the arrow keys" aria-valuemin="0" aria-valuemax="340" aria-valuenow="${l.u}" aria-valuetext="${esc(zoomText(id))}">${zoomSVG(id)}</div>
   <div class="btnrow hm"><button class="btn lab" data-hm="-10" aria-label="Move the hairline left one 10 nm mark">◀ 10</button><button class="btn lab" data-hm="-1" aria-label="Move the hairline left 1 nm">◀ 1</button><button class="btn lab" data-hm="1" aria-label="Move the hairline right 1 nm">1 ▶</button><button class="btn lab" data-hm="10" aria-label="Move the hairline right one 10 nm mark">10 ▶</button></div>
@@ -750,14 +753,15 @@ function renderBench(st,id,head,after){const l=lamp(id),steps=lampSteps(id),now=
  if(cur){if(cur.html)ctl+=cur.html(id);if(cur.rec)ctl+=recHTML(id);if(cur.sk)ctl+=skHTML(id);
   if(cur.opts){const o=l['ord'+now]==='ba'?cur.opts.slice().reverse():cur.opts;ctl+=`<div class="btnrow">${o.map(x=>`<button class="btn lab" data-op="${cur.opts.indexOf(x)}">${x.l}</button>`).join('')}</div>`}}
  else ctl+=fb(`✅ ${esc(lname(id))} is in your notebook.`,'good');
- if(l.lt)ctl+=`<div class="btnrow"><button class="btn lab" id="ltT" aria-pressed="${S.lights==='on'}" style="flex:0 1 auto">💡 Room lights are ${S.lights}: turn them ${S.lights==='on'?'off':'on'}</button></div>`;
+ if(l.lt)ctl+=`<div class="btnrow"><button class="btn lab" id="ltT" aria-pressed="${S.lights==='on'}" style="flex:0 1 auto">💡 Room lights are ${S.lights}: turn them ${S.lights==='on'?'off':'on'}</button>${cur&&(cur.rec||cur.sk)?'<button class="btn lab" id="reAim" style="flex:0 1 auto">↺ Aim the slit again</button>':''}</div>`;
  ctl+=obsHTML('Follow the highlighted step.');
  const evOn=rec||cur&&cur.sk;
  st.innerHTML=`${head}<p class="tip">${LTIP[id]}</p>
   <div class="specbench"><div class="scene" id="scene">${benchSVG(id)}<div class="ev" id="eyeV" ${rec?`role="slider" tabindex="0" aria-label="Hairline position: tap or drag on the spectroscope view, or use the arrow keys" aria-valuemin="0" aria-valuemax="340" aria-valuenow="${l.u}"`:''}>${eyeSVG(id)}</div></div><div class="ctl">${ctl}</div></div>
   <h3>📓 Notebook: ${esc(lname(id))}</h3>${notebookHTML(id)}${after||''}`;
  void evOn;
- on('ltT',()=>{S.lights=S.lights==='on'?'off':'on';say(S.lights==='off'?'The room is dark. Faint lines can show now.':'The room lights are on. The spectroscope looks gray inside and faint lines wash out.');save();rer()});
+ on('ltT',()=>{S.lights=S.lights==='on'?'off':'on';say(S.lights==='off'?'The room is dark now.':'The room lights are on.');save();rer()});
+ on('reAim',()=>{l.aimed=0;say('Aim the slit again, then go back to reading.');save();rer()});
  st.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{cur.opts[+b.dataset.op].f();save();rer()});
  if(cur){if(cur.wire)cur.wire(id);if(cur.rec)wireRec(id);if(cur.sk){wireSk(id);}}
  if(!rec&&!(cur&&cur.sk)){const ev=$('eyeV');if(ev)ev.style.cursor='default'}
@@ -963,7 +967,7 @@ function nearText(a,b){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g
 const nearSample=i=>nearText(S.ans[i],QUESTIONS()[i].sample);
 function allNotes(){const out=[];
  ['Hg',...LAMP_IDS].forEach(id=>{const l=lamp(id),f=[];if(l.lt==='on'||Object.values(l.rec).some(r=>r.lit))f.push('looked with the room lights on');
-  if(l.touch)f.push('reached for the glowing tube');if(l.moved)f.push(`turned the spectroscope after aiming ${l.moved} time(s)`);if(l.mir)f.push(`${l.mir} reading(s) taken as if the reversed scale ran left to right`);
+  if(l.touch)f.push('reached for the glowing tube');if(l.moved)f.push(`turned the spectroscope after aiming ${l.moved} time(s)`);if(l.offAim)f.push('read with the slit off the brightest part of the tube');if(l.mir)f.push(`${l.mir} reading(s) taken as if the reversed scale ran left to right`);
   if(l.h410)f.push('tried the faint n = 6 → 2 line as the violet line');const off=Object.values(l.rec).filter(r=>r.d>1.5).length;if(off)f.push(`${off} reading(s) with the hairline off the middle of the line`);
   out.push(`<li><b>${esc(lname(id))}:</b> ${f.length?esc(f.join('; ')):'nothing unusual.'}</li>`)});
  out.push(`<li><b>Your spectroscope:</b> the scale numbers run ${E().rev?'from 700 on the left to 400 on the right (reversed)':'from 400 on the left to 700 on the right'}.</li>`);
@@ -1008,6 +1012,7 @@ function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,
 function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);const ids=['Hg',...LAMP_IDS],ls=ids.map(lamp);
  const t=ids.filter(id=>lamp(id).touch);chk(!t.length,'Hands off the glowing lamp tubes','Reached for a glowing tube ('+t.map(lname).join(', ')+')');
  const lit=ids.filter(id=>{const l=lamp(id);return l.lt==='on'||Object.values(l.rec).some(r=>r.lit)});chk(!lit.length,'Room lights off for every lamp',`Room lights on while looking at ${lit.length} lamp(s)`);
+ const oa=ids.filter(id=>lamp(id).offAim);chk(!oa.length,'Slit aimed at the brightest part of every lamp','Read with the slit off the brightest part of the tube ('+oa.map(lname).join(', ')+')');
  const mv=ls.reduce((a,l)=>a+l.moved,0);chk(!mv,'Held the spectroscope still and moved only the head',`Turned the spectroscope after aiming ${mv} time(s)`);
  const mi=ls.reduce((a,l)=>a+l.mir,0);chk(!mi,'Read the numbers on the scale the right way'+(E().rev?' (reversed scale)':''),`Read the reversed scale backward ${mi} time(s)`);
  const off=ls.reduce((a,l)=>a+Object.values(l.rec).filter(r=>r.d>1.5).length,0);chk(!off,'Hairline centered on every line',`Hairline off the middle of ${off} line(s)`);
@@ -1141,7 +1146,7 @@ window.Exp8a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,f
 function tourKey(){const s=S.station;if(s==='lamps')return S.cur?(LAMPS[S.cur].band?'band':'lamp'):'lampsList';return s}
 const TOURS={
  pre:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the lamps.']],
- hg:[['#scene','The bench: the lamp on its power supply and your spectroscope. Below it is the view through the eyepiece, with the wavelength scale and a red hairline.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide what to do.'],['#obs','What you see, and what just happened, shows up here.']],
+ hg:[['#scene','The bench: the lamp on its power supply and your spectroscope. Below it is the view through the eyepiece, with the wavelength scale and a red hairline.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide what to do.'],['#obs','What you just did shows up here. What you see is in the picture: look at it after every step.']],
  lamp:[['#station .steps','Same steps for every lamp: switch it on, choose the room lights, aim, then read each line.'],['#eyeV','Tap or drag here to move the hairline.']],
  band:[['#skSvg','Pick a colored pencil, then tap the chart to sketch each band.']],
  lampsList:[['#station .pk','Pick a lamp. Do them in any order.']],

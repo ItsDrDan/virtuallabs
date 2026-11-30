@@ -6,8 +6,9 @@
      Step 1 CuSO4(s) in 40. mL water, Step 2 the saved Step 1 solution poured into 40. mL 4.0 M NH3.
      c: water 4.184, CuSO4 solution 3.82, CuSO4 + NH3 solution 4.05 J/g °C. q_rxn + q_soln + q_cal = 0; ΔH = q_rxn ÷ mol CuSO4;
      % error = ((ΔH1 + ΔH2) − ΔH complete) ÷ ΔH complete × 100 (manual eq. 7). Tables 1–9 as in the manual.
-     MyOpenMath report aid 23137773 and pre-lab aid 23137759 (cid 334694) could NOT be read when this was built (no MOM sign-in in this session):
-     box rounding here follows the manual ("keep 2 extra digits"); match the MOM boxes before release (see hess-HANDOVER.md).
+     MyOpenMath report aid 23137773 and pre-lab aid 23137759 (cid 334694) were read and MATCHED on 2026-11-29 (read only, see hess-HANDOVER.md):
+     the Data and Results boxes, their rounding (masses 4 decimals, ΔT 1 decimal, q / q cal / ΔH 4 sig figs, moles 5 sig figs, % error 2 sig figs)
+     and the 6 pre-lab questions here follow those MOM questions.
      Physics (one lumped cup, 0.5-s steps, adapted from the CHEM 3A Exp 7a sim): heat leak to the room (lid on / lid off), cup + stir bar heat
      capacity 8–14 J/°C, thermometer lag (2.5 s stirred, 6 s still, 30 s in air), CuSO4 dissolves with a 12-s time constant stirred and 120 s
      unstirred. ΔH from tables: CuSO4(s) → Cu2+(aq) −73.3 kJ/mol; Cu2+ + 4NH3 → Cu(NH3)4 2+ −90.5 to −93; the reagent is 0.5–3.5 % hydrated
@@ -234,7 +235,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <details class="howto"><summary>📘 How to use this lab</summary><ul>
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 7b.</li>
  <li>You read the thermometer and the balance yourself and decide when to record. Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
- <li>Time only moves when you tap <b>⏱ Wait</b>. Watch the thermometer and the graph: the highest temperature can take a few minutes.</li>
+ <li>Time only moves when you tap <b>⏱ Wait</b>. You record what the thermometer shows at that moment, so watch it and catch the highest temperature as it happens: it can take a few minutes, and the reading falls once heat starts leaking out.</li>
  <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
  <li>Station 6 lists what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
@@ -507,19 +508,19 @@ function renderPrelab(st){
    STATIONS 1–3: the bench
    ========================================================= */
 function stepsFor(R){const h=k=>has(R,k);
- if(R.k==='cal')return [[h('mE'),'Weigh the empty calorimeter (2 cups + stir bar, no lid)'],[h('mC'),'Add 40. mL of DI water (the cold water) and weigh it'],
-  [h('Tc'),'On the stir plate: stir, lid on, thermometer in. Record the cold-water temperature'],[R.coolB,'Fill a 250-mL beaker half full of DI water (to cool the thermometer)'],
-  [h('Tw')||!!(R.side&&(R.side.where==='cup3'||R.side.T>=36)),'Heat 40. mL of DI water over a low flame to about 40 °C'],[h('Tw'),'Pour it into a third cup and record the warm-water temperature'],
-  [R.cooled||R.tAdd!=null,'Cool the thermometer in the 250-mL beaker'],[h('Tf'),'Pour the warm water in, lower the lid, and record the highest temperature'],[h('mM'),'Weigh the calorimeter + mixed water'],[R.done,'Empty it into the sink. Dry the cups and stir bar']];
+ if(R.k==='cal')return [[h('mE'),'Weigh the empty calorimeter (2 cups + stir bar)'],[h('mC'),'Add 40. mL of DI water (the cold water) and weigh it'],
+  [h('Tc'),'Record the cold-water temperature'],[R.coolB,'Fill a 250-mL beaker half full of DI water'],
+  [h('Tw')||!!(R.side&&(R.side.where==='cup3'||R.side.T>=36)),'Heat 40. mL of DI water to about 40 °C'],[h('Tw'),'Pour it into a third cup and record the warm-water temperature'],
+  [h('Tf'),'Pour the warm water in and record the highest temperature'],[h('mM'),'Weigh the calorimeter + mixed water'],[R.done,'Empty it into the sink. Dry the cups and stir bar']];
  const L=[];
- if(R.k==='comp')L.push([!!(R.liq.N&&R.liq.W),'Add 40. mL of 4.0 M NH₃ and 40. mL of DI water; start stirring']);
- if(R.k==='s1')L.push([!!R.liq.W,'Add 40. mL of DI water; start stirring']);
- if(R.k==='s2')L.push([!!R.liq.N,'Add 40. mL of 4.0 M NH₃; start stirring']);
- L.push([h('Ti'),'Lid on, thermometer in. Record the initial temperature once it is steady']);
- if(R.k!=='s2')L.push([h('mS'),'Weigh about 3 g of CuSO₄ on a tared weighing paper'],[R.tAdd!=null,'Lift the lid, add the CuSO₄, lower the lid']);
- else L.push([R.tAdd!=null||(R.side&&Math.abs(R.side.T-RV('s2','Ti')+S.env.off)<0.3&&h('Ti')),'Check the Step 1 solution’s temperature; cool it to match the NH₃'],[R.tAdd!=null,'Lift the lid, pour the Step 1 solution in, lower the lid']);
- L.push([h('Tf'),'Keep stirring; record the highest temperature (up to 5 min)'],[h('mT'),'Weigh the calorimeter and its contents'],
-  [R.done,R.k==='s1'?'Pour it into a 100-mL beaker for Step 2; rinse and dry the cups':'Empty it into the waste container; rinse and dry']);
+ if(R.k==='comp')L.push([!!(R.liq.N&&R.liq.W),'Add 40. mL of 4.0 M NH₃ and 40. mL of DI water']);
+ if(R.k==='s1')L.push([!!R.liq.W,'Add 40. mL of DI water']);
+ if(R.k==='s2')L.push([!!R.liq.N,'Add 40. mL of 4.0 M NH₃']);
+ L.push([h('Ti'),'Record the initial temperature']);
+ if(R.k!=='s2')L.push([h('mS'),'Weigh about 3 g of CuSO₄ on a weighing paper'],[R.tAdd!=null,'Add the CuSO₄ to the calorimeter']);
+ else L.push([R.tAdd!=null||(R.side&&Math.abs(R.side.T-RV('s2','Ti')+S.env.off)<0.3&&h('Ti')),'Bring the Step 1 solution to the NH₃ temperature'],[R.tAdd!=null,'Pour the Step 1 solution into the calorimeter']);
+ L.push([h('Tf'),'Record the highest temperature (up to 5 min)'],[h('mT'),'Weigh the calorimeter and its contents'],
+  [R.done,R.k==='s1'?'Pour it into a 100-mL beaker for Step 2; rinse and dry the cups':'Dispose of the solution; rinse and dry']);
  return L}
 function canAddSalt(R){return R.k!=='s2'&&R.k!=='cal'&&R.tAdd==null&&has(R,'mS')}
 function weighingNow(R){return (R.k==='comp'||R.k==='s1')&&has(R,'Ti')&&!has(R,'mS')}
@@ -574,7 +575,7 @@ function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!pr
  const nextSt=S.station==='cal'?['comp','Go to station 2: the complete reaction']:S.station==='comp'?['steps','Go to station 3: Step 1 + Step 2']:R.k==='s1'?null:['calc','Go to the calculations'];
  st.innerHTML=benchHead()+`<div class="benchgrid"><div class="scene">${scene}</div><div class="ctl">${stepList(stepsFor(R))}${ctlHTML(R)}
  <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||defaultObs(R)}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>
- ${R.trace.length>1?`<div class="panel"><h3>📈 Thermometer reading</h3>${graphSVG(R)}</div>`:''}
+ ${graphPanel(R)}
  ${R.done&&nextSt?fb('✅ '+RUNNAME[R.k]+' is done. Copy '+TABLE[R.k].split('.')[0]+' into your Lab Manual.','good')+nextBtn(...nextSt):''}
  ${R.k==='s1'&&R.done?`<div class="btnrow"><button class="btn dark" data-run="s2">Go on to Step 2 →</button></div>`:''}
  ${pmPanel(R)}${notebookHTML(R)}`;
@@ -583,25 +584,30 @@ function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!pr
  const tb=$('tRecB');if(tb)tb.onclick=()=>doAct('recT');const mb=$('mRecB');if(mb)mb.onclick=()=>doAct('recM');const sb=$('sRecB');if(sb)sb.onclick=()=>doAct('recS');
  ['tRec','mRec','sRec'].forEach(id=>{const e=$(id);if(e)e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();doAct({tRec:'recT',mRec:'recM',sRec:'recS'}[id])}}});
  $('tHint').onclick=()=>say(hintFor(R),'warn');wire();pmHook()}
+/* before mixing the graph helps you see a steady reading; after mixing it stays hidden until Tf is recorded, so you watch the thermometer itself */
+function graphPanel(R){if(R.trace.length<2)return '';
+ if(R.tAdd!=null&&!has(R,'Tf')){const pre={...R,trace:R.trace.filter(p=>p[0]<=R.tAdd),tAdd:null};
+  return `<div class="panel"><h3>📈 Thermometer reading</h3>${pre.trace.length>1?graphSVG(pre):''}<p class="tip">After mixing, watch the thermometer itself. The rest of the graph shows up once you record the final temperature.</p></div>`}
+ return `<div class="panel"><h3>📈 Thermometer reading</h3>${graphSVG(R)}</div>`}
 function defaultObs(R){if(R.done)return 'Done.';if(R.at==='bal')return 'The calorimeter is on the balance.';
  if(R.k==='cal'&&!has(R,'mE'))return 'Two nested Styrofoam cups with a stir bar inside, and a cardboard lid. Start by weighing the empty calorimeter.';
  if(R.tAdd!=null)return `In the cup: ${R.salt?(R.s>0.02?'some CuSO₄ is still on the bottom':'everything has dissolved'):'mixed'}. Watch the thermometer.`;return 'Follow the highlighted step.'}
 function hintFor(R){const h=k=>has(R,k);
- if(R.at==='bal'){const row=nextRow(R,['m']);if(!row)return R.k==='cal'?'Empty it and dry it for the next part.':'Dispose of it the right way, then go on.';if(R.lid)return 'The manual says: remove the cardboard lid before massing the calorimeter.';if(R.wet>0.0005)return 'Water is on the outside of the cup. The outside must be dry when you weigh.';return 'Copy the display with all 4 decimals and tap Record.'}
+ if(R.at==='bal'){const row=nextRow(R,['m']);if(!row)return R.k==='cal'?'Empty it and dry it for the next part.':R.k==='s1'?'Keep this solution: Step 2 uses it.':'It holds copper(II) and ammonia, which may not go down the drain. Use the container the Lab Manual names for this lab.';if(R.lid)return 'The manual says: remove the cardboard lid before massing the calorimeter.';if(R.wet>0.0005)return 'Water is on the outside of the cup. The outside must be dry when you weigh.';return 'Copy the display with all 4 decimals and tap Record.'}
  if(weighingNow(R))return !R.wp.on?'Put a weighing paper on the analytical balance.':Math.abs(R.wp.zero-S.env.paper)>0.0005&&R.wp.g===0?'Tare (zero) the balance with the empty paper on it.':R.wp.g<2.8?'Scoop CuSO₄ until the display is near 3 g. Use the small steps near the end.':R.wp.g>3.2?'That is more than about 3 g. Take a little out.':'Copy the display with all 4 decimals and tap Record.';
  if(R.k==='cal'){if(!h('mE'))return 'Move the empty calorimeter to the balance. No lid on it.';if(!R.m)return 'Pour in 40. mL of DI water: this is the cold water.';if(!h('mC'))return 'Weigh the calorimeter + cold water.';
   if(!h('Tc'))return R.loc!=='cup'?'Put the thermometer in the calorimeter, with the lid on and the stirrer going.':'Wait until the reading stops changing, then record it.';
   if(!R.coolB)return 'Fill a 250-mL beaker half full of DI water. You will use it to cool the thermometer.';
-  if(!h('Tw')){if(!R.side||R.side.where==='beaker')return R.side&&R.side.T>=38?'About 40 °C is enough. Pour it into the third cup.':'Heat the 40. mL of water gently until it is about 40 °C.';return R.loc!=='side'?'Put the thermometer in the warm water.':'Wait for the reading to settle, then record it.'}
+  if(!h('Tw')){if(!R.side||R.side.where==='beaker')return R.side&&R.side.T>=38?'About 40 °C is enough. Pour it into the third cup.':'Heat the 40. mL of water gently (a low flame) until it is about 40 °C.';return R.loc!=='side'?'Put the thermometer in the warm water.':'Wait for the reading to settle, then record it.'}
   if(R.tAdd==null)return R.loc==='side'?'Cool the thermometer in the 250-mL beaker so it does not carry heat into the calorimeter. Then do not wait long: the warm water is cooling.':R.lid?'Lift the lid, then pour the warm water in.':'Pour the warm water into the calorimeter, then lower the lid.';
-  if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':'Wait and watch. Record the highest temperature once the reading stops going up.';
+  if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':'Wait and watch. Record the highest temperature once the reading stops going up. You can only write down what the display shows at that moment.';
   return 'Weigh the calorimeter + mixed water.'}
  if(!h('Ti')){if(R.k==='comp'&&!(R.liq.N&&R.liq.W))return 'Pour in the ammonia and the water.';if(R.k==='s1'&&!R.liq.W)return 'Pour in 40. mL of DI water.';if(R.k==='s2'&&!R.liq.N)return 'Pour in 40. mL of 4.0 M ammonia.';
   return R.loc!=='cup'?'Lid on, stirring, thermometer in the calorimeter.':R.qP>8?'The ammonia and water warm up a little when they mix. Wait until the reading is steady.':'Wait until the reading stops changing, then record it.'}
  if(R.k==='s2'&&R.tAdd==null){const d=R.side?R.side.T-(RV('s2','Ti')-S.env.off):0;return R.loc!=='side'&&Math.abs(d)>=0.3?'Measure the temperature of the saved Step 1 solution.':Math.abs(d)>=0.3?d>0?'It is warmer than the ammonia. Swirl it in the cold-water bath, then check again.':'Now it is a little colder than the ammonia. Wait: it warms back up slowly in the room.':R.loc!=='cup'?'Put the thermometer back in the calorimeter.':R.lid?'Lift the lid, then pour.':'Pour the Step 1 solution in, then lower the lid.'}
  if(R.tAdd==null)return R.lid?'Lift the lid, then add the CuSO₄.':'Add the CuSO₄, then lower the lid.';
  if(R.paperLeft>0.003)return 'Some crystals are still on the weighing paper. Tap them in too.';
- if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':!R.stir?'Keep it stirring so the CuSO₄ dissolves.':R.s>0.02?'Keep stirring until all of the solid dissolves.':'Watch the reading. Record the highest temperature once it stops going up.';
+ if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':!R.stir?'Keep it stirring so the CuSO₄ dissolves.':R.s>0.02?'Keep stirring until all of the solid dissolves.':'Watch the reading. Record the highest temperature once it stops going up. You can only write down what the display shows at that moment.';
  return 'Weigh the calorimeter and its contents.'}
 /* ---------- actions ---------- */
 function doAct(a){const R=curRun(),E=S.env;OBS={msg:'',cls:''};const out=(m,c)=>{OBS={msg:m,cls:c||''}};
@@ -659,7 +665,9 @@ function recTemp(R){const row=nextRow(R,['ti','tw','tf']),el=$('tRec');if(!row||
  if(ty==='tw'){if(R.loc!=='side'||!R.side||R.side.where!=='cup3'){out('Pour the warm water into the third cup and put the thermometer in it first.','warn');return}
   if(Math.abs(r.v-disp(R))>0.05){out('That is not what the display shows. Look again.','bad');return}if(Math.abs(R.Tth-R.side.T)>0.15)flag(R,'twEarly');R.twT=R.t}
  if(ty==='tf'){if(R.tAdd==null){out(R.k==='cal'?'Mix the warm water in first.':'Mix the reactants first.','warn');return}if(R.loc!=='cup'){out('The thermometer has to be in the calorimeter.','warn');return}
-  const tr=sinceAdd(R);if(!tr.some(p=>Math.abs(p[1]-r.v)<0.05)&&Math.abs(r.v-disp(R))>0.05){out('Record a reading the thermometer actually showed after mixing (look at the display and the graph).','bad');return}
+  const tr=sinceAdd(R);
+  /* only the reading on the display NOW can be written down (a real thermometer has no memory): wait past the peak and the Tf you get is lower */
+  if(Math.abs(r.v-disp(R))>0.05){out(tr.some(p=>Math.abs(p[1]-r.v)<0.05)?'The thermometer showed that earlier, but it doesn’t show it now. You can only write down what the display shows at this moment.':'That is not what the display shows. Look again.','bad');return}
   const pk=Math.max(...tr.map(p=>p[1]),disp(R));if(slopeNow(R)>0.008)flag(R,'tfEarly');if(r.v<pk-0.15)flag(R,'tfLow');if(R.s>0.02)flag(R,'undis');
   if(R.lidOff>20)flag(R,'lidOff');if(R.noStir>20)flag(R,'noStir');if(R.paperLeft>0.003)flag(R,'paper');R.peak=pk}
  R.rec[k]=raw;out(`Recorded ${esc(raw)} °C. ${ty==='tf'?'Now weigh the calorimeter and its contents.':'Write it in your Lab Manual in ink.'}`,'ok')}
