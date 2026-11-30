@@ -23,7 +23,15 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  const typeRec=async(box,btn,val)=>{$(box).value=val;await click(btn)};
  const recT=async()=>{await typeRec('tRec','tRecB',th())};
  const recM=async()=>{await typeRec('mRec','mRecB',$('balRead').textContent.replace(' g','').trim())};
- const R=()=>L.curRun();
+ const R=()=>L.curRun(),q=s=>document.querySelector(s);
+ /* Batch 5: the lab clock runs by itself; the robot pauses it (⏸) and moves time with clockStep, so runs are repeatable */
+ const step=async s=>{L.clockStep(s);await tick()};
+ /* hold to fill the 50-mL cylinder (fast), then the dropper (slow) to the line; careful reads it to 39.9–40.3 mL, sloppy overshoots */
+ const cv=()=>R().cyl?R().cyl.v:0;
+ const fill=async to=>{let g=0;while(cv()<to-1.2&&g++<400)L.cylFlow(0.05,'fast');
+  if(careful){g=0;while(cv()<39.9&&g++<400)L.cylFlow(0.1,'slow');L.render();await tick();g=0;while(cv()>40.3&&g++<6){await click('cylOut');let h=0;while(cv()<39.9&&h++<400)L.cylFlow(0.1,'slow')}}
+  L.render();await tick();if(!(cv()>0))throw new Error('cylinder empty after filling')};
+ const setH=async v=>{let g=0;while((S().thH??1)!==v&&g++<4)await click((S().thH??1)>v?'thUp':'thDn')};
  /* pre-lab (the six MOM questions) */
  const v=S().pre.v;document.querySelector('input[name=pre_p1][value="0"]').checked=true;[0,1,3].forEach(k=>document.querySelector(`[data-p2="${k}"]`).checked=true);
  const pu=$('prePur');pu.value='The purpose of Exp 7b is to test the accuracy of Hess’s law using calorimetry, by measuring the energy change of the complete reaction and of two individual reactions that add up to it.';pu.dispatchEvent(new Event('input'));
@@ -35,39 +43,48 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  if(!['pur','haz','hot','cs','tmp','lid'].every(k=>S().pre.ok[k]))throw new Error('pre-lab not accepted '+JSON.stringify(S().pre.ok));
  /* watch for the highest temperature: only the reading showing now can be recorded, so stop once the reading has not gone up for two 5-s steps */
  const peak=async()=>{let prev=+th(),rose=false,flat=0;const start=prev;
-  for(let i=0;i<90;i++){await click('w5');const t=+th();if(t>start+0.5)rose=true;if(t<=prev)flat++;else flat=0;if(rose&&flat>=2&&R().s<0.02)break;prev=t}
+  for(let i=0;i<90;i++){await step(5);const t=+th();if(t>start+0.5)rose=true;if(t<=prev)flat++;else flat=0;if(rose&&flat>=2&&R().s<0.02)break;prev=t}
   return +th()};
  /* after mixing and before Tf is recorded, the graph must not show the trace after mixing (the student watches the thermometer) */
  const graphHidden=()=>{const tip=[...document.querySelectorAll('#station .panel .tip')].some(p=>/watch the thermometer itself/.test(p.textContent));
   if(!tip)throw new Error('live graph after mixing is showing before Tf is recorded ('+R().k+')')};
  const weigh=async()=>{await click('toBal');if(careful){if(S().runs[R().k].lid||R().lid)await click('lidOff');if($('dry'))await click('dry')}await snap('balance');await recM()};
  /* ---- station 1: heat capacity ---- */
- await click('toBal');await recM();await click('toPlate');await click('addCold');
+ await click(q('[data-spd="0"]'));if(S().spd!==0)throw new Error('⏸ did not pause the lab clock');
+ if(document.querySelector('#w5,#w30'))throw new Error('tap-to-wait buttons are still on the bench');
+ await click('toBal');await recM();await click('toPlate');
+ if($('addCold'))throw new Error('a one-tap 40. mL pour is still offered');await fill(careful?40:42.5);
+ if(!/meniscus/.test(q('#scene').getAttribute('aria-label')))throw new Error('the cylinder picture does not describe the meniscus: '+q('#scene').getAttribute('aria-label'));
+ await click('addCold');
  await click('toBal');if(careful&&$('dry'))await click('dry');await recM();await click('toPlate');
- if(careful)await click('stirOn');await click('lidOn');await click('thCup');if(careful){await click('w30');await click('w30')}else await click('w5');await recT();
- await click('fillCool');await click('heat');while(R().side.T<39)await click('heat');await click('pour3');await click('thSide');
- if(careful){for(let i=0;i<4;i++)await click('w5')}else await click('w5');await recT();
- if(careful){await click('thCool');await click('w5')}await click('thCup');await click('lidOff');await click('pourWarm');if(careful)await click('lidOn');
- if(careful){const mx=await peak();graphHidden();$('tRec').value=mx.toFixed(1);await click('tRecB')}else{await click('w5');await click('w5');await recT()}
+ if(careful)await click('stirOn');await click('lidOn');await click('thCup');await setH(careful?1:0);
+ if(/above the stir bar|in the liquid/.test($('obs').textContent))throw new Error('placing the thermometer judges the height: '+$('obs').textContent);
+ if(careful)await step(60);else await step(5);await recT();
+ await click('fillCool');await fill(careful?40:41);await click('toBeaker');await click('thSide');await click('heat');
+ if(/about 40|feels/.test($('obs').textContent))throw new Error('heating status judges the temperature: '+$('obs').textContent);
+ {const hot=careful?39.5:49;let g=0;while(+th()<hot&&g++<200)await step(5)}await click('heatOff');await click('pour3');
+ if(careful)await step(20);else await step(5);await recT();
+ if(careful){await click('thCool');let g=0;await step(5);while(+th()>+R().rec.Tc+0.3&&g++<30)await step(5)}await click('thCup');   /* careful: cool the probe until it reads near the cold water */await click('lidOff');await click('pourWarm');if(careful)await click('lidOn');
+ if(careful){const mx=await peak();graphHidden();$('tRec').value=mx.toFixed(1);await click('tRecB')}else{await step(5);await step(5);await recT()}
  if(!R().rec.Tf)throw new Error('cal Tf not recorded: '+$('obs').textContent);
  await weigh();await click('empty');if(!S().runs.cal.done)throw new Error('cal not done');
  /* ---- reactions ---- */
  const rxn=async k=>{const r=()=>S().runs[k];
-  if(k==='comp'){await click('addN');await click('addW')}else if(k==='s1')await click('addW');else await click('addN');
-  if(careful)await click('stirOn');await click('lidOn');await click('thCup');if(careful){for(let i=0;i<4;i++)await click('w30')}else await click('w5');await recT();
+  const v=careful?40:43;if(k==='comp'){await fill(v);await click('addN');await fill(v);await click('addW')}else if(k==='s1'){await fill(v);await click('addW')}else{await fill(v);await click('addN')}
+  if(careful||k==='comp')await click('stirOn');await click('lidOn');await click('thCup');await setH(careful?1:2);if(careful)await step(120);else await step(5);await recT();
   if(k!=='s2'){await click('wpOn');if(careful)await click('wpTare');await snap('weighing');
    const rd=()=>+$('anaRead').textContent.replace(' g','').replace('−','-');const t2=careful?2.85:2.6,t3=careful?2.95:2.75;
    while(rd()<2.0)await click('sc1');while(rd()<t2)await click('sc2');while(rd()<t3)await click('sc3');while(rd()>3.25)await click('scOut');
    await typeRec('sRec','sRecB',$('anaRead').textContent.replace(' g','').trim());if(!r().rec.mS)throw new Error(k+' mS not recorded: '+$('obs').textContent);
    await click('lidOff');await click('addSalt');if(careful){while($('tap'))await click('tap')}}
-  else{await click('thSide');await click('w5');await click('w5');
-   if(careful){const ti=+r().rec.Ti;let g=0;while(+th()>ti+0.15&&g++<60){await click('bath');await click('w5')}while(+th()<ti-0.1&&g++<90)await click('w5');await click('thCup');await click('w5')}else await click('thCup');
+  else{await click('thSide');await step(10);
+   if(careful){const ti=+r().rec.Ti;let g=0;if(+th()>ti+0.15){await click('bath');while(+th()>ti+0.1&&g++<120)await step(5);await click('bathOut')}g=0;while(+th()<ti-0.1&&g++<90)await step(5);await click('thCup');await step(5)}else await click('thCup');
    await click('lidOff');await click('pourS1')}
   if(careful)await click('lidOn');
   if(careful){const mx=await peak();graphHidden();$('tRec').value=mx.toFixed(1);await click('tRecB')}
-  else{for(let i=0;i<4;i++)await click('w5');
+  else{for(let i=0;i<4;i++)await step(5);
    if(k==='comp'){/* wait long past the peak, then try to write down the peak seen earlier: it must be refused */
-    const pk=()=>Math.max(...L.sinceAdd(R()).map(p=>p[1]));for(let i=0;i<60&&+th()>pk()-0.25;i++)await click('w30');const top=pk();
+    const pk=()=>Math.max(...L.sinceAdd(R()).map(p=>p[1]));for(let i=0;i<60&&+th()>pk()-0.25;i++)await step(30);const top=pk();
     if(+th()<top-0.05){$('tRec').value=top.toFixed(1);await click('tRecB');if(r().rec.Tf)throw new Error('a past peak ('+top+') was accepted while the display showed '+th());
      if(!/earlier/.test($('obs').textContent))throw new Error('no reason given for refusing the past peak: '+$('obs').textContent);pastPeakRefused=true}}
    await recT()}
@@ -147,14 +164,31 @@ function a11yChecks(page,fail){
   const sr0=await srNow(),ob0=await js(()=>document.activeElement.id==='obs'?document.activeElement.textContent:'');   /* focus on #obs reads it, so #sr skips the copy */
   if(!/balance/i.test(sr0+ob0))fail('moving to the balance was not announced: "'+sr0+'"');
   await A.reflow('balance view');await A.keyFocus('#toPlate');
-  await js(()=>{Exp7b.doAct('addCold')});
-  await A.keyFocus('#w5',{same:true});await A.keyFocus('#w30',{same:true});
-  const sr1=await srNow();if(!/thermometer reads/i.test(sr1))fail('Wait was not announced with the reading: "'+sr1+'"');
+  /* Batch 5 (B14): hold Space on the fill button: the cylinder fills while held, the picture describes the meniscus, focus stays */
+  await js(()=>{const R=Exp7b.curRun();R.rec.mE=(Exp7b.S.env.cup).toFixed(4);Exp7b.render()});
+  {const ok=await js(()=>{const b=document.getElementById('cylFill');if(!b)return 'no hold-to-fill button';b.focus();return document.activeElement===b?'':'no focus'});if(ok)fail('cylinder: '+ok);
+   await page.keyboard.down(' ');await page.waitForTimeout(150);const prs=await js(()=>document.getElementById('cylFill').getAttribute('aria-pressed'));await page.waitForTimeout(1400);await page.keyboard.up(' ');await page.waitForTimeout(150);
+   const c=await js(()=>({v:Exp7b.curRun().cyl&&Exp7b.curRun().cyl.v,lab:document.querySelector('#scene').getAttribute('aria-label'),a:document.activeElement&&document.activeElement.id,slow:!!document.getElementById('cylSlow')}));
+   if(prs!=='true')fail('the fill button is not pressed while held');if(!(c.v>5))fail('holding Space did not fill the cylinder ('+c.v+')');if(!/meniscus/.test(c.lab))fail('cylinder picture words: "'+c.lab+'"');
+   if(/\d+\.\d/.test(c.lab))fail('cylinder picture words give a reading: "'+c.lab+'"');if(c.a!=='cylFill')fail('focus left the hold button ('+c.a+')');if(!c.slow)fail('no dropper (slow) hold button');
+   const tch=await js(()=>{const b=document.getElementById('cylFill'),e=new TouchEvent('touchstart',{cancelable:true,bubbles:true,touches:[]});b.dispatchEvent(e);return e.defaultPrevented});if(!tch)fail('the hold button does not block the iOS long-press')}
+  await js(()=>{Exp7b.cylFlow(2.4,'fast');Exp7b.render();Exp7b.doAct('addCold')});
+  /* Batch 5: the lab clock (no Wait taps): speed buttons keep focus, are announced, and the reading changes by itself */
+  await A.keyFocus('[data-spd="4"]',{same:true});const sr1=await srNow();if(!/lab clock/i.test(sr1))fail('the clock speed was not announced: "'+sr1+'"');
+  await A.keyFocus('[data-spd="1"]',{same:true});
+  {const t0=await js(()=>Exp7b.curRun().t);await page.waitForTimeout(1300);const t1=await js(()=>Exp7b.curRun().t);if(!(t1-t0>0.7))fail('the lab clock does not run by itself ('+t0+' → '+t1+')');
+   await js(()=>document.querySelector('[data-spd="0"]').click());const t2=await js(()=>Exp7b.curRun().t);await page.waitForTimeout(700);const t3=await js(()=>Exp7b.curRun().t);if(t3!==t2)fail('⏸ did not stop the lab clock');
+   await js(()=>document.querySelector('[data-spd="1"]').click())}
+  /* Batch 5 (B3): a warm probe adds heat; a high tip in 40 mL is above the liquid; a low tip stalls the stir bar */
+  {const p=await js(()=>{const L=Exp7b,S=L.S,keep=JSON.stringify(S),R=S.runs.comp,run=(Cth,Tth)=>{Object.assign(R,{m:40,c:4.184,T:22,Tth,loc:'cup',stir:true,lid:true,s:0,qP:0,tAdd:null,trace:[]});S.env.Cth=Cth;S.thH=1;L.tick(R,40);return R.T};
+    const warm=run(2.5,40),cold=run(0,40);S.thH=0;const dry=!L.tipWet(R);S.thH=2;const kn=L.knocks(R);L.S=JSON.parse(keep);return {d:warm-cold,dry,kn}});
+   if(!(p.d>0.1))fail('a warm thermometer did not warm the calorimeter (+'+p.d.toFixed(3)+' °C)');if(!p.dry)fail('a high tip in 40 mL should be above the liquid');if(!p.kn)fail('a low tip should stall the stir bar');
+   await js(()=>Exp7b.render())}
   const lab=await js(()=>document.querySelector('#scene').getAttribute('aria-label'));if(!/reading \d+\.\d °C/.test(lab))fail('the calorimeter picture does not say the digital thermometer reading: "'+lab+'"');
   const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
   const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
   const live=await js(()=>[...document.querySelectorAll('#station [aria-live],#station [role=status]')].map(e=>e.id||e.className).join(','));if(live)fail('live regions left inside #station: '+live);
-  await A.reflow('calorimeter bench');await A.sceneAfterTap('#w5');await A.sceneAfterTap('#stirOn');
+  await A.reflow('calorimeter bench');await A.sceneAfterTap('[data-spd="4"]');await A.sceneAfterTap('#stirOn');
   const pv=await js(()=>{const c=document.getElementById('pmcv'),b=document.getElementById('pmPause');return !!(c&&b&&c.getAttribute('aria-describedby')==='pmCap')});if(!pv)fail('particle view has no ⏸ button or caption link');
   await A.quiet();                                           /* the particle view is running: the live region stays silent */
   /* tour: Esc gives focus back to the 🧭 Tour button */
@@ -162,7 +196,7 @@ function a11yChecks(page,fail){
   const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
   const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
   /* complete reaction: a wrong temperature reading marks its box invalid, pointing at the status line */
-  await js(()=>{const L=Exp7b,S=L.S;S.runs.cal.done=true;S.station='comp';L.render();L.doAct('addN');L.doAct('addW');L.doAct('thCup');L.doAct('w30');L.doAct('w30')});
+  await js(()=>{const L=Exp7b,S=L.S;S.runs.cal.done=true;S.station='comp';L.render();L.cylFlow(2.6,'fast');L.render();L.doAct('addN');L.cylFlow(2.6,'fast');L.render();L.doAct('addW');L.doAct('thCup');L.clockStep(60)});
   const hasT=await js(()=>!!document.getElementById('tRec'));
   if(!hasT)fail('no temperature box on the complete-reaction bench');else{
    await js(()=>{document.getElementById('tRec').value='99.9';document.getElementById('tRecB').click()});
@@ -210,6 +244,9 @@ function a11yChecks(page,fail){
  if(s.techBad.length<7)fail('sloppy robot only flagged '+s.techBad.length+' habits');
  if(!s.pastPeakRefused)fail('the sloppy robot could not test recording a past peak (the reading never fell)');
  if(!s.techBad.some(t=>/below the highest/.test(t)))fail('recording long after the peak was not flagged');
+ /* Batch 5: the new sloppy habits show up in the summary (cylinder off the line, tip above the liquid, stir bar knocking, overheated warm water) */
+ [[/40\. mL measure was off/,'cylinder off the line'],[/tip above the liquid/,'thermometer tip above the liquid'],[/knocked against the thermometer/,'stir bar knocking'],[/well past 40/,'overheated warm water']].forEach(([re,w])=>{if(!s.techBad.some(t=>re.test(t)))fail('sloppy '+w+' was not flagged')});
+ if(!(s.Ccal<runs.reduce((a,r)=>Math.min(a,r.Ccal),1)))fail('the warm probe and high tip did not change the sloppy C cal ('+s.Ccal+')');
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Exp 7b check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

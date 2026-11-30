@@ -216,6 +216,8 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .wait .btn{flex:1 1 90px}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 
+#cylFill,#cylSlow{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#cylFill[aria-pressed="true"],#cylSlow[aria-pressed="true"],.spd[aria-pressed="true"]{background:#1f6fa8;color:#fff}   /* Batch 5: hold buttons and the lab clock speed */
+.clockrow .btn{flex:1 1 0;min-width:0;padding:8px 6px;font-size:15px}
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
 .sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
@@ -254,7 +256,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <details class="howto"><summary>📘 How to use this lab</summary><ul>
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as your Lab Manual, Exp 7b.</li>
  <li>You read the thermometer and the balance yourself and decide when to record. Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
- <li>Time only moves when you tap <b>⏱ Wait</b>. You record what the thermometer shows at that moment. Watch it and catch the highest temperature as it happens. It can take a few minutes, and the reading falls once heat starts to leak out.</li>
+ <li>The lab clock runs by itself, like real time. Tap <b>⏩ 4×</b> to speed it up or <b>⏸ Pause</b> to stop it. You record what the thermometer shows. Watch it and catch the highest temperature as it happens. It can take a few minutes, and the reading falls once heat starts to leak out.</li>
  <li>Your work saves on this device as you go. Stuck? Tap <b>💡 Hint</b>. After 3 tries, <b>👀 Show answer</b> opens. Your report will say you used it.</li>
  <li>Station 6 lists what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
@@ -346,15 +348,16 @@ const NH3_MOL=0.160;                                /* 40. mL × 4.0 M */
 const SHOW_AFTER=3;
 const KEY='hessLab.v1';
 const qs=new URLSearchParams(location.search);
-const makeEnv=()=>{const room=+rnd(21.6,23.4).toFixed(2);return {room,di:+(room-rnd(0.4,1.4)).toFixed(2),nh:+(room-rnd(0.2,1.0)).toFixed(2),
- cup:+rnd(7.10,8.60).toFixed(4),lid:+rnd(1.60,2.40).toFixed(4),paper:+rnd(0.30,0.45).toFixed(4),Ccup:+rnd(8,14).toFixed(1),
+/* Batch 5: Cth = the thermometer probe's own heat capacity (J/°C). It is part of what C cal measures, so Ccup + Cth keeps the old 8–14 J/°C band. flow = how fast the bottle fills the cylinder (mL/s). */
+const makeEnv=()=>{const room=+rnd(21.6,23.4).toFixed(2),Cth=+rnd(2,3).toFixed(2);return {room,Cth,flow:+rnd(13,17).toFixed(1),di:+(room-rnd(0.4,1.4)).toFixed(2),nh:+(room-rnd(0.2,1.0)).toFixed(2),
+ cup:+rnd(7.10,8.60).toFixed(4),lid:+rnd(1.60,2.40).toFixed(4),paper:+rnd(0.30,0.45).toFixed(4),Ccup:+(rnd(8,14)-Cth).toFixed(1),
  UA:+rnd(0.030,0.045).toFixed(3),UAo:+rnd(0.10,0.14).toFixed(3),off:+rnd(-0.2,0.2).toFixed(2),fa:+rnd(0.965,0.995).toFixed(3),
  dH2:-(+rnd(90.5,93).toFixed(2)),dil:+rnd(0.15,0.30).toFixed(3),bath:+(room-rnd(3.5,5)).toFixed(1),
  cS:+(C_S1*(1+clamp(gauss()*0.004,-0.008,0.008))).toFixed(3),cN:+(C_NH*(1+clamp(gauss()*0.004,-0.008,0.008))).toFixed(3)}};
 const newRun=k=>({k,m:0,c:C_W,T:0,s:0,hpg:0,qP:0,tauP:3,lid:false,stir:false,loc:'air',Tth:null,t:0,trace:[],t0:null,tAdd:null,aT:0,lidOff:0,noStir:0,leak:0,
- wet:0,at:'plate',rec:{},f:{},nCu:0,liq:{},side:null,wp:{on:false,zero:0,g:0},paperLeft:0,salt:0,cooled:false,coolB:false,twT:null,done:false,peak:null,TiTrue:null,T0mix:null});
+ wet:0,at:'plate',rec:{},f:{},nCu:0,liq:{},side:null,wp:{on:false,zero:0,g:0},paperLeft:0,salt:0,cooled:false,coolB:false,twT:null,done:false,peak:null,TiTrue:null,T0mix:null,cyl:null,knock:0,seen:null});
 const fresh=()=>({v:1,station:'cal',name:'',email:'',env:makeEnv(),started:new Date().toISOString(),pre:null,
- runs:{cal:newRun('cal'),comp:newRun('comp'),s1:newRun('s1'),s2:newRun('s2')},cur3:'s1',
+ runs:{cal:newRun('cal'),comp:newRun('comp'),s1:newRun('s1'),s2:newRun('s2')},cur3:'s1',spd:1,thH:Math.floor(Math.random()*3),
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},ans:['',''],ansAssist:[0,0],detective:false,sent:null,tours:{}});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
@@ -387,16 +390,23 @@ const signed=v=>(v<0?'−':'')+Math.abs(v);
 const molPerG=()=>S.env.fa/MM_TRUE+(1-S.env.fa)/MM_PENT;                 /* mol Cu per gram of the (slightly hydrated) reagent */
 const hpgS1=()=>1000*(S.env.fa*(-DH1)/MM_TRUE+(1-S.env.fa)*(-DH_PENT)/MM_PENT); /* J released per gram dissolving in water */
 const hpgComp=()=>hpgS1()+1000*molPerG()*(-S.env.dH2);                  /* … and then forming Cu(NH3)4 2+ */
-const vol40=()=>40*(1+clamp(gauss()*0.004,-0.01,0.01))-rnd(0.3,0.7);   /* a TC graduated cylinder keeps a little */
+/* Batch 5 (B3): the thermometer slides up and down through the lid. 0 = tip high, 1 = middle, 2 = tip down by the stir bar (old saves: middle). */
+const TIPY=[172,208,229],thH=()=>S.thH==null?1:S.thH;
+const liqTop=R=>{const top=122,bot=238,lvl=R.m>0?clamp(R.m/92,0.05,0.96):0;return bot-lvl*(bot-top-8)};
+const tipWet=R=>R.m>0&&TIPY[thH()]>liqTop(R)+2;                         /* is the tip under the liquid? (40 mL is shallow) */
+const knocks=R=>R.loc==='cup'&&R.m>0&&R.stir&&thH()===2;                /* the spinning bar hits the tip and stalls */
 function tick(R,sec){const E=S.env,n=Math.max(1,Math.ceil(sec/0.5)),h=sec/n;if(R.Tth==null)R.Tth=E.room;
  for(let i=0;i<n;i++){
   if(R.m>0){const C=R.m*R.c+E.Ccup;const leak=(R.lid?E.UA:E.UAo)*(E.room-R.T)*h;let q=leak;
-   if(R.s>0){let ds=R.s*(1-Math.exp(-h/(R.stir?12:120)));R.s-=ds;if(R.s<0.002){ds+=R.s;R.s=0}q+=ds*R.hpg}
-   if(R.qP){let d=R.qP*(1-Math.exp(-h/(R.stir?R.tauP:R.tauP*6)));R.qP-=d;if(Math.abs(R.qP)<0.05){d+=R.qP;R.qP=0}q+=d}
-   R.T+=q/C;if(R.tAdd!=null){R.aT+=h;R.leak+=leak;if(!R.lid)R.lidOff+=h;if(!R.stir)R.noStir+=h}}
-  const sd=R.side;if(sd)sd.T+=sd.UA*(E.room-sd.T)*h/(sd.m*sd.c+sd.Cv);
-  const tg=R.loc==='cup'&&R.m>0?R.T:R.loc==='side'&&sd?sd.T:R.loc==='cool'?E.di:E.room,tau=R.loc==='cup'?(R.stir?2.5:6):R.loc==='air'?30:3.5;
-  R.Tth+=(tg-R.Tth)*(1-Math.exp(-h/tau));R.t+=h;
+   const st=R.stir&&!knocks(R);
+   if(R.s>0){let ds=R.s*(1-Math.exp(-h/(st?12:120)));R.s-=ds;if(R.s<0.002){ds+=R.s;R.s=0}q+=ds*R.hpg}
+   if(R.qP){let d=R.qP*(1-Math.exp(-h/(st?R.tauP:R.tauP*6)));R.qP-=d;if(Math.abs(R.qP)<0.05){d+=R.qP;R.qP=0}q+=d}
+   R.T+=q/C;if(R.tAdd!=null){R.aT+=h;R.leak+=leak;if(!R.lid)R.lidOff+=h;if(!R.stir)R.noStir+=h;else if(!st)R.knock+=h}}
+  const sd=R.side;if(sd){if(sd.heat)sd.T=Math.min(99,sd.T+0.22*h);else if(sd.inBath)sd.T+=(E.bath-sd.T)*(1-Math.exp(-h/120));else sd.T+=sd.UA*(E.room-sd.T)*h/(sd.m*sd.c+sd.Cv)}
+  const wet=R.loc==='cup'&&tipWet(R),inCup=R.loc==='cup'&&R.m>0;
+  const tg=inCup?(wet?R.T:R.T+0.6*(E.room-R.T)):R.loc==='side'&&sd?sd.T:R.loc==='cool'?E.di:E.room,tau=inCup?(!wet?25:R.stir&&!knocks(R)?2.5:6):R.loc==='air'?30:3.5;
+  /* Batch 5 (B3): the probe trades heat with the liquid it sits in, so a warm probe warms the calorimeter */
+  const dth=(tg-R.Tth)*(1-Math.exp(-h/tau));R.Tth+=dth;if(wet&&E.Cth)R.T-=E.Cth*dth/(R.m*R.c+E.Ccup);R.t+=h;
   if(R.loc==='cup'&&R.m>0){if(R.t0==null)R.t0=R.t;const last=R.trace[R.trace.length-1];if(!last||R.t-last[0]>=0.999)R.trace.push([+R.t.toFixed(1),disp(R)])}}
  if(R.trace.length>1200)R.trace=R.trace.filter((_,i)=>i%2===0||i>R.trace.length-60)}
 function disp(R){return Math.round(((R.Tth==null?S.env.room:R.Tth)+S.env.off)*10)/10}
@@ -426,7 +436,9 @@ const FLAG={lidW:['The lid was off for every weighing','Weighed with the lid on'
  noStir:['Stirred the whole time after mixing','Not stirred after mixing'],thWarm:['Thermometer cooled before the warm and cold water were mixed','Warm thermometer went straight back into the calorimeter'],
  slow:['Warm water poured in soon after its temperature was read','Warm water sat for over a minute after its reading'],paper:['Every CuSO₄ crystal went into the calorimeter','CuSO₄ left on the weighing paper'],
  tare:['Weighing paper tared before weighing the CuSO₄','Weighing paper not tared (mass includes the paper)'],s2warm:['Step 1 solution cooled to the ammonia temperature before mixing','Step 1 solution not cooled to the ammonia temperature'],
- sink:['Copper and ammonia waste went in the aqueous waste container','Tried to pour copper/ammonia waste down the sink']};
+ sink:['Copper and ammonia waste went in the aqueous waste container','Tried to pour copper/ammonia waste down the sink'],
+ vol:['Each 40. mL read at the bottom of the meniscus, on the line','A 40. mL measure was off the line'],thAir:['Thermometer tip in the liquid for every reading','Read a temperature with the thermometer tip above the liquid'],
+ knock:['The stir bar spun freely','The stir bar knocked against the thermometer tip and stalled'],hot:['Warm water heated to about 40 °C','Warm water heated well past 40 °C']};
 const flag=(R,code,extra)=>{R.f[code]=extra||true};
 const curRun=()=>S.station==='cal'?S.runs.cal:S.station==='comp'?S.runs.comp:S.runs[S.cur3];
 
@@ -475,22 +487,37 @@ function benchSVG(R){const E=S.env,liq=R.m>0,top=122,bot=238,lvl=liq?clamp(R.m/9
  const xl=y=>156+(y-top)/(bot-top)*12,xr=y=>244-(y-top)/(bot-top)*12;const col=liqColor(R);
  let cr='';const n=Math.round(clamp(R.s/2.5,0,1)*22);for(let i=0;i<n;i++)cr+=`<rect x="${172+((i*13)%54)}" y="${229-((i*7)%8)}" width="5" height="5" fill="#eef0f2" stroke="#8b96a3" stroke-width=".6" transform="rotate(${i*31} ${174+((i*13)%54)} ${231-((i*7)%8)})"/>`;
  const sd=R.side;let side='';
- if(sd&&R.k==='cal'&&sd.where==='beaker')side=`<g><path d="M318 186 l-14 62 h44 l-14 -62z" fill="#f59e0b" opacity=".85"/><path d="M322 200 l-6 40 h20 l-6 -40z" fill="#60a5fa"/><rect x="292" y="248" width="70" height="20" fill="#475569"/>
+ if(sd&&R.k==='cal'&&sd.where==='beaker')side=`<g>${sd.heat?'<path d="M318 196 l-10 52 h36 l-10 -52z" fill="#f59e0b" opacity=".85"/><path d="M322 210 l-5 32 h18 l-5 -32z" fill="#60a5fa"/>':''}${sd.T>60?'<path d="M312 110 q6 -10 0 -20 M326 108 q6 -10 0 -20 M340 110 q6 -10 0 -20" stroke="#e8f1fa" stroke-width="2" fill="none" opacity=".7"/>':''}<rect x="292" y="248" width="70" height="20" fill="#475569"/>
   <path d="M296 120 v60 q0 6 6 6 h48 q6 0 6 -6 v-60" fill="#ffffff22" stroke="#e8f1fa" stroke-width="2.5"/><rect x="298" y="${186-sd.m/40*50}" width="56" height="${sd.m/40*50-2}" fill="#ffc9b8" opacity=".8"/><text x="326" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">warm water</text></g>`;
  else if(sd&&sd.where==='cup3')side=`<g><path d="M296 170 h60 l-6 98 h-48z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><path d="M298 196 h56 l-4 70 h-48z" fill="#ffc9b8" opacity=".85"/><text x="326" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">3rd cup</text></g>`;
- else if(sd&&R.k==='s2')side=`<g><path d="M298 170 v86 q0 8 8 8 h40 q8 0 8 -8 v-86" fill="#ffffff22" stroke="#e8f1fa" stroke-width="2.5"/><rect x="300" y="200" width="52" height="62" rx="5" fill="#4fa9e3" opacity=".85"/><text x="326" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">Step 1 solution</text></g>`;
+ else if(sd&&R.k==='s2')side=`<g>${sd.inBath?'<rect x="284" y="214" width="84" height="54" rx="8" fill="#93c5fd" opacity=".55" stroke="#bfdbfe"/>':''}<path d="M298 170 v86 q0 8 8 8 h40 q8 0 8 -8 v-86" fill="#ffffff22" stroke="#e8f1fa" stroke-width="2.5"/><rect x="300" y="200" width="52" height="62" rx="5" fill="#4fa9e3" opacity=".85"/><text x="326" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">Step 1 solution</text></g>`;
  const coolB=R.k==='cal'&&R.coolB?`<g><path d="M24 160 v100 q0 6 6 6 h56 q6 0 6 -6 v-100" fill="#ffffff22" stroke="#e8f1fa" stroke-width="2.5"/><rect x="26" y="206" width="64" height="58" rx="4" fill="#cfe9ff" opacity=".75"/><text x="58" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">250-mL (cool)</text></g>`:'';
- let th='';if(R.loc==='cup')th=probe(200,62,Math.max(yl+6,190),R);else if(R.loc==='side'&&sd)th=probe(326,sd.where==='beaker'?92:128,248,R);else if(R.loc==='cool')th=probe(58,118,252,R);else th=`<g transform="rotate(-70 352 84)">${probe(352,60,150,R)}</g>`;
+ let th='';if(R.loc==='cup')th=probe(200,62,TIPY[thH()],R);else if(R.loc==='side'&&sd)th=probe(326,sd.where==='beaker'?92:128,248,R);else if(R.loc==='cool')th=probe(58,118,252,R);else th=`<g transform="rotate(-70 352 84)">${probe(352,60,150,R)}</g>`;
  const lid=R.lid?`<rect x="146" y="108" width="108" height="12" rx="3" fill="#c9a26b" stroke="#8a6a3f" stroke-width="1.5"/>`:`<rect x="104" y="244" width="62" height="10" rx="3" fill="#c9a26b" stroke="#8a6a3f" stroke-width="1.5" transform="rotate(-8 135 249)"/>`;
- return `<svg id="scene" viewBox="0 16 400 284" role="img" aria-label="Coffee-cup calorimeter on a stir plate, ${liq?'with liquid':'empty'}${R.lid?', lid on':', lid off'}, thermometer ${LOCNAME(R)}, reading ${disp(R).toFixed(1)} °C">
+ return `<svg id="scene" data-kind="bench" viewBox="0 16 400 284" role="img" aria-label="Coffee-cup calorimeter on a stir plate, ${liq?'with liquid':'empty'}${R.lid?', lid on':', lid off'}, thermometer ${LOCNAME(R)}${R.loc==='cup'?(liq?(tipWet(R)?(thH()===2?', its tip down at the stir bar':', its tip in the liquid'):', its tip above the liquid'):''):''}${knocks(R)?'. The stir bar clicks against the thermometer and stops spinning':''}${sd&&sd.heat?'. The beaker is over a low flame':''}${sd&&sd.inBath?'. The Step 1 beaker sits in a cold-water bath':''}, reading ${disp(R).toFixed(1)} °C">
  ${BENCH}<rect x="128" y="240" width="144" height="28" rx="6" fill="#d5dde8" stroke="#94a3b8" stroke-width="2"/><circle cx="252" cy="254" r="6" fill="${R.stir?'#22c55e':'#94a3b8'}"/><text x="150" y="259" font-size="11" fill="#1e293b" font-family="Inter,system-ui,sans-serif">stir plate</text>
  ${coolB}${side}
  <path d="M150 116 h100 l-12 124 h-76z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
  <path d="M154 122 h92 l-11 114 h-70z" fill="#f8fafc" stroke="#dbe3ea" stroke-width="1.5"/>
  ${liq?`<path d="M${xl(yl)} ${yl} H${xr(yl)} L${xr(bot-2)} ${bot-2} H${xl(bot-2)} Z" fill="${col}" opacity=".9"/>`:''}${cr}
- <rect x="188" y="${bot-8}" width="24" height="6" rx="3" fill="#f8fafc" stroke="#94a3b8" class="${R.stir&&liq?'spin':''}"/>
+ <rect x="188" y="${bot-8}" width="24" height="6" rx="3" fill="#f8fafc" stroke="#94a3b8" class="${R.stir&&liq&&!knocks(R)?'spin':''}"/>${knocks(R)?'<path d="M210 222 l6 -5 M213 228 l8 -2 M190 222 l-6 -5" stroke="#fde68a" stroke-width="2"/>':''}
  ${lid}${th}
  ${R.wet>0.0005?[[146,170],[252,196],[160,214]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.4" fill="#9fd3ff"/>`).join(''):''}</svg>`}
+/* Batch 5 (B14): the 50-mL graduated cylinder. Left: the whole cylinder. Right: a close-up of 36–44 mL with 1 mL marks. Read the bottom of the meniscus. */
+const CYL_LIQ={W:'DI water',N:'4.0 M NH₃'};
+function cylSVG(R){const c=R.cyl||{liq:'W',v:0},v=c.v,yF=x=>270-x/50*230,Z=x=>155-(x-40)*26;let s='';
+ s+=`<rect x="0" y="16" width="400" height="284" fill="#2f3b48"/>${BENCH}`;
+ s+=`<rect x="64" y="${yF(50)-6}" width="36" height="${270-yF(50)+6}" rx="4" fill="#ffffff18" stroke="#e8f1fa" stroke-width="2"/><rect x="52" y="268" width="60" height="6" rx="3" fill="#cbd5e1"/>`;
+ if(v>0.05)s+=`<rect x="66" y="${yF(v).toFixed(1)}" width="32" height="${(270-yF(v)).toFixed(1)}" fill="${c.liq==='N'?'#dbeafe':'#cfe9ff'}" opacity=".85"/>`;
+ for(let x=5;x<=50;x+=5){const y=yF(x);s+=`<line x1="64" x2="${x%10?74:80}" y1="${y}" y2="${y}" stroke="#e8f1fa" stroke-width="1.2"/>`;if(x%10===0)s+=`<text x="104" y="${y+4}" font-size="10" fill="#e8f1fa">${x}</text>`}
+ s+=`<rect x="58" y="${yF(44)-2}" width="48" height="${yF(36)-yF(44)+4}" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ s+=`<rect x="170" y="40" width="200" height="230" rx="10" fill="#f8fbff" stroke="#94a3b8" stroke-width="2"/>`;
+ if(v>36-0.3){const yl=Math.max(49,Z(Math.min(v,44.6)));s+=`<path d="M172 ${(yl-9).toFixed(1)} Q270 ${(yl+7).toFixed(1)} 368 ${(yl-9).toFixed(1)} L368 268 L172 268 Z" fill="${c.liq==='N'?'#bcd7fb':'#b9dcff'}" opacity=".8"/>`;
+  if(v<=44.6)s+=`<path d="M172 ${(yl-9).toFixed(1)} Q270 ${(yl+7).toFixed(1)} 368 ${(yl-9).toFixed(1)}" stroke="#1e293b" stroke-width="2.4" fill="none"/>`}
+ for(let x=36;x<=44;x++){const y=Z(x);s+=`<line x1="172" x2="${x%2?230:250}" y1="${y}" y2="${y}" stroke="#1e293b" stroke-width="${x===40?2.2:1.4}"/>`;if(x%2===0)s+=`<text x="256" y="${y+5}" font-size="14" font-weight="700" fill="#1e293b">${x}</text>`}
+ s+=`<text x="270" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">close-up, 36 to 44 mL</text><text x="82" y="290" text-anchor="middle" font-size="12" fill="#f1e6d8" font-family="Inter,system-ui,sans-serif">50-mL cylinder</text>`;
+ const words=v<0.05?'The cylinder is empty.':A11Y.meniscus((v-40)*26,'40 mL mark',104);
+ return `<svg id="scene" data-kind="cyl" viewBox="0 16 400 284" role="img" aria-label="${esc('A 50-mL graduated cylinder of '+CYL_LIQ[c.liq]+', with a close-up of the 36 to 44 mL marks. '+words)}">${s}</svg>`}
 function topSVG(R){const v=topRead(R);return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtTop(v)} grams">${BENCH}
  <rect x="70" y="200" width="260" height="68" rx="14" fill="#e6ebf2" stroke="#b9c4d2" stroke-width="2"/><rect x="88" y="214" width="150" height="40" rx="8" fill="#0f1c24"/>
  <text id="balTxt" x="228" y="242" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="700" text-anchor="end">${fmtTop(v)} g</text>
@@ -613,7 +640,18 @@ function benchHead(){const s=S.station;
  const c=S.cur3;return `<div class="toprow"><h2>🧪 Step ${c==='s1'?'1':'2'} reaction</h2>${recPill(S.runs[c])}</div><p class="tip" style="margin:2px 0 4px"><b>${c==='s1'?'CuSO₄(s) + 6H₂O(l) → Cu(H₂O)₆²⁺(aq) + SO₄²⁻(aq)':'Cu(H₂O)₆²⁺(aq) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + 6H₂O(l)'}</b></p>
   <div class="chips" role="group" aria-label="Step"><button type="button" class="chip ${c==='s1'?'on':''} ${S.runs.s1.done?'done':''}" data-run="s1" aria-pressed="${c==='s1'}">${S.runs.s1.done?'✓ ':''}Step 1</button><button type="button" class="chip ${c==='s2'?'on':''} ${S.runs.s2.done?'done':''}" data-run="s2" aria-pressed="${c==='s2'}" ${S.runs.s1.done?'':'disabled'}>${S.runs.s2.done?'✓ ':''}Step 2</button></div>`}
 const recPill=R=>{const n=ROWS[R.k].filter(r=>has(R,r[0])).length,t=ROWS[R.k].length;return `<span class="pill ${n===t?'good':''}">${n}/${t} recorded</span>`};
-function thermoHTML(R){return `<div class="thermo" id="thRead"><span>🌡️ ${disp(R).toFixed(1)} °C</span><small>thermometer ${LOCNAME(R)}<br>lab clock ${clock(R.t)}</small></div>`}
+function thermoHTML(R){return `<div class="thermo" id="thRead"><span>🌡️ ${disp(R).toFixed(1)} °C</span><small>thermometer ${LOCNAME(R)}<br>lab clock <b id="labClock">${clock(R.t)}</b></small></div>`}
+/* Batch 5 (A6 pattern): the lab clock runs on its own. 1× is real time, 4× is faster, ⏸ stops it. It never slows down by itself. */
+const SPD_LAB={1:'▶ 1×',4:'⏩ 4×',0:'⏸ Pause'};
+const clockRow=()=>`<div class="btnrow clockrow" role="group" aria-label="Lab clock speed">${[1,4,0].map(v=>`<button type="button" class="btn lab spd" data-spd="${v}" aria-pressed="${(S.spd??1)===v}">${SPD_LAB[v]}</button>`).join('')}</div>`;
+/* which 40. mL the graduated cylinder is for right now (null = none needed) */
+function cylNeed(R){if(R.at!=='plate'||R.tAdd!=null&&R.k!=='cal')return null;
+ if(R.k==='cal'){if(has(R,'mE')&&!R.m)return {liq:'W',to:'addCold',lab:'Pour it into the calorimeter'};if(has(R,'Tc')&&!R.side&&R.tAdd==null)return {liq:'W',to:'toBeaker',lab:'Pour it into a 100-mL beaker'};return null}
+ if(R.k==='comp'){if(!R.liq.N)return {liq:'N',to:'addN',lab:'Pour it into the calorimeter'};if(!R.liq.W)return {liq:'W',to:'addW',lab:'Pour it into the calorimeter'};return null}
+ if(R.k==='s1'&&!R.liq.W)return {liq:'W',to:'addW',lab:'Pour it into the calorimeter'};
+ if(R.k==='s2'&&!R.liq.N)return {liq:'N',to:'addN',lab:'Pour it into the calorimeter'};return null}
+function cylHTML(R,n){const c=R.cyl&&R.cyl.v>0.05?R.cyl:null;
+ return `<div class="grp">50-mL graduated cylinder: 40. mL of ${CYL_LIQ[n.liq]}</div><div class="btnrow">${B('cylFill',c?'Hold to pour more from the bottle':'🧪 Hold to fill it from the bottle')}${c?B('cylSlow','💧 Hold to add slowly (dropper)'):''}</div>${c?`<div class="btnrow">${B('cylOut','Pour a little out (waste beaker)')}${B(n.to,n.lab)}</div>`:''}`}
 const rowReady=(R,row)=>{if(!row)return false;const [k,ty]=row;
  if(ty==='ti')return R.m>0&&R.tAdd==null&&(R.k==='cal'?has(R,'mC'):R.k==='comp'?!!(R.liq.N&&R.liq.W):true);
  if(ty==='tw')return !!(R.side&&R.side.where==='cup3');if(ty==='tf')return R.tAdd!=null;
@@ -624,7 +662,7 @@ function recBoxM(R){const row=nextRow(R,['m']);if(!rowReady(R,row))return `<p cl
  return `<div class="inline" style="margin:6px 0 8px"><div><label for="mRec" style="font-weight:800;font-size:14px">📝 ${row[2]}</label><input class="num" id="mRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value=""></div><button class="btn check" id="mRecB">Record</button></div>`}
 function ctlHTML(R){if(R.done)return fb(`✅ ${RUNNAME[R.k]}: done. ${R.k==='s2'?'Throw the inner cup in the trash and return the other cup and the lid to the red bin.':''}`,'good');
  const E=S.env;let h='';
- if(R.at==='bal'){h+=`<div class="readout" id="balRead">${fmtTop(topRead(R))} g</div>${recBoxM(R)}<div class="grp">Analytical balance</div><div class="btnrow">${R.lid?B('lidOff','Take the lid off'):B('lidOn','Put the lid on')}${R.wet>0.0005?B('dry','Wipe the outside dry'):''}</div><div class="btnrow">${B('toPlate','Back to the stir plate')}</div>`;
+ if(R.at==='bal'){h+=`<div class="readout" id="balRead">${fmtTop(topRead(R))} g</div>${clockRow()}${recBoxM(R)}<div class="grp">Analytical balance</div><div class="btnrow">${R.lid?B('lidOff','Take the lid off'):B('lidOn','Put the lid on')}${R.wet>0.0005?B('dry','Wipe the outside dry'):''}</div><div class="btnrow">${B('toPlate','Back to the stir plate')}</div>`;
   if(R.k==='cal'&&has(R,'mM'))h+=`<div class="btnrow">${B('empty','Empty it into the sink, then dry the cups')}</div>`;
   else if(has(R,'mT'))h+=R.k==='s1'?`<div class="btnrow">${B('save','Keep it in a 100-mL beaker for Step 2')}</div>`:`<div class="grp">Waste</div><div class="btnrow">${B('wasteAq','Empty it into the aqueous waste container')}${B('wasteSink','Pour it down the sink')}</div>`;
   return h}
@@ -632,29 +670,26 @@ function ctlHTML(R){if(R.done)return fb(`✅ ${RUNNAME[R.k]}: done. ${R.k==='s2'
   <div class="inline" style="margin:6px 0 8px"><div><label for="sRec" style="font-weight:800;font-size:14px">📝 Mass of copper(II) sulfate (g)</label><input class="num" id="sRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value=""></div><button class="btn check" id="sRecB">Record</button></div>
   <div class="grp">Analytical balance</div><div class="btnrow">${R.wp.on?'':B('wpOn','Place a weighing paper on the balance')}${B('wpTare','Tare (zero)')}</div>
   <div class="grp">Copper(II) sulfate (anhydrous)</div><div class="btnrow">${B('sc1','🥄 Scoop (about 1 g)')}${B('sc2','Small scoop (about 0.2 g)')}</div><div class="btnrow">${B('sc3','Tap the spatula (about 0.02 g)')}${B('scOut','Take a little out')}</div>`;return h}
- h+=thermoHTML(R)+recBoxT(R);
- const lq=[];
- if(R.k==='cal'){if(has(R,'mE')&&!R.m)lq.push(B('addCold','Pour in 40. mL of DI water (graduated cylinder)'));
+ h+=thermoHTML(R)+clockRow()+recBoxT(R);
+ const lq=[],cn=cylNeed(R);if(cn)h+=cylHTML(R,cn);
+ if(R.k==='cal'){
   if(has(R,'Tc')&&!R.coolB)lq.push(B('fillCool','Fill a 250-mL beaker half full of DI water'));
-  if(has(R,'Tc')&&!R.side&&R.tAdd==null)lq.push(B('heat','Heat 40. mL of DI water in a 100-mL beaker (20 s)'));
-  if(R.side&&R.side.where==='beaker'){lq.push(B('heat','Heat it 20 s more'));lq.push(B('pour3','Pour it into a third Styrofoam cup'))}
+  if(R.side&&R.side.where==='beaker'){lq.push(R.side.heat?B('heatOff','Take it off the flame'):B('heat','🔥 Heat it over a low flame'));lq.push(B('pour3','Pour it into a third Styrofoam cup'))}
   if(has(R,'Tw')&&R.side)lq.push(B('pourWarm','Pour the warm water into the calorimeter'))}
- if(R.k==='comp'){if(!R.liq.N)lq.push(B('addN','Pour in 40. mL of 4.0 M NH₃'));if(!R.liq.W)lq.push(B('addW','Pour in 40. mL of DI water'))}
- if(R.k==='s1'&&!R.liq.W)lq.push(B('addW','Pour in 40. mL of DI water'));
- if(R.k==='s2'){if(!R.liq.N)lq.push(B('addN','Pour in 40. mL of 4.0 M NH₃'));if(has(R,'Ti')&&R.side){lq.push(B('bath','Swirl the Step 1 beaker in a cold-water bath (15 s)'));lq.push(B('pourS1','Pour the Step 1 solution into the calorimeter'))}}
+ if(R.k==='s2'){if(has(R,'Ti')&&R.side){lq.push(R.side.inBath?B('bathOut','Take the beaker out of the bath'):B('bath','Set the Step 1 beaker in a cold-water bath'));lq.push(B('pourS1','Pour the Step 1 solution into the calorimeter'))}}
  if(canAddSalt(R))lq.push(B('addSalt','Add the CuSO₄ from the paper'));
  if(R.tAdd!=null&&R.paperLeft>0.0005&&R.k!=='s2')lq.push(B('tap','Tap the paper over the cup'));
  if(lq.length)h+=`<div class="grp">Add</div><div class="btnrow">${lq.join('')}</div>`;
- const thB=[];if(R.loc!=='cup')thB.push(B('thCup','Put it in the calorimeter'));if(R.side&&R.loc!=='side'&&(R.side.where==='cup3'||R.k==='s2'))thB.push(B('thSide',R.k==='s2'?'Put it in the Step 1 solution':'Put it in the warm water'));
+ const thB=[];if(R.loc!=='cup')thB.push(B('thCup','Put it in the calorimeter'));else thB.push(B('thUp','Slide it up'),B('thDn','Slide it down'));if(R.side&&R.loc!=='side'&&(R.side.where==='cup3'||R.side.where==='beaker'||R.k==='s2'))thB.push(B('thSide',R.k==='s2'?'Put it in the Step 1 solution':R.side.where==='beaker'?'Put it in the beaker':'Put it in the warm water'));
  if(R.k==='cal'&&R.coolB&&R.loc!=='cool')thB.push(B('thCool','Cool it in the 250-mL beaker'));
- if(R.m>0)h+=`<div class="grp">Calorimeter and thermometer</div><div class="btnrow">${R.stir?B('stirOff','Stop stirring'):B('stirOn','Start stirring',R.m<=0)}${R.lid?B('lidOff','Lift the lid'):B('lidOn','Lower the lid')}</div>${thB.length?`<div class="btnrow">${thB.join('')}</div>`:''}
- <div class="btnrow wait">${B('w5','⏱ Wait 5 s')}${B('w30','⏱ Wait 30 s')}</div>`;
+ if(R.m>0)h+=`<div class="grp">Calorimeter and thermometer</div><div class="btnrow">${R.stir?B('stirOff','Stop stirring'):B('stirOn','Start stirring',R.m<=0)}${R.lid?B('lidOff','Lift the lid'):B('lidOn','Lower the lid')}</div>${thB.length?`<div class="btnrow">${thB.join('')}</div>`:''}`;
+ else if(R.loc!=='cup'&&R.side&&R.loc!=='side'&&R.side.where==='beaker')h+=`<div class="btnrow">${B('thSide','Put the thermometer in the beaker')}</div>`;
  if(rowReady(R,nextRow(R,['m'])))h+=`<div class="btnrow">${B('toBal','Move the calorimeter to the balance')}</div>`;
  return h}
 function notebookHTML(R){return `<div class="panel"><h3>📓 Your data: ${TABLE[R.k]}</h3><div class="tablewrap" tabindex="0" role="region" aria-label="${esc(TABLE[R.k])}"><table class="nb rowsheet">${ROWS[R.k].map(r=>`<tr><td>${r[2]}</td><td>${has(R,r[0])?esc(R.rec[r[0]]):''}</td></tr>`).join('')}</table></div><p class="tip" style="margin-bottom:0">Copy each value into your Lab Manual in ink as you record it.</p></div>`}
 function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!preDone()){renderPrelab(st);return}
  const R=curRun(),E=S.env;if(R.Tth==null)R.Tth=E.room;
- const scene=R.at==='bal'?topSVG(R):weighingNow(R)&&R.wp.on?anaSVG(R):benchSVG(R);
+ const scene=R.at==='bal'?topSVG(R):weighingNow(R)&&R.wp.on?anaSVG(R):R.cyl&&R.cyl.v>0.05&&cylNeed(R)?cylSVG(R):benchSVG(R);
  const nextSt=S.station==='cal'?['comp','Go to station 2: the complete reaction']:S.station==='comp'?['steps','Go to station 3: Step 1 + Step 2']:R.k==='s1'?null:['calc','Go to the calculations'];
  /* a11y kit v1: #obs moved under the picture (.scenecol) so it stays on screen with it on phones; not a live region (A11Y.say is) */
  st.innerHTML=benchHead()+`<div class="benchgrid"><div class="scenecol"><div class="scene">${scene}</div>
@@ -667,7 +702,14 @@ function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!pr
  st.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{S.cur3=b.dataset.run;OBS={msg:'',cls:''};save();render()});
  const tb=$('tRecB');if(tb)tb.onclick=()=>doAct('recT');const mb=$('mRecB');if(mb)mb.onclick=()=>doAct('recM');const sb=$('sRecB');if(sb)sb.onclick=()=>doAct('recS');
  ['tRec','mRec','sRec'].forEach(id=>{const e=$(id);if(e)e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();doAct({tRec:'recT',mRec:'recM',sRec:'recS'}[id])}}});
- $('tHint').onclick=()=>say('💡 '+hintFor(R),'warn');wire();pmHook()}
+ $('tHint').onclick=()=>say('💡 '+hintFor(R),'warn');wire();pmHook();
+ /* Batch 5: hold to fill the cylinder, the lab clock buttons, and what the display showed when you started typing */
+ wireHold($('cylFill'),{tick(dt){cylFlow(R,dt,'fast');if(R.cyl&&R.cyl.v>=52)stopHold()},stop(){doAct('cylStop')}});
+ wireHold($('cylSlow'),{tick(dt){cylFlow(R,dt,'slow');if(R.cyl&&R.cyl.v>=52)stopHold()},stop(){doAct('cylStop')}});
+ st.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{S.spd=+b.dataset.spd;CLK_LAST=performance.now();st.querySelectorAll('[data-spd]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.spd===S.spd)));save();
+  say(S.spd?`The lab clock runs at ${S.spd}× speed.`:'The lab clock is paused.')});
+ const tr=$('tRec');if(tr){const sn=()=>{R.seen={v:disp(R),t:R.t}};tr.addEventListener('focus',sn);tr.addEventListener('input',()=>{if(tr.value.length<=1)sn()})}
+ liveDraw.h=null}
 /* before mixing the graph helps you see a steady reading; after mixing it stays hidden until Tf is recorded, so you watch the thermometer itself */
 function graphPanel(R){if(R.trace.length<2)return '';
  if(R.tAdd!=null&&!has(R,'Tf')){const pre={...R,trace:R.trace.filter(p=>p[0]<=R.tAdd),tAdd:null};
@@ -676,49 +718,84 @@ function graphPanel(R){if(R.trace.length<2)return '';
 function defaultObs(R){if(R.done)return 'Done.';if(R.at==='bal')return 'The calorimeter is on the balance.';
  if(R.k==='cal'&&!has(R,'mE'))return 'Two nested Styrofoam cups with a stir bar inside, and a cardboard lid. Start by weighing the empty calorimeter.';
  if(R.tAdd!=null)return `In the cup: ${R.salt?(R.s>0.02?'some CuSO₄ is still on the bottom':'everything has dissolved'):'mixed'}. Watch the thermometer.`;return 'Follow the step marked ▶.'}
+const CYL_HINT='Measure 40. mL in the graduated cylinder. Hold to fill it, and let go a little below 40. Then add slowly with the dropper until the bottom of the meniscus sits on the 40 mL line. Read it with your eye level with the line.';
+const TIP_HINT=R=>R.loc==='cup'&&R.m>0&&(!tipWet(R)||thH()===2)?'Look at the picture: where is the thermometer tip? It has to sit in the liquid, clear of the spinning stir bar. Slide it up or down.':'';
 function hintFor(R){const h=k=>has(R,k);
  if(R.at==='bal'){const row=nextRow(R,['m']);if(!row)return R.k==='cal'?'Empty it and dry it for the next part.':R.k==='s1'?'Keep this solution: Step 2 uses it.':'It holds copper(II) and ammonia, which may not go down the drain. Use the container the Lab Manual names for this lab.';if(R.lid)return 'Your Lab Manual says to take the cardboard lid off before you weigh the calorimeter.';if(R.wet>0.0005)return 'Water is on the outside of the cup. The outside must be dry when you weigh.';return 'Copy the display with all 4 decimals and tap Record.'}
  if(weighingNow(R))return !R.wp.on?'Put a weighing paper on the analytical balance.':Math.abs(R.wp.zero-S.env.paper)>0.0005&&R.wp.g===0?'Tare (zero) the balance with the empty paper on it.':R.wp.g<2.8?'Scoop CuSO₄ until the display is near 3 g. Use the small steps near the end.':R.wp.g>3.2?'That is more than about 3 g. Take a little out.':'Copy the display with all 4 decimals and tap Record.';
- if(R.k==='cal'){if(!h('mE'))return 'Move the empty calorimeter to the balance. No lid on it.';if(!R.m)return 'Pour in 40. mL of DI water: this is the cold water.';if(!h('mC'))return 'Weigh the calorimeter + cold water.';
-  if(!h('Tc'))return R.loc!=='cup'?'Put the thermometer in the calorimeter, with the lid on and the stirrer going.':'Wait until the reading stops changing, then record it.';
+ if(R.k==='cal'){if(!h('mE'))return 'Move the empty calorimeter to the balance. No lid on it.';if(!R.m)return CYL_HINT+' This is the cold water.';if(!h('mC'))return 'Weigh the calorimeter + cold water.';
+  if(!h('Tc'))return R.loc!=='cup'?'Put the thermometer in the calorimeter, with the lid on and the stirrer going.':TIP_HINT(R)||'Wait until the reading stops changing, then record it.';
   if(!R.coolB)return 'Fill a 250-mL beaker half full of DI water. You will use it to cool the thermometer.';
-  if(!h('Tw')){if(!R.side||R.side.where==='beaker')return R.side&&R.side.T>=38?'About 40 °C is enough. Pour it into the third cup.':'Heat the 40. mL of water gently (a low flame) until it is about 40 °C.';return R.loc!=='side'?'Put the thermometer in the warm water.':'Wait for the reading to settle, then record it.'}
+  if(!h('Tw')){if(!R.side)return CYL_HINT+' Then pour it into a 100-mL beaker.';if(R.side.where==='beaker')return R.loc!=='side'?'Put the thermometer in the beaker, so you can see how warm the water gets.':'Heat it over a low flame and watch the thermometer. Your Lab Manual says about 40 °C. Take it off the flame near there, then pour it into the third cup.';return R.loc!=='side'?'Put the thermometer in the warm water.':'Wait for the reading to settle, then record it.'}
   if(R.tAdd==null)return R.loc==='side'?'Cool the thermometer in the 250-mL beaker so it does not carry heat into the calorimeter. Then do not wait long. The warm water is cooling.':R.lid?'Lift the lid, then pour the warm water in.':'Pour the warm water into the calorimeter, then lower the lid.';
   if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':'Wait and watch. Record the highest temperature once the reading stops going up. You can only write down what the display shows at that moment.';
   return 'Weigh the calorimeter + mixed water.'}
- if(!h('Ti')){if(R.k==='comp'&&!(R.liq.N&&R.liq.W))return 'Pour in the ammonia and the water.';if(R.k==='s1'&&!R.liq.W)return 'Pour in 40. mL of DI water.';if(R.k==='s2'&&!R.liq.N)return 'Pour in 40. mL of 4.0 M ammonia.';
-  return R.loc!=='cup'?'Lid on, stirring, thermometer in the calorimeter.':R.qP>8?'The ammonia and water warm up a little when they mix. Wait until the reading is steady.':'Wait until the reading stops changing, then record it.'}
+ if(!h('Ti')){if(cylNeed(R))return CYL_HINT;
+  return R.loc!=='cup'?'Lid on, stirring, thermometer in the calorimeter.':TIP_HINT(R)?TIP_HINT(R):R.qP>8?'The ammonia and water warm up a little when they mix. Wait until the reading is steady.':'Wait until the reading stops changing, then record it.'}
  if(R.k==='s2'&&R.tAdd==null){const d=R.side?R.side.T-(RV('s2','Ti')-S.env.off):0;return R.loc!=='side'&&Math.abs(d)>=0.3?'Measure the temperature of the Step 1 solution in the beaker.':Math.abs(d)>=0.3?d>0?'It is warmer than the ammonia. Swirl it in the cold-water bath, then check again.':'Now it is a little colder than the ammonia. Wait: it warms back up slowly in the room.':R.loc!=='cup'?'Put the thermometer back in the calorimeter.':R.lid?'Lift the lid, then pour.':'Pour the Step 1 solution in, then lower the lid.'}
  if(R.tAdd==null)return R.lid?'Lift the lid, then add the CuSO₄.':'Add the CuSO₄, then lower the lid.';
  if(R.paperLeft>0.003)return 'Some crystals are still on the weighing paper. Tap them in too.';
  if(!h('Tf'))return R.loc!=='cup'?'Put the thermometer back in the calorimeter.':!R.lid?'Lower the lid so less heat escapes.':!R.stir?'Keep it stirring so the CuSO₄ dissolves.':R.s>0.02?'Keep stirring until all of the solid dissolves.':'Watch the reading. Record the highest temperature once it stops going up. You can only write down what the display shows at that moment.';
  return 'Weigh the calorimeter and its contents.'}
+/* ---------- Batch 5 (B14): the graduated cylinder, filled by holding ---------- */
+function cylFlow(R,sec,kind){const n=cylNeed(R);if(!n)return;if(!R.cyl||R.cyl.liq!==n.liq)R.cyl={liq:n.liq,v:0};
+ const rate=kind==='slow'?0.5:(S.env.flow||15);R.cyl.v=+Math.min(52,R.cyl.v+rate*sec*rnd(0.9,1.1)).toFixed(3);
+ const sc=$('scene');if(sc)sc.outerHTML=cylSVG(R)}
+/* pour the cylinder out: a TC cylinder keeps 0.3–0.7 mL on its walls; a measure off the 40 mL line goes in the technique summary */
+function cylPour(R){const c=R.cyl;if(!c||c.v<0.05){OBS={msg:mk('Fill the graduated cylinder first.','warn'),cls:'warn'};return null}
+ const v=c.v;if(Math.abs(v-40)>0.6)flag(R,'vol',+v.toFixed(1));R.cyl=null;return Math.max(0,v-rnd(0.3,0.7))}
+/* press-and-hold buttons (copied from Exp 0a, same as the CHEM 3A labs): pointer, touch (iOS long-press blocked) and Space/Enter all hold */
+let HOLD=null;
+function stopHold(){if(!HOLD)return;const H0=HOLD,{btn,h,id}=H0;HOLD=null;clearInterval(id);btn.setAttribute('aria-pressed','false');h.stop()}
+function wireHold(btn,h){if(!btn)return;btn.setAttribute('aria-pressed','false');
+ const start=()=>{if(HOLD)return;btn.setAttribute('aria-pressed','true');if(h.start)h.start();const H0=HOLD={btn,h,last:performance.now(),id:0};
+  H0.id=setInterval(()=>{const t=performance.now(),dt=Math.min(0.2,(t-H0.last)/1000);H0.last=t;h.tick(dt)},50)};
+ btn.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ btn.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}start()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,stopHold));
+ btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)start()}});
+ btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();stopHold()}});
+ btn.addEventListener('blur',stopHold);btn.addEventListener('contextmenu',e=>e.preventDefault());btn.onclick=e=>e.preventDefault()}
+window.addEventListener('blur',stopHold);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHold()});
+/* ---------- Batch 5: the lab clock runs by itself (1×, 4×, ⏸). It redraws the thermometer and the picture in place and never talks. ---------- */
+function liveDraw(R){const th=$('thRead');if(th){const sp=th.querySelector('span'),t=`🌡️ ${disp(R).toFixed(1)} °C`;if(sp&&sp.textContent!==t)sp.textContent=t}
+ const ck=$('labClock');if(ck){const t=clock(R.t);if(ck.textContent!==t)ck.textContent=t}
+ const sc=$('scene');if(sc&&sc.dataset.kind==='bench'){const h=benchSVG(R);if(h!==liveDraw.h){liveDraw.h=h;sc.outerHTML=h}}
+ const g=document.querySelector('#station .tgraph');if(g&&(R.tAdd==null||has(R,'Tf'))&&R.trace.length-(liveDraw.n||0)>=3){liveDraw.n=R.trace.length;g.outerHTML=graphSVG(R)}}
+function clockStep(sec){const R=curRun();if(!R||R.done)return;tick(R,sec);liveDraw(R)}
+let CLK_LAST=performance.now(),CLK_SAVE=0;
+setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-CLK_LAST)/1000);CLK_LAST=now;
+ if(!S||document.hidden||!(S.spd>0)||!['cal','comp','steps'].includes(S.station)||!preDone())return;
+ if(!$('thRead')&&!$('balRead')&&!$('anaRead'))return;clockStep(dt*S.spd);if(now-CLK_SAVE>4000){CLK_SAVE=now;save()}},250);
+const seenOK=(R,v)=>Math.abs(v-disp(R))<=0.05||!!(R.seen&&R.t-R.seen.t<=30&&Math.abs(v-R.seen.v)<=0.05);   /* what the display showed when you started writing counts too */
 /* ---------- actions ---------- */
 function doAct(a){const R=curRun(),E=S.env;OBS={msg:'',cls:''};const out=(m,c)=>{OBS={msg:mk(m,c),cls:c||''}};
  const needPlate=()=>{if(R.at!=='plate'){out('Bring the calorimeter back to the stir plate first.','warn');return false}return true};
  const needLidOff=()=>{if(R.lid){out('Lift the cardboard lid first.','warn');return false}return true};
  switch(a){
- case 'w5':case 'w30':tick(R,a==='w5'?5:30);out(`The thermometer reads ${disp(R).toFixed(1)} °C.`);break;
+ case 'thUp':case 'thDn':{const v=clamp(thH()+(a==='thUp'?-1:1),0,2);if(v===thH()){out(a==='thUp'?'It will not go higher: the lid holds it.':'The tip is already as low as it goes.');break}S.thH=v;out(`You slide the thermometer ${a==='thUp'?'up':'down'} through the hole in the lid.`);break}
+ case 'cylOut':{const c=R.cyl;if(!c||c.v<=0)break;c.v=+Math.max(0,c.v-rnd(0.8,2)).toFixed(2);out('You pour a little out into a waste beaker.');break}
  case 'stirOn':R.stir=true;out('Stirring at a moderate rate.');break;
  case 'stirOff':R.stir=false;out('The stirrer is off.');break;
  case 'lidOn':R.lid=true;out(R.at==='bal'?'The lid is on.':'The lid is down.');break;
  case 'lidOff':R.lid=false;out('The lid is off.');break;
- case 'thCup':if(!needPlate())break;R.loc='cup';out(R.m?'The thermometer tip is in the liquid, above the stir bar.':'The calorimeter is empty, so it reads the air.');break;
- case 'thSide':R.loc='side';out(R.k==='s2'?'The thermometer is in the Step 1 solution in the beaker.':'The thermometer is in the warm water.');break;
+ case 'thCup':if(!needPlate())break;R.loc='cup';out(R.m?'The thermometer goes in through the hole in the lid.':'The calorimeter is empty, so it reads the air.');break;
+ case 'thSide':R.loc='side';out(R.k==='s2'?'The thermometer is in the Step 1 solution in the beaker.':R.side&&R.side.where==='beaker'?'The thermometer is in the beaker of water.':'The thermometer is in the warm water.');break;
  case 'thCool':R.loc='cool';if(R.k==='cal'&&has(R,'Tw'))R.cooled=true;out('The thermometer is in the 250-mL beaker of DI water, cooling.');break;
  case 'toBal':R.stir=false;if(R.loc==='cup')R.loc='air';R.at='bal';out(`On the balance. It reads ${fmtTop(topRead(R))} g.`);tick(R,10);break;
  case 'toPlate':R.at='plate';out('Back on the stir plate.');break;
  case 'dry':R.wet=0;out('The outside of the cup is dry.','ok');break;
- case 'addCold':if(!needPlate()||!needLidOff())break;pourIn(R,vol40()*0.9978,C_W,E.di);R.liq.W=1;out('You measured 40. mL of DI water in the graduated cylinder and poured it in.'+(R.wet?' A little ran down the outside of the cup.':''));break;
+ case 'addCold':{if(!needPlate()||!needLidOff())break;const v=cylPour(R);if(v==null)break;pourIn(R,v*0.9978,C_W,E.di);R.liq.W=1;out('You poured the cylinder of DI water into the calorimeter.'+(R.wet?' A little ran down the outside of the cup.':''));break}
+ case 'toBeaker':{const v=cylPour(R);if(v==null)break;R.side={m:v*0.9978,c:C_W,T:E.di,Cv:20,UA:0.12,where:'beaker',heat:false};out('The 40. mL of DI water is in a 100-mL beaker on the burner stand.');break}
  case 'fillCool':R.coolB=true;out('A 250-mL beaker, half full of DI water, is ready to cool the thermometer.');break;
- case 'heat':if(!R.side)R.side={m:vol40()*0.9978,c:C_W,T:E.di,Cv:20,UA:0.12,where:'beaker'};tick(R,20);R.side.T+=rnd(3.6,4.6);
-  out(R.side.T>46?'That is getting hot: above 45 °C. Take it off the flame and let it cool a little.':`Heated 20 s over a low flame.${R.side.T>=37?' It feels about 40 °C now.':' It is warming up.'}`,R.side.T>46?'warn':'');break;
- case 'pour3':{const s=R.side;s.m-=rnd(0.2,0.4);s.T=(s.m*C_W*s.T+5*E.room)/(s.m*C_W+5);s.Cv=5;s.UA=0.10;s.where='cup3';out('The warm water is in the third Styrofoam cup. Measure its temperature.');tick(R,3);break}
+ case 'heat':if(!R.side)break;R.side.heat=true;out('The burner is lit under the beaker, with a low flame.');break;
+ case 'heatOff':if(R.side)R.side.heat=false;out('You take the beaker off the flame.');break;
+ case 'pour3':{const s=R.side;s.heat=false;s.m-=rnd(0.2,0.4);s.T=(s.m*C_W*s.T+5*E.room)/(s.m*C_W+5);s.Cv=5;s.UA=0.10;s.where='cup3';out('The warm water is in the third Styrofoam cup. Measure its temperature.');tick(R,3);break}
  case 'pourWarm':{if(!needPlate()||!needLidOff())break;const s=R.side;if(!R.cooled&&R.loc!=='cool')flag(R,'thWarm');if(R.twT!=null&&R.t-R.twT>60)flag(R,'slow',Math.round(R.t-R.twT));
   pourIn(R,s.m-rnd(0.1,0.25),C_W,s.T);R.side=null;R.tAdd=R.t;R.T0mix=R.T;out('You poured the warm water into the cold water. Lower the lid and watch the temperature.');tick(R,1);break}
- case 'addN':if(!needPlate()||!needLidOff())break;pourIn(R,vol40()*0.970,C_W,E.nh);R.liq.N=1;if(R.liq.W){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}
-  out('You poured in 40. mL of 4.0 M ammonia. It smells sharp. Keep the lid on as much as you can.');break;
- case 'addW':if(!needPlate()||!needLidOff())break;pourIn(R,vol40()*0.9978,C_W,E.di);R.liq.W=1;if(R.liq.N){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}out('You poured in 40. mL of DI water.');break;
+ case 'addN':{if(!needPlate()||!needLidOff())break;const v=cylPour(R);if(v==null)break;pourIn(R,v*0.970,C_W,E.nh);R.liq.N=1;if(R.liq.W){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}
+  out('You poured in the 4.0 M ammonia. It smells sharp. Keep the lid on as much as you can.');break}
+ case 'addW':{if(!needPlate()||!needLidOff())break;const v=cylPour(R);if(v==null)break;pourIn(R,v*0.9978,C_W,E.di);R.liq.W=1;if(R.liq.N){R.qP+=E.dil*NH3_MOL*1000;R.tauP=4}out('You poured in the DI water.');break}
  case 'wpOn':R.wp.on=true;out(`Weighing paper on the pan. The display reads ${fmtAna(anaRead(R))} g.`);break;
  case 'wpTare':if(R.wp.g>0){out('Tare only the empty paper. Taring now would hide the CuSO₄ already on it.','warn');break}R.wp.zero=r4((R.wp.on?E.paper:0));out(R.wp.on?'Tared: 0.0000 g with the empty paper on the pan.':'Zeroed with nothing on the pan.','ok');break;
  case 'sc1':case 'sc2':case 'sc3':case 'scOut':{if(!R.wp.on){out('Put a weighing paper on the balance first.','warn');break}
@@ -728,13 +805,15 @@ function doAct(a){const R=curRun(),E=S.env;OBS={msg:'',cls:''};const out=(m,c)=>
   R.c=R.k==='s1'?E.cS:E.cN;R.hpg=R.k==='s1'?hpgS1():hpgComp();R.tAdd=R.t;R.wp={on:false,zero:0,g:0};
   out(`You tipped the CuSO₄ into the calorimeter. ${R.k==='s1'?'It turns the water light blue as it dissolves.':'The liquid turns a deep royal blue where it dissolves.'} A few grains still cling to the paper.`);tick(R,1);break}
  case 'tap':{const m=R.paperLeft*0.88;R.paperLeft-=m;R.s+=m;R.salt+=m;R.m+=m;R.nCu+=m*molPerG();out(R.paperLeft>0.003?'You tapped most of the last grains in.':'The paper is clean now: every crystal is in the cup.');break}
- case 'bath':{const s=R.side;tick(R,15);s.T+=(E.bath-s.T)*(1-Math.exp(-15/120));out('You swirled the beaker in the cold-water bath for 15 s.'+(R.loc==='side'?` The thermometer reads ${disp(R).toFixed(1)} °C.`:''));break}
- case 'pourS1':{if(!needPlate()||!needLidOff())break;const s=R.side,lf=rnd(0.008,0.015),m=s.m*(1-lf),n=s.nCu*(1-lf);const dT=s.T-R.T;if(Math.abs(dT)>=0.4)flag(R,'s2warm',+dT.toFixed(1));
+ case 'bath':{if(R.side)R.side.inBath=true;out('The Step 1 beaker sits in the cold-water bath. You swirl it now and then.');break}
+ case 'bathOut':{if(R.side)R.side.inBath=false;out('You lift the beaker out of the bath and dry the outside.');break}
+ case 'pourS1':{if(!needPlate()||!needLidOff())break;const s=R.side;s.inBath=false;const lf=rnd(0.008,0.015),m=s.m*(1-lf),n=s.nCu*(1-lf);const dT=s.T-R.T;if(Math.abs(dT)>=0.4)flag(R,'s2warm',+dT.toFixed(1));
   pourIn(R,m,s.c,s.T);R.c=E.cN;R.qP+=n*(-E.dH2)*1000+E.dil*NH3_MOL*1000;R.tauP=2;R.nCu=n;R.salt=0;R.tAdd=R.t;R.T0mix=R.T;R.side=null;out('You poured the Step 1 solution in. It turns deep royal blue right away. Lower the lid and watch.');tick(R,1);break}
  case 'empty':R.done=true;R.at='plate';R.m=0;out('Emptied into the sink (it is only water). Cups and stir bar dried.','ok');break;
  case 'save':{const E2=S.env,s2=S.runs.s2;s2.side={m:R.m,c:R.c,T:(R.m*R.c*R.T+20*E2.room)/(R.m*R.c+20),Cv:20,UA:0.10,nCu:R.nCu,where:'beaker'};R.done=true;R.at='plate';R.m=0;out('The Step 1 solution is in a 100-mL beaker for Step 2. Cups and stir bar rinsed and dried. Go on to Step 2.','ok');break}
  case 'wasteSink':flag(R,'sink');out('Not the sink: this solution has copper and ammonia in it. It goes in the aqueous waste container.','bad');break;
  case 'wasteAq':R.done=true;R.at='plate';R.m=0;out('Emptied into the aqueous waste container. Cups and stir bar rinsed and dried.','ok');break;
+ case 'cylStop':out(R.cyl&&R.cyl.v>=52?'The cylinder runs over. Pour some out.':'You let go.');break;
  case 'recT':recTemp(R);break;case 'recM':recMass(R);break;case 'recS':recSalt(R);break;
  default:return}
  A11Y.say(OBS.msg+(/^sc/.test(a)&&R.wp.on?` The balance reads ${fmtAna(anaRead(R))} g.`:''));save();render();
@@ -746,17 +825,17 @@ function recTemp(R){const row=nextRow(R,['ti','tw','tf']),el=$('tRec');if(!row||
  if(ty==='ti'){if(R.loc!=='cup'||R.m<=0){out('The thermometer has to be in the liquid in the calorimeter to read its temperature.','warn');return}
   if(R.k==='comp'&&!(R.liq.N&&R.liq.W)){out('Add both the ammonia and the water first.','warn');return}
   if(R.k==='cal'&&!has(R,'mC')){out('Weigh the calorimeter + cold water first (the order in your Lab Manual).','warn');return}
-  if(Math.abs(r.v-disp(R))>0.05){out('That is not what the display shows. Look again.','bad');return}
-  if(Math.abs(R.Tth-R.T)>0.15||R.qP>8)flag(R,'tiEarly');R.TiTrue=R.T}
+  if(!seenOK(R,r.v)){out('That is not what the display shows. Look again.','bad');return}
+  if(Math.abs(R.Tth-R.T)>0.15||R.qP>8)flag(R,'tiEarly');if(!tipWet(R))flag(R,'thAir');R.TiTrue=R.T}
  if(ty==='tw'){if(R.loc!=='side'||!R.side||R.side.where!=='cup3'){out('Pour the warm water into the third cup and put the thermometer in it first.','warn');return}
-  if(Math.abs(r.v-disp(R))>0.05){out('That is not what the display shows. Look again.','bad');return}if(Math.abs(R.Tth-R.side.T)>0.15)flag(R,'twEarly');R.twT=R.t}
+  if(!seenOK(R,r.v)){out('That is not what the display shows. Look again.','bad');return}if(Math.abs(R.Tth-R.side.T)>0.15)flag(R,'twEarly');if(R.side.T>46)flag(R,'hot',+R.side.T.toFixed(0));R.twT=R.t}
  if(ty==='tf'){if(R.tAdd==null){out(R.k==='cal'?'Mix the warm water in first.':'Mix the reactants first.','warn');return}if(R.loc!=='cup'){out('The thermometer has to be in the calorimeter.','warn');return}
   const tr=sinceAdd(R);
   /* only the reading on the display NOW can be written down (a real thermometer has no memory): wait past the peak and the Tf you get is lower */
-  if(Math.abs(r.v-disp(R))>0.05){out(tr.some(p=>Math.abs(p[1]-r.v)<0.05)?'The thermometer showed that earlier, but it doesn’t show it now. You can only write down what the display shows at this moment.':'That is not what the display shows. Look again.','bad');return}
+  if(!seenOK(R,r.v)){out(tr.some(p=>Math.abs(p[1]-r.v)<0.05)?'The thermometer showed that earlier, but it doesn’t show it now. You can only write down what the display shows at this moment.':'That is not what the display shows. Look again.','bad');return}
   const pk=Math.max(...tr.map(p=>p[1]),disp(R));if(slopeNow(R)>0.008)flag(R,'tfEarly');if(r.v<pk-0.15)flag(R,'tfLow');if(R.s>0.02)flag(R,'undis');
-  if(R.lidOff>20)flag(R,'lidOff');if(R.noStir>20)flag(R,'noStir');if(R.paperLeft>0.003)flag(R,'paper');R.peak=pk}
- R.rec[k]=raw;out(`Recorded ${esc(raw)} °C. ${ty==='tf'?'Now weigh the calorimeter and its contents.':'Write it in your Lab Manual in ink.'}`,'ok')}
+  if(R.lidOff>20)flag(R,'lidOff');if(R.noStir>20)flag(R,'noStir');if(R.knock>20)flag(R,'knock');if(!tipWet(R))flag(R,'thAir');if(R.paperLeft>0.003)flag(R,'paper');R.peak=pk}
+ R.rec[k]=raw;R.seen=null;out(`Recorded ${esc(raw)} °C. ${ty==='tf'?'Now weigh the calorimeter and its contents.':'Write it in your Lab Manual in ink.'}`,'ok')}
 function recMass(R){const row=nextRow(R,['m']),el=$('mRec');if(!row||!el)return;const raw=el.value.trim(),r=readNum(raw),out=(m,c)=>{OBS={msg:mk(m,c),cls:c||''}};const k=row[0],E=S.env;
  if(isNaN(r.v)){out(r.msg,'bad');return}if(R.at!=='bal'){out('Put the calorimeter on the balance first.','warn');return}
  if(decs(r)!==4){out('Record every digit the balance shows: 4 decimal places.','bad');return}
@@ -930,7 +1009,7 @@ const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens aft
 function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
  const A=tri(w(S.ans[i])),Bs=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(Bs.has(x))n++});return n/A.size>=0.5}
-function badFlags(){const out=[];['cal','comp','s1','s2'].forEach(k=>{const R=S.runs[k];Object.keys(R.f).forEach(c=>{if(FLAG[c])out.push(`${RUNNAME[k]}: ${FLAG[c][1]}${typeof R.f[c]==='number'?' ('+R.f[c]+(c==='slow'?' s':' °C')+')':''}`)})});return out}
+function badFlags(){const out=[];['cal','comp','s1','s2'].forEach(k=>{const R=S.runs[k];Object.keys(R.f).forEach(c=>{if(FLAG[c])out.push(`${RUNNAME[k]}: ${FLAG[c][1]}${typeof R.f[c]==='number'?' ('+R.f[c]+(c==='slow'?' s':c==='vol'?' mL':' °C')+')':''}`)})});return out}
 function allNotes(){const L=badFlags();return L.length?L.map(t=>`<li>${esc(t)}</li>`).join(''):'<li>Nothing unusual: careful technique all the way through.</li>'}
 function detectiveHTML(){const E=S.env,tr=k=>S.runs[k],perMol=hpg=>-(hpg/molPerG())/1000;
  const row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
@@ -939,7 +1018,8 @@ function detectiveHTML(){const E=S.env,tr=k=>S.runs[k],perMol=hpg=>-(hpg/molPerG
  ${row('<b>Your ΔH</b> (kJ/mol)',['compdH','s1dH','s2dH'].map(k=>'<b>'+esc(S.calc.v[k])+'</b>'))}
  ${row('True ΔH for your CuSO₄ (kJ/mol)',[perMol(hpgComp()),perMol(hpgS1()),E.dH2].map(x=>x.toFixed(1)))}
  ${row('Heat that leaked to the room (J)',['comp','s1','s2'].map(k=>(-tr(k).leak).toFixed(0)))}</table></div>
- <p class="tip">Your calorimeter (2 cups, the stir bar and the thermometer tip) really soaks up about <b>${E.Ccup.toFixed(0)} J/°C</b>. That is ${(E.Ccup/1000).toFixed(4)} kJ/°C. You measured ${esc(S.calc.v.Ccal)} kJ/°C.</p>
+ <p class="tip">Your calorimeter (2 cups, the stir bar and the thermometer tip) really soaks up about <b>${(E.Ccup+(E.Cth||0)).toFixed(0)} J/°C</b>. That is ${((E.Ccup+(E.Cth||0))/1000).toFixed(4)} kJ/°C. You measured ${esc(S.calc.v.Ccal)} kJ/°C.</p>
+ ${E.Cth?`<p class="tip">The thermometer probe alone holds about ${E.Cth.toFixed(1)} J/°C. A probe that goes in warm gives that heat to the water. If you wait too long after reading the warm water, it cools in its cup, so the warm-water temperature you wrote down is too high. Both change C cal.</p>`:''}
  <p class="tip">C cal comes from a small difference between two large numbers. So a 0.1 °C error in one temperature changes it by about 0.017 kJ/°C.</p>
  <p class="tip">Your CuSO₄ took in a little water from the air. About ${((1-E.fa)*100).toFixed(1)} % of it was hydrated. That makes each ΔH a little less negative per mole.</p>
  <p class="tip">Hess’s law itself is exact. With a perfect calorimeter, Step 1 + Step 2 would match the complete reaction almost exactly. The only gap would be the small heat of diluting the ammonia (about ${(E.dil*NH3_MOL*1000).toFixed(0)} J).</p>
@@ -970,7 +1050,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length}
 function techniqueList(){const runs=['cal','comp','s1','s2'].map(k=>S.runs[k]);const L=[];
- Object.keys(FLAG).forEach(c=>{const n=runs.filter(R=>R.f[c]).length;if(c==='thWarm'||c==='slow'||c==='twEarly'){L.push([!S.runs.cal.f[c],FLAG[c][S.runs.cal.f[c]?1:0]]);return}
+ Object.keys(FLAG).forEach(c=>{const n=runs.filter(R=>R.f[c]).length;if(c==='thWarm'||c==='slow'||c==='twEarly'||c==='hot'){L.push([!S.runs.cal.f[c],FLAG[c][S.runs.cal.f[c]?1:0]]);return}
   if((c==='paper'||c==='tare'||c==='undis')){const rr=[S.runs.comp,S.runs.s1];const m=rr.filter(R=>R.f[c]).length;L.push([!m,m?`${FLAG[c][1]} (${m} time${m>1?'s':''})`:FLAG[c][0]]);return}
   if(c==='s2warm'){L.push([!S.runs.s2.f.s2warm,FLAG[c][S.runs.s2.f.s2warm?1:0]]);return}
   L.push([!n,n?`${FLAG[c][1]} (${n} run${n>1?'s':''})`:FLAG[c][0]])});return L}
@@ -1077,12 +1157,12 @@ window.selfTest=function(){const out=[];const keep=S;
  if(Math.abs(63.546+32.06+4*15.999-MM_TRUE)>0.001)out.push('MM CuSO4');if(Math.abs(MM_BOX-MM_TRUE)>0.02)out.push('MM box');
  [['0.0123',3],['-73.25',4],['40.',2],['1.0',2],['-4.2',2]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
  /* energy bookkeeping: a sealed cup (no leak) recovers the reaction heat exactly */
- S=fresh();S.env.UA=0;S.env.UAo=0;const R=newRun('s1');R.Tth=S.env.room;pourIn(R,40,C_W,22);R.wet=0;const g=3,C0=R.m*C_W+S.env.Ccup;R.c=S.env.cS;R.s=g;R.salt=g;R.m+=g;R.hpg=hpgS1();R.tAdd=0;R.stir=true;R.loc='cup';
+ S=fresh();S.thH=1;S.env.UA=0;S.env.UAo=0;S.env.Cth=0;const R=newRun('s1');R.Tth=S.env.room;pourIn(R,40,C_W,22);R.wet=0;const g=3,C0=R.m*C_W+S.env.Ccup;R.c=S.env.cS;R.s=g;R.salt=g;R.m+=g;R.hpg=hpgS1();R.tAdd=0;R.stir=true;R.loc='cup';
  const T0=R.T;tick(R,600);const q=(R.m*R.c+S.env.Ccup)*(R.T-T0);if(Math.abs(q-g*hpgS1())>0.5)out.push('energy '+q.toFixed(1));
  /* the step ΔH per mole for pure CuSO4 matches the table values, and Hess holds for the true values */
  S.env.fa=1;if(Math.abs(-hpgS1()/molPerG()/1000-DH1)>0.01)out.push('dH1');if(Math.abs(-hpgComp()/molPerG()/1000-(DH1+S.env.dH2))>0.01)out.push('Hess');
  /* a careful run loses only a few % of its heat to the room */
- S=fresh();const R2=newRun('comp');R2.Tth=S.env.room;pourIn(R2,38.8,C_W,S.env.nh);pourIn(R2,39.9,C_W,S.env.di);R2.c=S.env.cN;R2.lid=true;R2.stir=true;R2.loc='cup';tick(R2,90);
+ S=fresh();S.thH=1;const R2=newRun('comp');R2.Tth=S.env.room;pourIn(R2,38.8,C_W,S.env.nh);pourIn(R2,39.9,C_W,S.env.di);R2.c=S.env.cN;R2.lid=true;R2.stir=true;R2.loc='cup';tick(R2,90);
  R2.s=3;R2.salt=3;R2.m+=3;R2.hpg=hpgComp();R2.tAdd=R2.t;const Ti=R2.T;let pk=Ti;for(let i=0;i<40;i++){tick(R2,5);pk=Math.max(pk,R2.T)}
  const loss=1-((R2.m*R2.c+S.env.Ccup)*(pk-Ti))/(3*hpgComp());if(!(loss>0&&loss<0.05))out.push('loss '+loss.toFixed(3));
  if(!(pk-Ti>6&&pk-Ti<11))out.push('dT complete '+(pk-Ti).toFixed(2));
@@ -1090,18 +1170,21 @@ window.selfTest=function(){const out=[];const keep=S;
  return out.length?out:'OK'};
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it. */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
+   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
  if(tg.closest&&tg.closest('input,textarea,select'))return;
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
-window.Exp7b={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,answerFor,doAct,tick,disp,topRead,anaRead,curRun,slopeNow,sinceAdd};
+ e.preventDefault();if(b)b.click()}
+window.Exp7b={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,answerFor,doAct,tick,disp,topRead,anaRead,curRun,slopeNow,sinceAdd,clockStep,cylFlow:(s,k)=>cylFlow(curRun(),s,k),cylNeed,tipWet,knocks};
 
 function tourKey(){const s=S.station;if(s==='cal')return preDone()?'cal':'prelab';return s}
 const TOURS={
  prelab:[['#station','First, the pre-lab check: six questions about Exp 7b. Finish them to open the bench.']],
  cal:[['#scene','The bench: your coffee-cup calorimeter on a stir plate, with a cardboard lid and a digital thermometer.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],
-  ['#station .wait','Time only moves when you tap Wait. Watch the thermometer while you wait.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .nb','📓 Your data: the data table from your Lab Manual. Copy each value into your Lab Manual too.']],
+  ['#station .clockrow','The lab clock runs by itself. ⏩ 4× speeds it up and ⏸ Pause stops it. Watch the thermometer as time passes.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .nb','📓 Your data: the data table from your Lab Manual. Copy each value into your Lab Manual too.']],
  comp:[['#station .steps','Same calorimeter, now with ammonia. Record the starting temperature only when it is steady.'],['#tHint','💡 Hint gives a tip for the step you are on.']],
  steps:[['#station .chips','Step 1 first, then Step 2. Keep the Step 1 solution. Step 2 needs it.']],
  calc:[['#station .calcsec','Tables 5–9 from your Lab Manual. Every value comes from 📓 Your data. Each box opens when the one before it is right.']],

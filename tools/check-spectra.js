@@ -33,6 +33,7 @@ async function robot(page,mode,stopAt){return page.evaluate(async([mode,stopAt])
   if(!careful&&id==='Hg')await opt('Straighten the glowing tube');
   await opt('Switch on the power supply');
   if(!l().lt){if(careful||id!=='He')await opt(careful?'Turn off the room lights':'Leave the room lights on');else await opt('Leave the room lights on')}
+  if(S().lights==='off'&&!S().slt)await click('sltT');   /* Batch 5: in the dark the scale needs its own small light */
   while(l().aim!==0)await click(l().aim>0?'aL':'aR');
   /* Batch 1: aiming is the student's call; the page must not say which way the slit points or that it is "on the brightest part" */
   const seen=[$('aimLive').textContent,($('obs')||{}).textContent||'',document.querySelector('#scene svg').getAttribute('aria-label')].join(' ');
@@ -44,7 +45,7 @@ async function robot(page,mode,stopAt){return page.evaluate(async([mode,stopAt])
   const rows=window.Exp8a.S.lamps&&L.S.lamps[id];void rows;
   const d={Hg:['v','b','g','y'],H:['v','bg','r'],He:['v','b','bg','g','o'],Ne:['gL','gH','oL','oH','rL','rH'],N:[],air:[]}[id];
   for(const k of d){let pk=L.rowPeak(E(),id,k,L.optsFor(id));
-   if(!pk){/* faint line washed out by the room lights: turn them off */await click('ltT');pk=L.rowPeak(E(),id,k,L.optsFor(id));if(!pk)throw new Error('no peak '+id+' '+k)}
+   if(!pk){/* faint line washed out by the room lights: turn them off */await click('ltT');if(!S().slt)await click('sltT');pk=L.rowPeak(E(),id,k,L.optsFor(id));if(!pk)throw new Error('no peak '+id+' '+k)}
    let u=Math.round(L.uOf(pk.s,E().rev));if(!careful)u+=(k.length%2?2:-2);
    l().u=Math.max(0,Math.min(340,u));L.render();await tick();
    await click(q(`[data-row="${k}"]`));
@@ -150,6 +151,13 @@ const MOMC={Hg:{v:420,b:450,g:545,y:580},H:{v:435,bg:485,r:655},He:{v:450,b:473,
   if(/\b(left|right)\b of the|brightest part|centered|a little off/i.test(sr1))fail('aiming words give the answer: "'+sr1+'"');
   await A.keyFocus('#aR',{same:true});await A.sceneAfterTap('#aR');await A.reflow('aiming');
   await js(()=>{const X=Exp8a,l=X.S.lamps.Hg;l.aim=0;X.render();document.getElementById('aOK').click();const b=[...document.querySelectorAll('[data-op]')].find(x=>/Hold the spectroscope still/.test(x.textContent));b.click()});
+  /* Batch 5 (B11): dark room, no light on the scale: the close-up has no numbers, its words say it is too dark, and a reading is refused */
+  {const d=await js(()=>{const z=document.getElementById('zoomV'),X=Exp8a,l=X.S.lamps.Hg;return {vt:z&&z.getAttribute('aria-valuetext'),nums:z?z.querySelectorAll('text').length:-1,j:(l.j||[]).some(v=>v!==0),btn:!!document.getElementById('sltT')}});
+   if(!/too dark/.test(d.vt||'')||/\d/.test(d.vt||''))fail('dark scale: the close-up words should say it is too dark, with no numbers: "'+d.vt+'"');if(d.nums)fail('dark scale: the close-up still prints '+d.nums+' numbers');
+   if(!d.j)fail('no reading jitter after aiming (all line shifts are 0)');if(!d.btn)fail('no 🔦 scale-light button in a dark room');
+   const r=await js(()=>{const X=Exp8a,l=X.S.lamps.Hg,pk=X.rowPeak(X.S.env,'Hg','g',X.optsFor('Hg'));l.u=Math.round(X.uOf(pk.s,X.S.env.rev));X.render();document.querySelector('[data-row="g"]').click();document.getElementById('rdIn').value=String(Math.round(X.scaleAt(l.u,X.S.env.rev)));document.getElementById('rdRec').click();return {rec:!!l.rec.g,msg:document.getElementById('rdMsg').textContent}});
+   if(r.rec||!/dark/.test(r.msg))fail('a reading in the dark (no scale light) was not refused: '+r.msg);
+   await A.keyFocus('#sltT',{same:true});const on=await js(()=>!!Exp8a.S.slt&&/\d/.test(document.getElementById('zoomV').getAttribute('aria-valuetext')));if(!on)fail('the scale light did not make the scale readable')}
   /* reading: the hairline slider keeps focus and its value text names the marks */
   const zv=await js(()=>{const z=document.getElementById('zoomV');if(!z)return 'none';z.focus();return document.activeElement===z?'':'no focus'});if(zv)fail('hairline close-up: '+zv);
   else{await page.keyboard.press('ArrowRight');await page.keyboard.press('PageUp');await page.waitForTimeout(80);

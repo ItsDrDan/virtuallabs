@@ -29,7 +29,20 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  $("pre_calc").value=(-pv.fp/3.72).toPrecision(3);await click(document.querySelector('[data-pc=calc]'));
  if(!['pur','coll','vh','heat','calc'].every(k=>S().pre.ok[k]))throw new Error('pre-lab not accepted '+JSON.stringify(S().pre.ok)+' '+document.getElementById('station').textContent.slice(0,400));
  /* mix */
- await click('mSugar');await click('mVan');await click('mMilk');await click(careful?'mSealS':'mSealQ');
+ /* Batch 5 (B12): dry cup + level for sugar, a spoon for vanilla, hold to pour the milk to the 1-cup line */
+ const q=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ await click(q(`[data-scup="${careful?'¼ cup':'⅓ cup'}"]`));await click('mSugar');
+ if(/1 cup|¼ cup sugar is in/.test($('obs').textContent))throw new Error('scoop status gives the amount away: '+$('obs').textContent);
+ if(careful)await click('mLevel');await click('mSugarIn');
+ await click(q(`[data-vsp="${careful?'½ tsp':'1 tsp'}"]`));await click('mVan');
+ const pour=async(to,how)=>{const b=$('mPour');if(!b)throw new Error('no hold-to-pour button');
+  if(how==='key')b.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));else b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerId:7}));
+  if(b.getAttribute('aria-pressed')!=='true')throw new Error('hold button is not pressed while held');
+  for(let k=0;k<400&&(S().mix.mlV||0)<to;k++)await wait(20);
+  if(how==='key')b.dispatchEvent(new KeyboardEvent('keyup',{key:' ',bubbles:true}));else b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0,pointerId:7}));await tick()};
+ if(careful){await pour(229,'key');let g=0;while(S().mix.mlV>244&&g++<6)await click('mBack');if(S().mix.mlV<229)await pour(232,'key')}else await pour(285,'ptr');
+ if(/\bcup\b.*line|right amount|enough/i.test($('obs').textContent))throw new Error('pouring status judges the amount: '+$('obs').textContent);
+ await click('mMilk');await click(careful?'mSealS':'mSealQ');
  L.S.station='ice';L.render();await tick();
  /* ice water */
  const read=()=>{const v=L.thShown();return (Math.round(v*10)/10).toFixed(1)};
@@ -46,6 +59,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  /* no done-meter: the careful robot squeezes the quart bag and judges the feel itself */
  const feel=async()=>{await click('sFeel');return $('obs').textContent};
  if(document.querySelector('#station .state')||/\bMix\b/.test(document.querySelector('#station .gauges').textContent))throw new Error('the Mix gauge is still on the salt station');
+ if(!$('sOpen'))throw new Error('Open the bag should be there from the start of rocking');   /* Batch 5: open any time */
  if(careful){await click('sRock5');await click('sRock5');while(!/firm|hard/.test(await feel())&&S().salt.rockS<900)await click('sRock1');
   if(S().bag.f<0.4)throw new Error('the mix felt firm but was not set (f = '+S().bag.f+')');
   if(axeAt){const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});midRock=r.violations.map(v=>v.id+' ('+v.nodes.length+')');midW=document.documentElement.scrollWidth}}
@@ -122,8 +136,17 @@ function a11yChecks(page,fail){
   await A.keyFocus('[data-m="mix"]',{same:true});
   await A.reflow('pre-lab');
   await js(()=>{const S=Exp14b.S;['pur','coll','vh','heat','calc'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 14b is to observe freezing point depression and determine the molality of salt water.';Exp14b.render()});
-  await A.keyFocus('#mSugar');const sr0=await srNow();if(!/sugar is in the bag/i.test(sr0))fail('adding sugar was not announced: "'+sr0+'"');
+  await A.keyFocus('[data-scup="¼ cup"]',{same:true});await A.keyFocus('#mSugar');const sr0=await srNow();if(!/scoop sugar/i.test(sr0))fail('scooping sugar was not announced: "'+sr0+'"');
+  const lb=await js(()=>document.querySelector('#scene svg').getAttribute('aria-label'));if(!/piled above the rim/.test(lb))fail('the picture does not describe the heaping cup: "'+lb+'"');
+  await js(()=>{['mLevel','mSugarIn'].forEach(id=>document.getElementById(id).click());document.querySelector('[data-vsp="½ tsp"]').click()});
   await A.reflow('mix bench');await A.sceneAfterTap('#mVan');
+  /* hold to pour by keyboard: Space held on the button pours, the picture's words say where the milk top is (no numbers, no verdict) */
+  {const ok=await js(()=>{const b=document.getElementById('mPour');if(!b)return 'no button';b.focus();return document.activeElement===b?'':'no focus'});if(ok)fail('milk hold button: '+ok);
+   await page.keyboard.down(' ');await page.waitForTimeout(1500);await page.keyboard.up(' ');await page.waitForTimeout(120);
+   const m=await js(()=>({v:Exp14b.S.mix.mlV,lab:document.querySelector('#scene svg').getAttribute('aria-label'),a:document.activeElement&&document.activeElement.id}));
+   if(!(m.v>40))fail('holding Space on the pour button did not pour milk ('+m.v+')');if(!/top of the milk is/.test(m.lab)||/\d/.test((m.lab.split('measure')[1]||'').replace(/1[- ]cup/g,'')))fail('milk picture words: "'+m.lab+'"');
+   if(m.a!=='mPour')fail('focus left the hold button after pouring ('+m.a+')');
+   const tch=await js(()=>{const b=document.getElementById('mPour'),e=new TouchEvent('touchstart',{cancelable:true,bubbles:true,touches:[]});b.dispatchEvent(e);return e.defaultPrevented});if(!tch)fail('the hold button does not block the iOS long-press (touchstart not prevented)')}
   await js(()=>{const S=Exp14b.S;Object.assign(S.mix,{sugar:true,van:true,milk:true,seal:'secure'});S.station='ice';Exp14b.render()});
   await A.keyFocus('#iIce');await A.keyFocus('#iWait',{same:true});await A.keyFocus('#iRock',{same:true});
   const sr1=await srNow();if(!/minute/i.test(sr1))fail('rocking was not announced: "'+sr1+'"');
@@ -188,6 +211,7 @@ function a11yChecks(page,fail){
  /* 4. sloppy robot */
  await fresh();const s=await robot(page,'sloppy');console.log('sloppy:',s.ice+' / '+s.salt+' °C, m '+s.m+', ice cream f '+s.f.toFixed(2)+(s.salty?' salty':'')+',',s.techBad.length+' habits flagged');
  if(s.techBad.length<6)fail('sloppy robot only flagged '+s.techBad.length+' habits: '+s.techBad.join(' / '));
+ if(!s.techBad.some(t=>/Mix: ⅓ cup heaping sugar, 1 tsp vanilla/.test(t)))fail('the heaping cup, wrong spoon and extra milk were not flagged: '+s.techBad.join(' / '));   /* Batch 5 (B12) */
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
  console.log(fails?`${fails} problem(s)`:'Exp 14b check passed');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

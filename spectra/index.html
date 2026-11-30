@@ -412,7 +412,9 @@ const scOf=(E,l)=>l+E.a+(E.k-1)*(l-550)+E.wa*Math.sin(2*Math.PI*(l-400)/E.wp+E.p
 const AIMF=[1,.45,.15,.04,.01];
 const aimF=a=>AIMF[Math.min(4,Math.abs(a))];
 const THR=lit=>lit?0.2:0.05;
-const posOf=(E,id)=>LAMPS[id].lines.map(ln=>[scOf(E,ln[0]),ln[1],ln[2]||0,ln[0]]);
+/* Batch 5 (B11): j = this look's small shift of each line (±1 nm: head and eye position), re-rolled after each aim and each recorded reading */
+const posOf=(E,id,j)=>LAMPS[id].lines.map((ln,i)=>[scOf(E,ln[0])+((j&&j[i])||0),ln[1],ln[2]||0,ln[0]]);
+const jitter=id=>LAMPS[id].lines.map(()=>+rnd(-1,1).toFixed(2));
 function profile(P,s,o){let I=0;for(const p of P){const sg=p[2]?Math.hypot(o.sig,p[2]):o.sig,x=s-p[0];if(Math.abs(x)<4.5*sg)I+=p[1]*Math.exp(-x*x/(2*sg*sg))}return I*(o.aim==null?1:o.aim)}
 function contrib(P,s,o){const c=P.map(p=>{const sg=p[2]?Math.hypot(o.sig,p[2]):o.sig,x=s-p[0];return [p[3],p[1]*Math.exp(-x*x/(2*sg*sg))]});
  const tot=c.reduce((a,x)=>a+x[1],0);return {tot,top:c.filter(x=>x[1]>=0.25*tot&&x[1]>1e-4).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}}
@@ -420,7 +422,7 @@ function peaks(P,o){const G=[];for(let s=377;s<=723.001;s+=0.5)G.push([s,profile
  for(let i=1;i<G.length-1;i++){const [s,I]=G[i];if(s<380||s>720||I<=o.thr)continue;if(I>=G[i-1][1]&&I>G[i+1][1])out.push({s,I,top:contrib(P,s,o).top})}return out}
 const DARK=E=>({sig:E.fw/2.355,aim:1,thr:THR(false)});
 /* the peak a row is about (dark room, aimed): for neon, the lowest or highest visible line of the color group */
-function rowPeak(E,id,k,o){const d=LAMPS[id],row=d.rows.find(r=>r.k===k),pk=peaks(posOf(E,id),o||DARK(E));
+function rowPeak(E,id,k,o){const d=LAMPS[id],row=d.rows.find(r=>r.k===k),pk=peaks(posOf(E,id,o&&o.j),o||DARK(E));
  if(row.g){const [lo,hi]=d.grp[row.g],ing=pk.filter(p=>p.top[0]>=lo&&p.top[0]<hi);if(!ing.length)return null;return ing.reduce((a,p)=>row.end==='low'?(p.s<a.s?p:a):(p.s>a.s?p:a))}
  return pk.find(p=>p.top.some(t=>row.at.includes(t)))||null}
 /* a spectroscope for one student: careful readings must fall inside MyOpenMath's windows (with 4 nm to spare) and on the printed scale */
@@ -613,7 +615,9 @@ function renderPre(){const st=$('station');preInit();
 /* =========================================================
    The spectroscope bench (stations 2 and 3)
    ========================================================= */
-const optsFor=id=>{const l=lamp(id),e=E();return {sig:e.fw/2.355,aim:l.on?aimF(l.aim):0,thr:THR(S.lights==='on')}};
+const optsFor=id=>{const l=lamp(id),e=E();return {sig:e.fw/2.355,aim:l.on?aimF(l.aim):0,thr:THR(S.lights==='on'),j:l.j}};
+/* Batch 5 (B11): in a dark room the printed scale cannot be read until a small light shines on it */
+const scaleLit=()=>S.lights==='on'||!!S.slt;
 const X0=10,ZP=4.2;
 function benchSVG(id){const K=Art.kit(),l=lamp(id),lit=S.lights==='on',g=LAMPS[id].glow,a=l.aim,tx=286+a*13;
  const wall=lit?['#eef3f7','#dde5ec']:['#1b2430','#121821'];
@@ -645,28 +649,28 @@ function binHTML(P,o,s0,s1,ds,xOf,wpx,y1,y2){let r='';
   I*=o.aim;if(I<=o.thr)continue;const al=Math.min(1,Math.pow((I-o.thr)/(1-o.thr),.6)),t=I/o.aim;
   r+=`<rect x="${xOf(s).toFixed(2)}" y="${y1}" width="${wpx}" height="${y2-y1}" fill="rgb(${Math.round(R/t)},${Math.round(G/t)},${Math.round(B/t)})" opacity="${al.toFixed(3)}"/>`}
  return r}
-function eyeSVG(id){const l=lamp(id),e=E(),lit=S.lights==='on',o=optsFor(id),P=posOf(e,id),rev=e.rev,xs=s=>X0+uOf(s,rev);
+function eyeSVG(id){const l=lamp(id),e=E(),lit=S.lights==='on',sl=scaleLit(),o=optsFor(id),P=posOf(e,id,o.j),rev=e.rev,xs=s=>X0+uOf(s,rev);
  let s=`<rect width="360" height="134" rx="12" fill="${lit?'#3b4352':'#06080c'}"/><rect x="${X0}" y="14" width="340" height="70" fill="${lit?'#4b5464':'#000'}"/>`;
  if(l.on)s+=binHTML(P,o,380,720,1,xs,1.3,14,84);
  s+=`<defs><linearGradient id="evf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".28" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient></defs><rect x="${X0}" y="14" width="340" height="70" fill="url(#evf)"/>`;
- s+=`<rect x="${X0}" y="88" width="340" height="38" fill="${lit?'#efe8d4':'#a7a08c'}"/>`;
- for(let v=380;v<=720;v+=10){const x=xs(v),maj=v%50===0;s+=`<line x1="${x}" x2="${x}" y1="88" y2="${maj?103:96}" stroke="#1f2937" stroke-width="${maj?1.6:1}"/>`;
-  if(maj&&v>=400&&v<=700)s+=`<text x="${x}" y="119" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111">${v}</text>`}
+ s+=`<rect x="${X0}" y="88" width="340" height="38" fill="${lit?'#efe8d4':sl?'#e9dfc3':'#14130f'}"/>`;
+ for(let v=380;v<=720;v+=10){const x=xs(v),maj=v%50===0;s+=`<line x1="${x}" x2="${x}" y1="88" y2="${maj?103:96}" stroke="${sl?'#1f2937':'#1d1c17'}" stroke-width="${maj?1.6:1}"/>`;
+  if(sl&&maj&&v>=400&&v<=700)s+=`<text x="${x}" y="119" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111">${v}</text>`}
  Object.values(l.rec).forEach(r=>{const x=X0+r.u;s+=`<path d="M${x-4} 4 L${x+4} 4 L${x} 11 Z" fill="#f8fafc" stroke="#0f172a" stroke-width=".8"/>`});
  const hx=X0+l.u+.5;s+=`<line x1="${hx}" x2="${hx}" y1="12" y2="86" stroke="#fff" stroke-width="1.2" opacity=".9"/><line x1="${hx}" x2="${hx}" y1="88" y2="126" stroke="#b3261e" stroke-width="1.6"/><path d="M${hx-5} 132 L${hx+5} 132 L${hx} 126 Z" fill="#b3261e"/>`;
  const vis=l.on?peaks(P,o):[],desc=!l.on?'Dark: the lamp is off.':vis.length?`${vis.length} line${vis.length>1?'s or bands':''} visible: ${vis.map(p=>`${p.I>.5?'bright':p.I>.2?'':'faint'} ${colName(p.top[0])}`.trim()).join(', ')}.`:'Almost nothing: the lines are too dim to see.';
- return `<svg viewBox="0 0 360 134" role="img" aria-label="${esc(`View through the spectroscope: the spectrum above a printed wavelength scale numbered every 50 nm, with a red hairline. ${desc}`)}">${s}</svg>`}
-function zoomSVG(id){const l=lamp(id),e=E(),lit=S.lights==='on',o=optsFor(id),P=posOf(e,id),rev=e.rev,uc=l.u+.5,xs=v=>150+(uOf(v,rev)-uc)*ZP;
+ return `<svg viewBox="0 0 360 134" role="img" aria-label="${esc(`View through the spectroscope: the spectrum above a printed wavelength scale ${sl?'numbered every 50 nm':'that is too dark to read'}, with a red hairline. ${desc}`)}">${s}</svg>`}
+function zoomSVG(id){const l=lamp(id),e=E(),lit=S.lights==='on',sl=scaleLit(),o=optsFor(id),P=posOf(e,id,o.j),rev=e.rev,uc=l.u+.5,xs=v=>150+(uOf(v,rev)-uc)*ZP;
  const lo=Math.min(scaleAt(l.u-36,rev),scaleAt(l.u+36,rev)),hi=Math.max(scaleAt(l.u-36,rev),scaleAt(l.u+36,rev));
  let s=`<rect width="300" height="98" rx="10" fill="${lit?'#3b4352':'#06080c'}"/><rect x="0" y="4" width="300" height="42" fill="${lit?'#4b5464':'#000'}"/>`;
  if(l.on)s+=binHTML(P,o,Math.max(380,lo),Math.min(720,hi),.5,xs,2.7,4,46);
- s+=`<rect x="0" y="48" width="300" height="46" fill="${lit?'#efe8d4':'#a7a08c'}"/>`;
+ s+=`<rect x="0" y="48" width="300" height="46" fill="${lit?'#efe8d4':sl?'#e9dfc3':'#14130f'}"/>`;
  for(let v=Math.ceil(lo/10)*10;v<=hi;v+=10){if(v<380||v>720)continue;const x=xs(v),maj=v%50===0;
-  s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="48" y2="${maj?68:60}" stroke="#1f2937" stroke-width="${maj?2:1.3}"/>`;
-  if(maj&&v>=400&&v<=700)s+=`<text x="${x.toFixed(1)}" y="86" text-anchor="middle" font-size="14" font-weight="800" fill="#111">${v}</text>`}
+  s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="48" y2="${maj?68:60}" stroke="${sl?'#1f2937':'#1d1c17'}" stroke-width="${maj?2:1.3}"/>`;
+  if(sl&&maj&&v>=400&&v<=700)s+=`<text x="${x.toFixed(1)}" y="86" text-anchor="middle" font-size="14" font-weight="800" fill="#111">${v}</text>`}
  s+=`<line x1="150" x2="150" y1="2" y2="46" stroke="#fff" stroke-width="1.3" opacity=".9"/><line x1="150" x2="150" y1="48" y2="94" stroke="#b3261e" stroke-width="2"/>`;
  return `<svg viewBox="0 0 300 98" role="img" aria-label="${esc('Close-up of the scale at the hairline. '+zoomText(id))}">${s}</svg>`}
-function zoomText(id){const l=lamp(id),hv=scaleAt(l.u,E().rev),lab=Math.round(hv/50)*50;
+function zoomText(id){if(!scaleLit())return 'The scale is too dark to make out its marks or numbers.';const l=lamp(id),hv=scaleAt(l.u,E().rev),lab=Math.round(hv/50)*50;
  if(lab<400||lab>700)return 'The hairline is past the last numbered mark.';
  const k=Math.floor(Math.abs(hv-lab)/10),part=Math.abs(hv-lab)%10,side=(uOf(hv,E().rev)>uOf(lab,E().rev))?'right':'left';
  return hv===lab?`The hairline is on the ${lab} mark.`:`The nearest numbered mark is ${lab}. The hairline is ${k?k+' small mark'+(k>1?'s':'')+' to its '+side:'just to its '+side}${part?', partway to the next small mark':', on a small mark'}.`}
@@ -679,7 +683,7 @@ function lampSteps(id){const l=lamp(id),nm=lname(id);
  return [
   {txt:`Switch on the ${nm} lamp. Hands off the tube. It runs on high voltage and gets hot.`,done:!!l.on,opts:[O('Switch on the power supply',()=>{l.on=1;if(S.lights==='off')l.lt='off';say(`The ${nm} tube glows.`)},1),
    O('Straighten the glowing tube with your fingers',()=>{l.touch=1;gnote(`${nm}: reached for a glowing spectrum tube. The instructor stopped it (high voltage, hot glass).`);say('Your instructor stops you. Spectrum tubes run on about 5000 V and get hot. Only the instructor handles the tubes.','bad')},0)]},
-  {txt:'Room lights: on or off?',done:!!l.lt,opts:[O('Turn off the room lights',()=>{S.lights='off';l.lt='off';say('The room is dark now. The scale still catches enough light to read (or shine your phone light on it).')},1),
+  {txt:'Room lights: on or off?',done:!!l.lt,opts:[O('Turn off the room lights',()=>{S.lights='off';l.lt='off';say('The room is dark now.')},1),
    O('Leave the room lights on',()=>{l.lt='on';say('The room lights stay on. The inside of the spectroscope looks gray.')},0)]},
   {txt:'Aim the slit at the lamp.',done:!!l.aimed,html:aimHTML,wire:wireAim},
   {txt:'Find the scale: what do you move?',done:!!l.look,opts:[O('Hold the spectroscope still and move my head',()=>{l.look=1;say('You keep the slit on the lamp and move your head until the scale is in view. The lines sit right on the scale.')},1),
@@ -687,7 +691,7 @@ function lampSteps(id){const l=lamp(id),nm=lname(id);
     say('As the spectroscope turns, the slit swings off the lamp. The lines fade and vanish. Aim it again, then move only your head.','warn')},0)]},
   last]}
 /* what the eyepiece shows while aiming (screen readers only): the same words as the view's own description, no direction, no verdict */
-function aimTxt(){const id=S.station==='hg'?'Hg':S.cur||'Hg',l=lamp(id);if(!l.on)return 'Dark: the lamp is off.';const vis=peaks(posOf(E(),id),optsFor(id));
+function aimTxt(){const id=S.station==='hg'?'Hg':S.cur||'Hg',l=lamp(id);if(!l.on)return 'Dark: the lamp is off.';const o=optsFor(id),vis=peaks(posOf(E(),id,o.j),o);
  return 'Through the eyepiece: '+(vis.length?`${vis.length} line${vis.length>1?'s or bands':''} visible: ${vis.map(p=>`${p.I>.5?'bright':p.I>.2?'':'faint'} ${colName(p.top[0])}`.trim()).join(', ')}.`:'almost nothing.')}
 function aimHTML(id){return `<p class="sr" id="aimLive">${aimTxt()}</p>
  <p class="tip">Drag sideways across the lamp in the picture, or turn it a little at a time. Watch the view through the eyepiece.</p>
@@ -708,11 +712,11 @@ function wireAim(id){const l=lamp(id);
   hz.onpointerup=hz.onpointercancel=hz.onlostpointercapture=()=>{if(!dn)return;dn=false;hz.classList.remove('on');save();rer()};
   hz.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
  /* the student decides when it is aimed; a slit off the brightest part just gives dimmer lines (and a note in the technique summary) */
- on('aOK',()=>{l.aimed=1;l.offAim=l.aim!==0?1:0;if(l.offAim)gnote(`${lname(id)}: started reading with the slit off the brightest part of the tube, so the lines were dimmer.`);say('You set the spectroscope down, aimed.','');save();rer()});
+ on('aOK',()=>{l.aimed=1;l.j=jitter(id);l.offAim=l.aim!==0?1:0;if(l.offAim)gnote(`${lname(id)}: started reading with the slit off the brightest part of the tube, so the lines were dimmer.`);say('You set the spectroscope down, aimed.','');save();rer()});
  on('aHint',()=>say('💡 Turn the spectroscope a little at a time and watch the view through the eyepiece. Stop where the lines are as bright and sharp as they get: then the slit is on the brightest part of the tube.','warn'))}
 
 /* what is under the hairline */
-function underHair(id){const l=lamp(id),o=optsFor(id),P=posOf(E(),id),hv=scaleAt(l.u,E().rev);
+function underHair(id){const l=lamp(id),o=optsFor(id),P=posOf(E(),id,o.j),hv=scaleAt(l.u,E().rev);
  if(LAMPS[id].band){const I=profile(P,hv,o);return I>o.thr+0.05?{k:'on',I,top:contrib(P,hv,o).top}:{k:'none'}}
  const pk=peaks(P,o).reduce((a,p)=>!a||Math.abs(p.s-hv)<Math.abs(a.s-hv)?p:a,null);
  if(!pk)return {k:'none'};const d=Math.abs(pk.s-hv);return d<=3?{k:'on',I:pk.I,top:pk.top,pk,d}:d<=8?{k:'edge',pk}:{k:'none'}}
@@ -753,12 +757,13 @@ const REC_HINT={Hg:'Mercury has four strong lines: violet, blue, a bright green,
 function wireRec(id){const l=lamp(id),e=E(),d=LAMPS[id];wireHair(id);
  document.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{l.sel=b.dataset.row;save();document.querySelectorAll('[data-row]').forEach(x=>{const s=x.dataset.row===l.sel;x.classList.toggle('on',s);x.setAttribute('aria-pressed',s)})});
  const msg=(h,k)=>{h=mk(h,k);l.fb=fb(h,k);const m=$('rdMsg');if(m)m.innerHTML=l.fb;announce(h);A11Y.invalid($('rdIn'),k==='bad'||k==='warn','rdMsg')};
- on('rdHint',()=>msg(REC_HINT[id]+(S.lights==='on'?' Your room lights are on, so faint lines are washed out.':''),'info'));
+ on('rdHint',()=>msg(REC_HINT[id]+(S.lights==='on'?' Your room lights are on, so faint lines are washed out.':S.slt?'':' In a dark room the scale needs a little light of its own. Shine a small light on the scale, not into the slit.'),'info'));
  const inp=$('rdIn');if(inp)inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('rdRec').click()}};
  on('rdRec',()=>{const raw=$('rdIn').value.trim();const row=d.rows.find(r=>r.k===l.sel);
   if(!row)return msg('Tap the row (color) this line belongs to first.','bad');
   const h=underHair(id);if(h.k==='none'){l.miss++;return msg('There is no line under the hairline. Move it onto a line first.','bad')}
-  if(h.k==='edge'){l.miss++;return msg('The hairline is on the edge of the line. Move it to the brightest middle of the line.','warn')}
+  if(h.k==='edge'){l.miss++;return msg('Under the hairline is only the dim edge of a line, not the line itself.','warn')}
+  if(!scaleLit())return msg('In the dark you can’t make out the numbers on the scale.','bad');
   if(!/^\d{3}$/.test(raw))return msg(/^\d{3}\.\d+$/.test(raw)?'Record a whole number of nm. The scale has 10 nm marks, so estimate one digit past them.':'Type the scale reading as a whole number of nm (for example 512).','bad');
   const v=+raw,hv=scaleAt(l.u,e.rev),mir=e.rev&&Math.abs(v-hv)>2&&Math.abs(v-(1100-hv))<=2&&Math.abs(hv-550)>4;
   if(mir){l.mir++;gnote(`${lname(id)}: read the reversed scale as if the numbers increased left to right (${raw} nm). Read again.`);
@@ -775,7 +780,7 @@ function wireRec(id){const l=lamp(id),e=E(),d=LAMPS[id];wireHair(id);
     if(id==='H'&&h.top.includes(410.2)){l.h410=1;why='That faint deep-violet line is the n = 6 → 2 line. The violet line in Table 2 is the brighter one (n = 5 → 2).'}
     else why=other?`That line looks ${other.c.toLowerCase()}, not ${row.c.toLowerCase()}. Tap the ${other.c} row, or move to the ${row.c.toLowerCase()} line.`:`That line is not one of the lines in this table${id==='He'&&h.top.includes(667.8)?' (Table 3 skips helium’s red line)':''}. Find the ${row.c.toLowerCase()} line.`}}
   if(!okRow){l.wrong++;return msg(why,'warn')}
-  const re=!!l.rec[row.k];l.rec[row.k]={raw,r:v,u:l.u,s:h.pk.s,lit:S.lights==='on',d:h.d};
+  const re=!!l.rec[row.k];l.rec[row.k]={raw,r:v,u:l.u,s:h.pk.s,lit:S.lights==='on',d:h.d};l.j=jitter(id);   /* Batch 5: you look up from the scale to write, so the next look lands a little differently */
   if(h.d>1.5)gnote(`${lname(id)}: the ${rowLab(id,row).toLowerCase()} reading was taken with the hairline ${h.d.toFixed(1)} nm off the middle of the line.`);
   l.fb=fb(`📝 ${re?'Re-recorded':'Recorded'}: ${esc(rowLab(id,row))}, ${esc(raw)} nm.`,'info');l.sel=(d.rows.find(r=>!l.rec[r.k])||{}).k||'';say('');save();rer()})}
 
@@ -837,7 +842,7 @@ function renderBench(st,id,head,after){const l=lamp(id),steps=lampSteps(id),now=
  if(cur){if(cur.html)ctl+=cur.html(id);if(cur.rec)ctl+=recHTML(id);if(cur.sk)ctl+=skHTML(id);
   if(cur.opts){const o=l['ord'+now]==='ba'?cur.opts.slice().reverse():cur.opts;ctl+=`<div class="btnrow">${o.map(x=>`<button class="btn lab" data-op="${cur.opts.indexOf(x)}">${x.l}</button>`).join('')}</div>`}}
  else ctl+=fb(`✅ ${esc(lname(id))} is in 📓 Your data.`,'good');
- if(l.lt)ctl+=`<div class="btnrow"><button class="btn lab" id="ltT" aria-pressed="${S.lights==='on'}" style="flex:0 1 auto">💡 Room lights are ${S.lights}: turn them ${S.lights==='on'?'off':'on'}</button>${cur&&(cur.rec||cur.sk)?'<button class="btn lab" id="reAim" style="flex:0 1 auto">↺ Aim the slit again</button>':''}</div>`;
+ if(l.lt)ctl+=`<div class="btnrow"><button class="btn lab" id="ltT" aria-pressed="${S.lights==='on'}" style="flex:0 1 auto">💡 Room lights are ${S.lights}: turn them ${S.lights==='on'?'off':'on'}</button>${S.lights==='off'?`<button class="btn lab" id="sltT" aria-pressed="${!!S.slt}" style="flex:0 1 auto">🔦 Small light on the scale${S.slt?': on':''}</button>`:''}${cur&&(cur.rec||cur.sk)?'<button class="btn lab" id="reAim" style="flex:0 1 auto">↺ Aim the slit again</button>':''}</div>`;
  const obsLine=obsHTML('Follow the step marked ▶.');   /* a11y kit v1: the status line sits under the picture (.scenecol), so on phones it stays on screen with it */
  const evOn=rec||cur&&cur.sk;
  st.innerHTML=`${head}<p class="tip">${LTIP[id]}</p>
@@ -845,6 +850,7 @@ function renderBench(st,id,head,after){const l=lamp(id),steps=lampSteps(id),now=
   <h3>📓 Your data: ${esc(lname(id))}</h3>${notebookHTML(id)}${after||''}`;
  void evOn;
  on('ltT',()=>{S.lights=S.lights==='on'?'off':'on';say(S.lights==='off'?'The room is dark now.':'The room lights are on.');save();rer()});
+ on('sltT',()=>{S.slt=S.slt?0:1;say(S.slt?'A small light shines on the scale.':'The small light is off.');save();rer()});
  on('reAim',()=>{l.aimed=0;say('Aim the slit again, then go back to reading.');save();rer()});
  st.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{cur.opts[+b.dataset.op].f();save();rer()});
  if(cur){if(cur.wire)cur.wire(id);if(cur.rec)wireRec(id);if(cur.sk){wireSk(id);}}
@@ -1225,11 +1231,14 @@ window.selfTest=function(){const out=[];
  return out.length?out:'OK'};
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it (never on the hairline view or the sketch). */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
+   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
  if(tg.closest&&tg.closest('input,textarea,select,.ev,.zoomw,.aimz,#skSvg'))return;
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
+ e.preventDefault();if(b)b.click()}
 window.Exp8a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,fit,rowPeak,posOf,peaks,optsFor,scaleAt,uOf,lamNm,makeEnv,envOK,underHair};
 
 function tourKey(){const s=S.station;if(s==='lamps')return S.cur?(LAMPS[S.cur].band?'band':'lamp'):'lampsList';return s}

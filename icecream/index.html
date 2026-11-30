@@ -215,6 +215,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 #report .photo{max-width:220px}
 .state{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#f3eadb;color:#5a3d12}
 
+#mPour{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mPour[aria-pressed="true"]{background:#1f6fa8;color:#fff}   /* Batch 5: hold-to-pour button */
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
 .sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
@@ -347,6 +348,12 @@ function liq(w){w=clamp(w,0,EUT_W);for(let i=1;i<LIQ.length;i++)if(w<=LIQ[i][0])
 /* heat-flow and dissolving constants (W/K, g/s), calibrated as described at the top */
 const P={kd:0.4,hAir:1.8,hHand:1.4,hm:6,hmStill:1.6,aStill:0.3,Lf:334,dH:66.7,cpI:2.1,cpB:3.3,bag:60,mixW:214,mixCp:990,Tf0:-2.0};
 const CUPS=[60,80,125,250];
+/* Batch 5 (B12): what you measured into the quart bag. Dry cups and spoons hold their volume only when leveled; a heaping scoop holds about 20 % more. */
+const DRY={'¼ cup':59,'⅓ cup':79,'½ cup':118,'1 cup':237},SPOON={'¼ tsp':1.23,'½ tsp':2.46,'1 tsp':4.93,'1 Tbsp':14.8},MILK_MAX=473;
+const sugarG=M=>M.sg!=null?M.sg:50,vanML=M=>M.vml!=null?M.vml:2.46,milkML=M=>M.ml!=null?M.ml:237;
+/* the recipe (50 g sugar, 2.46 mL vanilla, 237 mL milk) gives the calibrated values in P; sugar and the vanilla's alcohol lower the mix's freezing point */
+function mixK(){const M=S.mix,ml=milkML(M),W=P.mixW*ml/237,rs=(sugarG(M)/50)*(237/ml),eth=v=>0.35*v*0.789/46.07/(W/1000)*1.86;
+ return {Tf0:-0.55-1.45*rs-(eth(vanML(M))-eth(2.46)),W,Cp:P.mixCp*ml/237+(sugarG(M)-50)*1.2}}
 const SETF=0.4;                                         /* frozen fraction of the mix's water when it counts as ice cream */
 const mixState=f=>f<0.08?'liquid':f<0.22?'slushy':f<SETF?'soft, like a milkshake':'ice cream';   /* the result, used after the bag is opened */
 /* what the student feels when they squeeze the quart bag (no "done" word: they decide when it is ice cream) */
@@ -395,10 +402,10 @@ const clock=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStar
 function step(b,env,dt,o){/* o: {rock, hands}. Moves the bag forward dt seconds */
  const a=o.rock?1:P.aStill,hm=o.rock?P.hm:P.hmStill;
  const hA=P.hAir+(o.hands?P.hHand:0),Tin=o.hands?(env.room*P.hAir+33*P.hHand)/hA:env.room;   /* warm hands around the bag add heat */
- const Tf0=P.Tf0-(b.leak?0.6:0);
+ const K=mixK(),Tf0=K.Tf0-(b.leak?0.6:0);
  const Qm=b.inside===false?0:hm*(b.Tm-b.T);                        /* heat from the mix into the bath (W) */
- if(b.Tm>Tf0+1e-6&&b.f<=0)b.Tm=Math.max(Tf0,b.Tm-Qm*dt/P.mixCp);
- else{b.f=Math.min(0.78,Math.max(0,b.f+Qm*dt/(P.Lf*P.mixW)));b.Tm=Tf0/(1-b.f)}
+ if(b.Tm>Tf0+1e-6&&b.f<=0)b.Tm=Math.max(Tf0,b.Tm-Qm*dt/K.Cp);
+ else{b.f=Math.min(0.78,Math.max(0,b.f+Qm*dt/(P.Lf*K.W)));b.Tm=Tf0/(1-b.f)}
  const Q=hA*(Tin-b.T)+Qm;
  if(!b.salted){/* plain ice: warms to 0 °C, then melts */
   if(b.Ti<0){b.Ti=Math.min(0,b.Ti+Q*dt/(b.I*P.cpI+P.bag));b.T=b.Ti}else{const dm=Math.min(b.I,Q*dt/P.Lf);b.I-=dm;b.W+=dm;b.T=0}
@@ -461,6 +468,19 @@ function act(){if(OBS.msg)A11Y.say(mk(OBS.msg,OBS.cls));save();render()}   /* a1
 const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}"${i===nowI?' aria-current="step"':''}>${ok?'<span class="sr">Done: </span>':''}${l}</li>`).join('')}</ol>`};
 const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
 const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+/* press-and-hold buttons (copied from Exp 0a, same as the CHEM 3A labs): pointer, touch (iOS long-press blocked) and Space/Enter all hold */
+let HOLD=null;
+function stopHold(){if(!HOLD)return;const H0=HOLD,{btn,h,id}=H0;HOLD=null;clearInterval(id);btn.setAttribute('aria-pressed','false');h.stop()}
+function wireHold(btn,h){if(!btn)return;btn.setAttribute('aria-pressed','false');
+ const start=()=>{if(HOLD)return;btn.setAttribute('aria-pressed','true');if(h.start)h.start();const H0=HOLD={btn,h,last:performance.now(),id:0};
+  H0.id=setInterval(()=>{const t=performance.now(),dt=Math.min(0.2,(t-H0.last)/1000);H0.last=t;h.tick(dt)},50)};
+ btn.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ btn.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}start()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,stopHold));
+ btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)start()}});
+ btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();stopHold()}});
+ btn.addEventListener('blur',stopHold);btn.addEventListener('contextmenu',e=>e.preventDefault());btn.onclick=e=>e.preventDefault()}
+window.addEventListener('blur',stopHold);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHold()});
 /* a11y kit v1: #obs moved under the picture (.scenecol) so it stays on screen with it on phones; not a live region (A11Y.say is) */
 function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scenecol"><div class="scene" id="scene">${scene}</div>
  <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg?mk(OBS.msg,OBS.cls):obsDefault}</div></div><div class="ctl">${steps}${ctl}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
@@ -471,7 +491,7 @@ function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><d
 function prng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 /* the mix's color changes smoothly as it freezes (no jump at the moment it counts as ice cream) */
 const mixFill=f=>{const k=Math.max(0,Math.min(1,f/0.55)),a=[251,243,223],b=[255,248,234];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',')+')'};
-function quartSVG(x,y,w,h,full){const M=S.mix,b=S.bag,f=b.f||0;const lv=(M.milk?0.62:0)+(M.sugar?0.08:0);let g='';
+function quartSVG(x,y,w,h,full){const M=S.mix,b=S.bag,f=b.f||0;const lv=(M.milk?0.62*Math.min(1.35,milkML(M)/237):0)+(M.sugar?0.08*Math.min(2,sugarG(M)/50):0);let g='';
  g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#ffffff2e" stroke="#c9dbe8" stroke-width="2.5"/>`;
  g+=`<rect x="${x+4}" y="${y+6}" width="${w-8}" height="9" rx="3" fill="${M.seal==='secure'?'#5b8def':M.seal==='quick'?'#c7b3f0':'#d5dde4'}"/>`;
  if(lv>0){const top=y+h-(h-24)*lv;g+=`<rect x="${x+5}" y="${top}" width="${w-10}" height="${y+h-top-5}" rx="9" fill="${mixFill(f)}" stroke="#e2cfa6"/>`;
@@ -480,9 +500,23 @@ function quartSVG(x,y,w,h,full){const M=S.mix,b=S.bag,f=b.f||0;const lv=(M.milk?
  else if(M.sugar)g+=`<rect x="${x+8}" y="${y+h-18}" width="${w-16}" height="12" rx="5" fill="#fff" stroke="#e5e7eb"/>`;
  if(full)g+=`<text x="${x+w/2}" y="${y-8}" text-anchor="middle" font-size="14" font-weight="700" fill="#e5eef6">1-quart bag</text>`;
  return g}
+/* Batch 5 (B12): the measuring tool in your hand, drawn beside the quart bag (the picture carries the level; the words stay neutral) */
+const MILK_Y=v=>384-v/MILK_MAX*190;
+function toolSVG(){const M=S.mix;let g='';
+ if(!M.sugar&&M.sCup){const w=26+DRY[M.sCup]/237*44,x=330-w/2,y=372-w*0.55;g+=`<path d="M${x} ${y} h${w} l-5 ${w*0.55} h-${w-10}z" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><rect x="${x+w}" y="${y+4}" width="34" height="7" rx="3" fill="#94a3b8"/><text x="330" y="${y-30}" text-anchor="middle" font-size="13" font-weight="700" fill="#e5eef6">${M.sCup}</text>`;
+  if(M.sScoop)g+=M.sScoop==='heap'?`<path d="M${x+2} ${y} Q330 ${y-26} ${x+w-2} ${y} Z" fill="#fff" stroke="#d1d5db"/>`:`<rect x="${x+2}" y="${y-1}" width="${w-4}" height="4" fill="#fff" stroke="#d1d5db"/>`}
+ else if(M.sugar&&!M.van&&M.vSp){const w=10+Math.sqrt(SPOON[M.vSp])*8;g+=`<ellipse cx="320" cy="360" rx="${w}" ry="${w*0.55}" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><rect x="${320+w-2}" y="356" width="44" height="6" rx="3" fill="#94a3b8"/><text x="320" y="${340-w*0.55}" text-anchor="middle" font-size="13" font-weight="700" fill="#e5eef6">${M.vSp}</text>`}
+ else if(M.sugar&&M.van&&!M.milk){const v=M.mlV||0;g+=`<rect x="292" y="184" width="76" height="200" rx="6" fill="#ffffff26" stroke="#e8f1fa" stroke-width="2.5"/><path d="M368 214 q22 10 0 60" fill="none" stroke="#e8f1fa" stroke-width="5"/>`;
+  if(v>6)g+=`<rect x="295" y="${MILK_Y(v).toFixed(1)}" width="70" height="${(384-MILK_Y(v)-2).toFixed(1)}" rx="4" fill="#fdfcf7"/>`;
+  [0.25,0.5,0.75,1,1.25,1.5,1.75,2].forEach(c=>{const y=MILK_Y(c*236.6),big=c%0.5===0;g+=`<line x1="292" x2="${big?318:308}" y1="${y}" y2="${y}" stroke="#dc2626" stroke-width="${big?2:1.4}"/>`;if(big)g+=`<text x="321" y="${y+4}" font-size="14" font-weight="800" fill="#dc2626">${c===1?'1 cup':c===2?'2 cups':c===0.5?'½':'1½'}</text>`});
+  g+=`<text x="330" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#e5eef6">2-cup measure</text>`}
+ return g}
+/* where the top of the milk is, for screen readers: the same neutral words as a meniscus, no numbers, no verdict */
+function milkWords(){const v=S.mix.mlV||0;if(!v)return 'The 2-cup measure is empty.';const d=(MILK_Y(236.6)-MILK_Y(v)),a=Math.abs(d),w=d>0?'above':'below';
+ return 'The top of the milk is '+(a<1.5?'on the 1-cup line':a<5?'just '+w+' the 1-cup line':a<14?'a little '+w+' the 1-cup line':a<35?w+' the 1-cup line, with a clear gap':'far '+w+' the 1-cup line')+'.'}
 function bagSVG(){const b=S.bag,I=S.ice,Sa=S.salt,R=prng(S.env.seed);let g='';const W=400,H=430;
  g+=`<rect x="0" y="392" width="${W}" height="38" fill="#5b6472"/>`;
- if(!I.inBag){g+=quartSVG(130,120,140,230,true);return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sceneLabel())}">${g}</svg>`}
+ if(!I.inBag){g+=quartSVG(60,120,140,230,true)+toolSVG();return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sceneLabel())}">${g}</svg>`}
  const x0=50,x1=350,y0=40,y1=388;
  g+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="22" fill="#e9f5ff22" stroke="#cfe4f2" stroke-width="3"/>`;
  g+=`<rect x="${x0+6}" y="${y0+8}" width="${x1-x0-12}" height="11" rx="4" fill="${I.open||Sa.open||(Sa.poured&&!Sa.sealed)?'#d5dde4':'#5b8def'}"/>`;
@@ -504,7 +538,7 @@ function bagSVG(){const b=S.bag,I=S.ice,Sa=S.salt,R=prng(S.env.seed);let g='';co
  const hand=(hx,hy)=>`<ellipse cx="${hx}" cy="${hy}" rx="22" ry="15" fill="#e7b08a" stroke="#a0704f" stroke-width="2"/>`;
  if(Sa.sealed&&!Sa.open){if(Sa.hold==='seal')g+=hand(110,46)+hand(290,46);else if(Sa.hold==='bag')g+=hand(52,250)+hand(348,250)}
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sceneLabel())}">${g}</svg>`}
-function sceneLabel(){const b=S.bag;if(!S.ice.inBag)return 'The quart bag with the ice cream mix';
+function sceneLabel(){const b=S.bag,M=S.mix;if(!S.ice.inBag)return 'The quart bag with the ice cream mix'+(!M.sugar&&M.sCup?`, and the ${M.sCup} dry measuring cup${M.sScoop==='heap'?', piled above the rim with sugar':M.sScoop==='level'?', filled with sugar flat to the rim':', empty'}`:M.sugar&&!M.van&&M.vSp?`, and the ${M.vSp} measuring spoon`:M.sugar&&M.van&&!M.milk?'. Beside it, a 2-cup liquid measure with a red line marked 1 cup. '+milkWords():'');
  return `Gallon bag with ${Math.round(b.I)} g of ice, ${b.W<12?'almost no':'some'} liquid at the bottom${b.U>1?', undissolved salt':''}, and the quart bag of mix (it ${lookWord(b.f)})`+(S.th.pos!=='out'?', thermometer '+(S.th.pos==='liquid'?'in the liquid':'among the cubes'):'')}
 /* zoomed thermometer scale: 1 °C marks, a label every 2 °C, read to 0.1 °C */
 function thZoom(){const t=thShown(),c=Math.round(t),lo=c-5,hi=c+5,W=360,H=96,L=20,R=20,X=v=>L+(v-lo)/(hi-lo)*(W-L-R);let g='';
@@ -580,21 +614,31 @@ function renderPrelab(st){
    ========================================================= */
 function renderMix(){const st=$('station');preInit();if(!preDone()){renderPrelab(st);return}const M=S.mix;
  const L=[[M.sugar,'Add ¼ cup sugar to the quart bag'],[M.van,'Add ½ teaspoon vanilla'],[M.milk,'Add 1 cup whole milk'],[!!M.seal,'Seal the bag']];
- let ctl='';
- if(!M.sugar)ctl=`<div class="btnrow">${B('mSugar','🥄 Add ¼ cup sugar')}</div>`;
- else if(!M.van)ctl=`<div class="btnrow">${B('mVan','🥄 Add ½ tsp vanilla')}</div>`;
- else if(!M.milk)ctl=`<div class="btnrow">${B('mMilk','🥛 Add 1 cup milk')}</div>`;
+ let ctl='';const chips=(lab,list,cur,dk)=>`<p class="grp">${lab}</p><div class="chips" role="group" aria-label="${lab}">${list.map(c=>`<button type="button" class="chip ${cur===c?'on':''}" data-${dk}="${c}" aria-pressed="${cur===c}">${c}</button>`).join('')}</div>`;
+ /* Batch 5 (B12): dry cups for sugar (scoop, then level or not), spoons for vanilla, a 2-cup liquid measure for milk (hold to pour, read the line) */
+ if(!M.sugar){ctl=chips('Dry measuring cup',Object.keys(DRY),M.sCup,'scup');if(M.sCup)ctl+=`<div class="btnrow">${B('mSugar',M.sScoop?'Scoop again':'🥄 Scoop sugar')}${M.sScoop==='heap'?B('mLevel','Level it off with a knife'):''}${M.sScoop?B('mSugarIn','Pour it into the bag'):''}</div>`}
+ else if(!M.van){ctl=chips('Measuring spoon',Object.keys(SPOON),M.vSp,'vsp');if(M.vSp)ctl+=`<div class="btnrow">${B('mVan','Fill the spoon and pour it in')}</div>`}
+ else if(!M.milk){ctl=`<p class="grp">2-cup liquid measure</p><div class="btnrow">${B('mPour','🥛 Hold to pour milk')}${M.mlV?B('mBack','Pour a little back'):''}</div>${M.mlV?`<div class="btnrow">${B('mMilk','Pour it into the bag')}</div>`:''}`}
  else if(!M.seal)ctl=`<p class="grp">How will you seal it?</p><div class="btnrow">${B('mSealQ','Zip it closed')}${B('mSealS','Zip it, then press along the whole seal')}</div>`;
  const head=`<div class="toprow"><h2>🥛 Make the ice cream mix</h2><span class="pill ${mixDone()?'good':''}">${L.filter(x=>x[0]).length}/4</span></div>`;
  if(mixDone()){st.innerHTML=head+benchHTML(bagSVG(),stepList(L),fb('✅ The mix is in the quart bag and sealed. Next: the ice.','good')+nextBtn('ice','Go to station 2: ice water'),M.seal==='secure'?'Sealed tight: you pressed the zipper closed from end to end.':'Zipped. It looks closed.');wireMix();wire();return}
  st.innerHTML=head+benchHTML(bagSVG(),stepList(L),ctl,'An empty 1-quart Ziploc™ bag, measuring cups and spoons, sugar, vanilla and milk.');wireMix()}
 function wireMix(){const M=S.mix;
- on('mSugar',()=>{M.sugar=true;OBS={msg:'¼ cup sugar is in the bag.',cls:'ok'};act()});
- on('mVan',()=>{M.van=true;OBS={msg:'½ teaspoon vanilla: it smells great.',cls:'ok'};act()});
- on('mMilk',()=>{M.milk=true;OBS={msg:'1 cup milk. Swirl gently so the sugar starts to dissolve.',cls:'ok'};act()});
+ document.querySelectorAll('[data-scup]').forEach(c=>c.onclick=()=>{M.sCup=c.dataset.scup;M.sScoop='';OBS={msg:`The ${M.sCup} dry measuring cup.`,cls:''};act()});
+ document.querySelectorAll('[data-vsp]').forEach(c=>c.onclick=()=>{M.vSp=c.dataset.vsp;OBS={msg:`The ${M.vSp} measuring spoon.`,cls:''};act()});
+ on('mSugar',()=>{M.sScoop='heap';OBS={msg:'You scoop sugar from the bag.',cls:''};act()});
+ on('mLevel',()=>{M.sScoop='level';OBS={msg:'You scrape the knife across the rim.',cls:''};act()});
+ on('mSugarIn',()=>{M.sg=+(DRY[M.sCup]*0.85*(M.sScoop==='heap'?rnd(1.15,1.25):1)).toFixed(1);M.sugar=true;OBS={msg:'The sugar is in the bag.',cls:''};act()});
+ on('mVan',()=>{M.vml=SPOON[M.vSp];M.van=true;OBS={msg:'The vanilla is in. It smells strong.',cls:''};act()});
+ /* hold to pour: the milk rises while you hold (Space or Enter also hold it); release to stop */
+ if(!M.rate)M.rate=+rnd(55,75).toFixed(1);
+ wireHold($('mPour'),{start(){},tick(dt){M.mlV=Math.min(MILK_MAX,(M.mlV||0)+M.rate*dt*rnd(0.9,1.1));const sc=$('scene');if(sc)sc.innerHTML=bagSVG();if(M.mlV>=MILK_MAX)stopHold()},
+  stop(){M.mlV=+(M.mlV||0).toFixed(1);OBS={msg:M.mlV>=MILK_MAX?'Milk runs over the top of the measure.':'You stop pouring.',cls:''};act()}});
+ on('mBack',()=>{M.mlV=+Math.max(0,M.mlV-rnd(8,22)).toFixed(1);OBS={msg:'You pour a little back into the carton.',cls:''};act()});
+ on('mMilk',()=>{M.ml=M.mlV;M.milk=true;OBS={msg:'The milk is in the bag. Swirl gently so the sugar starts to dissolve.',cls:''};act()});
  on('mSealQ',()=>{M.seal='quick';OBS={msg:'Zipped. It looks closed.',cls:''};act()});
  on('mSealS',()=>{M.seal='secure';OBS={msg:'Sealed tight: you pressed the zipper closed from end to end and felt no gaps.',cls:'ok'};act()});
- on('tHint',()=>say('💡 '+(!M.milk?'Follow the Procedure: sugar, vanilla, then milk into the quart bag.':!M.seal?'Salt water will surround this bag for 15 minutes. A tiny gap in the zipper lets it in. How sure do you want to be?':'Done here. Go on to station 2.'),'warn'))}
+ on('tHint',()=>say('💡 '+(!M.sugar?'The Procedure says ¼ cup of sugar. A dry measuring cup holds its amount only when the top is flat: level it off.':!M.van?'The Procedure says ½ teaspoon of vanilla. Pick that spoon.':!M.milk?'Hold to pour, and let go near the 1-cup line. Look at the picture: the top of the milk should sit on the line. Pour a little back if you went over.':!M.seal?'Salt water will surround this bag for 15 minutes. A tiny gap in the zipper lets it in. How sure do you want to be?':'Done here. Go on to station 2.'),'warn'))}
 
 /* =========================================================
    STATION 2: ice water (freezing point of ice)
@@ -670,7 +714,7 @@ function renderSalt(){const st=$('station'),Sa=S.salt,b=S.bag;
   if(Sa.cup)ctl+=`<div class="btnrow">${B('sScoop',Sa.scoop?'Scoop again':'🧂 Scoop rock salt')}${Sa.scoop==='heap'?B('sLevel','Level it off'):''}${Sa.scoop?B('sPour','Pour it on the ice'):''}</div>`}
  else if(!Sa.sealed)ctl+=`<div class="btnrow">${B('sSeal',Sa.quart==='out'?'Put the quart bag back, press out the air, seal':'Press out the air and seal the bag')}</div>`;
  else if(!Sa.hold)ctl+=`<p class="grp">How will you hold it? (It gets cold enough to hurt skin.)</p><div class="btnrow">${B('sHoldSeal','Hold it by the top seal')}${B('sHoldBag','Hold it around the ice')}</div>`;
- else if(!Sa.open&&!Sa.recOK)ctl+=`<div class="btnrow">${B('sRock1','🤲 Rock 1 min')}${B('sRock5','🤲 Rock 5 min')}${B('sRest','⏱ Set it down 1 min')}</div><div class="btnrow">${feelB}</div>${Sa.rockS>=300?`<div class="btnrow">${B('sOpen','👐 Open the bag to measure')}</div>`:''}${Sa.hold==='bag'?`<div class="btnrow">${B('sHoldSwap','Switch: hold it by the top seal')}</div>`:''}`;
+ else if(!Sa.open&&!Sa.recOK)ctl+=`<div class="btnrow">${B('sRock1','🤲 Rock 1 min')}${B('sRock5','🤲 Rock 5 min')}${B('sRest','⏱ Set it down 1 min')}</div><div class="btnrow">${feelB}</div><div class="btnrow">${B('sOpen','👐 Open the bag to measure')}</div>${Sa.hold==='bag'?`<div class="btnrow">${B('sHoldSwap','Switch: hold it by the top seal')}</div>`:''}`;
  else if(!Sa.recOK)ctl+=readingCtl(Sa,'s','salt water')+`<div class="btnrow">${feelB}${B('sMore','Close it and rock 1 more min')}</div>`;
  else if(!Sa.opened)ctl+=`<p class="grp">Take out the quart bag. Then…</p><div class="btnrow">${B('sWipe','Wipe the seal dry with a paper towel, then open')}${B('sRight','Open it right away')}</div>`;
  else if(!Sa.photo)ctl+=iceCreamCard()+`<div class="btnrow">${B('sPic','📸 Take a picture')}</div>`;
@@ -704,6 +748,7 @@ function renderSalt(){const st=$('station'),Sa=S.salt,b=S.bag;
  on('sPic',()=>{Sa.photo=true;OBS={msg:'📸 Picture saved. It goes on your Show Your Work PDF, and Station 6 downloads it for the Show Picture upload.',cls:'ok'};act()});
  on('tHint',()=>say('💡 '+hintSalt(),'warn'));wire();pmHook()}
 function iceCreamWords(){const b=S.bag,Sa=S.salt;return (b.f>=SETF?'You fold the edges out: it is <b>ice cream</b>, soft and scoopable.':b.f>=0.22?'It is soft, like a thick milkshake. More rocking (or a colder bath) would have set it.':'It is still a cold, sweet liquid. It never got cold enough, long enough, to freeze.')+
+ (S.mix.vml>=4.9?' The vanilla taste is very strong, a little bitter.':S.mix.vml!=null&&S.mix.vml<2?' The vanilla taste is faint.':'')+(sugarG(S.mix)>65?' It is very sweet.':'')+
  (Sa.salty?(b.leak?' It tastes <b>salty</b>: salt water got in through the zipper while you rocked.':' It tastes <b>salty</b>: salt water from the outside dripped in when you opened it.'):' It tastes sweet, with no salt.')}
 function iceCreamSVG(){const b=S.bag,f=b.f,Sa=S.salt;const set=f>=SETF,soft=f>=0.22;let g=`<rect width="300" height="220" rx="16" fill="#eef4f8"/><ellipse cx="150" cy="182" rx="112" ry="20" fill="#cbd5e1"/>`;
  g+=`<path d="M60 120 Q150 210 240 120 Z" fill="#9cc9e8" stroke="#5b8def" stroke-width="3"/>`;
@@ -862,7 +907,7 @@ function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
  const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
 function allNotes(){const out=[],M=S.mix,Sa=S.salt;
- out.push(`<li><b>Mix:</b> ¼ cup sugar, ½ tsp vanilla, 1 cup milk. ${M.seal==='secure'?'Zipper pressed closed end to end':'Zipped closed'}.</li>`);
+ out.push(`<li><b>Mix:</b> ${esc(mixDesc())}. ${M.seal==='secure'?'Zipper pressed closed end to end':'Zipped closed'}.</li>`);
  out.push(`<li><b>Ice water:</b> ${S.ice.flags.length?esc(S.ice.flags.join(' ')):'Read in the melt water once some ice had melted. The reading was steady.'}</li>`);
  out.push(`<li><b>Salt:</b> ${esc(Sa.mL||Sa.cup)} mL of rock salt (${Sa.cup}-mL cup, ${Sa.scoop==='level'?'leveled':'heaping'}). Quart bag ${Sa.quart==='out'?'taken out':'left in'} while adding it.</li>`);
  out.push(`<li><b>Rocking:</b> ${clock(Sa.rockS)} min:s, held ${Sa.hold==='bag'||Sa.handS?'around the ice for '+clock(Sa.handS):'by the top seal'}${Sa.restS?', set down '+clock(Sa.restS):''}.</li>`);
@@ -907,7 +952,11 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    STATION 6: MyOpenMath sheet, PDFs, picture, copy to Dr. Dan
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length+(S.ice.as?1:0)+(S.salt.as?1:0)}
+/* Batch 5 (B12): an old save without amounts counts as the exact recipe */
+const mixOK=()=>{const M=S.mix;return (M.sCup==null||(M.sCup==='¼ cup'&&M.sScoop==='level'))&&(M.vSp==null||M.vSp==='½ tsp')&&Math.abs(milkML(M)-237)<=12};
+const mixDesc=()=>{const M=S.mix;return `${M.sCup?M.sCup+(M.sScoop==='heap'?' heaping':' level'):'¼ cup'} sugar, ${M.vSp||'½ tsp'} vanilla, about ${Math.round(milkML(M)/5)*5} mL milk`};
 function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]),I=S.ice,Sa=S.salt;
+ chk(mixOK(),'Measured the mix with level cups and spoons (¼ cup sugar, ½ tsp vanilla, 1 cup milk)','Mix: '+mixDesc()+' (the Procedure says a level ¼ cup sugar, ½ tsp vanilla, 1 cup milk)');
  chk(S.mix.seal==='secure','Quart bag sealed along the whole zipper','Quart bag zipped without checking the seal');
  chk(I.W>=25,'Waited until some ice had melted before reading the ice water','Read the ice water before much ice had melted');
  chk(I.pos==='liquid','Thermometer in the ice water, not among the cubes','Thermometer among the cubes for the ice water');
@@ -1019,11 +1068,14 @@ window.selfTest=function(){const out=[];
  return out.length?out:'OK'};
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it. */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
+   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
  if(tg.closest&&tg.closest('input,textarea,select'))return;
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
+ e.preventDefault();if(b)b.click()}
 window.Exp14b={get S(){return S},set S(v){S=v},render,save,fresh,newBag,CALC,answerFor,thShown,steady,advance,benchRun,liq,step};
 
 function tourKey(){const s=S.station;if(s==='mix')return preDone()?'mix':'prelab';return s}
