@@ -18,7 +18,7 @@ let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 async function robot(page,mode){return page.evaluate(async mode=>{
  const L=window.Exp5f,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0));
  const S=()=>L.S,careful=mode==='careful';
- const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at '+S().station+': '+(($('obs')||{}).textContent||'').slice(0,160));e.click();await tick()};
+ const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at '+S().station+': '+(($('obs')||{}).textContent||'').slice(0,160));e.click();window.__taps=(window.__taps||0)+1;await tick()};
  const has=id=>!!$(id);
  const go=async st=>{L.S.station=st;L.render();await tick()};
  const setSel=(id,v)=>{const e=$(id);if(!e)throw new Error('no select '+id);e.value=String(v);e.dispatchEvent(new Event('change'))};
@@ -37,7 +37,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  if(S().station!=='setup'||!document.querySelector('[data-go=p1]'))throw new Error('setup not done');
  /* read the buret: careful = until the ring lines look flat, sloppy = wherever the eye starts.
     The reader no longer names the eye position, so the robot "sees" it from the page's eye variable. */
- const readBuret=async which=>{await click('bRead');const dlg=document.querySelector('dialog[open]');
+ const readBuret=async which=>{if(!document.querySelector('dialog[open]'))await click('bRead');const dlg=document.querySelector('dialog[open]');
   if(/your eye is|level with|above the liquid|below the liquid/i.test(dlg.textContent))throw new Error('reader names the eye position: '+dlg.textContent.slice(0,200));
   if(careful){for(let k=0;k<4&&!/look flat/.test($('eyeRow').textContent);k++){await click(eye<0?'eyeDn':'eyeUp')}if(eye!==0)throw new Error('ring lines say flat but eye is '+eye)}
   const r=S().bur.r,e=eye;
@@ -51,9 +51,16 @@ async function robot(page,mode){return page.evaluate(async mode=>{
    if(document.documentElement.scrollWidth>376)window.__axMid.push('scrolls sideways '+document.documentElement.scrollWidth)}
   noGo('buret');
   const eqV=L.eqTotal(t)/S().bur.conc*1000;L.deliver(Math.max(0,eqV-(careful?0.6:0.3)));await tick();L.render();await tick();
-  if(careful){for(let k=0;k<80;k++){await click('b1');if(L.look(t).c>0){await click('bW');
-    if(/endpoint|lasted|faint pink/i.test($('obs').textContent))throw new Error('Swirl & watch gives the verdict: '+$('obs').textContent);if(L.look(t).c>0)break}}}
-  else{for(let k=0;k<12;k++)await click('b1')}
+  /* Batch 5: careful = drops, then 2 partial drops at the very end (as a student would), rinsed down with one squirt of the wash bottle; Swirl & watch (the status
+     line must not name the color), then the student's own call: "Is this your endpoint?" (No until the color lasts, then Yes).
+     Sloppy = two partial drops left on the wall, then 12 drops, no watching. */
+  if(careful){let asked=false;for(let k=0;k<200&&!asked;k++){
+    if(t.flashD>13&&(t.halves||0)<2){await click('bH');await click('bH');await click('bWash')}else await click('b1');
+    if(L.look(t).c>0){await click('bW');const o=$('obs').textContent;if(/pink|colorless|endpoint|lasted|faint/i.test(o))throw new Error('Swirl & watch names the color: '+o);
+     const ep=$('epBox');if(!ep||ep.querySelector('.go'))throw new Error('no neutral "Is this your endpoint?" box');
+     if(L.look(t).c>0){await click('eYes');asked=true}else await click('eNo')}}
+   if(!asked)throw new Error('careful robot never saw a lasting color')}
+  else{await click('bH');await click('bH');for(let k=0;k<12;k++)await click('b1')}
   await readBuret('final');await click('kKeep')};
  /* Part 1 */
  await go('p1');
@@ -61,7 +68,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   await click('wPaper');await click('wTare');while(L.balRead(t)<0.11)await click(L.balRead(t)<0.08?'wScoop':'wTap');while(L.balRead(t)>0.13)await click('wLess');
   for(let k=0;k<20&&L.balRead(t)<0.11;k++)await click('wTap');
   $('wRec').value=L.balRead(t).toFixed(4);await click('wRecB');if(!t.w.recOK)throw new Error('mass not recorded: '+$('obs').textContent);
-  await click('wPour');noGo('prep');if(careful)await click('fRinse');await click('fWater');if(careful)await click('fSwirl');
+  await click('wPour');noGo('prep');if(n===1){await click('wBack');if(!careful)await click('wTare');$('wBk').value=L.balRead(t).toFixed(4);await click('wBkB');if(t.w.back!==2)throw new Error('paper not weighed back: '+$('obs').textContent)}else if(careful)await click('fRinse');await click('fWater');if(careful)await click('fSwirl');
   for(let i=0;i<(careful?2:1);i++)await click('fInd');await click('fGo');await titrate(t)}
  if(L.kept(1).length<4)throw new Error('part 1 trials not kept');
  /* Part 2: careful sets the meniscus on the line; sloppy taps "It's on the line" as soon as the vinegar is drawn up */
@@ -75,6 +82,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   await click('fWater');for(let i=0;i<(careful?2:1);i++)await click('fInd');await click('fGo');await titrate(t)}
  if(L.kept(2).length<4)throw new Error('part 2 trials not kept');
  /* calculations: type the right numbers, rounded the way MOM wants */
+ const benchTaps=window.__taps;
  await go('calc');
  for(const k of L.CALC_KEYS()){const e=$('c_'+k);if(!e)throw new Error('no box c_'+k+': '+$('station').textContent.slice(-300));e.value=L.answerFor(k);e.dispatchEvent(new Event('input'));
   await click(document.querySelector(`[data-ck="${k}"]`));if(!S().calc.ok[k])throw new Error('calc '+k+' rejected '+e.value+' '+($('f_'+k)||{}).textContent)}
@@ -88,7 +96,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  if(!document.querySelector('[data-go=report]'))throw new Error('discussion not done');
  await go('report');
  const tech=L.techniqueList();
- return {pct:+v.fa2,raw:L.g2().favg,known:L.known(),naoh:L.g1().favg,M:S().env.M,techBad:tech.filter(x=>!x[0]).map(x=>x[1])};
+ return {pct:+v.fa2,raw:L.g2().favg,known:L.known(),naoh:L.g1().favg,M:S().env.M,techBad:tech.filter(x=>!x[0]).map(x=>x[1]),taps:benchTaps};
 },mode)}
 
 /* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
@@ -195,6 +203,27 @@ function a11yChecks(page,fail){
   await js(()=>document.getElementById('hSlow').focus());await page.keyboard.down('Space');await page.waitForTimeout(400);await page.keyboard.up('Space');await page.waitForTimeout(100);
   if(await at()!=='hSlow')fail('stopcock: focus left the Hold button after a keyboard hold ('+await at()+')');
   const sr4=await srText();if(!/Stopcock closed/.test(sr4))fail('stopcock close not announced: "'+sr4+'"');
+  /* Batch 5: act on the picture. Drag the stopcock (mouse) = NaOH runs, closes on release; quick tap on it (touch) = partial drop
+     on the inside wall; tap the wash bottle (touch) = rinsed down. Keyboard path: 🧴 Rinse the flask walls keeps focus. */
+  await js(()=>{const e=document.getElementById('b1');window.scrollBy(0,e.getBoundingClientRect().top-110)});await page.waitForTimeout(80);
+  const box=k=>js(k=>{const e=document.querySelector('[data-hs="'+k+'"]');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,w:Math.round(r.width),h:Math.round(r.height),top:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e}},k);
+  const g0=await js(()=>({r:Exp5f.S.bur.r,halves:Exp5f.cur().halves||0}));let c=await box('cock');
+  if(!c||!c.top)fail('stopcock hot spot missing or covered '+JSON.stringify(c));else{
+   await page.mouse.move(c.x,c.y);await page.mouse.down();await page.mouse.move(c.x+40,c.y,{steps:5});await page.waitForTimeout(500);await page.mouse.up();await page.waitForTimeout(120);
+   const g1=await js(()=>({r:Exp5f.S.bur.r,st:streaming}));if(!(g1.r>g0.r+0.02)||g1.st)fail('dragging the stopcock did not run NaOH and close on release '+JSON.stringify([g0,g1]));
+   c=await box('cock');await page.touchscreen.tap(c.x,c.y);await page.waitForTimeout(150);
+   const g2=await js(()=>({wall:Exp5f.cur().fl.wall||0,halves:Exp5f.cur().halves||0}));if(!(g2.wall>0)||g2.halves!==g0.halves+1)fail('a quick tap on the stopcock did not leave a partial drop on the wall '+JSON.stringify(g2));
+   if(!/small drop on the inside wall/.test(await lab('#scene')))fail('the scene does not describe the drop on the wall')}
+  const wb=await box('wash');if(!wb||!wb.top)fail('wash bottle hot spot missing or covered');else{if(wb.w<30||wb.h<44)fail('wash bottle target too small at 375 px '+JSON.stringify(wb));
+   await page.touchscreen.tap(wb.x,wb.y);await page.waitForTimeout(150);if(await js(()=>Exp5f.cur().fl.wall||0))fail('tapping the wash bottle did not rinse the wall')}
+  await A.keyFocus('#bWash',{same:true});
+  const tpd=await js(()=>{const b=document.getElementById('hSlow'),ev=new TouchEvent('touchstart',{cancelable:true,bubbles:true});b.dispatchEvent(ev);return ev.defaultPrevented});if(!tpd)fail('Hold button: touchstart is not prevented (iOS long-press would eat the next tap)');
+  /* Swirl & watch: no color words in the status line, then a neutral "Is this your endpoint?" choice */
+  await js(()=>document.getElementById('bW').click());
+  const ob=await js(()=>document.getElementById('obs').textContent);if(/pink|colorless|endpoint|faint/i.test(ob))fail('Swirl & watch names the color in the status line: '+ob);
+  if(!await js(()=>!!document.getElementById('eYes')&&!!document.getElementById('eNo')&&!document.querySelector('#epBox .go')))fail('no neutral "Is this your endpoint?" choice after Swirl & watch');
+  await A.keyFocus('#eNo');if(await js(()=>!!document.getElementById('epBox')))fail('"No: add more NaOH" did not close the question');
+  await A.sceneAfterTap('#bWash');
   for(let i=0;i<3;i++)await A.sceneAfterTap('#b1');await A.sceneAfterTap('#bH');await A.sceneAfterTap('#hSlow');
   await A.reflow('buret bench');
   const capLive=await js(()=>{const c=document.getElementById('pmCap');return c?(c.getAttribute('aria-live')||'')+(c.getAttribute('role')||''):'none'});if(capLive)fail('particle caption must not be live ('+capLive+')');
@@ -241,6 +270,9 @@ function a11yChecks(page,fail){
   if(r.techBad.length)fail('careful robot flagged: '+r.techBad.join(' / '))});
  if(new Set(runs.map(r=>r.pct)).size<Math.min(3,runs.length))fail('careful robots all got the same answer (no scatter)');
  await fresh();const s=await robot(page,'sloppy');console.log(`sloppy: ${s.pct} % (${((s.raw/s.known-1)*100).toFixed(1)} % from true), ${s.techBad.length} habits flagged: ${s.techBad.join(' / ')}`);
+ if(!s.techBad.some(x=>/Part of a drop left on the flask wall/.test(x)))fail('sloppy: partial drops left on the wall were not flagged');
+ if(!s.techBad.some(x=>/by difference went wrong/.test(x)))fail('sloppy: taring again before weighing the paper back was not flagged');
+ console.log('bench taps (robot, bulk NaOH added by script): careful',runs.map(r=>r.taps).join(', '),'| sloppy',s.taps);
  if(s.techBad.length<6)fail('sloppy robot only flagged '+s.techBad.length+' habits: '+s.techBad.join(' / '));
  if(!s.techBad.some(x=>/meniscus set above/.test(x)))fail('sloppy pipet setting above the line was not flagged');
  /* no accuracy floor for the sloppy robot here: in 5f the overshoot in Part 1 (low NaOH molarity) and in Part 2 (more NaOH volume)
