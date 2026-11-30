@@ -148,7 +148,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
 }
-.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
 .benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -214,7 +214,26 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .photo{display:block;width:100%;max-width:300px;margin:6px auto;border-radius:14px;border:2px solid #e1ebf3}
 #report .photo{max-width:220px}
 .state{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#f3eadb;color:#5a3d12}
+
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
+.sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
+[tabindex="-1"]:focus{outline:none}[tabindex="-1"]:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+.steps li.now:before{content:'▶';content:'▶' / ''}                 /* current step: a shape, not only yellow (aria-current="step" too) */
+.btn.go:after{content:' ›';content:' ›' / '';font-weight:900}       /* suggested button: a mark, not only a green edge (+ .sr "(suggested)") */
+.mode{grid-template-columns:44px minmax(0,1fr)}.mode b,.mode small{min-width:0;overflow-wrap:anywhere}   /* 320 px + text spacing: no sideways scroll */
+@media(max-width:700px){.mode{grid-template-columns:34px minmax(0,1fr)}}
+#station{overflow:hidden;overflow:clip;min-width:0}                /* clip, not hidden: hidden stops position:sticky; min-width:0 or wide tables widen the page */
+.benchgrid .scenecol{min-width:0}
+@media(min-width:901px){.benchgrid .scenecol{position:sticky;top:10px}}
+@media(max-width:900px){                                           /* phones: buttons first, picture + status line stay on screen while tapping */
+ .benchgrid .scenecol{position:sticky;bottom:0;z-index:3;background:var(--card);padding-top:6px;border-radius:18px 18px 0 0;box-shadow:0 -10px 14px -8px #0004}
+ .benchgrid .scene svg{height:30vh}.benchgrid .scenecol .obs{margin-top:6px;padding:7px 12px;font-size:14.5px;line-height:1.35}}
+.pvbar{display:flex;justify-content:flex-end;margin-top:4px}
+.pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+/* ==== end a11y kit v1 CSS ==== */
 </style></head><body>
+<a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
  <div>
@@ -242,15 +261,16 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
 <nav class="modes" id="modes" aria-label="Lab stations"></nav>
 
-<div class="main">
- <section class="card" id="station" aria-live="polite"></section>
+<main class="main" id="main">
+ <section class="card" id="station" tabindex="-1"></section>
  <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
  <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
  <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
-</div>
+</main>
 <div id="report"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
 <script>
 'use strict';
@@ -261,6 +281,60 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
+   Needs in the page: <div id="sr" class="sr" aria-live="polite" aria-atomic="true"> outside #station; #station with no aria-live;
+   #obs with tabindex="-1" (no role="status"); the lab's say() calls A11Y.say(msg).
+   A11Y.say(html)    one short sentence for screen readers. The only thing that writes to a live region. Timers must not call it.
+   focus keep        after any redraw of #station or #modes, if keyboard focus was in there, focus goes back to the control with the
+                     same id (or the same first data-* attribute). If that control is gone or disabled: the first control in the
+                     nearest parent that has an id (give question boxes / calc rows an id), else #obs, else the station heading.
+                     A new station heading always gets focus. Mouse/touch users are not moved (iOS taps do not focus buttons).
+   fallback          after a tap/key press that did not call say(), reads the new #obs line once, or the new #scene description
+                     (#obs or [data-obs]; #scene or [data-scene]; both need tabindex="-1" / role="img" + aria-label).
+   A11Y.meniscus(d,what,edge)  neutral words for where the bottom of a meniscus is: d = drawn px above (+) or below (−) the line
+                     in the close-up drawing; what = 'line' / 'mark'; edge = px where it leaves the close-up. No digits, no verdict.
+   A11Y.invalid(el,on,fbId)   aria-invalid + aria-describedby on a field after a wrong / right answer.
+   A11Y.reduced      true when the device asks for reduced motion (particle views start paused).
+   A11Y.tourOpen() / A11Y.tourClose()   call in startTour() / at the end of endTour(): focus goes back where it was.
+   A11Y.goMark       append inside a .btn.go label: visually hidden "(suggested)" (the visible › comes from the kit CSS). */
+const A11Y=(()=>{const g=id=>document.getElementById(id),sr=g('sr'),st=g('station');
+ let fk=null,said=false,pend='',t=0,actT=0,lastObs='',lastScene='',lastHead='',back=null;
+ const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h??'');return d.textContent.replace(/\s+/g,' ').trim()};
+ function say(h){const s=plain(h);said=true;if(!sr||!s)return;pend=s;clearTimeout(t);sr.textContent='';t=setTimeout(()=>{sr.textContent=s;pend=''},90)}
+ const zoneOf=el=>el&&el.closest?el.closest('#station,#modes'):null;
+ function keyOf(el){if(!el||el.nodeType!==1)return null;if(el.id)return '#'+CSS.escape(el.id);
+  for(const a of el.attributes)if(a.name.startsWith('data-'))return '['+a.name+'="'+CSS.escape(a.value)+'"]';return null}
+ const usable=el=>!!(el&&!el.disabled&&el.getClientRects().length);
+ const heading=()=>{const h=st&&st.querySelector('h2');if(h&&!h.hasAttribute('tabindex'))h.tabIndex=-1;return h};
+ const put=el=>{if(el)el.focus({preventScroll:true})};
+ const obsEl=()=>st&&st.querySelector('#obs,[data-obs]');   /* the status line: #obs, or any element marked data-obs (Fire Salt #flameFb) */
+ const FOC='button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],summary';
+ document.addEventListener('focusin',e=>{const z=zoneOf(e.target),p=z&&e.target.parentElement&&e.target.parentElement.closest('[id]');
+  fk=z?{z:z.id,k:keyOf(e.target),n:p&&p!==z&&z.contains(p)?'#'+CSS.escape(p.id):null}:null});
+ /* Chrome fires focusout while a redrawn button is still in the page, so decide a moment later: forget the spot only if the
+    student really left (the old element is still there and focus is on <body>, e.g. a click on empty page). */
+ document.addEventListener('focusout',e=>{if(e.relatedTarget)return;const t0=e.target;setTimeout(()=>{if(t0.isConnected&&document.activeElement===document.body&&document.hasFocus())fk=null},0)});
+ ['pointerdown','keydown','change'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='keydown'&&(e.key==='Tab'||e.key==='Shift'))return;actT=performance.now();said=false},true));
+ function after(){const ae=document.activeElement,h=heading(),ht=h?h.textContent:'';
+  if(fk&&(!ae||ae===document.body||!ae.isConnected)){const z=g(fk.z),same=fk.k&&z&&z.querySelector(fk.k),o=obsEl();
+   let near=fk.n&&z&&z.querySelector(fk.n);if(near){const c=[...near.querySelectorAll(FOC)].find(usable);if(c)near=c;else if(usable(near)&&!near.hasAttribute('tabindex'))near.tabIndex=-1}
+   const el=ht!==lastHead&&h?h:usable(same)?same:usable(near)?near:usable(o)?o:h;put(el);
+   if(el&&el===o&&pend&&plain(o.innerHTML)===pend){clearTimeout(t);pend=''}}   /* focus on #obs reads it: skip the copy in #sr */
+  const o=obsEl(),ot=o?o.textContent.trim():'',sc=st&&st.querySelector('#scene,[data-scene]'),sl=sc?sc.getAttribute('aria-label')||'':'';
+  if(!said&&actT&&performance.now()-actT<1500){if(ot&&ot!==lastObs)say(ot);else if(sl&&sl!==lastScene)say(sl);said=true}
+  lastObs=ot;lastScene=sl;lastHead=ht}
+ if(st)new MutationObserver(after).observe(st,{childList:true,subtree:true});
+ const md=g('modes');if(md)new MutationObserver(after).observe(md,{childList:true});
+ function meniscus(d,what='line',edge=Infinity){const a=Math.abs(d),w=d>0?'above':'below';
+  if(a>edge)return `The bottom of the meniscus is far ${w} the ${what}, outside the close-up.`;
+  if(a<1.5)return `The bottom of the meniscus is touching the ${what}.`;
+  return `The bottom of the meniscus is ${a<5?'just '+w+' the '+what+', with a very thin gap':a<14?'a little '+w+' the '+what:a<35?w+' the '+what+', with a clear gap':'far '+w+' the '+what}.`}
+ function invalid(el,on,fbId){if(!el)return;if(on){el.setAttribute('aria-invalid','true');if(fbId)el.setAttribute('aria-describedby',fbId)}else el.removeAttribute('aria-invalid')}
+ function tourOpen(){const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#tourpop'))back={el:ae,z:(zoneOf(ae)||{}).id,k:keyOf(ae)}}
+ function tourClose(){const ae=document.activeElement,b=back;back=null;if(ae&&ae!==document.body&&ae.isConnected&&!ae.closest('#tourpop'))return;
+  let el=b&&(b.el.isConnected?b.el:b.k&&document.querySelector((b.z?'#'+b.z+' ':'')+b.k));put(usable(el)?el:heading())}
+ return {say,plain,meniscus,invalid,tourOpen,tourClose,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,goMark:'<span class="sr"> (suggested)</span>'}})();
+/* ==== end a11y kit v1 JS ==== */
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const SHOW_AFTER=3;
 
@@ -369,7 +443,7 @@ const STATIONS=[
  {id:'report',icon:'📄',title:'6. MyOpenMath & uploads',short:'What to type, PDFs, picture',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:calcDone}];
 function buildModes(){
  $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
-  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} ${m.id===S.station?'aria-current="step"':''} data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
   <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
@@ -380,13 +454,14 @@ function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
 let OBS={msg:'',cls:''};
-function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
-function act(){save();render()}
-const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>`};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
+function act(){if(OBS.msg)A11Y.say(OBS.msg);save();render()}   /* a11y kit v1: every bench tap says its #obs sentence once */
+const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}"${i===nowI?' aria-current="step"':''}>${ok?'<span class="sr">Done: </span>':''}${l}</li>`).join('')}</ol>`};
 const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
 const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
-function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scene" id="scene">${scene}</div><div class="ctl">${steps}${ctl}
- <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||obsDefault}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
+/* a11y kit v1: #obs moved under the picture (.scenecol) so it stays on screen with it on phones; not a live region (A11Y.say is) */
+function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scenecol"><div class="scene" id="scene">${scene}</div>
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||obsDefault}</div></div><div class="ctl">${steps}${ctl}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
 
 /* =========================================================
    PICTURES
@@ -435,7 +510,11 @@ function thZoom(){const t=thShown(),c=Math.round(t),lo=c-5,hi=c+5,W=360,H=96,L=2
  g+=`<rect x="${L-10}" y="45" width="${Math.max(0,X(t)-L+10)}" height="8" rx="4" fill="#dc2626"/>`;
  for(let v=lo;v<=hi;v++){const x=X(v),big=v%2===0;g+=`<line x1="${x}" x2="${x}" y1="${big?24:30}" y2="40" stroke="#334155" stroke-width="${big?2:1.2}"/>`;if(big)g+=`<text x="${x}" y="18" font-size="14" text-anchor="middle" font-weight="700" fill="#1e293b">${neg(v)}</text>`}
  g+=`<text x="${W/2}" y="${H-10}" font-size="12" text-anchor="middle" fill="#475569">°C · read where the red column ends</text>`;
- return `<svg class="thz" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zoomed thermometer scale with 1 degree marks. The red column ends ${t<0?'below':'above'} zero, between ${neg(Math.floor(t))} and ${neg(Math.floor(t)+1)} degrees.">${g}</svg>`}
+ return `<svg class="thz" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zoomed thermometer scale with 1 degree marks. The red column ends ${t<0?'below':'above'} zero, between ${neg(Math.floor(t))} and ${neg(Math.floor(t)+1)} degrees: ${thWhere(t)}.">${g}</svg>`}
+/* a11y kit v1: how far between the two marks the column ends, in words (measured from the mark nearer 0, the way a negative scale is read).
+   Coarse on purpose ("about halfway"): the student still estimates the tenths. */
+function thWhere(t){const z=x=>Object.is(x,-0)?0:x,A=z(t<0?Math.ceil(t):Math.floor(t)),Bm=z(t<0?A-1:A+1),f=Math.abs(t-A),a=neg(A),b=neg(Bm);
+ return f<0.08?`right at the ${a} mark`:f<0.3?`a little past the ${a} mark, toward ${b}`:f<0.42?`about a third of the way from ${a} to ${b}`:f<0.58?`about halfway between ${a} and ${b}`:f<0.75?`about two thirds of the way from ${a} to ${b}`:f<0.92?`most of the way from ${a} to ${b}`:`almost at the ${b} mark`}
 
 /* =========================================================
    PRE-LAB (no MOM quiz for 14b: questions from the manual's Background)
@@ -461,9 +540,12 @@ function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id];
  if(q.id==='heat')return `<p><b>Nothing cold is added to the bag, yet the ice water gets far colder than 0 °C after you add salt. Which explanation matches the Background?</b></p>${radios('pre_h',HEAT,P.ord.h,P.a.h,ok)}`;
  if(q.id==='vh')return `<p><b>Give the van’t Hoff factor, i, for each solute dissolved in water.</b></p><div class="two">${VH.map(([n],k)=>`<div><label for="pre_vh${k}">${n}</label><select id="pre_vh${k}" ${ok?'disabled':''}><option value="">choose…</option>${[1,2,3,4].map(x=>`<option ${String((P.a.vh||[])[k])===String(x)?'selected':''}>${x}</option>`).join('')}</select></div>`).join('')}</div>`;
  return `<p>A salt water (NaCl) solution freezes at <b>${neg(v.fp.toFixed(1))} °C</b>. Pure water freezes at 0.0 °C. Using K<sub>f</sub> = 1.86 °C/m, what is the molality of the solution?</p><div><label for="pre_calc" style="font-weight:800;font-size:14px">Molality (m), ${q.sf} significant figures</label><input class="num ${ok?'ok':''}" id="pre_calc" inputmode="decimal" autocomplete="off" value="${esc(P.a.calc||'')}" ${ok?'readonly':''}></div>`}
+/* a11y kit v1: every field in a pre-lab box is described by its feedback; a wrong answer marks it invalid */
+const preBad=id=>!S.pre.ok[id]&&/fb bad/.test(S.pre.fb[id]||'');
+function preAria(st){PRE.forEach(q=>{const b=st.querySelector('#preq_'+q.id);if(!b)return;b.querySelectorAll('input,select,textarea').forEach(e=>{e.setAttribute('aria-describedby','pfb_'+q.id);if(preBad(q.id))e.setAttribute('aria-invalid','true')})})}
 function preQ(q){const P=S.pre,ok=P.ok[q.id];
  return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
- ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div>${P.fb[q.id]||''}</div></div>`}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}" aria-label="Check: ${q.t}">Check</button><button class="btn hint" data-ph="${q.id}" aria-label="Hint: ${q.t}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}" aria-label="Show answer: ${q.t}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
 const PRE_HINT={pur:'Read the Introduction of Exp 14b. The ice cream is the “pleasant side benefit”, not the goal.',coll:'“Colligative” properties depend on how many particles are dissolved, not on what they are.',
  vh:'i = how many particles one formula unit makes in water. Ionic compounds split into ions; sugar stays as whole molecules.',heat:'Look at the Background’s second explanation: freezing and melting happen at the same time. Which one does salt slow down? Is melting endothermic or exothermic?',
  calc:'ΔTf = 0.0 °C − (freezing point), a positive number. Then m = ΔTf ÷ (i × Kf), with i = 2 for NaCl.'};
@@ -479,15 +561,16 @@ function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
  if(!typed)P.fb[id]=fb('Answer every part first.','bad');
  else if(ok){P.ok[id]=true;P.fb[id]=fb({coll:'✅ Correct. That is why NaCl (2 particles) lowers it about twice as much as sugar at the same molality.',heat:'✅ Correct. The energy for melting comes from the bag and the ice cream mix, so they get cold.',vh:'✅ Correct.',calc:'✅ Correct.',pur:'✅ Correct.'}[id],'good')}
  else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
- save();renderMix();buildModes()}
+ A11Y.say(P.fb[id]);save();renderMix();buildModes()}
 function preShow(id){const P=S.pre;if(id==='pur')P.a.p1='0';else if(id==='coll')P.a.c=0;else if(id==='heat')P.a.h=0;else if(id==='vh')P.a.vh=VH.map(x=>String(x[1]));else P.a.calc=sfmt(preWant(P.v),3);
- P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderMix();buildModes()}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');A11Y.say(P.fb[id]);save();renderMix();buildModes()}
 function renderPrelab(st){
  st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/${PRE.length}</span></div>
  <p class="tip">Read Exp 14b in your Lab Manual first. These questions come from its Introduction and Background (MyOpenMath has no pre-lab quiz for this one). The bench opens when all of them are done.</p>
  <div class="prelab">${PRE.map(preQ).join('')}</div>`;
+ preAria(st);
  st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
- st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id]});
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id];A11Y.say(PRE_HINT[id])});
  const pu=$('prePur');if(pu){pu.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words that say what you will observe (freezing point depression) and determine (molality).';if(preDone()){renderMix();buildModes()}}}}
 
 /* =========================================================
@@ -519,8 +602,8 @@ function readingCtl(R,pfx,what){/* thermometer placement, settle, read, record *
  if(t.pos==='out')h+=`<p class="grp">Where does the thermometer go?</p><div class="btnrow">${B(pfx+'TL','🌡️ Into the '+what+' at the bottom')}${B(pfx+'TC','🌡️ Among the ice cubes')}</div>`;
  else{h+=`<p class="grp">Thermometer ${t.pos==='liquid'?'in the '+what+' at the bottom':'among the cubes'} · <span class="clock">${clock(S.bag.t)}</span></p>${thZoom()}
   <div class="btnrow">${B(pfx+'Settle','⏱ Wait 15 s')}${B(pfx+'Move','↕ Move the thermometer')}</div>
-  <label for="${pfx}Rec" style="font-weight:800;font-size:13.5px;display:block;margin-top:8px">Your reading (°C), to 0.1 °C <small style="font-weight:600;color:var(--muted)">· ± makes it negative</small></label><div class="recrow"><button type="button" class="btn lab" id="${pfx}Neg" aria-label="Change the sign of your reading" style="min-width:54px;padding:6px">±</button><input class="num ${R.recOK?'ok':''}" id="${pfx}Rec" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(R.rec)}"><button class="btn check" id="${pfx}RecB">Record</button></div>
-  ${R.tries>=SHOW_AFTER&&!R.recOK?`<button class="btn show" id="${pfx}Show" style="margin-top:6px;min-height:44px">👀 Show the reading</button>`:''}<div id="${pfx}Fb">${R.fb||''}</div>`}
+  <label for="${pfx}Rec" style="font-weight:800;font-size:13.5px;display:block;margin-top:8px">Your reading (°C), to 0.1 °C <small style="font-weight:600;color:var(--muted)">· ± makes it negative</small></label><div class="recrow"><button type="button" class="btn lab" id="${pfx}Neg" aria-label="Change the sign of your reading" style="min-width:54px;padding:6px">±</button><input class="num ${R.recOK?'ok':''}" id="${pfx}Rec" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(R.rec)}" aria-describedby="${pfx}Fb"><button class="btn check" id="${pfx}RecB" aria-label="Record: ${what} reading">Record</button></div>
+  ${R.tries>=SHOW_AFTER&&!R.recOK?`<button class="btn show" id="${pfx}Show" aria-label="Show the reading: ${what}" style="margin-top:6px;min-height:44px">👀 Show the reading</button>`:''}<div id="${pfx}Fb">${R.fb||''}</div>`}
  return h}
 function snap(R){const b=S.bag;R.steady=steady();R.pos=S.th.pos;R.W=b.W;if(R===S.salt)R.bathAtRead={T:b.T,D:b.D,W:b.W,U:b.U,I:b.I,t:b.t}}
 function recordReading(R,pfx){const el=$(pfx+'Rec');R.rec=el.value.trim();const r=readNum(R.rec);
@@ -542,8 +625,8 @@ function wireReading(R,pfx){
  on(pfx+'TC',()=>{S.th.pos='cubes';advance(5,{});OBS={msg:'The bulb is up among the ice cubes, with air pockets around it.',cls:''};act()});
  on(pfx+'Move',()=>{S.th.pos='out';OBS={msg:'Thermometer out. Choose where it goes.',cls:''};act()});
  on(pfx+'Settle',()=>{const a=thShown();advance(15,{});const d=thShown()-a;OBS={msg:Math.abs(d)<0.05?'15 s later: the column has stopped moving.':`15 s later: the column moved ${d<0?'down':'up'} ${Math.abs(d).toFixed(1)} °C. It is still ${d<0?'falling':'rising'}.`,cls:Math.abs(d)<0.05?'ok':'warn'};act()});
- on(pfx+'RecB',()=>{const was=steady();if(recordReading(R,pfx)){OBS={msg:was?'Reading recorded.':'Recorded, but the column was still moving.',cls:was?'ok':'warn'}}act()});
- on(pfx+'Show',()=>{R.rec=f1(thShown());R.recOK=true;R.as=true;R.readT=thShown();snap(R);R.fb=fb(`👀 The reading is ${neg(R.rec)} °C (marked as Show Answer in your report).`,'info');act()});
+ on(pfx+'RecB',()=>{const was=steady(),ok=recordReading(R,pfx);if(ok){OBS={msg:was?'Reading recorded.':'Recorded, but the column was still moving.',cls:was?'ok':'warn'}}act();A11Y.say(R.fb);if(!ok)A11Y.invalid($(pfx+'Rec'),true,pfx+'Fb')});
+ on(pfx+'Show',()=>{R.rec=f1(thShown());R.recOK=true;R.as=true;R.readT=thShown();snap(R);R.fb=fb(`👀 The reading is ${neg(R.rec)} °C (marked as Show Answer in your report).`,'info');act();A11Y.say(R.fb)});
  const ng=$(pfx+'Neg');if(ng){ng.addEventListener('pointerdown',e=>e.preventDefault());ng.addEventListener('mousedown',e=>e.preventDefault());ng.onclick=()=>{const el=$(pfx+'Rec');let v=el.value.trim().replace(/[−–]/g,'-');v=v.startsWith('-')?v.slice(1):'-'+v;el.value=v;R.rec=v;save();el.focus();try{el.setSelectionRange(v.length,v.length)}catch(_){}}}
  const el=$(pfx+'Rec');if(el){el.oninput=()=>{R.rec=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$(pfx+'RecB').click()}}}}
 function renderIce(){const st=$('station'),I=S.ice,b=S.bag;
@@ -641,9 +724,13 @@ function hintSalt(){const Sa=S.salt,b=S.bag;
 const PM={raf:0,ps:[],sites:[],melt:[],frz:[],W:480,H:240,last:0,key:''};
 function pmCtx(){const b=S.bag;if(S.station==='salt'&&b.salted)return {ions:Math.round(clamp(b.D/((b.D+b.W)||1)*100,0,24)*0.9),txt:'Salt water: Na⁺ and Cl⁻ ions crowd the surface, so water molecules freeze onto the ice less often. Melting keeps going, and melting takes energy: the temperature falls.'};
  return {ions:0,txt:'Ice water at its freezing point: molecules freeze onto the ice and melt off it at the same rate, so the temperature stays put.'}}
-function pmPanel(){return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: freezing vs. melting at the ice surface</b></summary><canvas id="pmcv" width="960" height="480" aria-label="Animated particle view of the ice surface and the liquid above it" role="img"></canvas>
- <div class="pvleg"><span><i style="background:#60a5fa"></i>water in ice</span><span><i style="background:#93c5fd;opacity:.7"></i>liquid water</span><span><i style="background:#a78bfa"></i>Na⁺</span><span><i style="background:#34d399"></i>Cl⁻</span></div><p class="tip" id="pmTxt" style="margin:6px 0 0">${pmCtx().txt}</p><p class="tip" id="pmCnt" style="margin:2px 0 0"></p></details>`}
-function pmHook(){const d=$('pmBox');if(!d)return;d.ontoggle=()=>{S.pmClosed=!d.open;save();if(d.open)pmStart()};pmStart()}
+/* a11y kit v1: the particle view starts paused when the device asks for reduced motion; ⏸/▶ button; captions are plain text (not live) and change only when their text changes */
+const pmPaused=()=>S.pmPause==null?A11Y.reduced:!!S.pmPause;
+function pmPanel(){const p=pmPaused();return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: freezing vs. melting at the ice surface</b></summary><canvas id="pmcv" width="960" height="480" aria-label="Particle view of the ice surface and the liquid above it" aria-describedby="pmTxt" role="img"></canvas>
+ <div class="pvleg"><span><i style="background:#60a5fa"></i>water in ice</span><span><i style="background:#93c5fd;opacity:.7"></i>liquid water</span><span><i style="background:#a78bfa"></i>Na⁺</span><span><i style="background:#34d399"></i>Cl⁻</span></div><p class="tip" id="pmTxt" style="margin:6px 0 0">${pmCtx().txt}</p><p class="tip" id="pmCnt" style="margin:2px 0 0"></p>
+ <div class="pvbar"><button type="button" class="pvpause" id="pmPause">${p?'▶ Play the motion':'⏸ Pause the motion'}</button></div></details>`}
+function pmHook(){const d=$('pmBox');if(!d)return;d.ontoggle=()=>{S.pmClosed=!d.open;save();if(d.open)pmStart()};
+ const b=$('pmPause');if(b)b.onclick=()=>{S.pmPause=!pmPaused();save();const p=pmPaused();b.textContent=p?'▶ Play the motion':'⏸ Pause the motion';pmStart()};pmStart()}
 function pmStart(){if(!PM.raf){PM.last=0;PM.raf=requestAnimationFrame(pmLoop)}}
 function pmSync(x){const W=PM.W,H=PM.H,key=x.ions;if(PM.key===key&&PM.ps.length)return;PM.key=key;const cols=24,rows=3,sp=W/cols;
  if(!PM.sites.length)for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)PM.sites.push({x:sp/2+c*sp,y:H-12-r*20,r,on:true});
@@ -651,21 +738,21 @@ function pmSync(x){const W=PM.W,H=PM.H,key=x.ions;if(PM.key===key&&PM.ps.length)
  for(let i=0;i<nI;i++)PM.ps.push({k:i%2?'cl':'na',x:Math.random()*W,y:H-80-Math.random()*40,vx:0,vy:0})}
 function pmLoop(ts){const cv=$('pmcv'),d=$('pmBox');if(!cv||!d||!d.open){PM.raf=0;return}
  const x=pmCtx();pmSync(x);const ctx=cv.getContext('2d'),W=PM.W,H=PM.H,sc=cv.width/W;ctx.setTransform(sc,0,0,sc,0,0);ctx.clearRect(0,0,W,H);
- const top=PM.sites.filter(s=>s.r===2),now=ts||0,sp=W/24;
+ const top=PM.sites.filter(s=>s.r===2),now=ts||0,sp=W/24,still=pmPaused();
  ctx.fillStyle='#eaf4fb';ctx.fillRect(0,0,W,H);
- for(const p of PM.ps){p.vx=p.vx*0.9+(Math.random()-0.5)*1.4;p.vy=p.vy*0.9+(Math.random()-0.5)*1.4+(p.k==='w'?0:0.05);p.x=(p.x+p.vx+W)%W;p.y=clamp(p.y+p.vy,10,H-62);if(p.k!=='w'&&p.y<H-130)p.vy+=0.2}
+ if(!still){for(const p of PM.ps){p.vx=p.vx*0.9+(Math.random()-0.5)*1.4;p.vy=p.vy*0.9+(Math.random()-0.5)*1.4+(p.k==='w'?0:0.05);p.x=(p.x+p.vx+W)%W;p.y=clamp(p.y+p.vy,10,H-62);if(p.k!=='w'&&p.y<H-130)p.vy+=0.2}
  /* melting: a surface molecule leaves at a steady rate */
  if(Math.random()<0.06){const s=top.filter(s=>s.on);if(s.length>14){const q=s[Math.floor(Math.random()*s.length)];q.on=false;PM.ps.push({k:'w',x:q.x,y:q.y-14,vx:0,vy:-2});PM.melt.push(now)}}
  /* freezing: a liquid molecule near an empty site joins it, unless an ion is in the way */
  for(const s of top)if(!s.on){const blocked=PM.ps.some(p=>p.k!=='w'&&Math.abs(p.x-s.x)<sp*1.1&&p.y>H-90);
   const w=PM.ps.find(p=>p.k==='w'&&Math.abs(p.x-s.x)<sp*0.7&&p.y>H-72);if(w&&!blocked&&Math.random()<0.25){s.on=true;PM.ps.splice(PM.ps.indexOf(w),1);PM.frz.push(now)}}
- const nW=PM.ps.filter(p=>p.k==='w').length;if(nW>52)PM.ps.splice(PM.ps.findIndex(p=>p.k==='w'),1);while(PM.ps.filter(p=>p.k==='w').length<40)PM.ps.push({k:'w',x:Math.random()*W,y:20+Math.random()*60,vx:0,vy:0});
+ const nW=PM.ps.filter(p=>p.k==='w').length;if(nW>52)PM.ps.splice(PM.ps.findIndex(p=>p.k==='w'),1);while(PM.ps.filter(p=>p.k==='w').length<40)PM.ps.push({k:'w',x:Math.random()*W,y:20+Math.random()*60,vx:0,vy:0})}
  for(const s of PM.sites)if(s.on){ctx.beginPath();ctx.arc(s.x,s.y,7.5,0,7);ctx.fillStyle='#60a5fa';ctx.fill()}
  for(const p of PM.ps){ctx.beginPath();ctx.arc(p.x,p.y,p.k==='w'?6.5:p.k==='na'?6:8,0,7);ctx.fillStyle=p.k==='w'?'rgba(147,197,253,.75)':p.k==='na'?'#a78bfa':'#34d399';ctx.fill();
   if(p.k!=='w'){ctx.fillStyle='#fff';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(p.k==='na'?'+':'−',p.x,p.y+3)}}
  PM.melt=PM.melt.filter(t=>now-t<5000);PM.frz=PM.frz.filter(t=>now-t<5000);
- if(!PM.last||now-PM.last>500){PM.last=now;const c=$('pmCnt');if(c)c.textContent=`Last 5 s: ${PM.melt.length} melted off · ${PM.frz.length} froze on`;const t=$('pmTxt');if(t)t.textContent=x.txt}
- PM.raf=requestAnimationFrame(pmLoop)}
+ if(!PM.last||now-PM.last>500){PM.last=now;const c=$('pmCnt'),ct=still?'Paused.':`Last 5 s: ${PM.melt.length} melted off · ${PM.frz.length} froze on`;if(c&&c.textContent!==ct)c.textContent=ct;const t=$('pmTxt');if(t&&t.textContent!==x.txt)t.textContent=x.txt}
+ PM.raf=still?0:requestAnimationFrame(pmLoop)}
 
 /* =========================================================
    STATION 4: calculations
@@ -696,9 +783,9 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  c.ok[k]=ok;c.fb[k]=ok?fb(k==='m'?'✅ Correct. That is the molality of the salt water in your bag (moles of NaCl per kg of water).':'✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
 function answerFor(k){const def=CALC[k],w=def.want();if(def.exact)return String(w);if(def.dec!=null)return w.toFixed(def.dec);return sfmt(w,sfOf(def))}
 function cInput(k){const c=S.calc,def=CALC[k],ok=c.ok[k];
- return `<div class="crow"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
- ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
- <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+ return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${!ok&&/fb bad/.test(c.fb[k]||'')?' aria-invalid="true"':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-ck="${k}" aria-label="Check: ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint: ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" aria-label="Show answer: ${esc(def.lab)}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 const calcPhase=()=>CALC_KEYS.map(cdone).join();
 function renderCalc(){const st=$('station');const n=CALC_KEYS.filter(cdone).length;
  let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS.length}</span></div>
@@ -718,7 +805,7 @@ function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el
  if(what==='check')checkKey(k);
  else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
  else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
- save();buildModes();
+ A11Y.say(c.fb[k]);save();buildModes();
  if(calcPhase()!==ph){const y=scrollY;rerender();scrollTo(0,y);return}
  const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);
  if(fromKey){if(c.ok[k]){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}else{const me=$('c_'+k);if(me)me.focus()}}}
@@ -763,7 +850,7 @@ function QUESTIONS(){const v=S.calc.v,Sa=S.salt,runs=BENCH_ML.filter(m=>S.bench[
   sample:`I measured the temperature of ice water, ${neg(S.ice.rec)} °C, then added 125 mL of rock salt and rocked the bag until the mix froze. The ice/salt water reached ${neg(Sa.rec)} °C, so the freezing point depression was ${v.dT} °C. Using ΔTf = i Kf m with i = 2 and Kf = 1.86 °C/m, the molality of the salt water was ${v.m} m. My ice cream came out ${mixState(S.bag.f)}${Sa.salty?', but salty':''}.`}]}
 const SAMPLE_WORDS=25;
 const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
-const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${i?'Conclusion':'Discussion'}">👀 Sample</button>`:'';
 const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
 function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
@@ -787,9 +874,9 @@ function detectiveHTML(){const A=S.salt.bathAtRead||{T:S.bag.T,D:S.bag.D,W:S.bag
  <p class="tip">Because you used the same thermometer for both readings, its calibration error cancels in ΔTf. Your molality uses i = 2; real salt water this concentrated behaves a little differently from the ideal equation, so the two molalities agree only to within a few percent. Most of the salt you added never dissolved: only the dissolved Na⁺ and Cl⁻ lower the freezing point.</p>`}
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
-  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}">${esc(a)}</textarea>
+  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
   <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
-  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Explore & explain</h2></div>
  <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
  <p>Ice water <b>${neg(esc(S.ice.rec))} °C</b> · ice/salt <b>${neg(esc(S.salt.rec))} °C</b> · ΔTf <b>${esc(S.calc.v.dT)} °C</b> · molality <b>${esc(S.calc.v.m)} m</b></p></div>
@@ -803,8 +890,8 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ All three answers written. They go on your PDF and in the copy you send Dr. Dan.','good'):'';buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
- function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 
 /* =========================================================
@@ -933,7 +1020,7 @@ window.Exp14b={get S(){return S},set S(v){S=v},render,save,fresh,newBag,CALC,ans
 function tourKey(){const s=S.station;if(s==='mix')return preDone()?'mix':'prelab';return s}
 const TOURS={
  prelab:[['#station','First, the pre-lab check, from the Introduction and Background of Exp 14b. Finish it to open the bench.']],
- mix:[['#scene','The bench: your quart bag.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide how to do each one.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.']],
+ mix:[['#scene','The bench: your quart bag.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide how to do each one.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.']],
  ice:[['#station .gauges','The clock and how much ice has melted. ⏱ Wait and 🤲 Rock move the clock forward.'],['#scene','Your gallon bag: ice, melt water, and the quart bag of mix.'],['#pmBox','🔬 Particle view: molecules freezing onto and melting off the ice. Tap its title to hide it.']],
  salt:[['#station .gauges','How long you have rocked. To check the mix, squeeze the quart bag: you decide when it is ice cream.'],['#scene','Watch the salt dissolve and the frost form. Your thermometer shows up here when it is in.']],
  calc:[['#station .panel','Your two readings from Table 1. Every calculation uses them.'],['#station .calcsec','Check each box. 💡 gives the next step, never the answer.']],
@@ -945,17 +1032,18 @@ const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station 
 const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
 let tourI=-1,tourL=[],tourK='';
 function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
-function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
-function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;A11Y.tourOpen();showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save();A11Y.tourClose()}
 function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
- let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour of this station');document.body.append(p)}
  const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
  if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
- el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ el.classList.add('tourhi');const last=tourI===tourL.length-1,had=p.contains(document.activeElement);
  p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
  const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
  p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
- $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n)n.onclick=()=>{tourI++;showTour(true)};
+ if(scroll||had)(n||$('tourSkip')).focus({preventScroll:true});   /* a11y kit v1: only when the tour opens or steps, not on every redraw */
  if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
 addEventListener('resize',()=>{if(tourI>=0)showTour(false)});

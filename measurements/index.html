@@ -47,7 +47,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
 .modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
-#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station{grid-area:card;position:relative}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
 #station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .toprow h2{margin:0;font-size:26px;font-weight:900}
@@ -150,7 +150,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
 }
-.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
 .benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -219,7 +219,26 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .pickrow .chip{font-size:14.5px}
 .res td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
 .readrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}.readrow .zoom{margin:0;max-width:100%!important;width:100%}
+.hero>div:first-child{min-width:0}.hero h1{overflow-wrap:anywhere}/* a11y kit v1: 320 px + text spacing, the long title wraps instead of pushing the logo off screen */
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
+.sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
+[tabindex="-1"]:focus{outline:none}[tabindex="-1"]:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+.steps li.now:before{content:'▶';content:'▶' / ''}                 /* current step: a shape, not only yellow (aria-current="step" too) */
+.btn.go:after{content:' ›';content:' ›' / '';font-weight:900}       /* suggested button: a mark, not only a green edge (+ .sr "(suggested)") */
+.mode{grid-template-columns:44px minmax(0,1fr)}.mode b,.mode small{min-width:0;overflow-wrap:anywhere}   /* 320 px + text spacing: no sideways scroll */
+@media(max-width:700px){.mode{grid-template-columns:34px minmax(0,1fr)}}
+#station{overflow:hidden;overflow:clip;min-width:0}                /* clip, not hidden: hidden stops position:sticky; min-width:0 or wide tables widen the page */
+.benchgrid .scenecol{min-width:0}
+@media(min-width:901px){.benchgrid .scenecol{position:sticky;top:10px}}
+@media(max-width:900px){                                           /* phones: buttons first, picture + status line stay on screen while tapping */
+ .benchgrid .scenecol{position:sticky;bottom:0;z-index:3;background:var(--card);padding-top:6px;border-radius:18px 18px 0 0;box-shadow:0 -10px 14px -8px #0004}
+ .benchgrid .scene svg{height:30vh}.benchgrid .scenecol .obs{margin-top:6px;padding:7px 12px;font-size:14.5px;line-height:1.35}}
+.pvbar{display:flex;justify-content:flex-end;margin-top:4px}
+.pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+/* ==== end a11y kit v1 CSS ==== */
 </style></head><body>
+<a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
  <div>
@@ -247,15 +266,16 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
 <nav class="modes" id="modes" aria-label="Lab stations"></nav>
 
-<div class="main">
- <section class="card" id="station" aria-live="polite"></section>
+<main class="main" id="main">
+ <section class="card" id="station" tabindex="-1"></section>
  <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
  <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
  <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
-</div>
+</main>
 <div id="report"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
 <script>
 'use strict';
@@ -268,6 +288,60 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const r4=x=>Math.round(x*1e4)/1e4;
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
+   Needs in the page: <div id="sr" class="sr" aria-live="polite" aria-atomic="true"> outside #station; #station with no aria-live;
+   #obs with tabindex="-1" (no role="status"); the lab's say() calls A11Y.say(msg).
+   A11Y.say(html)    one short sentence for screen readers. The only thing that writes to a live region. Timers must not call it.
+   focus keep        after any redraw of #station or #modes, if keyboard focus was in there, focus goes back to the control with the
+                     same id (or the same first data-* attribute). If that control is gone or disabled: the first control in the
+                     nearest parent that has an id (give question boxes / calc rows an id), else #obs, else the station heading.
+                     A new station heading always gets focus. Mouse/touch users are not moved (iOS taps do not focus buttons).
+   fallback          after a tap/key press that did not call say(), reads the new #obs line once, or the new #scene description
+                     (#obs or [data-obs]; #scene or [data-scene]; both need tabindex="-1" / role="img" + aria-label).
+   A11Y.meniscus(d,what,edge)  neutral words for where the bottom of a meniscus is: d = drawn px above (+) or below (−) the line
+                     in the close-up drawing; what = 'line' / 'mark'; edge = px where it leaves the close-up. No digits, no verdict.
+   A11Y.invalid(el,on,fbId)   aria-invalid + aria-describedby on a field after a wrong / right answer.
+   A11Y.reduced      true when the device asks for reduced motion (particle views start paused).
+   A11Y.tourOpen() / A11Y.tourClose()   call in startTour() / at the end of endTour(): focus goes back where it was.
+   A11Y.goMark       append inside a .btn.go label: visually hidden "(suggested)" (the visible › comes from the kit CSS). */
+const A11Y=(()=>{const g=id=>document.getElementById(id),sr=g('sr'),st=g('station');
+ let fk=null,said=false,pend='',t=0,actT=0,lastObs='',lastScene='',lastHead='',back=null;
+ const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h??'');return d.textContent.replace(/\s+/g,' ').trim()};
+ function say(h){const s=plain(h);said=true;if(!sr||!s)return;pend=s;clearTimeout(t);sr.textContent='';t=setTimeout(()=>{sr.textContent=s;pend=''},90)}
+ const zoneOf=el=>el&&el.closest?el.closest('#station,#modes'):null;
+ function keyOf(el){if(!el||el.nodeType!==1)return null;if(el.id)return '#'+CSS.escape(el.id);
+  for(const a of el.attributes)if(a.name.startsWith('data-'))return '['+a.name+'="'+CSS.escape(a.value)+'"]';return null}
+ const usable=el=>!!(el&&!el.disabled&&el.getClientRects().length);
+ const heading=()=>{const h=st&&st.querySelector('h2');if(h&&!h.hasAttribute('tabindex'))h.tabIndex=-1;return h};
+ const put=el=>{if(el)el.focus({preventScroll:true})};
+ const obsEl=()=>st&&st.querySelector('#obs,[data-obs]');   /* the status line: #obs, or any element marked data-obs (Fire Salt #flameFb) */
+ const FOC='button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],summary';
+ document.addEventListener('focusin',e=>{const z=zoneOf(e.target),p=z&&e.target.parentElement&&e.target.parentElement.closest('[id]');
+  fk=z?{z:z.id,k:keyOf(e.target),n:p&&p!==z&&z.contains(p)?'#'+CSS.escape(p.id):null}:null});
+ /* Chrome fires focusout while a redrawn button is still in the page, so decide a moment later: forget the spot only if the
+    student really left (the old element is still there and focus is on <body>, e.g. a click on empty page). */
+ document.addEventListener('focusout',e=>{if(e.relatedTarget)return;const t0=e.target;setTimeout(()=>{if(t0.isConnected&&document.activeElement===document.body&&document.hasFocus())fk=null},0)});
+ ['pointerdown','keydown','change'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='keydown'&&(e.key==='Tab'||e.key==='Shift'))return;actT=performance.now();said=false},true));
+ function after(){const ae=document.activeElement,h=heading(),ht=h?h.textContent:'';
+  if(fk&&(!ae||ae===document.body||!ae.isConnected)){const z=g(fk.z),same=fk.k&&z&&z.querySelector(fk.k),o=obsEl();
+   let near=fk.n&&z&&z.querySelector(fk.n);if(near){const c=[...near.querySelectorAll(FOC)].find(usable);if(c)near=c;else if(usable(near)&&!near.hasAttribute('tabindex'))near.tabIndex=-1}
+   const el=ht!==lastHead&&h?h:usable(same)?same:usable(near)?near:usable(o)?o:h;put(el);
+   if(el&&el===o&&pend&&plain(o.innerHTML)===pend){clearTimeout(t);pend=''}}   /* focus on #obs reads it: skip the copy in #sr */
+  const o=obsEl(),ot=o?o.textContent.trim():'',sc=st&&st.querySelector('#scene,[data-scene]'),sl=sc?sc.getAttribute('aria-label')||'':'';
+  if(!said&&actT&&performance.now()-actT<1500){if(ot&&ot!==lastObs)say(ot);else if(sl&&sl!==lastScene)say(sl);said=true}
+  lastObs=ot;lastScene=sl;lastHead=ht}
+ if(st)new MutationObserver(after).observe(st,{childList:true,subtree:true});
+ const md=g('modes');if(md)new MutationObserver(after).observe(md,{childList:true});
+ function meniscus(d,what='line',edge=Infinity){const a=Math.abs(d),w=d>0?'above':'below';
+  if(a>edge)return `The bottom of the meniscus is far ${w} the ${what}, outside the close-up.`;
+  if(a<1.5)return `The bottom of the meniscus is touching the ${what}.`;
+  return `The bottom of the meniscus is ${a<5?'just '+w+' the '+what+', with a very thin gap':a<14?'a little '+w+' the '+what:a<35?w+' the '+what+', with a clear gap':'far '+w+' the '+what}.`}
+ function invalid(el,on,fbId){if(!el)return;if(on){el.setAttribute('aria-invalid','true');if(fbId)el.setAttribute('aria-describedby',fbId)}else el.removeAttribute('aria-invalid')}
+ function tourOpen(){const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#tourpop'))back={el:ae,z:(zoneOf(ae)||{}).id,k:keyOf(ae)}}
+ function tourClose(){const ae=document.activeElement,b=back;back=null;if(ae&&ae!==document.body&&ae.isConnected&&!ae.closest('#tourpop'))return;
+  let el=b&&(b.el.isConnected?b.el:b.k&&document.querySelector((b.z?'#'+b.z+' ':'')+b.k));put(usable(el)?el:heading())}
+ return {say,plain,meniscus,invalid,tourOpen,tourClose,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,goMark:'<span class="sr"> (suggested)</span>'}})();
+/* ==== end a11y kit v1 JS ==== */
 
 /* ---------- constants (Lab Manual + MyOpenMath values) ---------- */
 /* MyOpenMath 1299643 water density table (CRC Handbook), 11.0–28.9 °C every 0.1 °C: density = 0.99 + n/1 000 000 g/mL */
@@ -351,7 +425,7 @@ const STATIONS=[
  {id:'report',icon:'📄',title:'6. MyOpenMath & PDFs',short:'What to type, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
 function buildModes(){
  $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
-  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} ${m.id===S.station?'aria-current="step"':''} data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
   <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
@@ -362,18 +436,19 @@ function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
 let OBS={msg:'',cls:''};
-function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
 function act(){save();render()}
-const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>`};
+const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}"${i===nowI?' aria-current="step"':''}>${ok?'<span class="sr">Done: </span>':''}${l}</li>`).join('')}</ol>`};
 const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
-function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scene">${scene}</div><div class="ctl">${steps}${ctl}
- <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||obsDefault}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
+/* a11y kit v1: #obs moved under the picture (.scenecol) so it stays on screen with it on phones; not a live region (A11Y.say is) */
+function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scenecol"><div class="scene">${scene}</div>
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||obsDefault}</div></div><div class="ctl">${steps}${ctl}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
 
 /* ---------- balance ---------- */
 function panMass(){const L=S.bal.load;if(L==='beaker')return S.env.beaker+(S.vol.inB+S.vol.resid)*BUOY;if(L==='penny'&&S.pen.onPan>=0)return S.env.pile[S.pen.onPan].m;return 0}
 function balRead(){return r4(panMass()-S.bal.zero+(S.bal.load?S.bal.noise:0))}
 function placeOn(load){S.bal.load=load;S.bal.noise=clamp(gauss()*0.00006,-0.00015,0.00015)}
-const readoutHTML=()=>`<div class="readout" id="balRead" aria-live="polite" aria-label="Balance reading">${fmtBal(balRead())} g</div>`;
+const readoutHTML=()=>`<div class="readout" id="balRead">${fmtBal(balRead())} g</div>`;
 
 /* =========================================================
    PICTURES
@@ -394,7 +469,7 @@ function balanceSVG(obj){const rd=balRead();let thing='';
  <rect x="60" y="196" width="280" height="72" rx="14" fill="url(#balBody)" stroke="#b9c4d2" stroke-width="2"/>
  <rect x="76" y="210" width="156" height="42" rx="8" fill="#0f1c24" stroke="#33424d" stroke-width="2"/>
  <text id="balTxt" x="222" y="239" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="21" font-weight="700" text-anchor="end">${fmtBal(rd)} g</text>
- <rect x="246" y="214" width="78" height="34" rx="8" fill="#a9b6c6"/>${T_(285,236,'TARE','text-anchor="middle" font-size="14" font-weight="800" fill="#fff"')}
+ <rect x="246" y="214" width="78" height="34" rx="8" fill="#3f4f63"/>${T_(285,236,'TARE','text-anchor="middle" font-size="14" font-weight="800" fill="#fff"')}
  <rect x="76" y="40" width="248" height="156" rx="6" fill="#ffffff10" stroke="#e8f1fa" stroke-opacity=".55" stroke-width="2"/>
  <rect x="194" y="168" width="12" height="26" fill="#9aa7b8"/><ellipse cx="200" cy="168" rx="66" ry="9" fill="url(#balPan)" stroke="#8c99aa" stroke-width="1.5"/>
  ${thing}<path d="M84 48 L110 48 L84 88 Z" fill="#fff" opacity=".12"/></svg>`}
@@ -410,13 +485,27 @@ function scaleZoom({cx=100,cy=100,r=86,lo,hi,minor,major,label,level,tint='#a9d4
  return `<defs><clipPath id="zc${cx}${cy}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs><g clip-path="url(#zc${cx}${cy})"><rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="#f8fbff"/>
   ${up||thermo?liquid:buretLiquid}<rect x="${cx-64}" y="${cy-r}" width="4" height="${2*r}" fill="#94a3b8"/><rect x="${cx}" y="${cy-r}" width="3" height="${2*r}" fill="#cbd5e1"/>${lines}</g>
  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f59e0b" stroke-width="3"/>${title?T_(cx,cy+r+17,title,'text-anchor="middle" font-size="13" font-weight="700" fill="#334155"'):''}`}
+/* a11y kit v1, lab part: readings in words, from the same numbers the close-ups draw. The marks are printed on the picture, so
+   naming them is not a giveaway; the student still estimates the last digit. scaleWords = 0.1-mL marks (cylinder, buret; parallax
+   included, as drawn); thermoWords = 1 °C lines; pipWords / beakWords = position against the line or mark only (no digits, no verdict). */
+const TENTHS=['','one tenth','two tenths','three tenths','four tenths','','six tenths','seven tenths','eight tenths','nine tenths'];
+function betweenWords(a,step,dp,unit,what,thing){const lo=Math.floor(a/step+1e-9)*step,f=Math.round((a-lo)/step*10),L=lo.toFixed(dp),H=(lo+step).toFixed(dp);
+ if(f<=0)return `${thing} is right on the ${L} ${unit} ${what}.`;if(f>=10)return `${thing} is right on the ${H} ${unit} ${what}.`;
+ return `${thing} is between the ${L} and ${H} ${unit} ${what}s, ${f===5?'about halfway':'about '+TENTHS[f]+' of the way'} from the ${L} ${what} to the ${H} ${what}.`}
+const scaleWords=a=>a<0?'The bottom of the meniscus is above the 0 mL line, where there are no marks.':betweenWords(a,0.1,1,'mL','mark','The bottom of the meniscus');
+const thermoWords=T=>betweenWords(T,1,0,'°C','line','The top of the red column');
+const pipWords=off=>{const d=clamp(off*80/PWIN,-90,110);return A11Y.meniscus(d,'line',d>0?104:84)};
+const beakWords=()=>{const d=S.vol.dev,off=d.V-S.env.mark10,px=clamp(off*13,-120,100);return A11Y.meniscus(px,'mark',px>0?94:114)};
+const gradApp=()=>S.vol.dev.lvl+(S.vol.eye==='high'?PAR_G:0),burApp=()=>S.vol.bur.lvl-(S.vol.eye==='high'?PAR_B:0);
+const gradWords=()=>{const a=gradApp();return a<9.42?'The bottom of the meniscus is below the 9.4 mL line, under the close-up.':a>10.58?'The bottom of the meniscus is above the 10.6 mL line, over the close-up.':scaleWords(a)};
+const wholeWords=(R,top)=>R<0?'The water is above the 0 mL line, where there are no marks.':R>=top?`The water is past the ${top} mL line.`:`The bottom of the meniscus is between the ${Math.floor(R)} and ${Math.floor(R)+1} mL lines.`;
 function zoomBox(inner,label){return `<svg class="zoom" style="max-width:220px" viewBox="0 0 200 222" role="img" aria-label="${esc(label)}"><rect x="0" y="0" width="200" height="222" rx="12" fill="#fff"/>${inner}</svg>`}
 function eyeTag(){const hi=S.vol.eye==='high';return `<p class="tip" style="margin:2px 0">${hi?'👁 You are standing up.':'👁 You are bent down.'}</p>`}
 function gradZoom(){const d=S.vol.dev,app=d.lvl+(S.vol.eye==='high'?PAR_G:0),out=app<9.42?'↓ The level is below the 9.4 mL line.':app>10.58?'↑ The level is above the 10.6 mL line.':'';
- return zoomBox(scaleZoom({lo:9.4,hi:10.6,minor:0.1,major:0.5,label:1,level:app,title:'🔍 Zoom: 9.4 to 10.6 mL'})+(out?`<rect x="22" y="86" width="156" height="28" rx="8" fill="#fff7d6" stroke="#e3c45a"/>${T_(100,105,out.replace(' line.','').replace('The level is','Level'),'text-anchor="middle" font-size="10.5" font-weight="800" fill="#5b4300"')}`:''),'Zoomed view of the graduated cylinder scale near 10 mL'+(out?'. '+out:''))}
+ return zoomBox(scaleZoom({lo:9.4,hi:10.6,minor:0.1,major:0.5,label:1,level:app,title:'🔍 Zoom: 9.4 to 10.6 mL'})+(out?`<rect x="22" y="86" width="156" height="28" rx="8" fill="#fff7d6" stroke="#e3c45a"/>${T_(100,105,out.replace(' line.','').replace('The level is','Level'),'text-anchor="middle" font-size="10.5" font-weight="800" fill="#5b4300"')}`:''),'Zoomed view of the graduated cylinder scale near 10 mL. '+(S.vol.eye==='high'?'Your eye is above the liquid. ':'Your eye is level with the liquid. ')+gradWords())}
 function gradSVG(){const d=S.vol.dev,lv=d.lvl==null?0:d.lvl,y=v=>250-v*18.5;let t='';
  for(let v=1;v<=10;v++)t+=`<line x1="174" x2="${v%5?186:194}" y1="${y(v)}" y2="${y(v)}" stroke="#e8f1fa" stroke-width="1.5"/>${T_(197,y(v)+4,v,'font-size="11" fill="#e8f1fa"')}`;
- return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="10-mL graduated cylinder${d.lvl==null?', empty':''}">${BENCHTOP}
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="10-mL graduated cylinder${d.lvl==null?', empty.':'. '+wholeWords(d.lvl,11)}">${BENCHTOP}
  <rect x="150" y="${y(0)}" width="100" height="14" rx="4" fill="#cfd8e3"/>
  ${d.lvl==null?'':`<rect x="173" y="${y(lv)}" width="54" height="${y(0)-y(lv)}" fill="#a9d4ff" opacity=".8"/>`}
  <path d="M172 ${y(11.2)} L172 ${y(0)} L228 ${y(0)} L228 ${y(11.2)}" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2.5"/><path d="M168 ${y(11.2)} h64" stroke="#e8f1fa" stroke-width="3" stroke-linecap="round"/>${t}
@@ -424,12 +513,12 @@ function gradSVG(){const d=S.vol.dev,lv=d.lvl==null?0:d.lvl,y=v=>250-v*18.5;let 
  ${S.vol.eye==='high'?`${T_(36,60,'👁','font-size="26"')}<line x1="70" y1="54" x2="172" y2="${y(10)+8}" stroke="#ffd36b" stroke-dasharray="5 5" stroke-width="2"/>`:`${T_(36,y(10)+10,'👁','font-size="26"')}<line x1="70" y1="${y(10)+2}" x2="172" y2="${y(10)+2}" stroke="#ffd36b" stroke-dasharray="5 5" stroke-width="2"/>`}
  ${T_(330,262,'weighing','text-anchor="middle" font-size="11" fill="#cfe0ef"')}${beakerShape(330,268,50,44,0)}</svg>`}
 function pipetZoom(off){const H=200,line=110,px=80/PWIN,yl=clamp(line-off*px,6,H-6);
- return `<svg class="zoom pipzoom" viewBox="0 0 200 ${H}" role="img" aria-label="Close-up of the 10-mL pipet neck and its line"><rect x="80" y="0" width="40" height="${H}" fill="#f8fbff" stroke="#94a3b8" stroke-width="1.5"/>
+ return `<svg class="zoom pipzoom" viewBox="0 0 200 ${H}" role="img" aria-label="Close-up of the 10-mL pipet neck and its line. ${pipWords(off)}"><rect x="80" y="0" width="40" height="${H}" fill="#f8fbff" stroke="#94a3b8" stroke-width="1.5"/>
  <path d="M80 ${yl-7} Q100 ${yl+7} 120 ${yl-7} L120 ${H} L80 ${H} Z" fill="#bfe0ff" opacity=".8"/><path d="M80 ${yl-7} Q100 ${yl+7} 120 ${yl-7}" stroke="#1e293b" stroke-width="2.2" fill="none"/>
  <line x1="62" x2="138" y1="${line}" y2="${line}" stroke="#b91c1c" stroke-width="2"/>${T_(142,line+4,'line','font-size="11" fill="#b91c1c" font-weight="700"')}
  ${T_(6,16,'10-mL pipet neck','font-size="11" fill="#475569"')}</svg>`}
 function pipetSVG(){const d=S.vol.dev,full=d.ps==='above'||d.ps==='set';
- return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="10-mL volumetric pipet with a bulb${full?', filled to the neck':''}">${BENCHTOP}
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="10-mL volumetric pipet with a bulb${full?', filled to the neck. '+pipWords(d.ps==='set'?d.pset:d.poff):''}">${BENCHTOP}
  <ellipse cx="200" cy="28" rx="16" ry="20" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
  <rect x="196" y="46" width="8" height="70" fill="${full?'#a9d4ff':'#ffffff18'}" stroke="#e8f1fa" stroke-width="2"/>
  <line x1="190" x2="210" y1="84" y2="84" stroke="#ffd36b" stroke-width="2.5"/>${T_(214,88,'line','font-size="12" fill="#ffd36b"')}
@@ -438,10 +527,10 @@ function pipetSVG(){const d=S.vol.dev,full=d.ps==='above'||d.ps==='set';
  ${T_(232,160,'10.00 mL','font-size="12" fill="#cfe0ef"')}${T_(232,176,'TD ± 0.02','font-size="11" fill="#cfe0ef"')}
  ${beakerShape(200,268,70,28,d.ps==='delivered'?0.35:0)}</svg>`}
 function buretZoom(){const b=S.vol.bur,app=b.lvl-(S.vol.eye==='high'?PAR_B:0),c=Math.round(clamp(app,0.5,24.5)*2)/2;
- return zoomBox(scaleZoom({lo:c-0.75,hi:c+0.75,minor:0.1,major:0.5,label:1,level:app,up:false,title:'🔍 Zoom on the meniscus'}),'Zoomed view of the buret scale at the meniscus')}
+ return zoomBox(scaleZoom({lo:c-0.75,hi:c+0.75,minor:0.1,major:0.5,label:1,level:app,up:false,title:'🔍 Zoom on the meniscus'}),'Zoomed view of the buret scale at the meniscus. '+(S.vol.eye==='high'?'Your eye is above the liquid. ':'Your eye is level with the liquid. ')+scaleWords(app))}
 function buretSVG(){const b=S.vol.bur,y=v=>36+v*7.4,ly=b.filled?y(Math.max(-1.6,b.lvl)):y(26);let t='';
  for(let v=0;v<=25;v++)t+=`<line x1="190" x2="${v%5?196:200}" y1="${y(v)}" y2="${y(v)}" stroke="#e8f1fa" stroke-width="${v%5?1:1.6}"/>${v%5?'':T_(204,y(v)+4,v,'font-size="10" fill="#e8f1fa"')}`;
- return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="25-mL buret on a ring stand${b.filled?'':', empty'}">${BENCHTOP}
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="25-mL buret on a ring stand${b.filled?'. '+wholeWords(b.lvl,25):', empty.'}${b.bubble&&b.filled?' An air bubble is in the tip.':''}${b.hang>0?' A drop hangs from the tip.':''}">${BENCHTOP}
  <rect x="96" y="20" width="6" height="252" fill="#9aa7b8"/><rect x="70" y="262" width="80" height="10" rx="3" fill="#6b7785"/><rect x="100" y="120" width="88" height="6" fill="#9aa7b8"/>
  ${b.filled?`<rect x="190" y="${ly}" width="20" height="${y(25.6)-ly}" fill="#a9d4ff" opacity=".8"/>`:''}
  <rect x="190" y="14" width="20" height="${y(25.6)-14}" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2"/>${t}
@@ -452,7 +541,7 @@ function buretSVG(){const b=S.vol.bur,y=v=>36+v*7.4,ly=b.filled?y(Math.max(-1.6,
  ${beakerShape(200,298,64,24,(S.vol.di===2&&S.vol.dev.step!=='init'?Math.min(1,(b.lvl-(S.vol.dev.init||0))/12):0))}</svg>`}
 function beakerZoom(){const d=S.vol.dev,m=S.env.mark10,off=d.V-m;
  const cy=100,yl=clamp(cy-off*13,6,214);
- return `<svg class="zoom" style="max-width:220px" viewBox="0 0 200 222" role="img" aria-label="Close-up of the 50-mL beaker near its 10 mL mark"><rect x="0" y="0" width="200" height="222" rx="12" fill="#fff"/>
+ return `<svg class="zoom" style="max-width:220px" viewBox="0 0 200 222" role="img" aria-label="Close-up of the 50-mL beaker near its 10 mL mark. ${beakWords()}"><rect x="0" y="0" width="200" height="222" rx="12" fill="#fff"/>
  <rect x="20" y="${yl}" width="160" height="${222-yl}" fill="#a9d4ff" opacity=".75"/><path d="M20 ${yl} Q100 ${yl+4} 180 ${yl}" stroke="#1e3a5f" stroke-width="2" fill="none"/>
  <line x1="40" x2="90" y1="${cy}" y2="${cy}" stroke="#334155" stroke-width="3"/>${T_(96,cy+5,'10','font-size="16" font-weight="800" fill="#334155"')}
  ${cy-130>0?'':`<line x1="40" x2="90" y1="${cy-130}" y2="${cy-130}" stroke="#334155" stroke-width="3"/>`}${T_(100,214,'🔍 near the 10 mL mark','text-anchor="middle" font-size="12" fill="#334155"')}</svg>`}
@@ -462,7 +551,7 @@ function beakerSVG(){const d=S.vol.dev,m=S.env.mark10,y=v=>262-v/m*10*3.2;let t=
  ${d.V>0?`<rect x="133" y="${y(d.V)}" width="134" height="${266-y(d.V)}" fill="#a9d4ff" opacity=".8"/>`:''}
  <path d="M130 92 L130 264 Q130 268 134 268 L266 268 Q270 268 270 264 L270 92" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2.5"/><path d="M124 92 h152" stroke="#e8f1fa" stroke-width="3" stroke-linecap="round"/>${t}
  ${T_(200,240,'50 mL ≈ ±5 %','text-anchor="middle" font-size="12" fill="#ffffff" opacity=".7"')}</svg>`}
-function thermoZoom(){const Ts=S.env.T+S.env.toff,c=Math.round(Ts);return zoomBox(scaleZoom({lo:c-2.6,hi:c+2.6,minor:1,major:1,label:2,level:Ts,thermo:true,title:'🔍 Thermometer, °C'}),'Zoomed view of the thermometer scale')}
+function thermoZoom(){const Ts=S.env.T+S.env.toff,c=Math.round(Ts);return zoomBox(scaleZoom({lo:c-2.6,hi:c+2.6,minor:1,major:1,label:2,level:Ts,thermo:true,title:'🔍 Thermometer, °C'}),'Zoomed view of the thermometer scale. '+thermoWords(Ts))}
 function thermoSVG(){return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Thermometer in the beaker of DI water">${BENCHTOP}
  ${beakerShape(200,268,120,110,0.75)}<rect x="194" y="30" width="12" height="220" rx="6" fill="#f8fbff" stroke="#e8f1fa" stroke-width="2"/><circle cx="200" cy="248" r="10" fill="#dc2626"/>
  <rect x="197" y="${248-150}" width="6" height="150" fill="#dc2626"/>${T_(230,120,'DI water you used','font-size="13" fill="#cfe0ef"')}</svg>`}
@@ -480,20 +569,21 @@ function preInit(){if(S.pre&&S.pre.v)return;
  const ms=[0,1,2,3].map(()=>+rnd(10.0001,10.9999).toFixed(4));
  S.pre={v:{ms,avg:+rnd(10.00001,10.9).toFixed(5),sd:+rnd(0.001,0.009).toFixed(8)},a:{},ok:{},tries:{},as:{},fb:{},ord:{p:sh(5),ap:sh(6)}};save()}
 const preDone=()=>!!(S.pre&&PRE.every(q=>S.pre.ok[q.id]));
-function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id],dis=ok?'disabled':'';
- if(q.id==='pur')return `<fieldset class="multi" style="border:0;padding:0;margin:0"><legend><b>What is (are) the purpose(s) of Exp 1a? Check all that apply.</b></legend>${P.ord.p.map(k=>`<label class="opt"><input type="checkbox" data-pp="${k}" ${(P.a.p||[]).includes(k)?'checked':''} ${dis}> ${esc(PURS[k])}</label>`).join('')}</fieldset>`;
- if(q.id==='ap')return `<p><b>Match each description with accuracy or precision.</b></p>${P.ord.ap.map(k=>`<p style="margin:6px 0"><label for="ap_${k}">${esc(APD[k])}</label><br><select id="ap_${k}" ${dis}><option value="">choose…</option>${['Accuracy','Precision'].map(o=>`<option ${(P.a.ap||{})[k]===o?'selected':''}>${o}</option>`).join('')}</select></p>`).join('')}`;
+const preBad=id=>!S.pre.ok[id]&&/fb bad/.test(S.pre.fb[id]||'');   /* a11y kit v1: wrong answer → aria-invalid */
+function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id],dis=ok?'disabled':'',dsc=`aria-describedby="pfb_${q.id}"${preBad(q.id)?' aria-invalid="true"':''}`;
+ if(q.id==='pur')return `<fieldset class="multi" style="border:0;padding:0;margin:0" ${dsc}><legend><b>What is (are) the purpose(s) of Exp 1a? Check all that apply.</b></legend>${P.ord.p.map(k=>`<label class="opt"><input type="checkbox" data-pp="${k}" ${(P.a.p||[]).includes(k)?'checked':''} ${dis}> ${esc(PURS[k])}</label>`).join('')}</fieldset>`;
+ if(q.id==='ap')return `<p><b>Match each description with accuracy or precision.</b></p>${P.ord.ap.map(k=>`<p style="margin:6px 0"><label for="ap_${k}">${esc(APD[k])}</label><br><select id="ap_${k}" ${dis} ${dsc}><option value="">choose…</option>${['Accuracy','Precision'].map(o=>`<option ${(P.a.ap||{})[k]===o?'selected':''}>${o}</option>`).join('')}</select></p>`).join('')}`;
  if(q.id==='st')return `<p>A student weighed four samples: <b>${v.ms.map(m=>m.toFixed(4)).join(' g, ')} g</b>. Use the stats function on your calculator.</p>
-  <div class="two"><div><label for="pre_sa">Average (g), 6 sig figs</label><input class="num ${ok?'ok':''}" id="pre_sa" inputmode="decimal" autocomplete="off" value="${esc((P.a.st||[])[0]||'')}" ${ok?'readonly':''}></div>
-  <div><label for="pre_ss">Standard deviation (g), 4 sig figs</label><input class="num ${ok?'ok':''}" id="pre_ss" inputmode="decimal" autocomplete="off" value="${esc((P.a.st||[])[1]||'')}" ${ok?'readonly':''}></div></div>`;
+  <div class="two"><div><label for="pre_sa">Average (g), 6 sig figs</label><input class="num ${ok?'ok':''}" id="pre_sa" inputmode="decimal" autocomplete="off" value="${esc((P.a.st||[])[0]||'')}" ${ok?'readonly':''} ${dsc}></div>
+  <div><label for="pre_ss">Standard deviation (g), 4 sig figs</label><input class="num ${ok?'ok':''}" id="pre_ss" inputmode="decimal" autocomplete="off" value="${esc((P.a.st||[])[1]||'')}" ${ok?'readonly':''} ${dsc}></div></div>`;
  return `<p>A student found the average mass to be <b>${v.avg.toFixed(5)} g</b> with a standard deviation of <b>${v.sd.toFixed(8)} g</b>. How should this result be reported? Do the standard deviation first.</p>
-  <div class="two"><div><label for="pre_rs">Standard deviation (g)</label><input class="num ${ok?'ok':''}" id="pre_rs" inputmode="decimal" autocomplete="off" value="${esc((P.a.rd||[])[1]||'')}" ${ok?'readonly':''}></div>
-  <div><label for="pre_ra">Average (g)</label><input class="num ${ok?'ok':''}" id="pre_ra" inputmode="decimal" autocomplete="off" value="${esc((P.a.rd||[])[0]||'')}" ${ok?'readonly':''}></div></div>`}
+  <div class="two"><div><label for="pre_rs">Standard deviation (g)</label><input class="num ${ok?'ok':''}" id="pre_rs" inputmode="decimal" autocomplete="off" value="${esc((P.a.rd||[])[1]||'')}" ${ok?'readonly':''} ${dsc}></div>
+  <div><label for="pre_ra">Average (g)</label><input class="num ${ok?'ok':''}" id="pre_ra" inputmode="decimal" autocomplete="off" value="${esc((P.a.rd||[])[0]||'')}" ${ok?'readonly':''} ${dsc}></div></div>`}
 const PRE_HINT={pur:'Read the Introduction of Exp 1a: two goals are named there, one about statistics and one about glassware.',ap:'Accuracy compares a value with the true value (systematic error, % error). Precision compares repeated values with each other (random error, std dev).',
  st:'Enter the four masses in your calculator’s stats (1-VAR) mode. Use x̄ for the average and <b>sx</b> (sample std dev), not σx.',rd:'Round the std dev to 1 significant figure first. Then round the average to the same decimal place as that std dev.'};
 function preQ(q){const P=S.pre,ok=P.ok[q.id];
  return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
- ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div>${P.fb[q.id]||''}</div></div>`}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}" aria-label="Check: ${q.t}">Check</button><button class="btn hint" data-ph="${q.id}" aria-label="Hint: ${q.t}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}" aria-label="Show answer: ${q.t}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
 function preCheck(id){const P=S.pre,v=P.v;let typed=true,ok=false,msg='';
  if(id==='pur'){P.a.p=[...document.querySelectorAll('[data-pp]')].filter(x=>x.checked).map(x=>+x.dataset.pp);typed=P.a.p.length>0;ok=P.a.p.length===2&&P.a.p.includes(0)&&P.a.p.includes(1);
   if(typed&&!ok){const bad=P.a.p.filter(k=>k>1);msg=bad.length?PUR_WHY[bad[0]]:'One of the two purposes is missing. Read the Introduction again.'}}
@@ -510,16 +600,16 @@ function preCheck(id){const P=S.pre,v=P.v;let typed=true,ok=false,msg='';
  if(!typed)P.fb[id]=fb('Answer every part first.','bad');
  else if(ok){P.ok[id]=true;P.fb[id]=fb('✅ Correct.','good')}
  else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
- save();renderPre();buildModes()}
+ A11Y.say(P.fb[id]);save();renderPre();buildModes()}
 function preShow(id){const P=S.pre,v=P.v;if(id==='pur')P.a.p=[0,1];else if(id==='ap'){P.a.ap={};APA.forEach((x,k)=>P.a.ap[k]=x)}
  else if(id==='st')P.a.st=[sfmt(mean(v.ms),6),sfmt(stdev(v.ms),4)];else P.a.rd=[v.avg.toFixed(3),String(round1sf(v.sd))];
- P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderPre();buildModes()}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');A11Y.say(P.fb[id]);save();renderPre();buildModes()}
 function renderPre(){const st=$('station');preInit();
  st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/4</span></div>
  <p class="tip">The same four questions as the MyOpenMath pre-lab quiz for Exp 1a (with your own numbers). Read Exp 1a in your Lab Manual first. The bench opens when all four are done.</p>
  <div class="prelab">${PRE.map(preQ).join('')}</div>${preDone()?fb('✅ Pre-lab done. Head to the glassware bench.','good')+nextBtn('vol','Go to station 2: glassware bench'):''}`;
  st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
- st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id]});wire()}
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('pfb_'+id).innerHTML=S.pre.fb[id];A11Y.say(PRE_HINT[id])});wire()}
 
 /* =========================================================
    STATION 2: the glassware bench
@@ -544,9 +634,9 @@ function renderVol(){const st=$('station'),V=S.vol,b=S.bal;let L,ctl,scene,obs,t
  else if(V.phase==='temp'){title='Water temperature and density';
   L=[[V.temp.ok,'Read the thermometer in the DI water (1 decimal)'],[V.rho.ok,'Look up the density of water at that temperature'],[V.cite.ok,'Write the reference']];
   scene=thermoSVG();
-  ctl=!V.temp.ok?`<p class="tip">The lines are 1 °C apart. Estimate one more digit (tenths of a degree).</p><div class="readrow">${thermoZoom()}<div><label for="tRd" style="font-weight:800;font-size:14px">📝 Water temperature (°C)</label><input class="num" id="tRd" inputmode="decimal" autocomplete="off" value="${esc(V.temp.rec)}"><button class="btn check" id="tRdB" style="width:100%;margin-top:6px">Record</button></div></div>${V.temp.fb}`
-   :!V.rho.ok?`<p>Your water: <b>${esc(V.temp.rec)} °C</b>. Find that temperature in the CRC table below (row = whole degrees, column = tenths).</p><div class="inline"><div><label for="dRho" style="font-weight:800;font-size:14px">📝 Density of water (g/mL)</label><input class="num" id="dRho" inputmode="decimal" autocomplete="off" value="${esc(V.rho.rec)}"></div><button class="btn check" id="dRhoB">Record</button></div>${V.rho.fb}${crcTable()}`
-   :`<p>Density: <b>${esc(V.rho.rec)} g/mL</b> at ${esc(V.temp.rec)} °C.</p><label for="dCite" style="font-weight:800;font-size:14px">📝 Reference citation for the water density</label><input class="num" id="dCite" autocomplete="off" value="${esc(V.cite.rec)}" placeholder="the book the table came from"><div class="btnrow"><button class="btn check" id="dCiteB">Record</button></div>${V.cite.fb}`;
+  ctl=!V.temp.ok?`<p class="tip">The lines are 1 °C apart. Estimate one more digit (tenths of a degree).</p><div class="readrow">${thermoZoom()}<div><label for="tRd" style="font-weight:800;font-size:14px">📝 Water temperature (°C)</label><input class="num" id="tRd" inputmode="decimal" autocomplete="off" value="${esc(V.temp.rec)}" aria-describedby="tFb"${/fb bad/.test(V.temp.fb)?' aria-invalid="true"':''}><button class="btn check" id="tRdB" style="width:100%;margin-top:6px">Record</button></div></div><div id="tFb">${V.temp.fb}</div>`
+   :!V.rho.ok?`<p>Your water: <b>${esc(V.temp.rec)} °C</b>. Find that temperature in the CRC table below (row = whole degrees, column = tenths).</p><div class="inline"><div><label for="dRho" style="font-weight:800;font-size:14px">📝 Density of water (g/mL)</label><input class="num" id="dRho" inputmode="decimal" autocomplete="off" value="${esc(V.rho.rec)}" aria-describedby="rFb"${/fb bad/.test(V.rho.fb)?' aria-invalid="true"':''}></div><button class="btn check" id="dRhoB">Record</button></div><div id="rFb">${V.rho.fb}</div>${crcTable()}`
+   :`<p>Density: <b>${esc(V.rho.rec)} g/mL</b> at ${esc(V.temp.rec)} °C.</p><label for="dCite" style="font-weight:800;font-size:14px">📝 Reference citation for the water density</label><input class="num" id="dCite" autocomplete="off" value="${esc(V.cite.rec)}" placeholder="the book the table came from" aria-describedby="cFb"${/fb bad/.test(V.cite.fb)?' aria-invalid="true"':''}><div class="btnrow"><button class="btn check" id="dCiteB">Record</button></div><div id="cFb">${V.cite.fb}</div>`;
   obs='The manual: take the temperature of the water you used, then look up its density in the CRC Handbook.'}
  else{const d=curD();title=`${DNAME[d]}: trial ${V.t+1} of 3`;
   if(V.phase==='measure'){const r=measureUI(d);L=r.L;ctl=r.ctl;scene=r.scene;obs=r.obs}
@@ -595,9 +685,9 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
   b.zero=r4(panMass());if(V.phase==='empty')V.zeroedFirst=true;say('Zeroed: 0.0000 g with nothing on the pan.','ok');act()});
  on('bOn',()=>{placeOn('beaker');say(`The balance reads ${fmtBal(balRead())} g.`,'');act()});
  on('bOff',()=>{b.load='';say('Beaker off the balance.','');act()});
- on('vRecB',()=>{const raw=$('vRec').value.trim(),r=readNum(raw),rd=balRead(),dd=(raw.split('.')[1]||'').length;
-  if(isNaN(r.v)){say(r.msg,'bad');return}if(b.load!=='beaker'){say('Put the beaker on the balance first.','warn');return}
-  if(dd!==4||Math.abs(r.v-rd)>0.00005){say(dd!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');return}
+ on('vRecB',()=>{const raw=$('vRec').value.trim(),r=readNum(raw),rd=balRead(),dd=(raw.split('.')[1]||'').length,bad=()=>A11Y.invalid($('vRec'),true,'obs');
+  if(isNaN(r.v)){say(r.msg,'bad');bad();return}if(b.load!=='beaker'){say('Put the beaker on the balance first.','warn');return}
+  if(dd!==4||Math.abs(r.v-rd)>0.00005){say(dd!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');bad();return}
   if(V.phase==='empty'){if(r.v<30||r.v>70){say(r.v<1?'MyOpenMath expects about 30 to 70 g for the empty beaker. Did you tare with the beaker on the pan? Take it off, zero the empty balance, and weigh again.':'MyOpenMath expects 30 to 70 g. Zero the empty balance and weigh again.','bad');return}
    V.emptyRec=raw;V.emptyOK=true;V.phase='measure';V.di=0;V.t=0;V.dev=freshDev();V.eye='high';b.load='';say('Recorded. That is your empty weighing beaker. Next: 10 mL with the graduated cylinder.','ok');act();return}
   const d=curD(),E=+V.emptyRec,exp=E+10*0.9978;
@@ -611,16 +701,16 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
  on('cNext',()=>{if(!V.dried)V.fl.notDry++;V.dev=freshDev();V.eye='high';
   if(V.t<2)V.t++;else if(V.di<3){V.di++;V.t=0}else{V.phase='temp';say('All 12 trials are done. Now take the temperature of the water you used.','');act();return}
   V.phase='measure';say(V.dried?'Ready for the next trial.':'You skipped drying: the drops left inside will be weighed with the next trial.',V.dried?'':'warn');act()});
- on('eyeB',()=>{V.eye=V.eye==='high'?'level':'high';say(V.eye==='level'?'You bent down.':'You stood back up.','');act()});
+ on('eyeB',()=>{V.eye=V.eye==='high'?'level':'high';say(V.eye==='level'?'You bent down.':'You stood back up.','');A11Y.say(OBS.msg+' '+(curD()==='G'?gradWords():scaleWords(burApp())));act()});
  /* graduated cylinder */
  on('gFill',()=>{dv.lvl=rnd(8.4,9.3);say('Poured in from the beaker of DI water. Finish with the transfer pipet.','');act()});
- const gAdd=x=>{dv.lvl=clamp(dv.lvl+x,0,11);say(dv.lvl>10.6?'The level is well above the 10 mL line.':'','');act()};
+ const gAdd=x=>{dv.lvl=clamp(dv.lvl+x,0,11);say(dv.lvl>10.6?'The level is well above the 10 mL line.':'','');A11Y.say((x<0?'You drew a little out. ':x>0.1?'Several drops in. ':'1 drop in. ')+gradWords());act()};
  on('gSev',()=>gAdd(rnd(0.12,0.25)));on('gDrop',()=>gAdd(rnd(0.035,0.055)));on('gOut',()=>gAdd(-rnd(0.05,0.12)));
  on('gPour',()=>{if(V.eye==='high')V.fl.gEye++;if(Math.abs(dv.lvl-10)>0.08)V.fl.gOff++;const cling=Math.max(0.01,S.env.gcCling+clamp(gauss()*0.02,-0.04,0.04));
   deliver(dv.lvl+S.env.gcCal-cling,'You poured it into the weighing beaker. A thin film of water stays on the cylinder walls.');act()});
  /* pipet */
  on('pDraw',()=>{dv.ps='above';dv.poff=PWIN*rnd(1.4,2.6);say('Water is above the line. Now let it down to the line.','');act()});
- const lower=f=>{dv.poff-=PWIN*f;if(dv.poff<-PWIN*1.05){dv.ps='empty';say('Oops: the meniscus went below the line. Draw it up above the line again.','warn')}else OBS={msg:'',cls:''};act()};
+ const lower=f=>{dv.poff-=PWIN*f;if(dv.poff<-PWIN*1.05){dv.ps='empty';say('Oops: the meniscus went below the line. Draw it up above the line again.','warn')}else{OBS={msg:'',cls:''};A11Y.say('You let some out. '+pipWords(dv.poff))}act()};
  on('pLot',()=>lower(rnd(0.3,0.5)));on('pTiny',()=>lower(rnd(0.07,0.13)));
  on('pSet',()=>{dv.ps='set';dv.pset=dv.poff;say('Finger on top. Move the pipet over the weighing beaker.','');act()});
  const pDel=blow=>{if(blow)V.fl.pBlow++;if(Math.abs(dv.pset)>0.012)V.fl.pOff++;dv.ps='delivered';
@@ -633,13 +723,13 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
  on('uBubble',()=>{const was=bu.bubble;bu.bubble=false;bu.lvl+=rnd(0.4,0.9);say(was?'A quick rush of water pushed the air bubble out of the tip into the waste beaker.':'A quick rush of water went into the waste beaker.','');act()});
  on('uWaste',()=>{bu.lvl+=rnd(0.3,0.7);say('A little went into the waste beaker.','');act()});
  const out=x=>{if(bu.bubble){bu.bubble=false;bu.loss=+rnd(0.04,0.12).toFixed(3);V.fl.bBubble++;say('The air bubble shot out of the tip as you opened it. The reading counts that space as water you delivered.','warn')}else OBS={msg:'',cls:''};bu.lvl=Math.min(25.4,bu.lvl+x)};
- on('uMl',()=>{out(rnd(0.8,1.2));if(Math.random()<0.6)bu.hang=+rnd(0.015,0.035).toFixed(3);if(bu.hang>0&&!OBS.msg)OBS={msg:'A drop is hanging from the tip.',cls:''};act()});
- on('uDrop',()=>{out(rnd(0.04,0.055));act()});
+ on('uMl',()=>{out(rnd(0.8,1.2));if(Math.random()<0.6)bu.hang=+rnd(0.015,0.035).toFixed(3);if(bu.hang>0&&!OBS.msg)OBS={msg:'A drop is hanging from the tip.',cls:''};A11Y.say((OBS.msg?OBS.msg+' ':'About 1 mL out. ')+scaleWords(burApp()));act()});
+ on('uDrop',()=>{out(rnd(0.04,0.055));A11Y.say((OBS.msg?OBS.msg+' ':'1 drop out. ')+scaleWords(burApp()));act()});
  on('uTouch',()=>{say(bu.hang>0?'You touched the tip to the wall: the hanging drop went into the beaker.':'No drop was hanging. The tip touched the wall.','');bu.hang=0;act()});
- on('uRdB',()=>{const raw=$('uRd').value.trim(),r=readNum(raw);if(isNaN(r.v)){say(r.msg,'bad');return}
-  if(decs(r)!==2){say('Read a buret to <b>2 decimal places</b>: the lines are 0.1 mL apart, so estimate the hundredths.','bad');return}
+ on('uRdB',()=>{const raw=$('uRd').value.trim(),r=readNum(raw),bad=()=>A11Y.invalid($('uRd'),true,'obs');if(isNaN(r.v)){say(r.msg,'bad');bad();return}
+  if(decs(r)!==2){say('Read a buret to <b>2 decimal places</b>: the lines are 0.1 mL apart, so estimate the hundredths.','bad');bad();return}
   const app=bu.lvl-(V.eye==='high'?PAR_B:0);
-  if(Math.abs(r.v-bu.lvl)>0.02){say(V.eye==='high'&&Math.abs(r.v-app)<=0.02?'Your eye is above the meniscus, so it lines up with the wrong mark (parallax). Bend down to eye level and read again.':'Not quite. Find the last number above the meniscus, count the 0.1 lines down to the bottom of the meniscus, then estimate the hundredths.','bad');return}
+  if(Math.abs(r.v-bu.lvl)>0.02){say(V.eye==='high'&&Math.abs(r.v-app)<=0.02?'Your eye is above the meniscus, so it lines up with the wrong mark (parallax). Bend down to eye level and read again.':'Not quite. Find the last number above the meniscus, count the 0.1 lines down to the bottom of the meniscus, then estimate the hundredths.','bad');bad();return}
   if(V.eye==='high')V.fl.bEye++;
   if(dv.step==='init'){dv.iRec=raw;dv.init=bu.lvl;dv.step='deliver';say(`Initial reading ${esc(raw)} mL recorded. Now let 10 mL out into the weighing beaker: stop when the reading is 10.00 mL more.`,'ok');act();return}
   if(bu.lvl-dv.init<5){say('Let out about 10 mL first.','warn');return}
@@ -647,19 +737,19 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
   deliver(S.env.bCal*(bu.lvl-dv.init)-bu.loss-bu.hang,`Final reading ${esc(raw)} mL: you let out ${(r.v-+dv.iRec).toFixed(2)} mL.${bu.hang>0?' The drop still hanging from the tip did not go into the beaker.':''}`);
   Object.assign(V.rows.B[V.t],{iRec:dv.iRec,fRec:raw,loss:bu.loss,hang:bu.hang});bu.loss=0;bu.hang=0;act()});
  /* 50-mL beaker */
- const kAdd=x=>{dv.V=clamp(dv.V+x,0,50);OBS={msg:'',cls:''};act()};
- on('kPour',()=>kAdd(rnd(3,6)));on('kSq',()=>kAdd(rnd(0.45,1.0)));on('kOut',()=>kAdd(-rnd(0.6,1.6)));
+ const kAdd=(x,w)=>{dv.V=clamp(dv.V+x,0,50);OBS={msg:'',cls:''};A11Y.say(w+' '+beakWords());act()};
+ on('kPour',()=>kAdd(rnd(3,6),'Poured in from the DI water beaker.'));on('kSq',()=>kAdd(rnd(0.45,1.0),'A little squirted in.'));on('kOut',()=>kAdd(-rnd(0.6,1.6),'A little poured out.'));
  on('kDone',()=>{deliver(Math.max(0,dv.V-rnd(0.08,0.2)),'You poured it into the weighing beaker. A little stays behind on the walls.');act()});
  /* temperature, density, citation */
- on('tRdB',()=>{const T=V.temp,raw=$('tRd').value.trim(),r=readNum(raw);T.rec=raw;if(isNaN(r.v)){T.fb=fb(r.msg,'bad');act();return}const Ts=S.env.T+S.env.toff;
-  if(decs(r)!==1){T.tries++;T.fb=fb('The thermometer has lines every 1 °C, so record <b>one</b> estimated digit past the lines (for example, between 21 and 22 you might read 21.6).','bad');act();return}
-  if(Math.abs(r.v-Ts)>0.25){T.tries++;T.fb=fb(Math.abs(r.v-Ts)<1.2?'Close, but look again: estimate how far between the two lines the top of the red column is.':'That is not what the thermometer shows. Find the numbered lines above and below the top of the red column.','bad');act();return}
+ on('tRdB',()=>{const T=V.temp,raw=$('tRd').value.trim(),r=readNum(raw);T.rec=raw;if(isNaN(r.v)){T.fb=fb(r.msg,'bad');A11Y.say(T.fb);act();return}const Ts=S.env.T+S.env.toff;
+  if(decs(r)!==1){T.tries++;T.fb=fb('The thermometer has lines every 1 °C, so record <b>one</b> estimated digit past the lines (for example, between 21 and 22 you might read 21.6).','bad');A11Y.say(T.fb);act();return}
+  if(Math.abs(r.v-Ts)>0.25){T.tries++;T.fb=fb(Math.abs(r.v-Ts)<1.2?'Close, but look again: estimate how far between the two lines the top of the red column is.':'That is not what the thermometer shows. Find the numbered lines above and below the top of the red column.','bad');A11Y.say(T.fb);act();return}
   T.ok=true;T.fb='';say('Temperature recorded. Now look up the density of water at that temperature.','ok');act()});
- on('dRhoB',()=>{const R=V.rho,raw=$('dRho').value.trim(),r=readNum(raw);R.rec=raw;if(isNaN(r.v)){R.fb=fb(r.msg,'bad');act();return}
+ on('dRhoB',()=>{const R=V.rho,raw=$('dRho').value.trim(),r=readNum(raw);R.rec=raw;if(isNaN(r.v)){R.fb=fb(r.msg,'bad');A11Y.say(R.fb);act();return}
   const T=+V.temp.rec,w=tableRho(T);
   if(Math.abs(r.v-w)<5e-7){R.ok=true;R.fb='';say('Density recorded. Last: write down where it came from.','ok');act();return}
-  R.tries++;R.fb=fb(r.v>100?'Use g/mL (about 0.997), not kg/m³.':Math.abs(r.v-tableRho(Math.floor(T)))<5e-7&&T%1?'That is the whole-degree value. Use the column for your tenths too.':DW.some((_,i)=>Math.abs(r.v-tableRho(11+i/10))<5e-7)?`That is the density at a different temperature. Find row ${Math.floor(T)} and column .${Math.round((T%1)*10)}.`:'Copy all 6 decimals from the table for your temperature.','bad');act()});
- on('dCiteB',()=>{const C=V.cite;C.rec=$('dCite').value.trim();if(!/handbook|crc/i.test(C.rec)||wordCount(C.rec)<3){C.fb=fb('Name the book the table came from (its full title and edition).','bad');act();return}
+  R.tries++;R.fb=fb(r.v>100?'Use g/mL (about 0.997), not kg/m³.':Math.abs(r.v-tableRho(Math.floor(T)))<5e-7&&T%1?'That is the whole-degree value. Use the column for your tenths too.':DW.some((_,i)=>Math.abs(r.v-tableRho(11+i/10))<5e-7)?`That is the density at a different temperature. Find row ${Math.floor(T)} and column .${Math.round((T%1)*10)}.`:'Copy all 6 decimals from the table for your temperature.','bad');A11Y.say(R.fb);act()});
+ on('dCiteB',()=>{const C=V.cite;C.rec=$('dCite').value.trim();if(!/handbook|crc/i.test(C.rec)||wordCount(C.rec)<3){C.fb=fb('Name the book the table came from (its full title and edition).','bad');A11Y.say(C.fb);act();return}
   C.ok=true;C.fb='';V.phase='done';say('','');act()});
  on('tHint',()=>say(hintVol(),'warn'))}
 function hintVol(){const V=S.vol,b=S.bal,d=curD(),dv=V.dev;
@@ -699,8 +789,8 @@ function renderPen(){const st=$('station'),P=S.pen,b=S.bal,pile=S.env.pile;
  on('pZero',()=>{if(b.load){say('Zero the balance with the pan <b>empty</b>. Taring with the penny on would hide its mass.','warn');return}b.zero=r4(panMass());P.zeroed=true;say('Zeroed: 0.0000 g.','ok');act()});
  on('pOn',()=>{if(Math.abs(balRead())>0.00005&&!b.load)P.notZero++;P.onPan=row.i;placeOn('penny');say(`The balance reads ${fmtBal(balRead())} g.`,'');act()});
  on('pOff',()=>{b.load='';P.onPan=-1;say('Penny off.','');act()});
- on('pRecB',()=>{const raw=$('pRec').value.trim(),r=readNum(raw),rd=balRead(),dd=(raw.split('.')[1]||'').length;if(isNaN(r.v)){say(r.msg,'bad');return}
-  if(dd!==4||Math.abs(r.v-rd)>0.00005){say(dd!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');return}
+ on('pRecB',()=>{const raw=$('pRec').value.trim(),r=readNum(raw),rd=balRead(),dd=(raw.split('.')[1]||'').length,bad=()=>A11Y.invalid($('pRec'),true,'obs');if(isNaN(r.v)){say(r.msg,'bad');bad();return}
+  if(dd!==4||Math.abs(r.v-rd)>0.00005){say(dd!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');bad();return}
   Object.assign(row,{rec:raw,ok:true,shown:rd,trueM:c.m});P.i++;b.load='';P.onPan=-1;say(P.i<9?'Recorded. Next penny.':'All nine recorded.','ok');act()});
  on('tHint',()=>say(Math.abs(balRead())>0.00005&&!b.load?'The empty pan does not read 0.0000 g. Tare it first.':!onIt?'Put the next penny on the pan.':'Copy the display, all 4 decimals.','warn'));wire()}
 function penTable(){const P=S.pen;return `<div class="panel"><h3>📓 Table 2. Masses of pennies</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Table 2. Masses of pennies"><table class="nb"><tr><th>#</th><th>Year</th><th>Mass (g)</th></tr>
@@ -761,14 +851,16 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
 function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
 function answerFor(k){const def=CALC[k],w=def.want();if(def.dec!=null)return w.toFixed(def.dec);if(def.unr)return w.toFixed(6);if(def.sdr)return String(round1sf(w));if(def.avg)return w.toFixed(def.avg());if(def.sfMin)return sfmt(w,def.sfMin+1);return sfmt(w,def.sf)}
-function cInput(k,short){const c=S.calc,def=CALC[k],ok=c.ok[k];
- return `<div class="crow"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="${/E$/.test(k)?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
- ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
- <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+/* a11y kit v1: one name per box, with the glassware (the same label repeats for all four) */
+const cName=k=>esc(CALC[k].lab)+(k.length===2&&DEV.includes(k[0])?', '+DNAME[k[0]]:'');
+function cInput(k,short){const c=S.calc,def=CALC[k],ok=c.ok[k],bad=!ok&&/fb bad/.test(c.fb[k]||'');
+ return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="${/E$/.test(k)?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${bad?' aria-invalid="true"':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-ck="${k}" aria-label="Check: ${cName(k)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint: ${cName(k)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" aria-label="Show answer: ${cName(k)}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 CALC.pCh={lab:'Is the suspected outlier rejected or accepted?',want:()=>rejected()?1:0};
 function choiceBox(){const c=S.calc,ok=c.ok.pCh,v=c.v.pCh;
  return `<div class="qbox" style="margin:6px 0"><b>Is the suspected outlier rejected or accepted?</b>${c.as.pCh?' <i>(SA)</i>':''}<div class="pickrow">${['Accepted','Rejected'].map((o,i)=>`<button type="button" class="chip ${String(v)===String(i)?'on':''}" data-pch="${i}" aria-pressed="${String(v)===String(i)}" ${ok?'disabled':''}>${o}</button>`).join('')}</div>
- ${ok?'':`<div class="btnrow mini"><button class="btn check" id="chkCh">Check</button><button class="btn hint" id="hintCh">💡</button><span>${(c.tries.pCh||0)>=SHOW_AFTER?'<button class="btn show" id="showCh">👀 Show</button>':''}</span></div>`}<div id="f_pCh">${c.fb.pCh||''}</div></div>`}
+ ${ok?'':`<div class="btnrow mini"><button class="btn check" id="chkCh" aria-label="Check: outlier rejected or accepted">Check</button><button class="btn hint" id="hintCh" aria-label="Hint: outlier rejected or accepted">💡</button><span>${(c.tries.pCh||0)>=SHOW_AFTER?'<button class="btn show" id="showCh" aria-label="Show answer: outlier rejected or accepted">👀 Show</button>':''}</span></div>`}<div id="f_pCh">${c.fb.pCh||''}</div></div>`}
 const allOk=ks=>ks.every(cdone);
 function renderCalc(){const st=$('station');const keys=CALC_KEYS(),n=keys.filter(cdone).length;
  let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${keys.length}</span></div>
@@ -786,7 +878,7 @@ function renderCalc(){const st=$('station');const keys=CALC_KEYS(),n=keys.filter
   if(cdone('pGe'))h+=choiceBox();
   if(cdone('pCh'))h+=`<div class="cgrid">${cInput('pFS')}${cdone('pFS')?cInput('pFA'):''}</div>`;
   h+='</div>'}
- if(allOk(keys))h+=`<div class="calcsec"><h3>📓 Appendix: For future reference</h3><label for="appx"><b>In your own words, write how to find the average and standard deviation on <u>your</u> calculator.</b> (Name the mode and the keys. This goes on the Appendix page you upload.)</label><textarea id="appx">${esc(S.appx)}</textarea><p class="tip" id="appxN">${appxOK()?'✅ Written.':'At least 12 words.'}</p></div>`;
+ if(allOk(keys))h+=`<div class="calcsec"><h3>📓 Appendix: For future reference</h3><label for="appx"><b>In your own words, write how to find the average and standard deviation on <u>your</u> calculator.</b> (Name the mode and the keys. This goes on the Appendix page you upload.)</label><textarea id="appx" aria-describedby="appxN">${esc(S.appx)}</textarea><p class="tip" id="appxN">${appxOK()?'✅ Written.':'At least 12 words.'}</p></div>`;
  if(calcDone())h+=fb('✅ Tables 3 and 4 are complete. Next: what your results mean.','good')+nextBtn('disc','Go to the discussion');
  st.innerHTML=h;wireCalc(st);wire()}
 function wireCalc(root){
@@ -799,15 +891,15 @@ function wireCalc(root){
  const c=S.calc,on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
  on('chkCh',()=>{if(c.v.pCh==null){c.fb.pCh=fb('Pick one first.','bad');act();return}const w=CALC.pCh.want(),g=pGexpW();
   if(+c.v.pCh===w){c.ok.pCh=true;c.fb.pCh=fb(w?`✅ Correct: Gexp (${g.toFixed(3)}) is larger than Gcrit (2.110), so the suspect is rejected. Recalculate without it.`:`✅ Correct: Gexp (${g.toFixed(3)}) is smaller than Gcrit (2.110), so the suspect stays in.`,'good')}
-  else{c.fb.pCh=fb('Compare your Gexp with Gcrit: if Gexp is greater, the value is rejected.'+tryNote('pCh',true),'bad')}act()});
- on('hintCh',()=>{c.fb.pCh=`<div class="hintbox">If Gexp &gt; Gcrit, reject the outlier. If Gexp &lt; Gcrit, it must stay in the data set.</div>`;act()});
- on('showCh',()=>{c.v.pCh=CALC.pCh.want();c.ok.pCh=true;c.as.pCh=true;c.fb.pCh=fb('👀 Answer shown (marked in your report).','info');act()});
+  else{c.fb.pCh=fb('Compare your Gexp with Gcrit: if Gexp is greater, the value is rejected.'+tryNote('pCh',true),'bad')}A11Y.say(c.fb.pCh);act()});
+ on('hintCh',()=>{c.fb.pCh=`<div class="hintbox">If Gexp &gt; Gcrit, reject the outlier. If Gexp &lt; Gcrit, it must stay in the data set.</div>`;A11Y.say(c.fb.pCh);act()});
+ on('showCh',()=>{c.v.pCh=CALC.pCh.want();c.ok.pCh=true;c.as.pCh=true;c.fb.pCh=fb('👀 Answer shown (marked in your report).','info');A11Y.say(c.fb.pCh);act()});
  const ax=$('appx');if(ax){ax.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ax.oninput=()=>{const was=calcDone();S.appx=ax.value;save();$('appxN').textContent=appxOK()?'✅ Written.':'At least 12 words.';if(calcDone()!==was){const y=scrollY;renderCalc();buildModes();scrollTo(0,y);const a=$('appx');if(a){a.focus();const L=a.value.length;a.setSelectionRange(L,L)}}}}}
 function calcAct(k,what,fromKey){const c=S.calc,before=CALC_KEYS().filter(cdone).length;const el=$('c_'+k);if(el)c.v[k]=el.value;
  if(what==='check')checkKey(k);
  else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
  else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
- save();buildModes();
+ A11Y.say(c.fb[k]);save();buildModes();
  if(CALC_KEYS().filter(cdone).length!==before){const y=scrollY;renderCalc();scrollTo(0,y);if(fromKey){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}return}
  const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr);if(fromKey){const me=$('c_'+k);if(me)me.focus()}}
 
@@ -850,20 +942,20 @@ function QUESTIONS(){const v=S.calc.v,sd=sdsW(),er=errsW(),mp=DNAME[DEV[argmin(s
  J('g15'),J('g10'),J('g85'),J('g100')]}
 const SAMPLE_WORDS=25;
 const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.length&&hits.every(h=>h[1]));
-const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${esc(QUESTIONS()[i].t)}">👀 Sample</button>`:'';
 const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
 function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
  const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
 function pickBox(k,opts,qtext,why,okList){const D=S.dsc,ok=D.ok[k],v=D.pick[k];
  return `<div class="qbox" style="margin:6px 0" id="pk_${k}"><b>${qtext}</b>${D.as[k]?' <i>(SA)</i>':''}<div class="pickrow" role="group" aria-label="${esc(qtext)}">${opts.map((o,i)=>`<button type="button" class="chip ${String(v)===String(i)?'on':''}" data-pk="${k}" data-i="${i}" aria-pressed="${String(v)===String(i)}" ${ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>
- ${ok?'':`<div class="btnrow mini"><button class="btn check" data-pkc="${k}">Check</button><span></span><span>${(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-pks="${k}">👀 Show</button>`:''}</span></div>`}<div>${D.fb[k]||''}</div></div>`}
+ ${ok?'':`<div class="btnrow mini"><button class="btn check" data-pkc="${k}" aria-label="Check: ${esc(qtext)}">Check</button><span></span><span>${(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-pks="${k}" aria-label="Show answer: ${esc(qtext)}">👀 Show</button>`:''}</span></div>`}<div id="pkfb_${k}">${D.fb[k]||''}</div></div>`}
 function essayBox(i,Q){const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
- return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}">${esc(a)}</textarea>
+ return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
- <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`}
-function jarBox(){const D=S.dsc;const box=(k,lab)=>`<div class="crow"><div><label for="j_${k}">${lab}${D.as[k]?' <i>(SA)</i>':''}</label><input class="num ${D.ok[k]?'ok':''}" id="j_${k}" inputmode="numeric" autocomplete="off" value="${esc(D.pick[k]||'')}" ${D.ok[k]?'readonly':''}></div>
- ${D.ok[k]?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-jc="${k}" aria-label="Check ${lab}">✓</button><button class="btn hint" data-jh="${k}" aria-label="Hint for ${lab}">💡</button>`}<div class="cfb">${D.fb[k]||''}${!D.ok[k]&&(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-js="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`;
+ <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${esc(q.t)}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`}
+function jarBox(){const D=S.dsc;const box=(k,lab)=>`<div class="crow"><div><label for="j_${k}">${lab}${D.as[k]?' <i>(SA)</i>':''}</label><input class="num ${D.ok[k]?'ok':''}" id="j_${k}" inputmode="numeric" autocomplete="off" value="${esc(D.pick[k]||'')}" ${D.ok[k]?'readonly':''} aria-describedby="jfb_${k}"${!D.ok[k]&&/fb bad/.test(D.fb[k]||'')?' aria-invalid="true"':''}></div>
+ ${D.ok[k]?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-jc="${k}" aria-label="Check: ${lab}">✓</button><button class="btn hint" data-jh="${k}" aria-label="Hint: ${lab}">💡</button>`}<div class="cfb" id="jfb_${k}">${D.fb[k]||''}${!D.ok[k]&&(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-js="${k}" aria-label="Show answer: ${lab}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`;
  return `<div class="calcsec"><h3>Post-lab: the penny jar</h3><p>Suppose you had a sealed jar full of pennies, and you do not know how many were minted before or after 1982. From your data and the data below, find the possible range of the number of pennies in the jar.</p>
  <p class="tip">Jar full of pennies: <b>${JAR_FULL} g</b> · Empty jar: <b>${JAR_EMPTY} g</b> · Use your average post-1982 penny mass (${esc(S.calc.v.pFA)} g) and your pre-1982 penny mass (${esc(S.calc.v.pX)} g). Hint: was the pre-1982 penny heavier or lighter than the average?</p>
  <div class="cgrid">${box('jmin','Minimum number of pennies')}${box('jmax','Maximum number of pennies')}</div><p class="tip">MyOpenMath also asks you to upload your work here: it is on PDF 2.</p></div>`}
@@ -879,30 +971,30 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),v=S.calc.v;
  <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: what really happened?</b></summary>${detectiveHTML()}</details>
  <div id="discNext">${discDone()?fb('✅ Discussion done.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
  const D=S.dsc;
- st.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{D.pick[b.dataset.pk]=+b.dataset.i;D.fb[b.dataset.pk]='';discAct()});
- st.querySelectorAll('[data-pkc]').forEach(b=>b.onclick=()=>{const k=b.dataset.pkc,v=D.pick[k];if(v==null){D.fb[k]=fb('Pick one first.','bad');discAct();return}
+ st.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{D.pick[b.dataset.pk]=+b.dataset.i;D.fb[b.dataset.pk]='';A11Y.say(b.textContent+' picked.');discAct()});
+ st.querySelectorAll('[data-pkc]').forEach(b=>b.onclick=()=>{const k=b.dataset.pkc,v=D.pick[k];if(v==null){D.fb[k]=fb('Pick one first.','bad');discAct(k);return}
   const P=PICK_DEF[k],G=GLASS_DEF[k],ok=P?v===P.want():G.ok.includes(v);
   if(ok){D.ok[k]=true;D.fb[k]=fb(P?'✅ Correct, from your own data.':'✅ Good choice. Now justify it below.','good')}
-  else{D.tries[k]=(D.tries[k]||0)+1;D.fb[k]=fb((P?P.why(v):G.why[v]||'Think about how exact the volume must be.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show is open now (your report will note it).</small>':''),'bad')}discAct()});
- st.querySelectorAll('[data-pks]').forEach(b=>b.onclick=()=>{const k=b.dataset.pks,P=PICK_DEF[k];D.pick[k]=P?P.want():GLASS_DEF[k].ok[0];D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown (marked in your report).','info');discAct()});
+  else{D.tries[k]=(D.tries[k]||0)+1;D.fb[k]=fb((P?P.why(v):G.why[v]||'Think about how exact the volume must be.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show is open now (your report will note it).</small>':''),'bad')}discAct(k)});
+ st.querySelectorAll('[data-pks]').forEach(b=>b.onclick=()=>{const k=b.dataset.pks,P=PICK_DEF[k];D.pick[k]=P?P.want():GLASS_DEF[k].ok[0];D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown (marked in your report).','info');discAct(k)});
  st.querySelectorAll('[data-jc]').forEach(b=>b.onclick=()=>jarCheck(b.dataset.jc));
- st.querySelectorAll('[data-jh]').forEach(b=>b.onclick=()=>{const k=b.dataset.jh;D.fb[k]=`<div class="hintbox">${k==='jmin'?'Mass of the pennies = full jar − empty jar. The <b>fewest</b> pennies happens if every penny is the heavier kind.':'The <b>most</b> pennies happens if every penny is the lighter kind: divide by the average post-1982 mass. Round to a whole penny.'}</div>`;discAct()});
- st.querySelectorAll('[data-js]').forEach(b=>b.onclick=()=>{const k=b.dataset.js;D.pick[k]=String(k==='jmin'?jarMinW():jarMaxW());D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown (marked in your report).','info');discAct()});
+ st.querySelectorAll('[data-jh]').forEach(b=>b.onclick=()=>{const k=b.dataset.jh;D.fb[k]=`<div class="hintbox">${k==='jmin'?'Mass of the pennies = full jar − empty jar. The <b>fewest</b> pennies happens if every penny is the heavier kind.':'The <b>most</b> pennies happens if every penny is the lighter kind: divide by the average post-1982 mass. Round to a whole penny.'}</div>`;discAct(k)});
+ st.querySelectorAll('[data-js]').forEach(b=>b.onclick=()=>{const k=b.dataset.js;D.pick[k]=String(k==='jmin'?jarMinW():jarMaxW());D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown (marked in your report).','info');discAct(k)});
  st.querySelectorAll('[id^=j_]').forEach(el=>{el.oninput=()=>{D.pick[el.id.slice(2)]=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jarCheck(el.id.slice(2))}}});
  Q.forEach((q,i)=>{const ta=$('ans'+i);if(!ta)return;ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
    $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ Discussion done.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
- function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
-function discAct(){const y=scrollY;save();renderDisc();buildModes();scrollTo(0,y)}
-function jarCheck(k){const D=S.dsc,el=$('j_'+k);D.pick[k]=el.value.trim();const r=readNum(D.pick[k]);if(isNaN(r.v)){D.fb[k]=fb(r.msg,'bad');discAct();return}
+function discAct(k){const y=scrollY;if(k&&S.dsc.fb[k])A11Y.say(S.dsc.fb[k]);save();renderDisc();buildModes();scrollTo(0,y)}
+function jarCheck(k){const D=S.dsc,el=$('j_'+k);D.pick[k]=el.value.trim();const r=readNum(D.pick[k]);if(isNaN(r.v)){D.fb[k]=fb(r.msg,'bad');discAct(k);return}
  const ws=k==='jmin'?[jarMinW()]:[jarMaxW(),jarMaxMOM()],ok=ws.some(w=>Math.abs(r.v-w)<=1);
  if(ok){D.ok[k]=true;D.fb[k]=fb('✅ Correct.','good')}
  else{D.tries[k]=(D.tries[k]||0)+1;const other=k==='jmin'?jarMass()/uV('pFA',2.5):jarMass()/uV('pX',3.1),full=JAR_FULL/(k==='jmin'?uV('pX',3.1):uV('pFA',2.5));
-  D.fb[k]=fb((Math.abs(r.v-other)<=1.5?(k==='jmin'?'That is the most pennies (all light ones). The fewest happens when they are all the heavy kind.':'That is the fewest pennies (all heavy ones). The most happens when they are all the light kind.'):Math.abs(r.v-full)<=1.5?'Subtract the empty jar first: you want the mass of the pennies only.':'Not quite. Tap 💡 for the setup.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}discAct()}
+  D.fb[k]=fb((Math.abs(r.v-other)<=1.5?(k==='jmin'?'That is the most pennies (all light ones). The fewest happens when they are all the heavy kind.':'That is the fewest pennies (all heavy ones). The most happens when they are all the light kind.'):Math.abs(r.v-full)<=1.5?'Subtract the empty jar first: you want the mass of the pennies only.':'Not quite. Tap 💡 for the setup.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}discAct(k)}
 function detectiveHTML(){const R=S.vol.rows,row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
  return `<p class="tip">Now that your calculations are done, here is what really happened. Your water was really <b>${S.env.T.toFixed(2)} °C</b> (your thermometer read ${(S.env.toff>=0?'+':'')+S.env.toff.toFixed(2)} °C off). A balance is calibrated with dense steel weights, so air pushing up on 10 mL of water makes it read about <b>0.1 % low</b>: even a perfect 10.00 mL weighs about ${(10*rhoTrue(S.env.T)*BUOY).toFixed(3)} g, not ${(10*rhoTrue(S.env.T)).toFixed(3)} g.</p>
  <div class="tablewrap" tabindex="0" role="region" aria-label="Volumes you really delivered"><table class="detect"><tr><th>Really delivered (mL)</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th></tr>${DEV.map(d=>row(DNAME[d],[0,1,2].map(t=>(R[d][t]||{}).V!=null?R[d][t].V.toFixed(3):'—'))).join('')}</table></div>
@@ -1050,7 +1142,7 @@ window.Exp1a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,a
 function tourKey(){const s=S.station;if(s==='vol')return S.vol.phase==='empty'?'volE':S.vol.phase==='done'?'':'vol';if(s==='pen')return S.pen.picked?'penW':'pen';return s}
 const TOURS={
  pre:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the bench.']],
- volE:[['#scene','The bench. It shows the balance or the glassware you are working on.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .panel','Your Data Record. Copy every value into your Lab Manual too.']],
+ volE:[['#scene','The bench. It shows the balance or the glassware you are working on.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .panel','Your Data Record. Copy every value into your Lab Manual too.']],
  vol:[['#scene','Each trial: measure 10 mL with this glassware, pour it into the weighing beaker, then weigh it.'],['#station .ctl .btnrow','You decide when the volume is right. Near a line, add one drop at a time, and read the zoomed view with your eye level with the meniscus.']],
  pen:[['#station .coins','Read the date on each penny and pick the nine you need.']],
  penW:[['#balRead','Weigh each penny and copy all 4 decimals.']],
@@ -1064,17 +1156,18 @@ const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station 
 const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
 let tourI=-1,tourL=[],tourK='';
 function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
-function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
-function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;A11Y.tourOpen();showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save();A11Y.tourClose()}
 function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
- let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour of this station');document.body.append(p)}
  const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
  if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
- el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ el.classList.add('tourhi');const last=tourI===tourL.length-1,had=p.contains(document.activeElement);
  p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
  const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
  p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
- $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n)n.onclick=()=>{tourI++;showTour(true)};
+ if(scroll||had)(n||$('tourSkip')).focus({preventScroll:true});   /* a11y kit v1: only when the tour opens or steps, not on every redraw */
  if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
 addEventListener('resize',()=>{if(tourI>=0)showTour(false)});

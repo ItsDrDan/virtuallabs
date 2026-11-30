@@ -149,7 +149,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
 }
-.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
 .benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -215,7 +215,26 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .rowsheet td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
 .wait .btn{flex:1 1 90px}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
+.sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
+[tabindex="-1"]:focus{outline:none}[tabindex="-1"]:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+.steps li.now:before{content:'▶';content:'▶' / ''}                 /* current step: a shape, not only yellow (aria-current="step" too) */
+.btn.go:after{content:' ›';content:' ›' / '';font-weight:900}       /* suggested button: a mark, not only a green edge (+ .sr "(suggested)") */
+.mode{grid-template-columns:44px minmax(0,1fr)}.mode b,.mode small{min-width:0;overflow-wrap:anywhere}   /* 320 px + text spacing: no sideways scroll */
+@media(max-width:700px){.mode{grid-template-columns:34px minmax(0,1fr)}}
+#station{overflow:hidden;overflow:clip;min-width:0}                /* clip, not hidden: hidden stops position:sticky; min-width:0 or wide tables widen the page */
+.benchgrid .scenecol{min-width:0}
+@media(min-width:901px){.benchgrid .scenecol{position:sticky;top:10px}}
+@media(max-width:900px){                                           /* phones: buttons first, picture + status line stay on screen while tapping */
+ .benchgrid .scenecol{position:sticky;bottom:0;z-index:3;background:var(--card);padding-top:6px;border-radius:18px 18px 0 0;box-shadow:0 -10px 14px -8px #0004}
+ .benchgrid .scene svg{height:30vh}.benchgrid .scenecol .obs{margin-top:6px;padding:7px 12px;font-size:14.5px;line-height:1.35}}
+.pvbar{display:flex;justify-content:flex-end;margin-top:4px}
+.pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+/* ==== end a11y kit v1 CSS ==== */
 </style></head><body>
+<a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
  <div>
@@ -243,15 +262,16 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
 <nav class="modes" id="modes" aria-label="Lab stations"></nav>
 
-<div class="main">
- <section class="card" id="station" aria-live="polite"></section>
+<main class="main" id="main">
+ <section class="card" id="station" tabindex="-1"></section>
  <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
  <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
  <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
-</div>
+</main>
 <div id="report"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -261,6 +281,60 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
+   Needs in the page: <div id="sr" class="sr" aria-live="polite" aria-atomic="true"> outside #station; #station with no aria-live;
+   #obs with tabindex="-1" (no role="status"); the lab's say() calls A11Y.say(msg).
+   A11Y.say(html)    one short sentence for screen readers. The only thing that writes to a live region. Timers must not call it.
+   focus keep        after any redraw of #station or #modes, if keyboard focus was in there, focus goes back to the control with the
+                     same id (or the same first data-* attribute). If that control is gone or disabled: the first control in the
+                     nearest parent that has an id (give question boxes / calc rows an id), else #obs, else the station heading.
+                     A new station heading always gets focus. Mouse/touch users are not moved (iOS taps do not focus buttons).
+   fallback          after a tap/key press that did not call say(), reads the new #obs line once, or the new #scene description
+                     (#obs or [data-obs]; #scene or [data-scene]; both need tabindex="-1" / role="img" + aria-label).
+   A11Y.meniscus(d,what,edge)  neutral words for where the bottom of a meniscus is: d = drawn px above (+) or below (−) the line
+                     in the close-up drawing; what = 'line' / 'mark'; edge = px where it leaves the close-up. No digits, no verdict.
+   A11Y.invalid(el,on,fbId)   aria-invalid + aria-describedby on a field after a wrong / right answer.
+   A11Y.reduced      true when the device asks for reduced motion (particle views start paused).
+   A11Y.tourOpen() / A11Y.tourClose()   call in startTour() / at the end of endTour(): focus goes back where it was.
+   A11Y.goMark       append inside a .btn.go label: visually hidden "(suggested)" (the visible › comes from the kit CSS). */
+const A11Y=(()=>{const g=id=>document.getElementById(id),sr=g('sr'),st=g('station');
+ let fk=null,said=false,pend='',t=0,actT=0,lastObs='',lastScene='',lastHead='',back=null;
+ const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h??'');return d.textContent.replace(/\s+/g,' ').trim()};
+ function say(h){const s=plain(h);said=true;if(!sr||!s)return;pend=s;clearTimeout(t);sr.textContent='';t=setTimeout(()=>{sr.textContent=s;pend=''},90)}
+ const zoneOf=el=>el&&el.closest?el.closest('#station,#modes'):null;
+ function keyOf(el){if(!el||el.nodeType!==1)return null;if(el.id)return '#'+CSS.escape(el.id);
+  for(const a of el.attributes)if(a.name.startsWith('data-'))return '['+a.name+'="'+CSS.escape(a.value)+'"]';return null}
+ const usable=el=>!!(el&&!el.disabled&&el.getClientRects().length);
+ const heading=()=>{const h=st&&st.querySelector('h2');if(h&&!h.hasAttribute('tabindex'))h.tabIndex=-1;return h};
+ const put=el=>{if(el)el.focus({preventScroll:true})};
+ const obsEl=()=>st&&st.querySelector('#obs,[data-obs]');   /* the status line: #obs, or any element marked data-obs (Fire Salt #flameFb) */
+ const FOC='button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],summary';
+ document.addEventListener('focusin',e=>{const z=zoneOf(e.target),p=z&&e.target.parentElement&&e.target.parentElement.closest('[id]');
+  fk=z?{z:z.id,k:keyOf(e.target),n:p&&p!==z&&z.contains(p)?'#'+CSS.escape(p.id):null}:null});
+ /* Chrome fires focusout while a redrawn button is still in the page, so decide a moment later: forget the spot only if the
+    student really left (the old element is still there and focus is on <body>, e.g. a click on empty page). */
+ document.addEventListener('focusout',e=>{if(e.relatedTarget)return;const t0=e.target;setTimeout(()=>{if(t0.isConnected&&document.activeElement===document.body&&document.hasFocus())fk=null},0)});
+ ['pointerdown','keydown','change'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='keydown'&&(e.key==='Tab'||e.key==='Shift'))return;actT=performance.now();said=false},true));
+ function after(){const ae=document.activeElement,h=heading(),ht=h?h.textContent:'';
+  if(fk&&(!ae||ae===document.body||!ae.isConnected)){const z=g(fk.z),same=fk.k&&z&&z.querySelector(fk.k),o=obsEl();
+   let near=fk.n&&z&&z.querySelector(fk.n);if(near){const c=[...near.querySelectorAll(FOC)].find(usable);if(c)near=c;else if(usable(near)&&!near.hasAttribute('tabindex'))near.tabIndex=-1}
+   const el=ht!==lastHead&&h?h:usable(same)?same:usable(near)?near:usable(o)?o:h;put(el);
+   if(el&&el===o&&pend&&plain(o.innerHTML)===pend){clearTimeout(t);pend=''}}   /* focus on #obs reads it: skip the copy in #sr */
+  const o=obsEl(),ot=o?o.textContent.trim():'',sc=st&&st.querySelector('#scene,[data-scene]'),sl=sc?sc.getAttribute('aria-label')||'':'';
+  if(!said&&actT&&performance.now()-actT<1500){if(ot&&ot!==lastObs)say(ot);else if(sl&&sl!==lastScene)say(sl);said=true}
+  lastObs=ot;lastScene=sl;lastHead=ht}
+ if(st)new MutationObserver(after).observe(st,{childList:true,subtree:true});
+ const md=g('modes');if(md)new MutationObserver(after).observe(md,{childList:true});
+ function meniscus(d,what='line',edge=Infinity){const a=Math.abs(d),w=d>0?'above':'below';
+  if(a>edge)return `The bottom of the meniscus is far ${w} the ${what}, outside the close-up.`;
+  if(a<1.5)return `The bottom of the meniscus is touching the ${what}.`;
+  return `The bottom of the meniscus is ${a<5?'just '+w+' the '+what+', with a very thin gap':a<14?'a little '+w+' the '+what:a<35?w+' the '+what+', with a clear gap':'far '+w+' the '+what}.`}
+ function invalid(el,on,fbId){if(!el)return;if(on){el.setAttribute('aria-invalid','true');if(fbId)el.setAttribute('aria-describedby',fbId)}else el.removeAttribute('aria-invalid')}
+ function tourOpen(){const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#tourpop'))back={el:ae,z:(zoneOf(ae)||{}).id,k:keyOf(ae)}}
+ function tourClose(){const ae=document.activeElement,b=back;back=null;if(ae&&ae!==document.body&&ae.isConnected&&!ae.closest('#tourpop'))return;
+  let el=b&&(b.el.isConnected?b.el:b.k&&document.querySelector((b.z?'#'+b.z+' ':'')+b.k));put(usable(el)?el:heading())}
+ return {say,plain,meniscus,invalid,tourOpen,tourClose,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,goMark:'<span class="sr"> (suggested)</span>'}})();
+/* ==== end a11y kit v1 JS ==== */
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const r4=x=>Math.round(x*1e4)/1e4;
 
@@ -370,7 +444,7 @@ const STATIONS=[
  {id:'report',icon:'📄',title:'6. MyOpenMath & PDFs',short:'What to type, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
 function buildModes(){
  $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
-  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} ${m.id===S.station?'aria-current="step"':''} data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
   <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
@@ -381,8 +455,8 @@ function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
 let OBS={msg:'',cls:''};
-function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
-const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>`};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
+const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}"${i===nowI?' aria-current="step"':''}>${ok?'<span class="sr">Done: </span>':''}${l}</li>`).join('')}</ol>`};
 const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" data-a="${id}" ${dis?'disabled':''}>${label}</button>`;
 
 /* =========================================================
@@ -418,7 +492,7 @@ function benchSVG(R){const E=S.env,liq=R.m>0,top=122,bot=238,lvl=liq?clamp(R.m/9
 function topSVG(R){const v=topRead(R);return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtTop(v)} grams">${BENCH}
  <rect x="70" y="200" width="260" height="68" rx="14" fill="#e6ebf2" stroke="#b9c4d2" stroke-width="2"/><rect x="88" y="214" width="150" height="40" rx="8" fill="#0f1c24"/>
  <text id="balTxt" x="228" y="242" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="700" text-anchor="end">${fmtTop(v)} g</text>
- <rect x="252" y="218" width="62" height="30" rx="8" fill="#a9b6c6"/><text x="283" y="238" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">0.0001 g</text>
+ <rect x="252" y="218" width="62" height="30" rx="8" fill="#3f4f63"/><text x="283" y="238" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">0.0001 g</text>
  <ellipse cx="200" cy="196" rx="74" ry="9" fill="#c3ccd8" stroke="#8c99aa"/>
  <path d="M150 74 h100 l-12 116 h-76z" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>${R.m>0?`<path d="M160 ${190-Math.min(100,R.m)} h80 l-${(Math.min(100,R.m)/116*12).toFixed(1)} ${Math.min(100,R.m)-4} h-${(80-2*Math.min(100,R.m)/116*12).toFixed(1)}z" fill="${liqColor(R)}" opacity=".85"/>`:''}
  ${R.lid?`<rect x="146" y="66" width="108" height="12" rx="3" fill="#c9a26b" stroke="#8a6a3f" stroke-width="1.5"/>`:''}
@@ -426,7 +500,7 @@ function topSVG(R){const v=topRead(R);return `<svg id="scene" viewBox="0 0 400 3
 function anaSVG(R){const v=anaRead(R),pile=Math.min(1,R.wp.g/3.2);return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtAna(v)} grams">${BENCH}
  <rect x="60" y="196" width="280" height="72" rx="14" fill="#eef2f7" stroke="#b9c4d2" stroke-width="2"/><rect x="76" y="210" width="156" height="42" rx="8" fill="#0f1c24"/>
  <text x="222" y="239" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="21" font-weight="700" text-anchor="end">${fmtAna(v)} g</text>
- <rect x="246" y="214" width="78" height="34" rx="8" fill="#a9b6c6"/><text x="285" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>
+ <rect x="246" y="214" width="78" height="34" rx="8" fill="#3f4f63"/><text x="285" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>
  <rect x="76" y="40" width="248" height="156" rx="6" fill="#ffffff10" stroke="#e8f1fa" stroke-opacity=".55" stroke-width="2"/><ellipse cx="200" cy="168" rx="66" ry="9" fill="#c3ccd8" stroke="#8c99aa"/>
  ${R.wp.on?`<path d="M152 166 L200 150 L248 166 L200 176Z" fill="#fff" stroke="#cbd5e1"/>`:''}${pile>0?`<path d="M${200-10-pile*16} 166 Q200 ${162-pile*22} ${200+10+pile*16} 166 Z" fill="#e9edf1" stroke="#9aa5b1"/>`:''}</svg>`}
 const LOCNAME=R=>({cup:'in the calorimeter',air:'out, in the air',cool:'in the 250-mL cooling beaker',side:R.k==='s2'?'in the saved Step 1 solution':'in the warm water'})[R.loc];
@@ -470,9 +544,12 @@ function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id];
  if(q.id==='lid')return `<p><b>What is the primary purpose of the cardboard lid?</b></p>${radios('pre_lid',P.ord.lid,LID,ok,P.a.lid)}`;
  if(q.id==='cs')return `<p><label for="pre_cs"><b>When performing calculations, you should assume that the specific heat capacity of your CuSO₄ solution is ___ J/g °C.</b></label></p><input class="num ${ok?'ok':''}" id="pre_cs" inputmode="decimal" autocomplete="off" value="${esc(P.a.cs||'')}" ${ok?'readonly':''}>`;
  return `<p><b>When dissolving a solid, the temperature of the solution went from ${v.Ti.toFixed(1)} °C to ${v.Tf.toFixed(1)} °C.</b> Since the temperature of the solution ${sel('pre_t0',TDIR,P.a.t0,ok,'the temperature')}, we can conclude the reaction is ${sel('pre_t1',TEX,P.a.t1,ok,'exothermic or endothermic')}, meaning the reaction ${sel('pre_t2',TACT,P.a.t2,ok,'what the reaction does with heat')} the solution.</p>`}
+/* a11y kit v1: every field in a pre-lab box is described by its feedback; a wrong answer marks it invalid */
+const preBad=id=>!S.pre.ok[id]&&/fb bad/.test(S.pre.fb[id]||'');
+function preAria(st){PRE.forEach(q=>{const b=st.querySelector('#preq_'+q.id);if(!b)return;b.querySelectorAll('input,select,textarea').forEach(e=>{e.setAttribute('aria-describedby','pfb_'+q.id);if(preBad(q.id))e.setAttribute('aria-invalid','true')})})}
 function preQ(q){const P=S.pre,ok=P.ok[q.id];
  return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
- ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER&&q.id!=='haz'?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div>${P.fb[q.id]||''}</div></div>`}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}" aria-label="Check: ${q.t}">Check</button><button class="btn hint" data-ph="${q.id}" aria-label="Hint: ${q.t}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER&&q.id!=='haz'?`<button class="btn show" data-ps="${q.id}" aria-label="Show answer: ${q.t}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
 const PRE_HINT={pur:'The Introduction says what law you are testing. The “how” is every way you measure energy changes in this lab, except the step that only calibrates the calorimeter.',
  haz:'Read the warning box under “Hess’s Law – Complete Reaction” in the procedure: what can 4.0 M ammonia do to you, and what four things protect you?',
  hot:'Step 2 needs the Step 1 solution at the same temperature as the ammonia, and it needs all of that copper.',cs:'Look at the list of specific heats at the end of the Calculations section in the manual.',
@@ -490,16 +567,17 @@ function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
  if(!typed)P.fb[id]=fb('Answer first.','bad');
  else if(ok){P.ok[id]=true;P.fb[id]=fb('✅ Correct.','good')}
  else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER&&id!=='haz'?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
- save();renderBench();buildModes()}
+ A11Y.say(P.fb[id]);save();renderBench();buildModes()}
 function preShow(id){const P=S.pre;if(id==='pur'){P.a.p1=0;P.a.p2=[0,1,3];if(!purposeOK()){P.fb[id]=fb('👀 The choices are filled in: the first one, and “using calorimetry”, “the complete reaction” and “2 individual reactions”. Now write the purpose in your own words.','info');P.as[id]=true;save();renderBench();return}}
  else if(id==='hot'||id==='lid')P.a[id]=0;else if(id==='cs')P.a.cs='3.82';else if(id==='tmp'){P.a.t0=P.a.t1=P.a.t2=String(P.v.dir)}
- P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderBench();buildModes()}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');A11Y.say(P.fb[id]);save();renderBench();buildModes()}
 function renderPrelab(st){
  st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/${PRE.length}</span></div>
  <p class="tip">Before you touch the calorimeter: the same six questions as the MyOpenMath pre-lab quiz for Exp 7b. Read Exp 7b in your Lab Manual first. The bench opens when all six are done.</p>
  <div class="prelab">${PRE.map(preQ).join('')}</div>`;
+ preAria(st);
  st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
- st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id]});
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id];A11Y.say(PRE_HINT[id])});
  const nopaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};
  const pu=$('prePur');if(pu){pu.onpaste=nopaste;pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you are testing (Hess’s law) and how (calorimetry, the complete reaction and its two steps).'}}
  const hz=$('preHaz');if(hz){hz.onpaste=nopaste;hz.oninput=()=>{S.pre.haz=hz.value;save();$('hazIdeas').innerHTML=hazHits().map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}}}
@@ -530,22 +608,22 @@ function benchHead(){const s=S.station;
  const c=S.cur3;return `<div class="toprow"><h2>🧪 Step ${c==='s1'?'1':'2'} reaction</h2>${recPill(S.runs[c])}</div><p class="tip" style="margin:2px 0 4px"><b>${c==='s1'?'CuSO₄(s) + 6H₂O(l) → Cu(H₂O)₆²⁺(aq) + SO₄²⁻(aq)':'Cu(H₂O)₆²⁺(aq) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + 6H₂O(l)'}</b></p>
   <div class="chips" role="group" aria-label="Step"><button type="button" class="chip ${c==='s1'?'on':''} ${S.runs.s1.done?'done':''}" data-run="s1" aria-pressed="${c==='s1'}">${S.runs.s1.done?'✓ ':''}Step 1</button><button type="button" class="chip ${c==='s2'?'on':''} ${S.runs.s2.done?'done':''}" data-run="s2" aria-pressed="${c==='s2'}" ${S.runs.s1.done?'':'disabled'}>${S.runs.s2.done?'✓ ':''}Step 2</button></div>`}
 const recPill=R=>{const n=ROWS[R.k].filter(r=>has(R,r[0])).length,t=ROWS[R.k].length;return `<span class="pill ${n===t?'good':''}">${n}/${t} recorded</span>`};
-function thermoHTML(R){return `<div class="thermo" id="thRead" aria-live="polite"><span>🌡️ ${disp(R).toFixed(1)} °C</span><small>thermometer ${LOCNAME(R)}<br>lab clock ${clock(R.t)}</small></div>`}
+function thermoHTML(R){return `<div class="thermo" id="thRead"><span>🌡️ ${disp(R).toFixed(1)} °C</span><small>thermometer ${LOCNAME(R)}<br>lab clock ${clock(R.t)}</small></div>`}
 const rowReady=(R,row)=>{if(!row)return false;const [k,ty]=row;
  if(ty==='ti')return R.m>0&&R.tAdd==null&&(R.k==='cal'?has(R,'mC'):R.k==='comp'?!!(R.liq.N&&R.liq.W):true);
  if(ty==='tw')return !!(R.side&&R.side.where==='cup3');if(ty==='tf')return R.tAdd!=null;
  if(k==='mE')return !R.m;if(k==='mC')return R.m>0&&R.tAdd==null;return has(R,'Tf')};
 function recBoxT(R){const row=nextRow(R,['ti','tw','tf']);if(!rowReady(R,row)||R.at==='bal')return '';
  return `<div class="inline" style="margin:6px 0 8px"><div><label for="tRec" style="font-weight:800;font-size:14px">📝 ${row[2]}</label><input class="num" id="tRec" inputmode="decimal" autocomplete="off" placeholder="1 decimal, as the display shows" value=""></div><button class="btn check" id="tRecB">Record</button></div>`}
-function recBoxM(R){const row=nextRow(R,['m']);if(!rowReady(R,row))return `<p class="tip">${row?'Nothing to weigh yet: follow the highlighted step.':''}</p>`;
+function recBoxM(R){const row=nextRow(R,['m']);if(!rowReady(R,row))return `<p class="tip">${row?'Nothing to weigh yet: follow the step marked ▶.':''}</p>`;
  return `<div class="inline" style="margin:6px 0 8px"><div><label for="mRec" style="font-weight:800;font-size:14px">📝 ${row[2]}</label><input class="num" id="mRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value=""></div><button class="btn check" id="mRecB">Record</button></div>`}
 function ctlHTML(R){if(R.done)return fb(`✅ ${RUNNAME[R.k]}: done. ${R.k==='s2'?'Throw the inner cup in the trash and return the other cup and the lid to the red bin.':''}`,'good');
  const E=S.env;let h='';
- if(R.at==='bal'){h+=`<div class="readout" id="balRead" aria-live="polite" aria-label="Balance reading">${fmtTop(topRead(R))} g</div>${recBoxM(R)}<div class="grp">Analytical balance</div><div class="btnrow">${R.lid?B('lidOff','Take the lid off'):B('lidOn','Put the lid on')}${R.wet>0.0005?B('dry','Wipe the outside dry'):''}</div><div class="btnrow">${B('toPlate','Back to the stir plate')}</div>`;
+ if(R.at==='bal'){h+=`<div class="readout" id="balRead">${fmtTop(topRead(R))} g</div>${recBoxM(R)}<div class="grp">Analytical balance</div><div class="btnrow">${R.lid?B('lidOff','Take the lid off'):B('lidOn','Put the lid on')}${R.wet>0.0005?B('dry','Wipe the outside dry'):''}</div><div class="btnrow">${B('toPlate','Back to the stir plate')}</div>`;
   if(R.k==='cal'&&has(R,'mM'))h+=`<div class="btnrow">${B('empty','Empty it into the sink; dry the cups and stir bar')}</div>`;
   else if(has(R,'mT'))h+=R.k==='s1'?`<div class="btnrow">${B('save','Pour it into a 100-mL beaker (save it for Step 2); rinse and dry the cups')}</div>`:`<div class="grp">Waste</div><div class="btnrow">${B('wasteAq','Empty it into the aqueous waste container; rinse and dry')}${B('wasteSink','Pour it down the sink')}</div>`;
   return h}
- if(weighingNow(R)&&R.tAdd==null){h+=`<div class="readout" id="anaRead" aria-live="polite" aria-label="Analytical balance reading">${fmtAna(anaRead(R))} g</div>
+ if(weighingNow(R)&&R.tAdd==null){h+=`<div class="readout" id="anaRead">${fmtAna(anaRead(R))} g</div>
   <div class="inline" style="margin:6px 0 8px"><div><label for="sRec" style="font-weight:800;font-size:14px">📝 Mass of copper(II) sulfate (g)</label><input class="num" id="sRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value=""></div><button class="btn check" id="sRecB">Record</button></div>
   <div class="grp">Analytical balance</div><div class="btnrow">${R.wp.on?'':B('wpOn','Place a weighing paper on the balance')}${B('wpTare','0 Tare')}</div>
   <div class="grp">Copper(II) sulfate (anhydrous)</div><div class="btnrow">${B('sc1','🥄 Scoop (≈1 g)')}${B('sc2','Small scoop (≈0.2 g)')}</div><div class="btnrow">${B('sc3','Tap the spatula (≈0.02 g)')}${B('scOut','Take a little out')}</div>`;return h}
@@ -573,8 +651,9 @@ function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!pr
  const R=curRun(),E=S.env;if(R.Tth==null)R.Tth=E.room;
  const scene=R.at==='bal'?topSVG(R):weighingNow(R)&&R.wp.on?anaSVG(R):benchSVG(R);
  const nextSt=S.station==='cal'?['comp','Go to station 2: the complete reaction']:S.station==='comp'?['steps','Go to station 3: Step 1 + Step 2']:R.k==='s1'?null:['calc','Go to the calculations'];
- st.innerHTML=benchHead()+`<div class="benchgrid"><div class="scene">${scene}</div><div class="ctl">${stepList(stepsFor(R))}${ctlHTML(R)}
- <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||defaultObs(R)}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>
+ /* a11y kit v1: #obs moved under the picture (.scenecol) so it stays on screen with it on phones; not a live region (A11Y.say is) */
+ st.innerHTML=benchHead()+`<div class="benchgrid"><div class="scenecol"><div class="scene">${scene}</div>
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||defaultObs(R)}</div></div><div class="ctl">${stepList(stepsFor(R))}${ctlHTML(R)}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>
  ${graphPanel(R)}
  ${R.done&&nextSt?fb('✅ '+RUNNAME[R.k]+' is done. Copy '+TABLE[R.k].split('.')[0]+' into your Lab Manual.','good')+nextBtn(...nextSt):''}
  ${R.k==='s1'&&R.done?`<div class="btnrow"><button class="btn dark" data-run="s2">Go on to Step 2 →</button></div>`:''}
@@ -591,7 +670,7 @@ function graphPanel(R){if(R.trace.length<2)return '';
  return `<div class="panel"><h3>📈 Thermometer reading</h3>${graphSVG(R)}</div>`}
 function defaultObs(R){if(R.done)return 'Done.';if(R.at==='bal')return 'The calorimeter is on the balance.';
  if(R.k==='cal'&&!has(R,'mE'))return 'Two nested Styrofoam cups with a stir bar inside, and a cardboard lid. Start by weighing the empty calorimeter.';
- if(R.tAdd!=null)return `In the cup: ${R.salt?(R.s>0.02?'some CuSO₄ is still on the bottom':'everything has dissolved'):'mixed'}. Watch the thermometer.`;return 'Follow the highlighted step.'}
+ if(R.tAdd!=null)return `In the cup: ${R.salt?(R.s>0.02?'some CuSO₄ is still on the bottom':'everything has dissolved'):'mixed'}. Watch the thermometer.`;return 'Follow the step marked ▶.'}
 function hintFor(R){const h=k=>has(R,k);
  if(R.at==='bal'){const row=nextRow(R,['m']);if(!row)return R.k==='cal'?'Empty it and dry it for the next part.':R.k==='s1'?'Keep this solution: Step 2 uses it.':'It holds copper(II) and ammonia, which may not go down the drain. Use the container the Lab Manual names for this lab.';if(R.lid)return 'The manual says: remove the cardboard lid before massing the calorimeter.';if(R.wet>0.0005)return 'Water is on the outside of the cup. The outside must be dry when you weigh.';return 'Copy the display with all 4 decimals and tap Record.'}
  if(weighingNow(R))return !R.wp.on?'Put a weighing paper on the analytical balance.':Math.abs(R.wp.zero-S.env.paper)>0.0005&&R.wp.g===0?'Tare (zero) the balance with the empty paper on it.':R.wp.g<2.8?'Scoop CuSO₄ until the display is near 3 g. Use the small steps near the end.':R.wp.g>3.2?'That is more than about 3 g. Take a little out.':'Copy the display with all 4 decimals and tap Record.';
@@ -653,7 +732,9 @@ function doAct(a){const R=curRun(),E=S.env;OBS={msg:'',cls:''};const out=(m,c)=>
  case 'wasteAq':R.done=true;R.at='plate';R.m=0;out('Emptied into the aqueous waste container. Cups and stir bar rinsed and dried.','ok');break;
  case 'recT':recTemp(R);break;case 'recM':recMass(R);break;case 'recS':recSalt(R);break;
  default:return}
- save();render()}
+ A11Y.say(OBS.msg+(/^sc/.test(a)&&R.wp.on?` The balance reads ${fmtAna(anaRead(R))} g.`:''));save();render();
+ /* a11y kit v1: a rejected reading marks its box invalid and points it at the #obs message */
+ const rb={recT:'tRec',recM:'mRec',recS:'sRec'}[a];if(rb&&/bad|warn/.test(OBS.cls))A11Y.invalid($(rb),true,'obs')}
 function recTemp(R){const row=nextRow(R,['ti','tw','tf']),el=$('tRec');if(!row||!el)return;const raw=el.value.trim(),r=readNum(raw),out=(m,c)=>{OBS={msg:m,cls:c||''}};
  if(isNaN(r.v)){out(r.msg,'bad');return}if(decs(r)!==1){out('Record what the thermometer shows: one decimal place.','bad');return}
  const ty=row[1],k=row[0];
@@ -697,12 +778,17 @@ function pmCtx(R){if(!R||R.m<=0)return null;const T=R.T;
  if(R.k==='s1')return {cu:R.salt?6*dis:0,am:0,T,txt:R.salt?'Cu²⁺ ions leave the crystal and water molecules wrap around each one: Cu(H₂O)₆²⁺. That releases heat, so every molecule speeds up.':'Water only, before the CuSO₄ goes in.'};
  if(R.k==='comp')return {cu:R.salt?6*dis:0,am:R.salt?6*dis:0,nh:1,T,txt:R.salt?'Each Cu²⁺ ends up holding four NH₃ molecules: Cu(NH₃)₄²⁺, deep blue. Dissolving and bonding both release heat.':'NH₃ and water molecules, before the CuSO₄ goes in.'};
  return {cu:R.tAdd!=null?6:0,am:R.tAdd!=null?6:0,nh:1,T,txt:R.tAdd!=null?'Four NH₃ molecules replace the six waters around each Cu²⁺. Only this step’s heat is measured here.':'NH₃ and water molecules, before the Step 1 solution goes in.'}}
-function pmPanel(R){if(!R||R.at==='bal')return '';return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: what the molecules are doing</b></summary><canvas id="pmcv" width="960" height="440" aria-label="Animated particle view of the calorimeter contents" role="img"></canvas>
- <div class="pvleg"><span><i style="background:#7dd3fc"></i>H₂O</span><span><i style="background:#a3e635"></i>NH₃</span><span><i style="background:#38bdf8;outline:2px solid #0369a1"></i>Cu(H₂O)₆²⁺</span><span><i style="background:#1d4ed8"></i>Cu(NH₃)₄²⁺</span><span><i style="background:#f59e0b"></i>SO₄²⁻</span></div><p class="tip" id="pmCap" style="margin:4px 0 0"></p></details>`}
-function pmHook(){const d=$('pmBox');if(!d)return;d.ontoggle=()=>{S.pmClosed=!d.open;save();if(d.open&&!PM.raf){PM.last=0;PM.raf=requestAnimationFrame(pmLoop)}};if(!PM.raf){PM.last=0;PM.raf=requestAnimationFrame(pmLoop)}}
+/* a11y kit v1: the particle view starts paused when the device asks for reduced motion; ⏸/▶ button; caption is plain text (not live) */
+const pmPaused=()=>S.pmPause==null?A11Y.reduced:!!S.pmPause;
+function pmStart(){PM.last=0;if(!PM.raf)PM.raf=requestAnimationFrame(pmLoop)}
+function pmPanel(R){if(!R||R.at==='bal')return '';const p=pmPaused();return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: what the molecules are doing</b></summary><canvas id="pmcv" width="960" height="440" aria-label="Particle view of the calorimeter contents: water, ammonia, copper and sulfate ions" aria-describedby="pmCap" role="img"></canvas>
+ <div class="pvleg"><span><i style="background:#7dd3fc"></i>H₂O</span><span><i style="background:#a3e635"></i>NH₃</span><span><i style="background:#38bdf8;outline:2px solid #0369a1"></i>Cu(H₂O)₆²⁺</span><span><i style="background:#1d4ed8"></i>Cu(NH₃)₄²⁺</span><span><i style="background:#f59e0b"></i>SO₄²⁻</span></div><p class="tip" id="pmCap" style="margin:4px 0 0"></p>
+ <div class="pvbar"><button type="button" class="pvpause" id="pmPause">${p?'▶ Play the motion':'⏸ Pause the motion'}</button></div></details>`}
+function pmHook(){const d=$('pmBox');if(!d)return;d.ontoggle=()=>{S.pmClosed=!d.open;save();if(d.open)pmStart()};
+ const b=$('pmPause');if(b)b.onclick=()=>{S.pmPause=!pmPaused();save();const p=pmPaused();b.textContent=p?'▶ Play the motion':'⏸ Pause the motion';pmStart()};pmStart()}
 function pmLoop(ts){const cv=$('pmcv'),d=$('pmBox');if(!cv||!d||!d.open){PM.raf=0;return}const R=curRun(),x=pmCtx(R);
- const dt=PM.last?Math.min(0.05,(ts-PM.last)/1000):0;PM.last=ts;const c=cv.getContext('2d'),W=PM.W,H=PM.H;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);c.fillStyle=x?'#e0f2fe':'#f1f5f9';c.fillRect(0,0,W,H);
- if(!x){PM.raf=requestAnimationFrame(pmLoop);return}
+ const dt=PM.last&&!pmPaused()?Math.min(0.05,(ts-PM.last)/1000):0;PM.last=ts;const c=cv.getContext('2d'),W=PM.W,H=PM.H;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);c.fillStyle=x?'#e0f2fe':'#f1f5f9';c.fillRect(0,0,W,H);
+ if(!x){const cap=$('pmCap'),t='Nothing in the calorimeter yet.';if(cap&&cap.textContent!==t)cap.textContent=t;PM.raf=pmPaused()?0:requestAnimationFrame(pmLoop);return}
  const key=[Math.round(x.cu),Math.round(x.am),x.nh?1:0].join();if(key!==PM.key){PM.key=key;PM.p=[];for(let i=0;i<60;i++)PM.p.push({k:'w'});if(x.nh)for(let i=0;i<16;i++)PM.p.push({k:'n'});
   for(let i=0;i<Math.round(x.cu);i++)PM.p.push({k:i<Math.round(x.am)?'a':'h'},{k:'s'});PM.p.forEach(q=>{q.x=rnd(10,W-10);q.y=rnd(10,H-10);q.vx=rnd(-1,1);q.vy=rnd(-1,1)})}
  const sp=14+(x.T-15)*2.4;
@@ -710,7 +796,7 @@ function pmLoop(ts){const cv=$('pmcv'),d=$('pmBox');if(!cv||!d||!d.open){PM.raf=
   if(q.x<8||q.x>W-8)q.vx*=-1;if(q.y<8||q.y>H-8)q.vy*=-1;q.x=clamp(q.x,8,W-8);q.y=clamp(q.y,8,H-8);
   c.fillStyle={w:'#7dd3fc',n:'#a3e635',a:'#1d4ed8',h:'#38bdf8',s:'#f59e0b'}[q.k];c.beginPath();c.arc(q.x,q.y,big?9:q.k==='s'?6:3.2,0,7);c.fill();if(q.k==='h'){c.strokeStyle='#0369a1';c.lineWidth=2;c.stroke()}});
  c.fillStyle='#0f172a';c.font='bold 13px Inter,system-ui,sans-serif';c.fillText(x.T.toFixed(1)+' °C',W-64,18);
- const cap=$('pmCap');if(cap&&cap.textContent!==x.txt)cap.textContent=x.txt;PM.raf=requestAnimationFrame(pmLoop)}
+ const cap=$('pmCap');if(cap&&cap.textContent!==x.txt)cap.textContent=x.txt;PM.raf=pmPaused()?0:requestAnimationFrame(pmLoop)}
 
 /* =========================================================
    STATION 4: calculations (manual Tables 5–9)
@@ -783,9 +869,9 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  c.ok[k]=ok;c.fb[k]=ok?fb(good,'good'):fb(msg+tryNote(k,true),'bad')}
 function answerFor(k){const def=CALC[k],w=X(k);if(def.dec!=null)return w.toFixed(def.dec);if(w===0)return '0';return sfStr(w,def.sf())}
 function cInput(k){const c=S.calc,def=CALC[k],ok=c.ok[k];
- return `<div class="crow"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
- ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
- <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+ return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${!ok&&/fb bad/.test(c.fb[k]||'')?' aria-invalid="true"':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-ck="${k}" aria-label="Check: ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint: ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" aria-label="Show answer: ${esc(def.lab)}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 const allOk=ks=>ks.every(cdone);
 const SEC=[['Table 5. Heat capacity of the calorimeter',['cm','cdT','cq','wm','wdT','wq','qcal','Ccal']],['Table 6. Complete reaction',['compm','compdT','compqs','compqc','compqr','compn','compdH']],
  ['Table 7. Step 1 reaction',['s1m','s1dT','s1qs','s1qc','s1qr','s1n','s1dH']],['Table 8. Step 2 reaction',['s2m','s2dT','s2qs','s2qc','s2qr','s2n','s2dH']],['Table 9. Hess’s law',['perr']],['Enthalpy of the overall reaction from ΔH°f values',['theo']]];
@@ -807,7 +893,7 @@ function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el
  if(what==='check')checkKey(k);
  else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
  else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
- save();buildModes();
+ A11Y.say(c.fb[k]);save();buildModes();
  if(calcPhase()!==ph){const y=scrollY;rerender();scrollTo(0,y);if(fromKey&&c.ok[k]){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}return}
  const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);
  if(fromKey){const me=$('c_'+k);if(me)me.focus()}}
@@ -828,7 +914,7 @@ function QUESTIONS(){const v=S.calc.v,pe=+v.perr,notes=badFlags();
   sample:`I studied the reaction CuSO₄(s) + 4NH₃(aq) → Cu(NH₃)₄²⁺(aq) + SO₄²⁻(aq) using calorimetry: I found the heat capacity of a coffee-cup calorimeter by mixing warm and cold water, then measured the temperature change for the complete reaction and for its two steps. I found ΔH = ${sfStr(+v.compdH,2)} kJ/mol for the complete reaction, ${sfStr(+v.s1dH,2)} kJ/mol for Step 1 and ${sfStr(+v.s2dH,2)} kJ/mol for Step 2. My percent error was ${sfStr(+v.perr,2)} %, so ${Math.abs(+v.perr)<20?'my results support Hess’s law.':'my results do not clearly support Hess’s law.'}`}]}
 const SAMPLE_WORDS=25;
 const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
-const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${i?'Conclusion':'Discussion'}">👀 Sample</button>`:'';
 const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
 function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
@@ -846,9 +932,9 @@ function detectiveHTML(){const E=S.env,tr=k=>S.runs[k],perMol=hpg=>-(hpg/molPerG
  ${tr('s2').T0mix!=null&&S.runs.s2.TiTrue!=null?`<p class="tip">Step 2: the mixture really started at ${(S.runs.s2.T0mix-0+0).toFixed(2)} °C in the first instant, not ${(S.runs.s2.TiTrue).toFixed(2)} °C, ${Math.abs(S.runs.s2.f.s2warm||0)>=0.3?'because the Step 1 solution was warmer than the ammonia.':'(close, because you cooled the Step 1 solution first).'}</p>`:''}`}
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
-  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}">${esc(a)}</textarea>
+  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
   <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
-  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
  <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
  <p>C cal <b>${esc(S.calc.v.Ccal)} kJ/°C</b> · ΔH complete <b>${esc(S.calc.v.compdH)}</b> · Step 1 <b>${esc(S.calc.v.s1dH)}</b> · Step 2 <b>${esc(S.calc.v.s2dH)}</b> kJ/mol · <b>${esc(S.calc.v.perr)} %</b> error</p></div>
@@ -860,8 +946,8 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
- function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 
 /* =========================================================
@@ -999,7 +1085,7 @@ window.Exp7b={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,a
 function tourKey(){const s=S.station;if(s==='cal')return preDone()?'cal':'prelab';return s}
 const TOURS={
  prelab:[['#station','First, the pre-lab check: five questions about Exp 7b. Finish them to open the bench.']],
- cal:[['#scene','The bench: your coffee-cup calorimeter on a stir plate, with a cardboard lid and a digital thermometer.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],
+ cal:[['#scene','The bench: your coffee-cup calorimeter on a stir plate, with a cardboard lid and a digital thermometer.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],
   ['#station .wait','Time only moves when you tap Wait. Watch the thermometer while you wait.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .nb','Your notebook: the manual’s data table. Copy each value into your Lab Manual too.']],
  comp:[['#station .steps','Same calorimeter, now with ammonia. Record the starting temperature only when it is steady.'],['#tHint','💡 Hint gives a tip for the step you are on.']],
  steps:[['#station .chips','Step 1 first, then Step 2. Save the Step 1 solution: Step 2 needs it.']],
@@ -1013,17 +1099,18 @@ const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station 
 const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
 let tourI=-1,tourL=[],tourK='';
 function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
-function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
-function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;A11Y.tourOpen();showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save();A11Y.tourClose()}
 function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
- let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour of this station');document.body.append(p)}
  const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
  if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
- el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ el.classList.add('tourhi');const last=tourI===tourL.length-1,had=p.contains(document.activeElement);
  p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
  const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
  p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
- $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n)n.onclick=()=>{tourI++;showTour(true)};
+ if(scroll||had)(n||$('tourSkip')).focus({preventScroll:true});   /* a11y kit v1: only when the tour opens or steps, not on every redraw */
  if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
 addEventListener('resize',()=>{if(tourI>=0)showTour(false)});

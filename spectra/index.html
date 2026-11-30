@@ -150,7 +150,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
  #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
  #report section{break-inside:avoid}
 }
-.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nocopy,.nocopy *{-webkit-user-select:text;user-select:text}/* a11y kit v1: selectable so select-to-speak works; the copy event is still blocked */
 .benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
 .benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
@@ -233,7 +233,31 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 @media(max-width:900px){.specbench{grid-template-columns:1fr}.specbench .ctl{order:-1}.ctl .steps li:not(.now){display:none}}
 @media print{#report svg{max-width:100%;height:auto}}
 .nb th{white-space:normal}
+
+/* a11y kit v1, lab part: the spectra bench uses .specbench, so it gets its own copy of the kit's sticky picture column (phones: bottom, picture + status line) */
+.specbench .scenecol{min-width:0}
+@media(min-width:901px){.specbench .scenecol{position:sticky;top:10px}}
+@media(max-width:900px){.specbench .scenecol{position:sticky;bottom:0;z-index:3;background:var(--card);padding-top:6px;border-radius:18px 18px 0 0;box-shadow:0 -10px 14px -8px #0004}
+ .specbench .scenecol .obs{margin-top:6px;padding:7px 12px;font-size:14.5px;line-height:1.35}}
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
+.sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
+[tabindex="-1"]:focus{outline:none}[tabindex="-1"]:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+.steps li.now:before{content:'▶';content:'▶' / ''}                 /* current step: a shape, not only yellow (aria-current="step" too) */
+.btn.go:after{content:' ›';content:' ›' / '';font-weight:900}       /* suggested button: a mark, not only a green edge (+ .sr "(suggested)") */
+.mode{grid-template-columns:44px minmax(0,1fr)}.mode b,.mode small{min-width:0;overflow-wrap:anywhere}   /* 320 px + text spacing: no sideways scroll */
+@media(max-width:700px){.mode{grid-template-columns:34px minmax(0,1fr)}}
+#station{overflow:hidden;overflow:clip;min-width:0}                /* clip, not hidden: hidden stops position:sticky; min-width:0 or wide tables widen the page */
+.benchgrid .scenecol{min-width:0}
+@media(min-width:901px){.benchgrid .scenecol{position:sticky;top:10px}}
+@media(max-width:900px){                                           /* phones: buttons first, picture + status line stay on screen while tapping */
+ .benchgrid .scenecol{position:sticky;bottom:0;z-index:3;background:var(--card);padding-top:6px;border-radius:18px 18px 0 0;box-shadow:0 -10px 14px -8px #0004}
+ .benchgrid .scene svg{height:30vh}.benchgrid .scenecol .obs{margin-top:6px;padding:7px 12px;font-size:14.5px;line-height:1.35}}
+.pvbar{display:flex;justify-content:flex-end;margin-top:4px}
+.pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+/* ==== end a11y kit v1 CSS ==== */
 </style></head><body>
+<a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
  <div>
@@ -260,16 +284,16 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
 <nav class="modes" id="modes" aria-label="Lab stations"></nav>
 
-<div class="main">
- <section class="card" id="station" aria-live="polite"></section>
+<main class="main" id="main">
+ <section class="card" id="station" tabindex="-1"></section>
  <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
  <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
  <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
-</div>
+</main>
 <div id="report"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div id="srSay" class="sr" aria-live="polite"></div>
+<div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 <script src="../shared/art.js"></script>
 <script>
 'use strict';
@@ -282,6 +306,60 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const rint=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+/* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
+   Needs in the page: <div id="sr" class="sr" aria-live="polite" aria-atomic="true"> outside #station; #station with no aria-live;
+   #obs with tabindex="-1" (no role="status"); the lab's say() calls A11Y.say(msg).
+   A11Y.say(html)    one short sentence for screen readers. The only thing that writes to a live region. Timers must not call it.
+   focus keep        after any redraw of #station or #modes, if keyboard focus was in there, focus goes back to the control with the
+                     same id (or the same first data-* attribute). If that control is gone or disabled: the first control in the
+                     nearest parent that has an id (give question boxes / calc rows an id), else #obs, else the station heading.
+                     A new station heading always gets focus. Mouse/touch users are not moved (iOS taps do not focus buttons).
+   fallback          after a tap/key press that did not call say(), reads the new #obs line once, or the new #scene description
+                     (#obs or [data-obs]; #scene or [data-scene]; both need tabindex="-1" / role="img" + aria-label).
+   A11Y.meniscus(d,what,edge)  neutral words for where the bottom of a meniscus is: d = drawn px above (+) or below (−) the line
+                     in the close-up drawing; what = 'line' / 'mark'; edge = px where it leaves the close-up. No digits, no verdict.
+   A11Y.invalid(el,on,fbId)   aria-invalid + aria-describedby on a field after a wrong / right answer.
+   A11Y.reduced      true when the device asks for reduced motion (particle views start paused).
+   A11Y.tourOpen() / A11Y.tourClose()   call in startTour() / at the end of endTour(): focus goes back where it was.
+   A11Y.goMark       append inside a .btn.go label: visually hidden "(suggested)" (the visible › comes from the kit CSS). */
+const A11Y=(()=>{const g=id=>document.getElementById(id),sr=g('sr'),st=g('station');
+ let fk=null,said=false,pend='',t=0,actT=0,lastObs='',lastScene='',lastHead='',back=null;
+ const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h??'');return d.textContent.replace(/\s+/g,' ').trim()};
+ function say(h){const s=plain(h);said=true;if(!sr||!s)return;pend=s;clearTimeout(t);sr.textContent='';t=setTimeout(()=>{sr.textContent=s;pend=''},90)}
+ const zoneOf=el=>el&&el.closest?el.closest('#station,#modes'):null;
+ function keyOf(el){if(!el||el.nodeType!==1)return null;if(el.id)return '#'+CSS.escape(el.id);
+  for(const a of el.attributes)if(a.name.startsWith('data-'))return '['+a.name+'="'+CSS.escape(a.value)+'"]';return null}
+ const usable=el=>!!(el&&!el.disabled&&el.getClientRects().length);
+ const heading=()=>{const h=st&&st.querySelector('h2');if(h&&!h.hasAttribute('tabindex'))h.tabIndex=-1;return h};
+ const put=el=>{if(el)el.focus({preventScroll:true})};
+ const obsEl=()=>st&&st.querySelector('#obs,[data-obs]');   /* the status line: #obs, or any element marked data-obs (Fire Salt #flameFb) */
+ const FOC='button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],summary';
+ document.addEventListener('focusin',e=>{const z=zoneOf(e.target),p=z&&e.target.parentElement&&e.target.parentElement.closest('[id]');
+  fk=z?{z:z.id,k:keyOf(e.target),n:p&&p!==z&&z.contains(p)?'#'+CSS.escape(p.id):null}:null});
+ /* Chrome fires focusout while a redrawn button is still in the page, so decide a moment later: forget the spot only if the
+    student really left (the old element is still there and focus is on <body>, e.g. a click on empty page). */
+ document.addEventListener('focusout',e=>{if(e.relatedTarget)return;const t0=e.target;setTimeout(()=>{if(t0.isConnected&&document.activeElement===document.body&&document.hasFocus())fk=null},0)});
+ ['pointerdown','keydown','change'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='keydown'&&(e.key==='Tab'||e.key==='Shift'))return;actT=performance.now();said=false},true));
+ function after(){const ae=document.activeElement,h=heading(),ht=h?h.textContent:'';
+  if(fk&&(!ae||ae===document.body||!ae.isConnected)){const z=g(fk.z),same=fk.k&&z&&z.querySelector(fk.k),o=obsEl();
+   let near=fk.n&&z&&z.querySelector(fk.n);if(near){const c=[...near.querySelectorAll(FOC)].find(usable);if(c)near=c;else if(usable(near)&&!near.hasAttribute('tabindex'))near.tabIndex=-1}
+   const el=ht!==lastHead&&h?h:usable(same)?same:usable(near)?near:usable(o)?o:h;put(el);
+   if(el&&el===o&&pend&&plain(o.innerHTML)===pend){clearTimeout(t);pend=''}}   /* focus on #obs reads it: skip the copy in #sr */
+  const o=obsEl(),ot=o?o.textContent.trim():'',sc=st&&st.querySelector('#scene,[data-scene]'),sl=sc?sc.getAttribute('aria-label')||'':'';
+  if(!said&&actT&&performance.now()-actT<1500){if(ot&&ot!==lastObs)say(ot);else if(sl&&sl!==lastScene)say(sl);said=true}
+  lastObs=ot;lastScene=sl;lastHead=ht}
+ if(st)new MutationObserver(after).observe(st,{childList:true,subtree:true});
+ const md=g('modes');if(md)new MutationObserver(after).observe(md,{childList:true});
+ function meniscus(d,what='line',edge=Infinity){const a=Math.abs(d),w=d>0?'above':'below';
+  if(a>edge)return `The bottom of the meniscus is far ${w} the ${what}, outside the close-up.`;
+  if(a<1.5)return `The bottom of the meniscus is touching the ${what}.`;
+  return `The bottom of the meniscus is ${a<5?'just '+w+' the '+what+', with a very thin gap':a<14?'a little '+w+' the '+what:a<35?w+' the '+what+', with a clear gap':'far '+w+' the '+what}.`}
+ function invalid(el,on,fbId){if(!el)return;if(on){el.setAttribute('aria-invalid','true');if(fbId)el.setAttribute('aria-describedby',fbId)}else el.removeAttribute('aria-invalid')}
+ function tourOpen(){const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#tourpop'))back={el:ae,z:(zoneOf(ae)||{}).id,k:keyOf(ae)}}
+ function tourClose(){const ae=document.activeElement,b=back;back=null;if(ae&&ae!==document.body&&ae.isConnected&&!ae.closest('#tourpop'))return;
+  let el=b&&(b.el.isConnected?b.el:b.k&&document.querySelector((b.z?'#'+b.z+' ':'')+b.k));put(usable(el)?el:heading())}
+ return {say,plain,meniscus,invalid,tourOpen,tourClose,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,goMark:'<span class="sr"> (suggested)</span>'}})();
+/* ==== end a11y kit v1 JS ==== */
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
 
@@ -373,7 +451,7 @@ const E=()=>S.env;
 const lamp=id=>S.lamps[id];
 const gnote=m=>{if(!S.notes.includes(m))S.notes.push(m)};
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
-function announce(t){const a=$('srSay');if(!a)return;const x=String(t||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();if(!x)return;a.textContent='';clearTimeout(announce.t);announce.t=setTimeout(()=>{a.textContent=x},60)}
+function announce(t){A11Y.say(t)}   /* a11y kit v1: the old #srSay region is gone; everything goes through the one #sr region */
 
 /* ---------- number reading ---------- */
 function readNum(raw){
@@ -388,7 +466,7 @@ function readNum(raw){
 const sciParts=raw=>{const s=String(raw||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/);return m&&m[1]!==''?{m:m[1],e:m[2]}:null};
 const supE=e=>String(e).replace(/^\+/,'').replace('-','−');
 function sciPreview(raw){const p=sciParts(raw);if(!p)return '';return `${esc(p.m)} × 10<sup>${esc(supE(p.e))||'□'}</sup><small>${p.e&&p.e!=='-'?'In MyOpenMath type: '+esc(p.m+'E'+p.e.replace(/^\+/,'')):'Now type the exponent.'}</small>`}
-function sciTools(id){return `<div class="sci"><button type="button" class="scib" data-sx="${id}" aria-label="Times ten to the power (scientific notation)">×10ⁿ</button><button type="button" class="scib" data-sn="${id}" aria-label="Change the sign">±</button><span class="sciprev" id="sp_${id}" aria-live="polite">${sciPreview(($(id)||{}).value)}</span></div>`}
+function sciTools(id){return `<div class="sci"><button type="button" class="scib" data-sx="${id}" aria-label="×10ⁿ: times ten to the power (scientific notation)">×10ⁿ</button><button type="button" class="scib" data-sn="${id}" aria-label="Change the sign">±</button><span class="sciprev" id="sp_${id}" aria-live="polite">${sciPreview(($(id)||{}).value)}</span></div>`}
 function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
  b.onclick=()=>{const id=b.dataset.sx||b.dataset.sn,el=$(id);if(!el||el.readOnly||el.disabled)return;let v=el.value.trim().replace(/[−–]/g,'-');const p=sciParts(v);
   if(b.dataset.sx){if(!p)v=(v||'')+'×10^'}
@@ -412,7 +490,7 @@ function linreg(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a
 const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
 let OBS={msg:'',cls:''};
 function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}if(msg)announce(msg)}
-const obsHTML=def=>`<div class="obs ${OBS.cls}" id="obs">${OBS.msg||def||''}</div>`;
+const obsHTML=def=>`<div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||def||''}</div>`;   /* a11y kit v1: not a live region (A11Y.say is) */
 
 /* ---------- stations ---------- */
 const rowsDone=id=>LAMPS[id].rows.every(r=>lamp(id).rec[r.k]);
@@ -439,7 +517,7 @@ const STATIONS=[
  {id:'report',icon:'📄',title:'7. MyOpenMath & PDFs',short:'What to type, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
 function buildModes(){
  $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
-  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} ${m.id===S.station?'aria-current="step"':''} data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
   <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,6).filter(m=>m.done()).length;$('progBar').style.width=(n/6*100)+'%';$('prog').setAttribute('aria-valuenow',n);
@@ -481,9 +559,12 @@ function preBody(q){const P=S.pre,v=P.v,a=P.a,ok=P.ok[q.id];
  if(q.id==='sp'){const ch=['Red','Blue-Green','Violet','All have the same speed'];return `<p><b>Which of the emission lines for hydrogen (Red, Blue-Green, Violet) has the ${['lowest','highest'][v.sp]} speed?</b></p><div class="opts">${ch.map((t,k)=>tog('psp',k,String(a.sp)===String(k),t,ok)).join('')}</div>`}
  const el=v.name+'ium',sl=v.shown.map(i=>TCOLS[i]);
  return `<p><b>${esc(v.name)} discovered a new element and named it ${esc(el)}. ${esc(el)} has 3 emission lines: ${sl.join(', ')}. Which line has the ${['smallest','largest'][v.tr]} n<sub>i</sub> − n<sub>f</sub> transition (largest change in energy level)?</b></p><div class="opts">${trChoices().map((t,k)=>tog('ptr',k,String(a.tr)===String(k),t,ok)).join('')}</div>`}
+/* a11y kit v1: every field in a pre-lab box is described by its feedback; a wrong answer marks it invalid */
+const preBad=id=>!S.pre.ok[id]&&/fb bad/.test(S.pre.fb[id]||'');
+function preAria(st){PRE.forEach(q=>{const b=st.querySelector('#preq_'+q.id);if(!b)return;b.querySelectorAll('input,select,textarea').forEach(e=>{e.setAttribute('aria-describedby','pfb_'+q.id);if(preBad(q.id))e.setAttribute('aria-invalid','true')})})}
 function preQ(q){const P=S.pre,ok=P.ok[q.id];
  return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
- ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}" aria-label="Check: ${q.t}">Check</button><button class="btn hint" data-ph="${q.id}" aria-label="Hint: ${q.t}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}" aria-label="Show answer: ${q.t}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
 const PRE_HINT={pur:'Read the first paragraph of Exp 8a. Two things are determined (look for “analyze” and “determine”), and the method uses a simple spectroscope, hydrogen’s lines and a calibration graph.',
  haz:'Think about what you touch in this lab. You only look through a spectroscope; your instructor switches and changes the lamps.',
  r2:'R² runs from 0 to 1 (Lab Manual, the Excel steps): which end means a perfect straight line?',
@@ -510,10 +591,10 @@ function preCheck(id){const P=S.pre,a=P.a,v=P.v;let typed=true,ok=false,msg='';
  if(!typed)P.fb[id]=fb('Answer every part first.','bad');
  else if(ok){P.ok[id]=true;P.fb[id]=fb({pur:'✅ Correct.',haz:'✅ Correct. Still: never touch a glowing lamp tube. They run on high voltage and get hot.',r2:'✅ Correct: R² = 1 means every point sits on the line.',wl:'✅ Correct: red ≈ 656 nm, blue-green ≈ 486 nm, violet ≈ 434 nm.',fr:'✅ Correct: ν = c/λ, so the shortest wavelength has the highest frequency.',en:'✅ Correct: E = hc/λ.',sp:'✅ Correct: c = 3.00 × 10⁸ m/s for every color.',tr:'✅ Correct: the energy of the photon matches the size of the drop.'}[id],'good')}
  else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
- save();renderPre();buildModes()}
+ A11Y.say(P.fb[id]);save();renderPre();buildModes()}
 function preShow(id){const P=S.pre,a=P.a,v=P.v;
  ({pur:()=>{a.p1=[0,1];a.p2=[0,2,3]},haz:()=>{a.haz='true'},r2:()=>{a.r2='1'},wl:()=>{a.wl=HCOL.slice()},fr:()=>{a.fr=HCOL.slice()},en:()=>{a.en=v.en},sp:()=>{a.sp=3},tr:()=>{a.tr=v.tr}})[id]();
- P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderPre();buildModes()}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');A11Y.say(P.fb[id]);save();renderPre();buildModes()}
 function renderPre(){const st=$('station');preInit();
  st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/${PRE.length}</span></div>
  <p class="tip">Before you turn on a lamp: the same eight questions as the MyOpenMath pre-lab quiz for Exp 8a. Read Exp 8a in your Lab Manual first (📋 References has Table 1 and the Rydberg equation).</p>
@@ -521,8 +602,9 @@ function renderPre(){const st=$('station');preInit();
  const P=S.pre;
  st.querySelectorAll('[data-p1],[data-p2]').forEach(b=>b.onclick=()=>{const k=b.dataset.p1!=null?'p1':'p2',i=+b.dataset[k],L=P.a[k];const j=L.indexOf(i);if(j<0)L.push(i);else L.splice(j,1);save();const on2=L.includes(i);b.classList.toggle('on',on2);b.setAttribute('aria-pressed',on2);b.textContent=(on2?'✓ ':'')+(k==='p1'?PUR1:PUR2)[i]});
  [['pen','en'],['psp','sp'],['ptr','tr']].forEach(([at,k])=>st.querySelectorAll(`[data-${at}]`).forEach(b=>b.onclick=()=>{P.a[k]=+b.dataset[at];save();st.querySelectorAll(`[data-${at}]`).forEach(x=>{const o=String(P.a[k])===x.dataset[at];x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);x.textContent=(o?'✓ ':'')+x.textContent.replace(/^✓ /,'')})}));
+ preAria(st);
  st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
- st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('pfb_'+id).innerHTML=S.pre.fb[id]});
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('pfb_'+id).innerHTML=S.pre.fb[id];A11Y.say(PRE_HINT[id])});
  const pu=$('prePur');if(pu){pu.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you will determine (the Rydberg constant, and the light the elements give off) and how (a spectroscope, hydrogen’s lines, a calibration graph).';if(preDone()&&!S.pre.doneShown){S.pre.doneShown=1;save();rer()}}}
  wire()}
 
@@ -605,19 +687,19 @@ function lampSteps(id){const l=lamp(id),nm=lname(id);
 /* what the eyepiece shows while aiming (screen readers only): the same words as the view's own description, no direction, no verdict */
 function aimTxt(){const id=S.station==='hg'?'Hg':S.cur||'Hg',l=lamp(id);if(!l.on)return 'Dark: the lamp is off.';const vis=peaks(posOf(E(),id),optsFor(id));
  return 'Through the eyepiece: '+(vis.length?`${vis.length} line${vis.length>1?'s or bands':''} visible: ${vis.map(p=>`${p.I>.5?'bright':p.I>.2?'':'faint'} ${colName(p.top[0])}`.trim()).join(', ')}.`:'almost nothing.')}
-function aimHTML(id){return `<p class="sr" id="aimLive" aria-live="polite">${aimTxt()}</p>
+function aimHTML(id){return `<p class="sr" id="aimLive">${aimTxt()}</p>
  <p class="tip">Drag sideways across the lamp in the picture, or turn it a little at a time. Watch the view through the eyepiece.</p>
  <div class="btnrow"><button class="btn lab" id="aL">◀ Turn it left</button><button class="btn lab" id="aR">Turn it right ▶</button></div>
- <div class="btnrow"><button class="btn lab" id="aOK">Done aiming</button><button class="btn hint" id="aHint" style="flex:0 1 auto">💡 Hint</button></div>`}
+ <div class="btnrow"><button class="btn lab" id="aOK">Done aiming</button><button class="btn hint" id="aHint" aria-label="Hint: aiming the slit" style="flex:0 1 auto">💡 Hint</button></div>`}
 function wireAim(id){const l=lamp(id);
- on('aL',()=>{l.aim=Math.max(-4,l.aim-1);say('');save();rer()});on('aR',()=>{l.aim=Math.min(4,l.aim+1);say('');save();rer()});
+ on('aL',()=>{l.aim=Math.max(-4,l.aim-1);say('');save();rer();A11Y.say(aimTxt())});on('aR',()=>{l.aim=Math.min(4,l.aim+1);say('');save();rer();A11Y.say(aimTxt())});
  const sc=document.querySelector('#station .scene'),sv=sc&&sc.querySelector(':scope > svg');
  if(sc&&sv&&l.on){let hz=sc.querySelector('.aimz');if(!hz){hz=document.createElement('div');hz.className='aimz';hz.setAttribute('aria-hidden','true');hz.title='Drag sideways to aim the slit';sc.appendChild(hz)}
   const map=()=>{const v=sc.querySelector(':scope > svg'),R=v.getBoundingClientRect(),Q=sc.getBoundingClientRect(),k=Math.min(R.width/360,R.height/96);return {k,ox:R.left-Q.left+(R.width-360*k)/2,oy:R.top-Q.top+(R.height-96*k)/2,R}};
   const place=()=>{const m=map();Object.assign(hz.style,{left:(m.ox+226*m.k)+'px',top:(m.oy+2*m.k)+'px',width:(120*m.k)+'px',height:Math.max(44,56*m.k)+'px'})};
   place();requestAnimationFrame(place);
   const setAt=cx=>{const m=map(),x=(cx-m.R.left-(m.R.width-360*m.k)/2)/m.k,a=clamp(Math.round((x-286)/13),-4,4)||0;if(a===l.aim)return;l.aim=a;
-   const v=sc.querySelector(':scope > svg');if(v)v.outerHTML=benchSVG(id);const ev=$('eyeV');if(ev)ev.innerHTML=eyeSVG(id);const lv=$('aimLive');if(lv)lv.textContent=aimTxt()};
+   const v=sc.querySelector(':scope > svg');if(v)v.outerHTML=benchSVG(id);const ev=$('eyeV');if(ev)ev.innerHTML=eyeSVG(id);const lv=$('aimLive'),at=aimTxt();if(lv&&lv.textContent!==at){lv.textContent=at;A11Y.say(at)}};
   let dn=false;
   hz.onpointerdown=e=>{e.preventDefault();dn=true;try{hz.setPointerCapture(e.pointerId)}catch(_){}hz.classList.add('on');setAt(e.clientX)};
   hz.onpointermove=e=>{if(dn)setAt(e.clientX)};
@@ -637,18 +719,18 @@ function hairStatus(id){const h=underHair(id),b=LAMPS[id].band;
 const rowLab=(id,r)=>r.end?`${r.c}, ${r.end} end`:r.c;
 function recHTML(id){const l=lamp(id),d=LAMPS[id];if(!l.sel||!d.rows.some(r=>r.k===l.sel))l.sel=(d.rows.find(r=>!l.rec[r.k])||{}).k||'';
  return `<p class="tip" style="margin-top:0">Tap or drag on the view (or the close-up) to move the hairline onto a line, then fine-tune it. Read the <b>numbers on the scale</b> at the hairline, to the nearest 1 nm.${id==='Ne'?' Neon has groups of lines: record the <b>lowest</b> and <b>highest</b> wavelength of each color group.':''}</p>
-  <p class="sr" id="hairSt" aria-live="polite">${hairStatus(id)}</p>
+  <p class="sr" id="hairSt">${hairStatus(id)}</p>
   <div class="lab2">🔍 Close-up at the hairline</div>
   <div class="zoomw" id="zoomV" role="slider" tabindex="0" aria-label="Hairline position, close-up: drag left or right, or use the arrow keys" aria-valuemin="0" aria-valuemax="340" aria-valuenow="${l.u}" aria-valuetext="${esc(zoomText(id))}">${zoomSVG(id)}</div>
   <div class="btnrow hm"><button class="btn lab" data-hm="-10" aria-label="Move the hairline left one 10 nm mark">◀ 10</button><button class="btn lab" data-hm="-1" aria-label="Move the hairline left 1 nm">◀ 1</button><button class="btn lab" data-hm="1" aria-label="Move the hairline right 1 nm">1 ▶</button><button class="btn lab" data-hm="10" aria-label="Move the hairline right one 10 nm mark">10 ▶</button></div>
   <div class="lab2">Which row is this line? (Table ${({Hg:1,H:2,He:3,Ne:4})[id]})</div>
   <div class="rows" role="group" aria-label="Rows of the data table">${d.rows.map(r=>{const rc=l.rec[r.k],s=l.sel===r.k;return `<button type="button" class="chip ${s?'on':''} ${rc?'done':''}" data-row="${r.k}" aria-pressed="${s}"><span><span class="sw" style="background:${CH[r.c.toLowerCase()]}" aria-hidden="true"></span>${esc(rowLab(id,r))}</span><small>${rc?esc(rc.raw)+' nm':''}</small></button>`}).join('')}</div>
-  <div class="inline"><div><label class="f" for="rdIn" style="font-weight:800;font-size:14px">📝 Scale reading at the hairline (nm)</label><input class="num" id="rdIn" inputmode="numeric" enterkeyhint="done" autocomplete="off"></div><button class="btn check" id="rdRec">Record</button></div>
-  <div id="rdMsg" aria-live="polite">${l.fb||''}</div>
-  <div class="btnrow"><button class="btn hint" id="rdHint">💡 Hint</button></div>`}
-function updHair(id){const l=lamp(id),ev=$('eyeV'),zv=$('zoomV');if(ev){ev.innerHTML=eyeSVG(id);ev.setAttribute('aria-valuenow',l.u)}
+  <div class="inline"><div><label class="f" for="rdIn" style="font-weight:800;font-size:14px">📝 Scale reading at the hairline (nm)</label><input class="num" id="rdIn" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-describedby="rdMsg"></div><button class="btn check" id="rdRec" aria-label="Record the scale reading">Record</button></div>
+  <div id="rdMsg">${l.fb||''}</div>
+  <div class="btnrow"><button class="btn hint" id="rdHint" aria-label="Hint: reading the scale">💡 Hint</button></div>`}
+function updHair(id){const l=lamp(id),ev=$('eyeV'),zv=$('zoomV');if(ev){ev.innerHTML=eyeSVG(id);ev.setAttribute('aria-valuenow',l.u);if(ev.hasAttribute('aria-valuetext'))ev.setAttribute('aria-valuetext',zoomText(id))}
  if(zv){zv.innerHTML=zoomSVG(id);zv.setAttribute('aria-valuenow',l.u);zv.setAttribute('aria-valuetext',zoomText(id))}
- const st=$('hairSt');if(st)st.textContent=hairStatus(id)}
+ const st=$('hairSt'),t=hairStatus(id);if(st&&st.textContent!==t){st.textContent=t;A11Y.say(t)}}   /* a11y kit v1: says what is under the hairline only when that changes (the slider itself reads the scale words) */
 function wireHair(id,after){const l=lamp(id),ev=$('eyeV'),zv=$('zoomV');
  const set=u=>{u=clamp(Math.round(u),0,340);if(u===l.u)return;l.u=u;save();updHair(id);if(after)after()};
  const keys=el=>el.addEventListener('keydown',e=>{const st={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];if(st!=null){e.preventDefault();set(l.u+st*(e.shiftKey?10:1))}
@@ -668,7 +750,7 @@ const REC_HINT={Hg:'Mercury has four strong lines: violet, blue, a bright green 
  Ne:'Find each color group. Put the hairline on the first line of the group (the end with the lowest wavelength numbers) and record it as the low end, then on the last line (highest numbers) for the high end. Remember: if your scale is reversed, the lowest numbers are on the right.'};
 function wireRec(id){const l=lamp(id),e=E(),d=LAMPS[id];wireHair(id);
  document.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{l.sel=b.dataset.row;save();document.querySelectorAll('[data-row]').forEach(x=>{const s=x.dataset.row===l.sel;x.classList.toggle('on',s);x.setAttribute('aria-pressed',s)})});
- const msg=(h,k)=>{l.fb=fb(h,k);const m=$('rdMsg');if(m)m.innerHTML=l.fb;announce(h)};
+ const msg=(h,k)=>{l.fb=fb(h,k);const m=$('rdMsg');if(m)m.innerHTML=l.fb;announce(h);A11Y.invalid($('rdIn'),k==='bad'||k==='warn','rdMsg')};
  on('rdHint',()=>msg(REC_HINT[id]+(S.lights==='on'?' Your room lights are on, so faint lines are washed out.':''),'info'));
  const inp=$('rdIn');if(inp)inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('rdRec').click()}};
  on('rdRec',()=>{const raw=$('rdIn').value.trim();const row=d.rows.find(r=>r.k===l.sel);
@@ -715,17 +797,17 @@ function skHTML(id){const l=lamp(id),k=skOK(id),hits=OBS_IDEAS[id].map(([t,re])=
   <div class="pencils" role="group" aria-label="Colored pencils">${COLS.map(c=>`<button type="button" class="chip ${l.pen===c?'on':''}" data-pen="${c}" aria-pressed="${l.pen===c}"><span class="sw" style="background:${CH[c]}" aria-hidden="true"></span>${c}</button>`).join('')}</div>
   ${stripSVG(l.sk,'Your '+lname(id)+' sketch',true)}
   <div class="btnrow"><button class="btn lab" id="skUndo" ${l.sk.length?'':'disabled'}>↶ Undo</button><button class="btn lab" id="skClear" ${l.sk.length?'':'disabled'}>Clear</button></div>
-  <p class="tip" id="skNote" aria-live="polite">${skNoteTxt(id)}</p>
-  <div class="qbox" style="margin-top:8px"><label for="obsTa"><b>Qualitative observations: ${esc(lname(id))}.</b> What does this spectrum look like? How is it like or unlike the line spectra you saw?</label><textarea id="obsTa">${esc(l.obs)}</textarea>
+  <p class="tip" id="skNote">${skNoteTxt(id)}</p>
+  <div class="qbox" style="margin-top:8px"><label for="obsTa"><b>Qualitative observations: ${esc(lname(id))}.</b> What does this spectrum look like? How is it like or unlike the line spectra you saw?</label><textarea id="obsTa" aria-describedby="obsFb">${esc(l.obs)}</textarea>
   <ul class="ideas" id="obsIdeas">${hits.map(([t,h])=>`<li>${h?'✅':'⬜'} ${t}</li>`).join('')}</ul>
-  <div class="btnrow mini"><span></span><button class="btn hint" id="obsHint">💡 Hint</button><span id="obsS">${obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample">👀 Sample</button>':''}</span></div><div id="obsFb"></div></div>`}
+  <div class="btnrow mini"><span></span><button class="btn hint" id="obsHint" aria-label="Hint: qualitative observations">💡 Hint</button><span id="obsS">${obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample" aria-label="Sample answer: qualitative observations">👀 Sample</button>':''}</span></div><div id="obsFb"></div></div>`}
 const obsSampleOpen=(id,hits)=>{const l=lamp(id);return !!(l.obsA||wordCount(l.obs)>=SAMPLE_WORDS||hits.every(h=>h[1]))};
 const SAMPLE_WORDS=25;
 function skNoteTxt(id){const k=skOK(id);return (k.ok?'✅ Sketch has '+k.n+' bands.':'Mark at least 4 bands, spread over everything you see.')+(k.gap>1?' ⚠ Look again at the green (about 510–565 nm): is there really a band there?':'')}
 /* iOS Safari: redrawing the whole station while a finger is on the chart makes the page jump, so a mark only updates the chart, the note and Undo/Clear */
 function skUpdate(id,was){const l=lamp(id);if(bandDone(id)!==was){rer();return}
  const sv=$('skSvg');if(sv){const t=document.createElement('div');t.innerHTML=stripSVG(l.sk,'Your '+lname(id)+' sketch',true);sv.innerHTML=t.firstElementChild.innerHTML;sv.setAttribute('aria-label',t.firstElementChild.getAttribute('aria-label'))}
- const n=$('skNote');if(n)n.textContent=skNoteTxt(id);['skUndo','skClear'].forEach(b=>{const e=$(b);if(e)e.disabled=!l.sk.length});
+ const n=$('skNote'),nt=skNoteTxt(id),m=l.sk[l.sk.length-1];if(n&&n.textContent!==nt)n.textContent=nt;A11Y.say((m?`${l.sk.length} mark${l.sk.length>1?'s':''} on the chart, the last one ${m.c} at about ${Math.round(m.v)} nm. `:'The chart is empty. ')+nt);['skUndo','skClear'].forEach(b=>{const e=$(b);if(e)e.disabled=!l.sk.length});
  const nb=document.querySelector('#station .cmp');if(nb)nb.innerHTML=`<p><b>Your sketch</b> (400 nm on the left to 700 nm on the right)</p>${stripSVG(l.sk,lname(id))}`}
 function wireSk(id){const l=lamp(id),sv=$('skSvg');
  document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{l.pen=b.dataset.pen;save();document.querySelectorAll('[data-pen]').forEach(x=>{const s=x.dataset.pen===l.pen;x.classList.toggle('on',s);x.setAttribute('aria-pressed',s)})});
@@ -735,9 +817,9 @@ function wireSk(id){const l=lamp(id),sv=$('skSvg');
  const ta=$('obsTa');ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ta.ondrop=e=>e.preventDefault();
  const was=bandDone(id);
  ta.oninput=()=>{l.obs=ta.value;save();const hits=OBS_IDEAS[id].map(([t,re])=>[t,re.test(l.obs)]);$('obsIdeas').innerHTML=hits.map(([t,h])=>`<li>${h?'✅':'⬜'} ${t}</li>`).join('');
-  $('obsS').innerHTML=obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample">👀 Sample</button>':'';wireSample();if(bandDone(id)!==was){ta.blur();rer()}};
- on('obsHint',()=>{$('obsFb').innerHTML=`<div class="hintbox">${id==='N'?'Describe the pattern (sharp lines or fuzzy bands?), and where the colors are on the scale.':'Compare it with your nitrogen spectrum: what is the same, and what is different (brightness, extra lines)? Air is about 78 % nitrogen.'}</div>`});
- function wireSample(){on('obsSample',()=>{l.obsA=1;save();$('obsFb').innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample</b> (read it, then write your own; your report notes that you viewed this):<br>'+esc(OBS_SAMPLE[id]),'info')+'</div>'})}
+  $('obsS').innerHTML=obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample" aria-label="Sample answer: qualitative observations">👀 Sample</button>':'';wireSample();if(bandDone(id)!==was){ta.blur();rer()}};
+ on('obsHint',()=>{$('obsFb').innerHTML=`<div class="hintbox">${id==='N'?'Describe the pattern (sharp lines or fuzzy bands?), and where the colors are on the scale.':'Compare it with your nitrogen spectrum: what is the same, and what is different (brightness, extra lines)? Air is about 78 % nitrogen.'}</div>`;A11Y.say($('obsFb').textContent)});
+ function wireSample(){on('obsSample',()=>{l.obsA=1;save();$('obsFb').innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample</b> (read it, then write your own; your report notes that you viewed this):<br>'+esc(OBS_SAMPLE[id]),'info')+'</div>'})}
  wireSample()}
 
 function notebookHTML(id){const l=lamp(id),d=LAMPS[id];
@@ -749,15 +831,15 @@ const LTIP={Hg:'Mercury is your calibration lamp: its four lines have known wave
  N:'Nitrogen gives a band spectrum. Sketch it and describe it.',air:'Air: sketch it and compare it with nitrogen.'};
 function renderBench(st,id,head,after){const l=lamp(id),steps=lampSteps(id),now=steps.findIndex(x=>!x.done),cur=steps[now],rec=cur&&cur.rec;
  if(cur&&cur.opts&&!l['ord'+now])l['ord'+now]=Math.random()<0.5?'ab':'ba';
- let ctl=`<ol class="steps">${steps.map((x,i)=>`<li class="${x.done?'ok':i===now?'now':''}">${x.txt}</li>`).join('')}</ol>`;
+ let ctl=`<ol class="steps">${steps.map((x,i)=>`<li class="${x.done?'ok':i===now?'now':''}"${i===now?' aria-current="step"':''}>${x.done?'<span class="sr">Done: </span>':''}${x.txt}</li>`).join('')}</ol>`;
  if(cur){if(cur.html)ctl+=cur.html(id);if(cur.rec)ctl+=recHTML(id);if(cur.sk)ctl+=skHTML(id);
   if(cur.opts){const o=l['ord'+now]==='ba'?cur.opts.slice().reverse():cur.opts;ctl+=`<div class="btnrow">${o.map(x=>`<button class="btn lab" data-op="${cur.opts.indexOf(x)}">${x.l}</button>`).join('')}</div>`}}
  else ctl+=fb(`✅ ${esc(lname(id))} is in your notebook.`,'good');
  if(l.lt)ctl+=`<div class="btnrow"><button class="btn lab" id="ltT" aria-pressed="${S.lights==='on'}" style="flex:0 1 auto">💡 Room lights are ${S.lights}: turn them ${S.lights==='on'?'off':'on'}</button>${cur&&(cur.rec||cur.sk)?'<button class="btn lab" id="reAim" style="flex:0 1 auto">↺ Aim the slit again</button>':''}</div>`;
- ctl+=obsHTML('Follow the highlighted step.');
+ const obsLine=obsHTML('Follow the step marked ▶.');   /* a11y kit v1: the status line sits under the picture (.scenecol), so on phones it stays on screen with it */
  const evOn=rec||cur&&cur.sk;
  st.innerHTML=`${head}<p class="tip">${LTIP[id]}</p>
-  <div class="specbench"><div class="scene" id="scene">${benchSVG(id)}<div class="ev" id="eyeV" ${rec?`role="slider" tabindex="0" aria-label="Hairline position: tap or drag on the spectroscope view, or use the arrow keys" aria-valuemin="0" aria-valuemax="340" aria-valuenow="${l.u}"`:''}>${eyeSVG(id)}</div></div><div class="ctl">${ctl}</div></div>
+  <div class="specbench"><div class="scenecol"><div class="scene" id="scene">${benchSVG(id)}<div class="ev" id="eyeV" ${rec?`role="slider" tabindex="0" aria-label="Hairline position: tap or drag on the spectroscope view, or use the arrow keys" aria-valuemin="0" aria-valuemax="340" aria-valuenow="${l.u}" aria-valuetext="${esc(zoomText(id))}"`:''}>${eyeSVG(id)}</div></div>${obsLine}</div><div class="ctl">${ctl}</div></div>
   <h3>📓 Notebook: ${esc(lname(id))}</h3>${notebookHTML(id)}${after||''}`;
  void evOn;
  on('ltT',()=>{S.lights=S.lights==='on'?'off':'on';say(S.lights==='off'?'The room is dark now.':'The room lights are on.');save();rer()});
@@ -771,7 +853,7 @@ function renderBench(st,id,head,after){const l=lamp(id),steps=lampSteps(id),now=
 /* ---------- station 2: mercury ---------- */
 function knownRow(k,label){const K=S.known,ok=K.ok[k];
  return `<div class="crow"><div><label for="k_${k}">${label} known (nm)${K.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':K.tries[k]?'no':''}" id="k_${k}" inputmode="decimal" autocomplete="off" value="${esc(K.v[k]||'')}" ${ok?'readonly':''}></div>
- ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-kc="${k}" aria-label="Check the ${label} known wavelength">✓</button><button class="btn hint" data-kh="${k}" aria-label="Hint for the ${label} known wavelength">💡</button>`}
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-kc="${k}" aria-label="Check the ${label} known wavelength">✓</button><button class="btn hint" data-kh="${k}" aria-label="Hint for the ${label} known wavelength">💡</button>`}
  <div class="cfb">${K.fb[k]||''}${!ok&&(K.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-ks="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 function renderHg(){const st=$('station'),head=`<div class="toprow"><h2>🔦 Mercury lamp: calibration lines</h2><span class="pill ${hgDone()?'good':''}">${Object.keys(lamp('Hg').rec).length}/4 lines</span></div>`;
  let after='';
@@ -904,9 +986,9 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  c.ok[k]=ok;c.fb[k]=ok?fb(k==='perr'&&c.note==='perr'?'✅ MyOpenMath will take this (it allows ±1 %). Next time use your unrounded average for the percent error.':'✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
 function answerFor(k){const def=CALC[k],w=def.want();if(def.rel!=null)return k==='r2'?w.toFixed(4):w.toFixed(4);if(def.minSf)return w.toFixed(1);if(def.sfR)return sfmt(w,4);if(def.sci)return sciStr(w,sfOf(def));return sfmt(w,sfOf(def))}
 function cInput(k,short){const c=S.calc,def=CALC[k],ok=c.ok[k];
- return `<div class="crow"><div><label for="c_${k}">${short||def.short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${def.sci&&!ok?sciTools('c_'+k):''}<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" ${def.sci?'data-sci="1"':''} inputmode="${k==='perr'||k==='b'||def.sci?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
- ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
- <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+ return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${short||def.short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${def.sci&&!ok?sciTools('c_'+k):''}<input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" ${def.sci?'data-sci="1"':''} inputmode="${k==='perr'||k==='b'||def.sci?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${!ok&&/fb bad/.test(c.fb[k]||'')?' aria-invalid="true"':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-ck="${k}" aria-label="Check: ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint: ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" aria-label="Show answer: ${esc(def.lab)}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 const allOk=ks=>ks.every(cdone);
 function calcPhase(){return [allOk(GR_KEYS),allOk(['H_v','H_bg','H_r']),allOk(CORR_KEYS),allOk(['R_v','R_bg','R_r']),cdone('Ravg'),cdone('perr'),cdone('dq'),S.gr.chart,S.gr.trend].join()}
 function renderCalc(){const st=$('station');const n=CALC_KEYS.filter(cdone).length,v=S.calc.v;
@@ -930,7 +1012,7 @@ function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el
  if(what==='check')checkKey(k);
  else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
  else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${prettyNum(c.v[k])} (marked as Show Answer in your report).`,'info')}
- save();buildModes();
+ A11Y.say(c.fb[k]);save();buildModes();
  if(calcPhase()!==ph||(k==='dq')){const y=scrollY;rerender();scrollTo(0,y);return}
  const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k,k==='Ravg'?'Average R_H (m⁻¹)':k==='perr'?'% error':undefined);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);
  if(fromKey){if(c.ok[k]){const nx=$('station').querySelector('input.num[id^=c_]:not([readonly])');if(nx)nx.focus()}else{const me=$('c_'+k);if(me)me.focus()}}}
@@ -959,7 +1041,7 @@ function QUESTIONS(){const v=S.calc.v,dq=S.dq,lam=lamNm(dq.ni,dq.nf),reg=regionO
   sample:`I used a simple hand-held spectroscope, calibrated with the mercury lamp, to measure the emission lines of hydrogen. My corrected hydrogen wavelengths were ${v.H_v} nm (violet), ${v.H_bg} nm (blue-green) and ${v.H_r} nm (red). From these, my average Rydberg constant was ${momNum(v.Ravg)} m⁻¹, a percent error of ${v.perr} %.`}]}
 const discWordsOK=i=>(S.ans[i]||'').trim().length>=15;
 const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
-const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${i?'Conclusion':'Discussion'}">👀 Sample</button>`:'';
 const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
 function nearText(a,b){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=x=>{const o=new Set();for(let k=0;k+2<x.length;k++)o.add(x[k]+' '+x[k+1]+' '+x[k+2]);return o};
@@ -981,9 +1063,9 @@ function detectiveHTML(){const e=E(),row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<t
  <p class="tip">The calibration line takes out the offset and the stretch. What is left is the wobble of the printed scale and how exactly you placed the hairline, usually 1 to 3 nm. An error of 1 nm in the red line changes R<sub>H</sub> by about 0.15 %; in the violet line, about 0.23 %.</p>`}
 function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
-  return `<div class="qbox"><label for="ans${i}"><b>${q.t}</b></label><textarea id="ans${i}">${esc(a)}</textarea>
+  return `<div class="qbox"><label for="ans${i}"><b>${q.t}</b></label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
   <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
-  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
  <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
  <p>Calibration: <b>y = ${esc(S.calc.v.m)}x + ${esc(S.calc.v.b)}</b>, R² = <b>${esc(S.calc.v.r2)}</b> · R<sub>H</sub> = <b>${prettyNum(S.calc.v.Ravg)} m⁻¹</b> · <b>${esc(S.calc.v.perr)} %</b> error</p>
@@ -1001,8 +1083,8 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
    $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();upd()}});
  const wk=$('work');wk.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your work.')};wk.oninput=()=>{S.work=wk.value;save();upd()};
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
- function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample).replace(/&lt;(\/?)sub&gt;/g,'<$1sub>'),'info')+'</div>'})}
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample).replace(/&lt;(\/?)sub&gt;/g,'<$1sub>'),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wireCalc(st,renderDisc);wire()}
 
 /* =========================================================
@@ -1146,7 +1228,7 @@ window.Exp8a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,f
 function tourKey(){const s=S.station;if(s==='lamps')return S.cur?(LAMPS[S.cur].band?'band':'lamp'):'lampsList';return s}
 const TOURS={
  pre:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the lamps.']],
- hg:[['#scene','The bench: the lamp on its power supply and your spectroscope. Below it is the view through the eyepiece, with the wavelength scale and a red hairline.'],['#station .steps','Your steps. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide what to do.'],['#obs','What you just did shows up here. What you see is in the picture: look at it after every step.']],
+ hg:[['#scene','The bench: the lamp on its power supply and your spectroscope. Below it is the view through the eyepiece, with the wavelength scale and a red hairline.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide what to do.'],['#obs','What you just did shows up here. What you see is in the picture: look at it after every step.']],
  lamp:[['#station .steps','Same steps for every lamp: switch it on, choose the room lights, aim, then read each line.'],['#eyeV','Tap or drag here to move the hairline.']],
  band:[['#skSvg','Pick a colored pencil, then tap the chart to sketch each band.']],
  lampsList:[['#station .pk','Pick a lamp. Do them in any order.']],
@@ -1161,17 +1243,18 @@ const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station 
 const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
 let tourI=-1,tourL=[],tourK='';
 function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
-function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
-function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;A11Y.tourOpen();showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save();A11Y.tourClose()}
 function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
- let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour of this station');document.body.append(p)}
  const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
  if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
- el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ el.classList.add('tourhi');const last=tourI===tourL.length-1,had=p.contains(document.activeElement);
  p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
  const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
  p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
- $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n)n.onclick=()=>{tourI++;showTour(true)};
+ if(scroll||had)(n||$('tourSkip')).focus({preventScroll:true});   /* a11y kit v1: only when the tour opens or steps, not on every redraw */
  if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
 addEventListener('resize',()=>{if(tourI>=0)showTour(false)});

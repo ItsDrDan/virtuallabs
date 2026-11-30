@@ -2,6 +2,7 @@
 /* Exp 7b check: a robot student taps through the whole Hess's law lab at iPhone width (375 px), then
    - selfTest() must say OK and the page must log no errors,
    - every station (and the balance / weighing views) must pass axe (WCAG 2.1 A/AA) and must not scroll sideways,
+   - keyboard focus, one live region, readings announced, 320 px reflow (+ text spacing), picture on screen after phone taps (a11y kit v1),
    - careful robots must land in a realistic band (C cal, three ΔH values, % error); a sloppy robot must get flagged.
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
    (or from this repo: NODE_PATH=../node_modules node tools/check-hess.js [careful runs]) */
@@ -91,6 +92,40 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
   dT:{cal:+c.cdT,comp:+c.compdT,s1:+c.s1dT,s2:+c.s2dT}};
 },[mode,axeAt])}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -98,6 +133,50 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ /* 1b. keyboard, screen reader, 320 px, phone picture (a11y kit v1) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const srNow=()=>js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));
+  await js(()=>{Exp7b.S.tours={prelab:1,cal:1,comp:1,steps:1,calc:1,disc:1,report:1};Exp7b.render()});
+  await A.keyFocus('[data-pc="cs"]',{same:true});            /* Check with an empty box: stays on that Check */
+  const inv=await js(()=>{const e=document.getElementById('pre_cs');return e.getAttribute('aria-describedby')+'/'+e.getAttribute('aria-invalid')});if(inv!=='pfb_cs/true')fail('pre-lab box after an empty Check: describedby/invalid = '+inv);
+  await A.keyFocus('[data-m="cal"]',{same:true});            /* station nav */
+  await A.reflow('pre-lab');
+  await js(()=>{const S=Exp7b.S;['pur','haz','hot','cs','tmp','lid'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 7b is to test Hess’s law using calorimetry on the complete reaction and its two steps.';Exp7b.render()});
+  await A.keyFocus('#toBal');                                /* the button is replaced (now on the balance): focus goes to the status line */
+  const sr0=await srNow(),ob0=await js(()=>document.activeElement.id==='obs'?document.activeElement.textContent:'');   /* focus on #obs reads it, so #sr skips the copy */
+  if(!/balance/i.test(sr0+ob0))fail('moving to the balance was not announced: "'+sr0+'"');
+  await A.reflow('balance view');await A.keyFocus('#toPlate');
+  await js(()=>{Exp7b.doAct('addCold')});
+  await A.keyFocus('#w5',{same:true});await A.keyFocus('#w30',{same:true});
+  const sr1=await srNow();if(!/thermometer reads/i.test(sr1))fail('Wait was not announced with the reading: "'+sr1+'"');
+  const lab=await js(()=>document.querySelector('#scene').getAttribute('aria-label'));if(!/reading \d+\.\d °C/.test(lab))fail('the calorimeter picture does not say the digital thermometer reading: "'+lab+'"');
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  const live=await js(()=>[...document.querySelectorAll('#station [aria-live],#station [role=status]')].map(e=>e.id||e.className).join(','));if(live)fail('live regions left inside #station: '+live);
+  await A.reflow('calorimeter bench');await A.sceneAfterTap('#w5');await A.sceneAfterTap('#stirOn');
+  const pv=await js(()=>{const c=document.getElementById('pmcv'),b=document.getElementById('pmPause');return !!(c&&b&&c.getAttribute('aria-describedby')==='pmCap')});if(!pv)fail('particle view has no ⏸ button or caption link');
+  await A.quiet();                                           /* the particle view is running: the live region stays silent */
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
+  /* complete reaction: a wrong temperature reading marks its box invalid, pointing at the status line */
+  await js(()=>{const L=Exp7b,S=L.S;S.runs.cal.done=true;S.station='comp';L.render();L.doAct('addN');L.doAct('addW');L.doAct('thCup');L.doAct('w30');L.doAct('w30')});
+  const hasT=await js(()=>!!document.getElementById('tRec'));
+  if(!hasT)fail('no temperature box on the complete-reaction bench');else{
+   await js(()=>{document.getElementById('tRec').value='99.9';document.getElementById('tRecB').click()});
+   const inv2=await js(()=>{const e=document.getElementById('tRec');return e?e.getAttribute('aria-invalid')+'/'+e.getAttribute('aria-describedby'):'no box'});if(inv2!=='true/obs')fail('a rejected temperature does not mark its box: '+inv2);
+   /* then the weighing: scoops announce the balance display, the picture stays on screen */
+   await js(()=>{const L=Exp7b,e=document.getElementById('tRec');e.value=String(L.disp(L.curRun()).toFixed(1));L.doAct('recT');L.doAct('wpOn');L.doAct('wpTare')})}
+  await A.keyFocus('#sc1',{same:true});const sr2=await srNow();if(!/balance reads/i.test(sr2))fail('a scoop was not announced with the balance display: "'+sr2+'"');
+  await A.keyFocus('#sc3',{same:true});await A.sceneAfterTap('#sc2');await A.reflow('weighing view');
+  /* reduced motion: the particle view starts paused */
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(URL);await page.waitForTimeout(150);   /* no ?reset: the saved bench comes back */
+  const rm=await js(()=>{const b=document.getElementById('pmPause');return b?b.textContent:'none'});if(!/Play/.test(rm))fail('reduced motion: the particle view is not paused ('+rm+')');
+  await page.emulateMedia({reducedMotion:null});
+  console.log(`a11y: keyboard focus, live region, readings announced, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* 2. axe on the pre-lab, then a careful run that also checks the balance and weighing views */
  const pre=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id)});if(pre.length)fail('axe on pre-lab: '+pre.join(', '));
  const r0=await robot(page,'careful',true);
@@ -106,7 +185,8 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
   await page.evaluate(s=>{Exp7b.S.station=s;Exp7b.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);
   const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
   if(res.length)fail(`axe on ${s}: ${res.join('; ')}`);
-  const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${s} scrolls sideways at 375 px (${wide} px)`)}
+  const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${s} scrolls sideways at 375 px (${wide} px)`);
+  await a11yChecks(page,fail).reflow(s+' (after a careful run)')}
  console.log('axe + 375 px: checked 6 stations + '+r0.views.length+' bench views');
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful',false))}

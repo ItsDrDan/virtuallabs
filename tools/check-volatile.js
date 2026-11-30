@@ -62,7 +62,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
    if(!careful&&/a small puddle|a few drops|one small drop/.test(obs)&&t().Trec){await click('remove');break}}
   if(t().step!=='cool')throw new Error('flask never removed (trial '+(i+1)+')');
   if(i===0)await snap('cool');
-  await click(careful?'[data-cool="120"]':'[data-cool="30"]');if(careful){$('dry').checked=true;$('dry').dispatchEvent(new Event('change'))}
+  await click(careful?'[data-cool="120"]':'[data-cool="30"]');if(careful&&$('dry').getAttribute('aria-pressed')!=='true')await click('dry');   /* a toggle button now (Batch 2) */
   await click('toBal');if(i===0)await snap('balance');
   await weigh();if(t().step!=='done')throw new Error('trial mass not recorded: '+($('balFb')||{}).textContent);
   notes.push(...t().notes);
@@ -70,8 +70,8 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  if(!q('[data-go=water]'))throw new Error('trials not done');await click('[data-go=water]');
  /* ---- station 3: flask volume ---- */
  await click('[data-waste=halo]');await click('[data-fill=brim]');
- $('lid').checked=true;$('lid').dispatchEvent(new Event('change'));await tick();
- if($('wdry')&&careful){$('wdry').checked=true;$('wdry').dispatchEvent(new Event('change'))}
+ if($('lid').getAttribute('aria-pressed')!=='true')await click('lid');
+ if($('wdry')&&careful&&$('wdry').getAttribute('aria-pressed')!=='true')await click('wdry');
  await click('[data-bal=top]');await weigh();if(!S().water.recOK)throw new Error('water mass not recorded: '+($('balFb')||{}).textContent);
  await click('[data-plate=bench]');await snap('water');
  /* ---- station 4: calculations (the robot types the right numbers for its own data) ---- */
@@ -83,6 +83,41 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  return {perr:+v.perr,favg:+v.favg,unk:S().unk,notes,views,giveaways,speeds:[...new Set(speeds)]}
 },[mode,axeAt])}
 
+
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -91,11 +126,85 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
   await page.evaluate(()=>{const p=document.getElementById('tourpop');if(p)p.remove()});await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ /* 1b. keyboard, screen reader, 320 px, phone picture, ⏸ pause (a11y kit v1, Batch 2) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const srText=()=>js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));
+  const clickAll=async ids=>js(ids=>{for(const id of ids){const e=document.getElementById(id)||document.querySelector(id);if(!e)throw new Error('no '+id+' at '+Exp6a.S.station);e.click()}},ids);
+  await page.keyboard.press('Escape');await js(()=>{Exp6a.S.tours={setup:1,trials:1,water:1,calc:1,disc:1,report:1};Exp6a.render()});
+  await A.reflow('setup');
+  await A.keyFocus('[data-m="setup"]',{same:true});
+  await A.keyFocus('[data-heat="plate"]',{same:true});if(!/hot plate/i.test(await srText()))fail('heat-source choice was not announced');
+  const hp=await js(()=>document.querySelector('[data-heat="plate"]').getAttribute('aria-pressed')+'/'+document.querySelector('[data-heat="burner"]').getAttribute('aria-pressed'));if(hp!=='true/false')fail('heat chips: aria-pressed '+hp);
+  await A.keyFocus('[data-therm="ok"]',{same:true});await A.keyFocus('[data-stir="on"]',{same:true});
+  /* #9 the hot-plate dial keeps focus on arrow keys and says "setting n of 10" */
+  const d0=await js(()=>{const d=document.getElementById('dial');d.focus();return +d.value});
+  await page.keyboard.press('ArrowLeft');await page.waitForTimeout(60);await page.keyboard.press('ArrowLeft');await page.waitForTimeout(60);
+  const dl=await js(()=>{const d=document.activeElement;return {id:d.id,v:+d.value,vt:d.getAttribute('aria-valuetext'),dial:Exp6a.S.plate.dial}});
+  if(dl.id!=='dial'||dl.v!==d0-2||dl.dial!==d0-2)fail(`hot-plate dial: 2 arrow presses should move it 2 steps and keep focus (focus ${dl.id}, ${d0} → ${dl.v}, saved ${dl.dial})`);
+  if(dl.vt!==`setting ${d0-2} of 10`)fail('hot-plate dial aria-valuetext: '+dl.vt);
+  await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');await page.waitForTimeout(60);
+  await A.keyFocus('#plateBtn',{same:true});
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  await A.reflow('setup, bath heating');await A.quiet();             /* the bath thermometer ticks: nothing may talk */
+  await js(()=>{const $=id=>document.getElementById(id);$('pRec').value='1';$('pBtn').click()});
+  const pinv=await js(()=>document.getElementById('pRec').getAttribute('aria-invalid')+'|'+document.getElementById('pRec').getAttribute('aria-describedby'));if(pinv!=='true|pFb')fail('a wrong pressure does not mark its box invalid: '+pinv);
+  await js(()=>{const $=id=>document.getElementById(id);$('pRec').value=Exp6a.S.env.P.toFixed(2);$('pBtn').click();document.querySelector('[data-foil=cap]').click()});
+  await A.keyFocus('#bZero',{same:true});if(!/balance reads/i.test(await srText()))fail('Zero was not announced with the reading');
+  await A.keyFocus('#bDoors',{same:true});await A.keyFocus('#bPan',{same:true});
+  await js(()=>{const $=id=>document.getElementById(id);for(let k=0;k<12;k++)Exp6a.balTick();$('balRec').value=Exp6a.balText();$('bRec').click();document.querySelector(`[data-unk=${Exp6a.S.unk}]`).click();document.querySelector('[data-go=trials]').click()});
+  /* trials bench */
+  await A.keyFocus('#hole');await A.keyFocus('#pump',{same:true});
+  if(!/pipet/.test(await srText()))fail('adding a pipet was not announced');
+  await A.sceneAfterTap('#pump');await A.reflow('trials: add');
+  const halo=await js(()=>[...document.querySelectorAll('#sceneSvg text')].filter(t=>/^(100|200|300|400|500|600 mL)$/.test(t.textContent)).map(t=>t.getAttribute('paint-order')).join());
+  if(!/^(stroke,)+stroke$/.test(halo))fail('bath scale numbers have no dark halo (#20): '+halo);
+  await js(()=>{const $=id=>document.getElementById(id);while(Exp6a.curTrial().pumps<5)$('pump').click()});
+  await A.keyFocus('#addDone');
+  await A.keyFocus('[data-depth="good"]',{same:true});
+  await js(()=>{let g=0;while(Exp6a.thermoRead()<86&&g++<400)for(let x=0;x<4;x++)Exp6a.clockStep(1)});
+  await A.keyFocus('#lower');
+  if(await js(()=>Exp6a.curTrial().step)!=='heat')fail('could not lower the flask for the a11y test');
+  else{
+   /* #15 ⏸ Pause stops the clock and reads out what is in the flask */
+   await A.keyFocus('#pause',{same:true});
+   const pz=await js(()=>{const c0=Exp6a.S.clock;Exp6a.clockStep(5);return {same:Exp6a.S.clock===c0,speed:document.getElementById('speed').textContent,label:document.getElementById('pause').textContent}});
+   if(!pz.same)fail('⏸ Pause did not stop the clock');if(!/paused/.test(pz.speed)||!/Resume/.test(pz.label))fail(`pause shows no paused state (speed "${pz.speed}", button "${pz.label}")`);
+   const sp=await srText();if(!/Paused\. In the flask: /.test(sp))fail('pause did not read out the flask: "'+sp+'"');
+   await A.keyFocus('#pause',{same:true});if(await js(()=>{const c0=Exp6a.S.clock;Exp6a.clockStep(1);return Exp6a.S.clock===c0}))fail('the clock did not run again after Resume');
+   await A.keyFocus('#dial2',{same:true});
+   await A.sceneAfterTap('#pause');await A.sceneAfterTap('#pause');
+   await A.reflow('trials: heat');await A.quiet();
+   /* the last drop: read out once, then the flask comes out */
+   const said=await js(()=>{const sr=document.getElementById('sr'),log=[];const m=new MutationObserver(()=>{if(sr.textContent)log.push(sr.textContent)});m.observe(sr,{childList:true,characterData:true,subtree:true});
+    let n=0;while(Exp6a.curTrial().L>0&&n++<20000)Exp6a.clockStep(0.25);for(let k=0;k<40;k++)Exp6a.clockStep(0.25);
+    return new Promise(r=>setTimeout(()=>{m.disconnect();r(log.filter(t=>/last of the liquid/.test(t)).length)},300))});
+   if(said!==1)fail(`"The last of the liquid just vaporized" should be read out once, was ${said} times`);
+   await A.keyFocus('#remove');
+   await A.keyFocus('[data-cool="120"]',{same:true});
+   const cp=await js(()=>document.querySelector('[data-cool="120"]').hasAttribute('aria-pressed'));if(cp)fail('the +2 min cooling chip is an action, not a toggle: no aria-pressed');
+   /* "Dry the outside" is a toggle button, not a checkbox (iOS quick taps) */
+   const isBtn=await js(()=>{const d=document.getElementById('dry');return d&&d.tagName==='BUTTON'});if(!isBtn)fail('"Dry the outside" is not a toggle button');
+   else{await A.keyFocus('#dry',{same:true});const d1=await js(()=>document.getElementById('dry').getAttribute('aria-pressed')+'/'+Exp6a.curTrial().dried);
+    await A.keyFocus('#dry',{same:true});const d2=await js(()=>document.getElementById('dry').getAttribute('aria-pressed')+'/'+Exp6a.curTrial().dried);
+    if(d1!=='true/true'||d2!=='false/false')fail(`dry toggle: ${d1} then ${d2}`)}
+   await A.sceneAfterTap('[data-cool="30"]');await A.reflow('trials: cool')}
+  /* particle view ⏸/▶ */
+  const pv=await js(()=>{const b=document.getElementById('pvPause');if(!b)return 'none';const t0=b.textContent;b.click();return t0+' → '+b.textContent});
+  if(!/⏸ Pause the motion → ▶ Play the motion/.test(pv))fail('particle view pause button: '+pv);
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
+  console.log(`a11y: keyboard focus, dial, live region, ⏸ pause, last-drop line, toggles, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* 2. a careful run that also checks axe on the bench views, then axe on every station */
  const r0=await robot(page,'careful',true);
  r0.views.forEach(([n,v,w])=>{if(v.length)fail(`axe on ${n}: ${v.join('; ')}`);if(w>376)fail(`${n} scrolls sideways (${w} px)`)});
+ const A=a11yChecks(page,fail);
  for(const s of ['setup','trials','water','calc','disc','report']){
-  await page.evaluate(s=>{Exp6a.S.station=s;Exp6a.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);
+  await page.evaluate(s=>{Exp6a.S.station=s;Exp6a.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);await A.reflow(s);
   const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
   if(res.length)fail(`axe on ${s}: ${res.join('; ')}`);
   const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${s} scrolls sideways at 375 px (${wide} px)`)}

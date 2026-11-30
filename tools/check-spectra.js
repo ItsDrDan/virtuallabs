@@ -2,6 +2,7 @@
 /* Exp 8a check: a robot student taps through the whole lab at iPhone width (375 px), then
    - selfTest() must say OK and the page must log no errors,
    - every station (and the lamp bench, the sketch and the lamp list) must pass axe (WCAG 2.1 A/AA) and must not scroll sideways,
+   - keyboard focus, one live region, hairline words, 320 px reflow (+ text spacing), picture on screen after phone taps (a11y kit v1),
    - careful robots must land in a realistic band and inside MyOpenMath's data windows; a sloppy robot must get flagged in the technique summary.
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
    (or from this repo: NODE_PATH=../node_modules node tools/check-spectra.js [careful runs]) */
@@ -81,6 +82,40 @@ async function robot(page,mode,stopAt){return page.evaluate(async([mode,stopAt])
  return {rev:E().rev,m:+v.m,b:+v.b,r2:+v.r2,Ravg:+v.Ravg,perr:+v.perr,H:[+v.H_v,+v.H_bg,+v.H_r],reads,disc:S().station==='report',techBad:tech.filter(t=>t.startsWith('⚠️'))};
 },[mode,stopAt||''])}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 const MOMC={Hg:{v:420,b:450,g:545,y:580},H:{v:435,bg:485,r:655},He:{v:450,b:473,bg:493,g:503,o:590},Ne:{gH:540,oH:620,rH:690,gL:520,oL:580,rL:610}};
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
@@ -93,6 +128,52 @@ const MOMC={Hg:{v:420,b:450,g:545,y:580},H:{v:435,bg:485,r:655},He:{v:450,b:473,
   const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${label} scrolls sideways at 375 px (${wide} px)`)};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ /* 1b. keyboard, screen reader, 320 px, phone picture, hairline words (a11y kit v1; the old #srSay region is folded into #sr) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const srNow=()=>js(()=>new Promise(r=>setTimeout(()=>{const a=document.activeElement;r(((document.getElementById('sr')||{}).textContent||'')+(a&&a.id==='obs'?' '+a.textContent:''))},200)));   /* focus on #obs reads it, so #sr skips the copy */
+  const old=await js(()=>!!document.getElementById('srSay'));if(old)fail('the old #srSay region is still in the page');
+  await js(()=>{Exp8a.S.tours={pre:1,hg:1,lamp:1,band:1,lampsList:1,graph:1,calc:1,disc:1,report:1};Exp8a.render()});
+  await A.keyFocus('[data-pc="r2"]',{same:true});            /* Check with an empty box: stays on that Check */
+  const inv=await js(()=>{const e=document.getElementById('pre_r2');return e.getAttribute('aria-describedby')+'/'+e.getAttribute('aria-invalid')});if(inv!=='pfb_r2/true')fail('pre-lab box after an empty Check: describedby/invalid = '+inv);
+  await A.keyFocus('[data-m="pre"]',{same:true});
+  await A.reflow('pre-lab');
+  await js(()=>{const X=Exp8a;X.S.pre.ok=Object.fromEntries(['pur','haz','r2','wl','fr','en','sp','tr'].map(k=>[k,true]));X.S.pre.purpose='The purpose is to determine the Rydberg constant from the light emitted using a spectroscope and a graph.';X.S.station='hg';X.render()});
+  const onB=await js(()=>{const b=[...document.querySelectorAll('[data-op]')].find(x=>/Switch on/.test(x.textContent));if(b)b.id='a11yOn';return !!b});
+  if(!onB)fail('no Switch on button');else{await A.keyFocus('#a11yOn');const sr0=await srNow();if(!/glows/.test(sr0))fail('switching on was not announced: "'+sr0+'"')}
+  await A.reflow('mercury bench');
+  await js(()=>{const b=[...document.querySelectorAll('[data-op]')].find(x=>/Turn off the room lights/.test(x.textContent));if(b)b.click()});
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  /* aiming: the turn buttons keep focus and say what the eyepiece shows (no direction, no verdict) */
+  await A.keyFocus('#aL',{same:true});const sr1=await srNow();if(!/Through the eyepiece/.test(sr1))fail('turning the spectroscope was not announced: "'+sr1+'"');
+  if(/\b(left|right)\b of the|brightest part|centered|a little off/i.test(sr1))fail('aiming words give the answer: "'+sr1+'"');
+  await A.keyFocus('#aR',{same:true});await A.sceneAfterTap('#aR');await A.reflow('aiming');
+  await js(()=>{const X=Exp8a,l=X.S.lamps.Hg;l.aim=0;X.render();document.getElementById('aOK').click();const b=[...document.querySelectorAll('[data-op]')].find(x=>/Hold the spectroscope still/.test(x.textContent));b.click()});
+  /* reading: the hairline slider keeps focus and its value text names the marks */
+  const zv=await js(()=>{const z=document.getElementById('zoomV');if(!z)return 'none';z.focus();return document.activeElement===z?'':'no focus'});if(zv)fail('hairline close-up: '+zv);
+  else{await page.keyboard.press('ArrowRight');await page.keyboard.press('PageUp');await page.waitForTimeout(80);
+   const z=await js(()=>{const a=document.activeElement,e=document.getElementById('eyeV');return {on:a&&a.id,vt:a&&a.getAttribute('aria-valuetext'),ev:e&&e.getAttribute('aria-valuetext')}});
+   if(z.on!=='zoomV')fail('arrow keys on the hairline moved focus to '+z.on);if(!/mark/.test(z.vt||''))fail('hairline slider value text: "'+z.vt+'"');if(z.ev!==z.vt)fail('the eyepiece slider value text does not match the close-up: "'+z.ev+'"')}
+  await A.keyFocus('[data-hm="1"]',{same:true});await A.keyFocus('[data-row="g"]',{same:true});await A.sceneAfterTap('[data-hm="10"]');await A.sceneAfterTap('[data-hm="-1"]');
+  const live=await js(()=>[...document.querySelectorAll('#station [aria-live],#station [role=status]')].map(e=>e.id||e.className).join(','));if(live)fail('live regions left inside #station: '+live);
+  /* a rejected reading: the box is marked invalid, described by #rdMsg, and the reason is announced */
+  await js(()=>{document.getElementById('rdIn').value='5';document.getElementById('rdRec').click()});
+  const inv2=await js(()=>{const e=document.getElementById('rdIn');return e.getAttribute('aria-invalid')+'/'+e.getAttribute('aria-describedby')});if(inv2!=='true/rdMsg')fail('a rejected reading does not mark its box: '+inv2);
+  const sr2=await srNow();if(sr2.trim().length<10)fail('a rejected reading was not announced: "'+sr2+'"');
+  await A.reflow('reading the scale');await A.quiet();
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
+  /* nitrogen sketch: pencil chips keep focus; a mark on the chart is announced */
+  await js(()=>{const X=Exp8a,l=X.S.lamps.N;l.on=1;l.lt='off';l.aim=0;l.aimed=1;l.look=1;X.S.lamps.Hg.rec={v:{raw:'400'},b:{raw:'440'},g:{raw:'540'},y:{raw:'580'}};X.S.known.ok={v:1,b:1,g:1,y:1};X.S.station='lamps';X.S.cur='N';X.render()});
+  await A.keyFocus('[data-pen="red"]',{same:true});
+  await js(()=>{const s=document.getElementById('skSvg'),r=s.getBoundingClientRect(),x=14+(650-380)*332/340;s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+x/360*r.width,clientY:r.top+r.height/3}))});
+  const sr3=await srNow();if(!/mark.*red/.test(sr3))fail('a sketch mark was not announced: "'+sr3+'"');
+  await A.reflow('sketch');await A.sceneAfterTap('[data-pen="blue"]');
+  console.log(`a11y: keyboard focus, live region, hairline words, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* 2. mid-way views: the pre-lab, the lamp bench in each step, the reading step, the sketch */
  await axeHere('pre-lab');
  await page.evaluate(()=>{const X=Exp8a;X.S.pre.ok=Object.fromEntries(['pur','haz','r2','wl','fr','en','sp','tr'].map(k=>[k,true]));X.S.pre.purpose='The purpose is to determine the Rydberg constant from the light emitted using a spectroscope and a graph.';X.S.station='hg';X.render()});
@@ -103,7 +184,7 @@ const MOMC={Hg:{v:420,b:450,g:545,y:580},H:{v:435,bg:485,r:655},He:{v:450,b:473,
  await page.evaluate(()=>{const X=Exp8a;X.S.cur=null;X.render()});await axeHere('lamp list');
  /* 3. a whole careful lab, then axe on every station */
  await fresh();const r0=await robot(page,'careful');
- for(const s of ['pre','hg','lamps','graph','calc','disc','report']){await page.evaluate(s=>{Exp8a.S.station=s;Exp8a.S.cur=null;Exp8a.render()},s);await axeHere(s)}
+ for(const s of ['pre','hg','lamps','graph','calc','disc','report']){await page.evaluate(s=>{Exp8a.S.station=s;Exp8a.S.cur=null;Exp8a.render()},s);await axeHere(s);await a11yChecks(page,fail).reflow(s+' (after a careful run)')}
  console.log('axe + 375 px: checked 7 stations and 6 bench views');
  /* 4. careful robots (both scale directions) */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh('&rev='+(i%2));runs.push(await robot(page,'careful'))}

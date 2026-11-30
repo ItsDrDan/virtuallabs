@@ -2,6 +2,7 @@
 /* Exp 14b check: a robot student taps through the whole lab at iPhone width (375 px), then
    - selfTest() must say OK and the page must log no errors,
    - every station must pass axe (WCAG 2.1 A/AA) and must not scroll sideways,
+   - keyboard focus, one live region, thermometer words, 320 px reflow (+ text spacing), picture on screen after phone taps (a11y kit v1),
    - careful robots must land in a realistic band (ice/salt bath about −10 to −16 °C, molality 2.7–4.3 m, ice cream set),
    - a sloppy robot must get flagged in the technique summary.
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
@@ -70,6 +71,40 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  return {midRock,midW,ice:+S().ice.rec,salt:+S().salt.rec,dT:+v.dT,m:+v.m,f:S().bag.f,rock:S().salt.rockS,salty:S().salt.salty,bench:Object.fromEntries(Object.entries(b).map(([k,r])=>[k,r.T])),techBad:tech.filter(t=>t.startsWith('⚠️'))};
 },[mode,axeAt])}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -77,6 +112,55 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ /* 1b. keyboard, screen reader, 320 px, phone picture, reading words (a11y kit v1) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const srNow=()=>js(()=>new Promise(r=>setTimeout(()=>{const a=document.activeElement;r(((document.getElementById('sr')||{}).textContent||'')+(a&&a.id==='obs'?' '+a.textContent:''))},200)));   /* focus on #obs reads it, so #sr skips the copy */
+  await js(()=>{Exp14b.S.tours={prelab:1,mix:1,ice:1,salt:1,calc:1,disc:1,report:1};Exp14b.render()});
+  await A.keyFocus('[data-pc="calc"]',{same:true});          /* Check with an empty box: stays on that Check */
+  const inv=await js(()=>{const e=document.getElementById('pre_calc');return e.getAttribute('aria-describedby')+'/'+e.getAttribute('aria-invalid')});if(inv!=='pfb_calc/true')fail('pre-lab box after an empty Check: describedby/invalid = '+inv);
+  await A.keyFocus('[data-m="mix"]',{same:true});
+  await A.reflow('pre-lab');
+  await js(()=>{const S=Exp14b.S;['pur','coll','vh','heat','calc'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 14b is to observe freezing point depression and determine the molality of salt water.';Exp14b.render()});
+  await A.keyFocus('#mSugar');const sr0=await srNow();if(!/sugar is in the bag/i.test(sr0))fail('adding sugar was not announced: "'+sr0+'"');
+  await A.reflow('mix bench');await A.sceneAfterTap('#mVan');
+  await js(()=>{const S=Exp14b.S;Object.assign(S.mix,{sugar:true,van:true,milk:true,seal:'secure'});S.station='ice';Exp14b.render()});
+  await A.keyFocus('#iIce');await A.keyFocus('#iWait',{same:true});await A.keyFocus('#iRock',{same:true});
+  const sr1=await srNow();if(!/minute/i.test(sr1))fail('rocking was not announced: "'+sr1+'"');
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  await A.sceneAfterTap('#iWait');
+  await js(()=>{for(let k=0;k<4;k++)document.getElementById('iWait').click();document.getElementById('iOpen').click();document.getElementById('iTL').click()});
+  /* the thermometer zoom says where the column ends, in words, without the tenths digit */
+  for(let k=0;k<3;k++){const lab=await js(()=>{const z=document.querySelector('svg.thz');return z?z.getAttribute('aria-label'):''});
+   if(!/between .+ degrees: (right at|a little past|about a third|about halfway|about two thirds|most of the way|almost at)/.test(lab))fail('thermometer zoom has no position words: "'+lab+'"');
+   if(/\d\.\d/.test(lab))fail('thermometer zoom words give a tenths digit: "'+lab+'"');
+   await js(()=>document.getElementById('iSettle').click())}
+  await A.keyFocus('#iSettle',{same:true});await A.sceneAfterTap('#iSettle');
+  const live=await js(()=>[...document.querySelectorAll('#station [aria-live],#station [role=status]')].map(e=>e.id||e.className).join(','));if(live)fail('live regions left inside #station: '+live);
+  /* a wrong reading: the box is marked invalid and described by its feedback, and the feedback is announced */
+  await js(()=>{document.getElementById('iRec').value='9.9';document.getElementById('iRecB').click()});
+  const inv2=await js(()=>{const e=document.getElementById('iRec');return e.getAttribute('aria-invalid')+'/'+e.getAttribute('aria-describedby')});if(inv2!=='true/iFb')fail('a rejected reading does not mark its box: '+inv2);
+  const sr2=await srNow();if(!/column ends|look again|sign/i.test(sr2))fail('a rejected reading was not announced: "'+sr2+'"');
+  await A.reflow('ice reading bench');
+  const pv=await js(()=>{const c=document.getElementById('pmcv'),b=document.getElementById('pmPause');return !!(c&&b&&c.getAttribute('aria-describedby')==='pmTxt')});if(!pv)fail('particle view has no ⏸ button or caption link');
+  await A.quiet();                                           /* particle counts change every 0.5 s: the live region stays silent */
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
+  /* station 3: chips keep focus, rocking keeps the picture on screen */
+  await js(()=>{const L=Exp14b,$=id=>document.getElementById(id);$('iRec').value=(Math.round(L.thShown()*10)/10).toFixed(1);$('iRecB').click();$('iClose').click();L.S.station='salt';L.render();$('sOut').click()});
+  await A.keyFocus('#sCup125',{same:true});
+  const prs=await js(()=>document.getElementById('sCup125').getAttribute('aria-pressed'));if(prs!=='true')fail('measuring-cup chip has no aria-pressed="true" after choosing it');
+  await js(()=>{const $=id=>document.getElementById(id);['sScoop','sLevel','sPour','sSeal','sHoldSeal'].forEach(id=>$(id).click())});
+  await A.keyFocus('#sRock1',{same:true});await A.keyFocus('#sFeel',{same:true});await A.sceneAfterTap('#sRock1');await A.sceneAfterTap('#sFeel');await A.reflow('salt bench');
+  /* reduced motion: the particle view starts paused */
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(URL);await page.waitForTimeout(150);   /* no ?reset: the saved salt bench comes back */
+  const rm=await js(()=>{const b=document.getElementById('pmPause');return b?b.textContent:'none'});if(!/Play/.test(rm))fail('reduced motion: the particle view is not paused ('+rm+')');
+  await page.emulateMedia({reducedMotion:null});
+  console.log(`a11y: keyboard focus, live region, thermometer words, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* 2. axe + no sideways scroll on every station, from a finished lab (and the pre-lab page first) */
  const ax=async name=>{const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
   if(res.length)fail(`axe on ${name}: ${res.join('; ')}`);const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${name} scrolls sideways at 375 px (${wide} px)`)};
@@ -84,7 +168,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  const r0=await robot(page,'careful',true);
  if(r0.midRock.length)fail('axe on the salt station while rocking: '+r0.midRock.join('; '));if(r0.midW>376)fail('salt station scrolls sideways while rocking ('+r0.midW+' px)');
  for(const s of ['mix','ice','salt','calc','disc','report']){
-  await page.evaluate(s=>{Exp14b.S.station=s;Exp14b.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);await ax(s)}
+  await page.evaluate(s=>{Exp14b.S.station=s;Exp14b.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);await ax(s);await a11yChecks(page,fail).reflow(s+' (after a careful run)')}
  /* a live reading screen (thermometer zoom + record box) */
  await fresh();await page.evaluate(()=>{const S=Exp14b.S;S.pre={v:{fp:-10},a:{},ok:{pur:1,coll:1,vh:1,heat:1,calc:1},tries:{},as:{},fb:{},ord:{p1:[0,1,2,3,4],c:[0,1,2,3],h:[0,1,2,3]},purpose:'The purpose of Exp 14b is to observe freezing point depression and find the molality of salt water here.'};
   Object.assign(S.mix,{sugar:true,van:true,milk:true,seal:'secure'});S.station='ice';S.ice.inBag=true;Exp14b.advance(240,{});S.ice.open=true;S.th.pos='liquid';Exp14b.render()});

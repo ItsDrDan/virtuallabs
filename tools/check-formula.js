@@ -81,6 +81,40 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  return {dbg:JSON.stringify({s:S().zi.s,moist:S().zi.moist,fines:S().zn.fines,lost:S().rx.lost,U:S().rx.U,spat:S().zi.spat,dec:S().zi.decomp,Ib:S().zi.Ib,resid:S().zn.resid,wet:S().zn.recWet,zT:S().zn.recT,iT:S().zi.recT,rxt:S().rx.t,zit:S().zi.t,cool:S().zi.recCool}),ratio:+v.fI/+v.fZn,pErr:+v.pErr,cErr:+v.cErr,pExp:+v.pExp,yld:L.W.mZI()/(L.W.znR()+L.W.iA())*100,techBad:tech.filter(t=>t.startsWith('⚠️')),stations:[...document.querySelectorAll('.mode')].map(b=>!b.disabled)};
 },mode)}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -88,6 +122,50 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+
+ /* 1b. keyboard, screen reader, 320 px, phone picture, hand-lens words (a11y kit v1) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const srAfter=()=>js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));
+  await js(()=>{Exp3a.S.tours={prelab:1,weigh:1,react:1,wash:1,iso:1,calc:1,disc:1,report:1};Exp3a.render()});
+  await A.keyFocus('[data-pc="mi"]',{same:true});             /* Check with an empty box: stays on that Check */
+  const bad=await js(()=>document.getElementById('pre_mi').getAttribute('aria-invalid')+'|'+document.getElementById('pre_mi').getAttribute('aria-describedby')+'|'+document.querySelector('[data-pc="mi"]').getAttribute('aria-label'));
+  if(bad!=='true|pfb_mi|Check: Mass of iodine used')fail('pre-lab: empty box should be aria-invalid, described by pfb_mi, button named "Check: Mass of iodine used" ('+bad+')');
+  await A.keyFocus('[data-m="weigh"]',{same:true});           /* station nav */
+  await A.reflow('pre-lab');
+  await js(()=>{const S=Exp3a.S;['pur','haz','mi','mz','cons'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 3a is to determine the empirical formula of zinc iodide from measured masses of zinc and iodine that react.';Exp3a.render()});
+  await A.keyFocus('#bTare',{same:true});
+  const sr1=await srAfter();if(!/Zeroed.*Picture: Analytical balance reading/i.test(sr1))fail('a bench tap must be heard with the picture description: "'+sr1+'"');
+  await A.keyFocus('#bOn');                                   /* replaced by "Take the flask off": focus goes to the status line */
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  /* a wrong reading marks the box */
+  await js(()=>{document.getElementById('nRec').value='1.0000';document.getElementById('nRecB').click()});
+  const inv=await js(()=>document.getElementById('nRec').getAttribute('aria-invalid')+'|'+document.getElementById('nRec').getAttribute('aria-describedby'));if(inv!=='true|obs')fail('a rejected reading should mark the box aria-invalid, described by #obs ('+inv+')');
+  await js(()=>{const $=id=>document.getElementById(id);$('nRec').value=$('balRead').textContent.replace(' g','').replace('−','-');$('nRecB').click();if($('bOff'))$('bOff').click();$('pOn').click();$('bTare').click()});
+  await A.keyFocus('#sBig',{same:true});
+  const sr2=await srAfter();if(!/Picture: Analytical balance reading \d/.test(sr2))fail('a scoop must be heard as the balance reading: "'+sr2+'"');
+  await A.reflow('balance bench');await A.sceneAfterTap('#sBig');await A.sceneAfterTap('#sTap');await A.quiet();
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
+  /* the zinc goes in: hand-lens close-up, 🗣 Describe it in words shows the words, logs it, and the report says so */
+  await js(()=>{const $=id=>document.getElementById(id),w=()=>Exp3a.S.w.zn;let n=0;while(w()<1.6&&++n<40)$('sBig').click();while(w()<1.85&&++n<80)$('sSmall').click();while(w()>2.4&&++n<90)$('sLess').click();$('tIn').click()});
+  const lens0=await js(()=>{const b=document.querySelector('[data-lens="zn"]');return {b:b?b.getAttribute('aria-label'):'',lab:(document.querySelector('#lens_zn svg')||{getAttribute:()=>''}).getAttribute('aria-label'),words:!!document.querySelector('#lens_zn .lenswords'),rep:Exp3a.descHTML()+Exp3a.helpNote()}});
+  if(lens0.b!=='Describe it in words: the zinc'||lens0.words)fail('zinc close-up: no named 🗣 button, or words shown before asked ('+lens0.b+')');
+  if(!/hand lens: .*gr[ae]y/i.test(lens0.lab))fail('zinc close-up has no description: '+lens0.lab);
+  if(/word description/.test(lens0.rep))fail('report notes 🗣 before it was used');
+  const r=await A.keyFocus('[data-lens="zn"]');
+  const lens1=await js(()=>{const p=document.querySelector('#lens_zn .lenswords'),lab=document.querySelector('#lens_zn svg').getAttribute('aria-label');return {p:p?p.textContent:'',lab,log:Exp3a.S.lensW.zn,rep:Exp3a.descHTML()+Exp3a.helpNote(),sr:''}});
+  const sr3=await srAfter();
+  if(!lens1.p||!lens1.p.includes(lens1.lab.replace('Close-up view through a hand lens: ','')))fail('🗣 words do not match the close-up: "'+lens1.p+'"');
+  if(lens1.log!==1||!/Zinc: .*\(🗣 read the word description\)/.test(lens1.rep)||!/hand-lens word description for: zinc/.test(lens1.rep))fail('🗣 use is not logged in the report');
+  if(!/hand lens: .*gr[ae]y/i.test(sr3))fail('🗣 words were not announced: "'+sr3+'"');
+  if(r&&r.at==='none')fail('focus lost after 🗣');
+  await A.reflow('balance bench with close-up');
+  console.log(`a11y: keyboard focus, live region, picture heard after taps, rejected reading marked, 🗣 lens words + report note, 320 px + text spacing, phone picture${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* 2. axe + no sideways scroll: the pre-lab, then every station of a finished lab */
  const ax=async s=>{const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
   if(res.length)fail(`axe on ${s}: ${res.join('; ')}`);const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${s} scrolls sideways at 375 px (${wide} px)`)};
@@ -95,6 +173,29 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  const r0=await robot(page,'careful');
  for(const s of ['weigh','react','wash','iso','calc','disc','report']){
   await page.evaluate(s=>{Exp3a.S.station=s;Exp3a.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);await ax(s)}
+
+ /* 2b. a11y kit v1 on the hot plate (finished lab, reaction re-opened): ⏱ taps heard with the picture, phone picture, particle view
+    keeps quiet; then the same page under "reduce motion": the particle view starts paused */
+ {const A=a11yChecks(page,fail),f0=fails,js=(fn,arg)=>page.evaluate(fn,arg);
+  const reopen=()=>js(()=>{const S=Exp3a.S;S.tours={prelab:1,weigh:1,react:1,wash:1,iso:1,calc:1,disc:1,report:1};S.rx.done=false;S.rx.heat='low';S.station='react';S.pmClosed=false;Exp3a.save();Exp3a.render()});
+  await reopen();
+  await A.keyFocus('#rW1',{same:true});await A.keyFocus('[data-heat="med"]',{same:true});await A.keyFocus('[data-heat="low"]',{same:true});
+  const sr=await js(()=>new Promise(r=>setTimeout(()=>r(document.getElementById('sr').textContent),200)));if(!/Picture: Your flask on the hot plate/.test(sr))fail('hot plate tap must be heard with the picture: "'+sr+'"');
+  await A.sceneAfterTap('#rW1');await A.sceneAfterTap('#rSwirl');await A.reflow('hot plate bench');
+  const pv=await js(()=>{const b=document.getElementById('pmPause'),c=document.getElementById('pmcv');return (b?b.textContent:'')+'|'+(c?c.getAttribute('aria-describedby'):'')});if(pv!=='⏸ Pause the motion|pmCap')fail('particle view: no ⏸ button or caption link ('+pv+')');
+  await A.quiet(2500);                                         /* particle view running, nobody tapping */
+  await js(()=>document.getElementById('pmPause').click());
+  const paused=await js(()=>document.getElementById('pmPause').textContent);if(paused!=='▶ Play the motion')fail('⏸ did not pause: '+paused);
+  await js(()=>{Exp3a.S.pmPause=null;Exp3a.save()});
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(URL);await page.waitForTimeout(200);
+  const rm=await js(()=>{Exp3a.render();return (document.getElementById('pmPause')||{}).textContent});if(rm!=='▶ Play the motion')fail('reduced motion: particle view should start paused ('+rm+')');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  /* a wrong calculation keeps focus on its Check, is marked, and is announced */
+  await js(()=>{const S=Exp3a.S;S.rx.done=true;S.calc.ok.znA=false;S.calc.v.znA='1';S.station='calc';Exp3a.render()});
+  await A.keyFocus('[data-ck="znA"]',{same:true});
+  const cf=await js(()=>new Promise(r=>setTimeout(()=>r(document.getElementById('c_znA').getAttribute('aria-invalid')+'|'+document.getElementById('sr').textContent),200)));if(!/^true\|.*(Not quite|Subtract|flask|decimal)/.test(cf))fail('wrong calculation not marked/announced: '+cf);
+  await A.reflow('calculations');
+  console.log(`a11y (hot plate, particle view, reduced motion, calculations)${fails===f0?' OK':': see FAIL lines'}`)}
  /* a mid-lab bench (balance + hot plate pictures with controls) */
  await fresh();await page.evaluate(()=>{const S=Exp3a.S;S.pre={v:{},ok:{pur:1,haz:1,mi:1,mz:1,cons:1},as:{},purpose:'The purpose of Exp 3a is to determine the empirical formula of zinc iodide from measured masses of zinc and iodine.',a:{},tries:{},fb:{},ord:{p1:[0],p2:[0]}};Exp3a.render()});await ax('weigh bench');
  console.log('axe + 375 px: checked 9 views');

@@ -2,6 +2,7 @@
 /* Exp 0a check: a robot student taps through the whole lab at iPhone width (375 px), then
    - selfTest() must say OK and the page must log no errors,
    - every station must pass axe (WCAG 2.1 A/AA) and must not scroll sideways,
+   - keyboard focus, the one live region, shelf names, scale and meniscus words, 320 px + text spacing, phone picture (a11y kit v1),
    - careful robots must land in a realistic band (FA26 class data: |% difference| median 4.3 % in Trial 1 and 2.2 % in Trial 4,
      pipet mass 9.933–9.971 g), every MyOpenMath range must hold, and a sloppy robot must get flagged in the technique summary.
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
@@ -105,6 +106,40 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   ideas,techBad:tech.filter(t=>t.startsWith('⚠️'))};
 },mode)}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -114,6 +149,92 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
  {const a=await page.evaluate(()=>Exp0a.S.env.cls);await page.evaluate(()=>Exp0a.save());await page.goto(URL);const b=await page.evaluate(()=>Exp0a.S.env.cls);await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath});
   if(a!==b)fail(`classroom buret level changed on reload (${a} → ${b})`);else console.log('classroom buret level',a,'mL survives a reload')}
+ /* 1b. keyboard, screen reader, 320 px, phone picture (a11y kit v1) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const set=src=>js(src=>{const S=Exp0a.S;(new Function('S',src))(S);Exp0a.render()},src);
+  const lab=sel=>js(s=>{const e=document.querySelector(s);return e?e.getAttribute('aria-label')||'':''},sel);
+  /* what a screen reader hears: the #sr text, or the status line when focus moved onto it (the kit then skips the #sr copy) */
+  const srNow=()=>js(()=>new Promise(r=>setTimeout(()=>{const a=document.activeElement;r(((document.getElementById('sr')||{}).textContent||'')+(a&&a.id==='obs'?' '+a.textContent:''))},200)));
+  const neutral=(l,where)=>{const m=l.split(/meniscus/)[1];if(!m)fail(where+': no meniscus words in "'+l+'"');else if(/\d|✓|good|perfect|right|correct|well done/i.test(m))fail(where+': meniscus words give a number or a verdict: "'+l+'"')};
+  /* the scale words must name the marks and, read back, give the same reading as the picture (to 0.01 mL) */
+  const TEN={one:1,two:2,three:3,four:4,six:6,seven:7,eight:8,nine:9};
+  const wordsVal=l=>{let m=l.match(/between the (\d+\.\d) and (\d+\.\d) mL marks, about (halfway|(\w+) tenths? of the way)/);if(m)return +m[1]+(m[3]==='halfway'?5:TEN[m[4]])/100;m=l.match(/right on the (\d+\.\d) mL mark/);return m?+m[1]:NaN};
+  const scaleOK=(l,want,where)=>{const v=wordsVal(l);if(!(Math.abs(v-want)<0.0051))fail(`${where}: the close-up words say ${v} but the picture shows ${want.toFixed(3)}: "${l}"`);if(/\d\.\d\d/.test(l))fail(where+': the close-up words give the 2-decimal reading away: "'+l+'"')};
+  await js(()=>{Exp0a.S.tours={prelab:1,sup:1,map:1,buretC:1,buret:1,disp:1,pip:1,calc:1,disc:1,report:1};Exp0a.render()});
+  await A.keyFocus('[data-pc="glass"]',{same:true});          /* Check with empty boxes: stays on that Check */
+  const inv=await js(()=>{const e=document.getElementById('pre_gv');return e.getAttribute('aria-invalid')+'/'+e.getAttribute('aria-describedby')});if(inv!=='true/pfb_glass')fail('wrong pre-lab answer: box is not aria-invalid + described by its feedback ('+inv+')');
+  const chk=await js(()=>[...document.querySelectorAll('[data-pc]')].map(b=>b.getAttribute('aria-label')));if(new Set(chk).size!==chk.length||chk.some(x=>!/^Check: /.test(x||'')))fail('pre-lab Check buttons are not uniquely named: '+chk.join(' | '));
+  await A.keyFocus('[data-m="start"]',{same:true});            /* station nav */
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  await A.reflow('pre-lab');
+  /* supplies: every shelf button is named by its look, never by its name (#4) */
+  await set("['pur','err','glass','steps','bring'].forEach(k=>S.pre.ok[k]=true)");
+  const shelf=await js(()=>[...document.querySelectorAll('.itm')].map(b=>{const c=b.cloneNode(true);c.querySelectorAll('[aria-hidden="true"]').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()}));
+  const names=await js(()=>[...document.querySelectorAll('.itm')].map(b=>b.dataset.it));
+  if(shelf.length<20)fail('shelf has only '+shelf.length+' items');
+  shelf.forEach((l,i)=>{if(!/^Item \d+: \S.{12,}/.test(l))fail(`shelf item ${names[i]} is not named by its look: "${l}"`);if(/buret|pipet|beaker|cylinder|erlenmeyer|thermometer|test tube|funnel|tongs|scoopula|burner|watch glass|ring stand|clamp/i.test(l))fail(`shelf item ${names[i]} gives its name away: "${l}"`)});
+  if(new Set(shelf.map(l=>l.replace(/^Item \d+: /,''))).size!==shelf.length)fail('two shelf items have the same description');
+  await A.keyFocus('[data-it="tt"]',{same:true});if(!/test tube|not on/i.test(await srNow()))fail('a wrong shelf pick was not announced');
+  await A.keyFocus('[data-it="bur"]',{same:true});if(!/buret/i.test(await srNow()))fail('a right shelf pick was not announced');
+  await A.reflow('supplies');
+  /* map */
+  await set("S.sup.got=['bur','bc','rs','bk2','bulb','vp','erl','wb','bk50','gc10','bks']");
+  await A.keyFocus('[data-rc="b1"]',{same:true});await A.reflow('lab map');
+  /* classroom buret: the reader dialog is named, the eye buttons keep focus, the close-up says where the meniscus is (#1, #10) */
+  await set("S.map.found=['eye','ext','aid','exit','bal','hood','drw','di'];S.station='buret';S.B.st='class';S.cls.ok=false");
+  await A.reflow('classroom buret');await A.sceneAfterTap('#rdC');await js(()=>Exp0a.closeDlg());
+  await js(()=>document.getElementById('rdC').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const dn=await js(()=>{const d=document.getElementById('dlg'),h=document.getElementById(d.getAttribute('aria-labelledby')||'-');return {open:d.open,name:h?h.textContent:'',inDlg:d.contains(document.activeElement)}});
+  if(!dn.open||!/classroom buret/i.test(dn.name)||!dn.inDlg)fail('reader dialog: open '+dn.open+', name "'+dn.name+'", focus inside '+dn.inDlg);
+  await js(()=>{document.getElementById('eyeUp').focus()});
+  for(let i=0;i<3;i++){await page.keyboard.press('Enter');await page.waitForTimeout(40)}
+  const eyeF=await js(()=>({id:document.activeElement.id,eye:Exp0a.eye}));if(eyeF.id!=='eyeUp'||eyeF.eye!==-2)fail(`reader: 3 × Enter on ▲ Raise eye should keep focus there and raise the eye to the top (focus ${eyeF.id}, eye ${eyeF.eye})`);
+  await js(()=>document.getElementById('eyeDn').focus());await page.keyboard.press('Enter');await page.keyboard.press('Enter');await page.waitForTimeout(250);
+  const lvl=await js(()=>({l:document.querySelector('#rdSvg svg').getAttribute('aria-label'),r:Exp0a.S.env.cls,eye:Exp0a.eye,id:document.activeElement.id,sr:document.getElementById('sr').textContent}));
+  if(lvl.eye!==0||lvl.id!=='eyeDn')fail('reader: ▼ Lower eye did not keep focus / reach eye level');
+  if(!/flat/.test(lvl.l))fail('reader: at eye level the close-up should say the lines look flat: "'+lvl.l+'"');scaleOK(lvl.l,lvl.r,'classroom buret close-up');
+  if(!/meniscus/.test(lvl.sr))fail('reader: moving the eye did not announce the new view: "'+lvl.sr+'"');
+  const par=await js(()=>{Exp0a.eye=2;document.getElementById('eyeUp').click();return {l:document.querySelector('#rdSvg svg').getAttribute('aria-label'),a:Exp0a.apparent('bur',Exp0a.S.env.cls)}});
+  scaleOK(par.l,par.a,'classroom buret close-up, eye below');
+  await js(()=>document.getElementById('dlgX').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.id);if(back!=='rdC')fail('closing the reader should put focus back on the Read button, not '+(back||'<body>'));
+  /* record the reading with the keyboard: the station redraws and focus must not fall to <body> */
+  await page.keyboard.press('Enter');await page.waitForTimeout(80);await js(()=>{Exp0a.eye=0;document.getElementById('rd').value=(Math.round(Exp0a.S.env.cls*100)/100).toFixed(2);document.getElementById('rd').focus()});
+  await page.keyboard.press('Enter');await page.waitForTimeout(150);
+  const afterRec=await js(()=>({body:document.activeElement===document.body,st:Exp0a.S.B.st}));if(afterRec.st!=='clamp')fail('keyboard record of the classroom buret did not pass');else if(afterRec.body)fail('after recording the classroom buret, focus fell to <body>');
+  /* buret bench: steps, keyboard, phone picture */
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  await A.keyFocus('#bClamp');await A.reflow('buret bench');
+  await A.sceneAfterTap('#bCock');await A.keyFocus('#bCock',{same:true});
+  await set("S.B.open=false;S.B.st='drop';S.B.R=1.2;S.B.bubble=0;S.B.flushed=true;S.B.under='erl';S.B.drops=0");
+  const bl=await lab('#scene');if(!/between the 1 and 2 mL lines/.test(bl))fail('buret picture does not say where the level is: "'+bl+'"');
+  await A.keyFocus('#hold',{same:true});if(!/Drops in a row/.test(await srNow()))fail('hold button release was not announced');
+  await js(()=>document.getElementById('valve').focus());for(let i=0;i<20;i++)await page.keyboard.press('ArrowRight');
+  const vl=await js(()=>({id:document.activeElement.id,live:!!document.querySelector('#vtx[aria-live],#live[aria-live]')}));if(vl.id!=='valve')fail('the stopcock slider lost focus while turning it');if(vl.live)fail('the stopcock text / drop count is still a live region');
+  await A.quiet(2000);                                         /* the stopcock is dripping: timers redraw, nothing is read out */
+  for(let i=0;i<20;i++)await page.keyboard.press('ArrowLeft');await page.waitForTimeout(120);
+  const vc=await js(()=>({id:document.activeElement.id,sr:document.getElementById('sr').textContent}));if(vc.id!=='valve')fail('closing the stopcock with the keyboard lost focus ('+vc.id+')');if(!/Stopcock closed/.test(vc.sr))fail('closing the stopcock was not announced');
+  await A.sceneAfterTap('#hold');await A.reflow('drop bench');
+  /* dispensing: drops announce the level; the cylinder close-up says where the meniscus is */
+  await set("S.B.st='done';S.station='disp';S.D.ph='disp';S.D.trials=[{n:1,ti:'1.20',Ri:1.2,tf:'',cy:'',par:[],flags:[]}];S.B.R=1.2;S.B.under='cyl';S.D.cyl={v:0,wet:false,under:true};S.B.funnel=false");
+  await A.keyFocus('#dDrop',{same:true});if(!/drop went into the cylinder.*mL lines/.test(await srNow()))fail('Add 1 drop did not announce the level');
+  for(let i=0;i<3;i++)await A.sceneAfterTap('#dDrop');await A.reflow('dispensing bench');
+  const cy=await js(()=>{Exp0a.openReader({kind:'cyl',r:3.468,eye:0,title:'Test',rec:'Record',onRecord:()=>({})});const l=document.querySelector('#rdSvg svg').getAttribute('aria-label');Exp0a.closeDlg();return l});scaleOK(cy,3.468,'cylinder close-up');
+  const cy2=await js(()=>{Exp0a.openReader({kind:'bur',r:7.5,eye:0,title:'Test',rec:'Record',onRecord:()=>({})});const l=document.querySelector('#rdSvg svg').getAttribute('aria-label');Exp0a.closeDlg();return l});scaleOK(cy2,7.5,'buret close-up on a mark');
+  /* pipet: the neck close-up says where the meniscus is, with no digits and no verdict (#2) */
+  await set("S.D.trials=[1,2,3,4].map(n=>({n,ti:'1.00',tf:'3.00',cy:'2.00',par:[],flags:[],ok:true}));S.station='pip';S.P.done=false;S.P.ph='pipW';S.P.ps='above';S.P.poff=0.1");
+  neutral(await lab('svg.pipzoom'),'pipet close-up');neutral(await lab('#scene'),'pipet scene');
+  await A.keyFocus('#pTiny',{same:true});if(!/meniscus/.test(await srNow()))fail('Let out a tiny bit did not announce the meniscus');
+  await set("S.P.poff=0.0005");if(!/touching the line/.test(await lab('svg.pipzoom')))fail('pipet on the line should say "touching the line"');
+  await set("S.P.poff=0.1");await A.sceneAfterTap('#pLot');await A.reflow('pipet bench');
+  await set("S.P.ps='set';S.P.poff=0.05");if(/filled to the line|on the line/.test(await lab('#scene')))fail('pipet scene gives a verdict after "The meniscus is on the line": "'+(await lab('#scene'))+'"');
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const tb=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!tb)fail(`tour focus: in tour ${inTour}, back on the Tour button ${tb}`);
+  console.log(`a11y: keyboard focus, live region, shelf names, scale + meniscus words, reader dialog, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* 2. axe + no sideways scroll on every station, plus the reader dialog, from a finished lab */
  const r0=await robot(page,'careful');
  const axeRun=async label=>{const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});

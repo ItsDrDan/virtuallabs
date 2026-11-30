@@ -87,12 +87,99 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  return {pr:+S().calc.v.pr,wire:+S().rec.wire,techBad:tech.filter(t=>!t[0]).map(t=>t[1]),stations:document.querySelectorAll('.mode:not(:disabled)').length};
 },mode)}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  await page.route(/youtube|script\.google/,r=>r.abort());
  const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+
+ /* 1b. keyboard, screen reader, 320 px, phone picture (a11y kit v1) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const srAfter=()=>js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));
+  /* how many times #sr gets new words after one click (must be exactly once: what you did + the picture) */
+  const srWrites=sel=>js(sel=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-2);let n=0;const m=new MutationObserver(()=>{if(sr.textContent)n++});m.observe(sr,{childList:true,characterData:true,subtree:true});
+   const e=document.querySelector(sel);if(!e){m.disconnect();return res(-1)}e.click();setTimeout(()=>{m.disconnect();res(n)},400)}),sel);
+  await js(()=>{Exp2a.S.tours={prelab:1,bench:1,calc:1,disc:1,report:1};Exp2a.render()});
+  await A.keyFocus('[data-pc="pur"]',{same:true});            /* Check with nothing chosen: stays on that Check */
+  const bad=await js(()=>document.getElementById('pp0').getAttribute('aria-invalid')+'|'+document.getElementById('pp0').getAttribute('aria-describedby')+'|'+document.querySelector('[data-pc="pur"]').getAttribute('aria-label'));
+  if(bad!=='true|pfb_pur|Check: Purpose')fail('pre-lab: unanswered Purpose should be aria-invalid, described by pfb_pur, and the button named "Check: Purpose" ('+bad+')');
+  await A.keyFocus('[data-m="bench"]',{same:true});           /* station nav */
+  await A.reflow('pre-lab');
+  await js(()=>{const S=Exp2a.S;['pur','haz','bump','floc','prc'].forEach(k=>S.pre.ok[k]=true);Exp2a.render()});
+  await A.keyFocus('#w1Rub',{same:true});
+  const sr1=await srAfter();if(!/steel wool.*Picture: .*copper wire/i.test(sr1))fail('a bench tap must be heard with the picture description: "'+sr1+'"');
+  const n1=await srWrites('#w1Rub');if(n1!==1)fail('one tap should write the live region once, wrote '+n1+' times');
+  await A.keyFocus('#w1On');                                  /* replaced by "Take the wire off": focus goes to the status line */
+  await A.keyFocus('#balTare',{same:true});
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  await A.reflow('balance bench');await A.sceneAfterTap('#w1Rub');await A.quiet();
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
+  /* to the reaction beaker */
+  await js(()=>{const $=id=>document.getElementById(id);['w1Rub','w1Rinse','w1Dry'].forEach(id=>$(id).click());if($('w1Off'))$('w1Off').click();$('balTare').click();$('w1On').click();
+   $('recWire').value=$('balRead').textContent.replace(' g','');$('w1Rec').click();['w1Hood','w1Acid','w1Curl'].forEach(id=>$(id).click())});
+  await A.keyFocus('#w1Swirl',{same:true});
+  const sr2=await srAfter();if(!/swirled.*Picture: Beaker in the fume hood/i.test(sr2))fail('swirl must be heard with the beaker description: "'+sr2+'"');
+  await A.sceneAfterTap('#w1Swirl');await A.reflow('beaker bench');
+  /* 🗣 Describe it in words: on screen under the picture, same words as the accessible name, logged in the report */
+  const dw0=await js(()=>Exp2a.dataRecordHTML());if(/described in words/.test(dw0))fail('report says 🗣 was used before it was');
+  await A.keyFocus('#tDesc',{same:true});
+  const dw=await js(()=>{const w=document.getElementById('sceneWords'),sc=document.getElementById('scene');return {w:w?w.textContent:'',lab:sc.getAttribute('aria-label'),p:document.getElementById('tDesc').getAttribute('aria-pressed'),log:Exp2a.S.dwRx[1],rep:Exp2a.dataRecordHTML()}});
+  if(!dw.w||dw.w.replace(/^🗣\s*/,'')!==dw.lab)fail('🗣 words do not match the picture: "'+dw.w+'" vs "'+dw.lab+'"');
+  if(dw.p!=='true'||dw.log!==1)fail('🗣 toggle not pressed / not logged ('+dw.p+', '+dw.log+')');
+  if(!/Reaction #1 <i>\(🗣 picture described in words\)/.test(dw.rep)||!/Describe it in words was on for Reaction 1/.test(dw.rep))fail('report does not note 🗣 for Reaction 1');
+  await js(()=>document.getElementById('w1Swirl').click());
+  const dw2=await js(()=>(document.getElementById('sceneWords')||{}).textContent===('🗣 '+document.getElementById('scene').getAttribute('aria-label')));if(!dw2)fail('🗣 words did not follow the picture after a tap');
+  await A.sceneAfterTap('#w1Swirl');await A.reflow('beaker bench with words');
+  await js(()=>document.getElementById('tDesc').click());
+  const off=await js(()=>!document.getElementById('sceneWords')&&Exp2a.S.dwRx[1]===1);if(!off)fail('🗣 off should hide the words but keep the report note');
+  /* data record chips: a wrong pick keeps focus on that chip, is announced, and the Hint is named */
+  await js(()=>{const $=id=>document.getElementById(id);let n=0;while(Exp2a.S.r1.dis<1&&++n<60)$('w1Swirl').click();$('w1Water').click()});
+  await A.keyFocus('#sq_r1c_1',{same:true});
+  const sr3=await srAfter();if(!/Not quite/.test(sr3))fail('a wrong Data Record pick was not announced: "'+sr3+'"');
+  const hn=await js(()=>(document.querySelector('[data-sh="r1c"]')||{getAttribute:()=>''}).getAttribute('aria-label'));if(!/^Hint: Clarity/.test(hn))fail('Data Record Hint is not named: '+hn);
+  await A.reflow('data record');
+  console.log(`a11y: keyboard focus, live region, picture heard once per tap, 🗣 words + report note, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* axe on the pre-lab and on each reaction mid-way is covered by the finished-lab pass below */
  const pre=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
  if(pre.length)fail('axe on pre-lab: '+pre.join('; '));

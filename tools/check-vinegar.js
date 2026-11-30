@@ -4,7 +4,9 @@
    - every station must pass axe (WCAG 2.1 A/AA) and must not scroll sideways,
    - careful robots must land in a realistic band; a sloppy robot must get flagged in the technique summary,
    - no giveaways: no green "go" on bench buttons, no "Flask looks / Pink lasted" gauges, no endpoint verdict after
-     Swirl & watch, no eye-position words in the buret reader.
+     Swirl & watch, no eye-position words in the buret reader,
+   - a11y kit v1 (section 1b): keyboard focus never falls to <body>, one live region, named reader dialog, reading words with
+     no recorded digits, 320 px + text spacing, the picture stays on screen on a phone while tapping.
    Modeled on check-citric.js. Run from github/:  ~/.local/node/bin/node virtuallabs/tools/check-vinegar.js [careful runs] */
 const path=require('path');
 const {chromium}=require('playwright');
@@ -89,12 +91,138 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  return {pct:+v.fa2,raw:L.g2().favg,known:L.known(),naoh:L.g1().favg,M:S().env.M,techBad:tech.filter(x=>!x[0]).map(x=>x[1])};
 },mode)}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  await page.route(/youtube|script\.google/,r=>r.abort());
  const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ /* 1b. keyboard, screen reader, 320 px, phone picture (a11y kit v1). Fresh page; the robots below start from a fresh page again. */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const srText=()=>js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));
+  const lab=sel=>js(s=>{const e=document.querySelector(s);return e?e.getAttribute('aria-label')||'':''},sel);
+  const at=()=>js(()=>{const a=document.activeElement;return a?(a.id||a.className||a.tagName):'none'});
+  const neutral=(l,where)=>{const m=l.split(/meniscus/)[1];if(!m)fail(where+': no meniscus words in "'+l+'"');else if(/\d|✓|good|perfect|right|correct|well done/i.test(m))fail(where+': meniscus words give a number or a verdict: "'+l+'"')};
+  /* buret words: name the two 0.1-mL marks and about how far; never the 2-decimal reading, never a verdict; and true to the picture */
+  const TEN={'one tenth':1,'two tenths':2,'three tenths':3,'four tenths':4,halfway:5,'six tenths':6,'seven tenths':7,'eight tenths':8,'nine tenths':9};
+  const buretOK=async(l,where)=>{const app=await js(()=>Exp5f.S.bur.r+eye*0.035);
+   if(/\d\.\d\d|✓|good|perfect|correct|well done|level with|endpoint/i.test(l)){fail(where+': reading words give digits or a verdict: "'+l+'"');return}
+   let m=l.match(/between the (\d+\.\d) and (\d+\.\d) mL marks, about (.+?) (?:of the way )?down/),on=l.match(/right on the (\d+\.\d) mL mark/);
+   if(m){const lo=+m[1],f=TEN[m[3].replace(/^about /,'')];if(!(app>=lo-1e-9&&app<lo+0.1)||f==null||Math.abs((app-lo)*100-f)>1.01)fail(`${where}: words "${l}" do not match the picture (${app.toFixed(3)} mL)`)}
+   else if(on){if(Math.abs(app-+on[1])>0.0051)fail(`${where}: words "${l}" do not match the picture (${app.toFixed(3)} mL)`)}
+   else fail(where+': no buret reading words in "'+l+'"')};
+  await js(()=>{Exp5f.S.tours={prelab:1,setup:1,pstart:1,bench:1,buret:1,calc:1,disc:1,report:1};Exp5f.render()});
+  /* pre-lab: Check keeps focus; a wrong answer is invalid, described by its feedback, and announced */
+  await A.keyFocus('[data-pc="mass"]',{same:true});
+  await js(()=>{document.getElementById('pre_mass').value='1.00';document.querySelector('[data-pc="mass"]').click()});
+  const inv=await js(()=>{const e=document.getElementById('pre_mass');return [e.getAttribute('aria-invalid'),e.getAttribute('aria-describedby'),document.querySelector('[data-pc="mass"]').getAttribute('aria-label')].join('|')});
+  if(inv!=='true|pfb_mass|Check: Mass of vinegar')fail('pre-lab wrong answer: aria-invalid|describedby|name = '+inv);
+  const sr0=await srText();if(!/not quite/i.test(sr0))fail('pre-lab feedback not announced: "'+sr0+'"');
+  await A.keyFocus('[data-m="setup"]',{same:true});await A.reflow('pre-lab');
+  /* setup bench */
+  await js(()=>{const S=Exp5f.S;['pur','haz','mass','pct','mol'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 5f is to determine the percent by mass of acetic acid in vinegar by titrating it with sodium hydroxide.';Exp5f.render()});
+  if(!await js(()=>Exp5f.preDone()))fail('a11y: could not open the setup bench');
+  await A.keyFocus('#sGog',{same:true});await A.keyFocus('#sDI',{same:true});
+  const sr1=await srText();if(!/rinse/i.test(sr1))fail('a setup rinse was not announced: "'+sr1+'"');
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  const obsIn=await js(()=>{const o=document.getElementById('obs');return !!o&&!!o.closest('.scenecol')&&!o.getAttribute('role')&&o.getAttribute('tabindex')==='-1'});if(!obsIn)fail('#obs should sit under the picture (.scenecol), tabindex -1, no role');
+  await A.reflow('setup bench');
+  await js(()=>{const $=id=>document.getElementById(id);for(let i=0;i<2;i++)$('sDI').click();for(let i=0;i<3;i++)$('sCond').click();$('sFill').click();if($('sFlush'))$('sFlush').click()});
+  /* buret reader by keyboard: named dialog, ▲/▼ keep focus, words for the reading, Esc gives focus back to 🔍 Read buret */
+  await js(()=>document.getElementById('sRead').focus());await page.keyboard.press('Enter');await page.waitForTimeout(120);
+  const dlg=await js(()=>{const d=document.getElementById('dlg'),h=d.getAttribute('aria-labelledby'),t=h&&document.getElementById(h);return {open:d.open,name:t?t.textContent:''}});
+  if(!dlg.open||!/Read the buret/.test(dlg.name))fail('buret reader dialog is not named by its heading: '+JSON.stringify(dlg));
+  for(const id of ['eyeUp','eyeDn','eyeDn']){await js(id=>document.getElementById(id).focus(),id);await page.keyboard.press('Enter');await page.waitForTimeout(60);const a=await at();if(a!==id)fail(`reader: focus moved from #${id} to ${a}`)}
+  const dsay=await js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('dlgSay')||{}).textContent||''),200)));
+  if(!/ring lines look/.test(dsay))fail('reader: ▲/▼ did not announce the ring lines: "'+dsay+'"');
+  await buretOK(dsay,'reader after ▲/▼');await buretOK(await lab('#rdSvg svg'),'reader close-up');
+  await js(()=>{document.getElementById('rd').value='abc';});await page.keyboard.press('Escape');await page.waitForTimeout(120);
+  const back=await at();if(back!=='sRead')fail('reader: Esc should give focus back to Read buret, not '+back);
+  /* Part 1 balance */
+  await js(()=>{Exp5f.S.station='p1';Exp5f.render()});await A.keyFocus('#bNew');await A.keyFocus('#wPaper');
+  await A.keyFocus('#wTare',{same:true});await A.keyFocus('#wScoop',{same:true});
+  const sr2=await srText();if(!/balance reads \d\.\d{4} g/i.test(sr2))fail('scoop was not announced: "'+sr2+'"');
+  if(!/balance reads \d\.\d{4} g/.test(await lab('#scene')))fail('the balance picture does not say what the display reads');
+  await A.reflow('balance bench');await A.sceneAfterTap('#wScoop');
+  await js(()=>{const $=id=>document.getElementById(id),t=Exp5f.cur();let n=0;const cap=()=>{if(++n>300)throw new Error('a11y weigh loop stuck')};
+   while(Exp5f.balRead(t)>0.125){cap();$('wLess').click()}while(Exp5f.balRead(t)<0.115){cap();$('wTap').click()}
+   $('wRec').value='0.1';$('wRecB').click()});
+  const inv2=await js(()=>document.getElementById('wRec').getAttribute('aria-invalid')+'|'+document.getElementById('wRec').getAttribute('aria-describedby'));if(inv2!=='true|obs')fail('rejected balance reading not marked invalid: '+inv2);
+  await js(()=>{const $=id=>document.getElementById(id),t=Exp5f.cur();$('wRec').value=Exp5f.balRead(t).toFixed(4);$('wRecB').click();$('wPour').click();$('fRinse').click();$('fWater').click();$('fSwirl').click();$('fInd').click();$('fInd').click();$('fGo').click();
+   if($('bFlush'))$('bFlush').click();$('bRead').click();eye=0;$('rd').value=Exp5f.S.bur.r.toFixed(2);$('rdRec').click()});
+  if(await js(()=>document.getElementById('dlg').open||Exp5f.cur().initial==null))fail('a11y: initial reading not recorded');
+  /* buret bench: drops keep focus and say what the flask looks like; the stopcock by keyboard; the picture stays on screen */
+  await A.keyFocus('#b1',{same:true});await A.keyFocus('#bH',{same:true});
+  const sr3=await srText();if(!/The flask is (colorless|very pale pink|pale pink|pink|deep pink)/.test(sr3))fail('a drop did not say what the flask looks like: "'+sr3+'"');
+  if(!/Flask under the buret, (colorless|very pale pink|pale pink|pink|deep pink)/.test(await lab('#scene')))fail('buret scene has no flask color words');
+  if(!/level near the \d+ mL mark/.test(await lab('#scene')))fail('buret scene does not say where the NaOH level is');
+  await js(()=>document.getElementById('hSlow').focus());await page.keyboard.down('Space');await page.waitForTimeout(400);await page.keyboard.up('Space');await page.waitForTimeout(100);
+  if(await at()!=='hSlow')fail('stopcock: focus left the Hold button after a keyboard hold ('+await at()+')');
+  const sr4=await srText();if(!/Stopcock closed/.test(sr4))fail('stopcock close not announced: "'+sr4+'"');
+  for(let i=0;i<3;i++)await A.sceneAfterTap('#b1');await A.sceneAfterTap('#bH');await A.sceneAfterTap('#hSlow');
+  await A.reflow('buret bench');
+  const capLive=await js(()=>{const c=document.getElementById('pmCap');return c?(c.getAttribute('aria-live')||'')+(c.getAttribute('role')||''):'none'});if(capLive)fail('particle caption must not be live ('+capLive+')');
+  await A.quiet();
+  /* particle view ⏸ / ▶ */
+  await js(()=>document.getElementById('pmPause').click());await page.waitForTimeout(150);
+  const pz=await js(()=>({txt:document.getElementById('pmPause').textContent,raf:PM.raf}));if(!/▶ Play/.test(pz.txt)||pz.raf)fail('particle view did not pause: '+JSON.stringify(pz));
+  await js(()=>document.getElementById('pmPause').click());
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const tb=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!tb)fail(`tour focus: in tour ${inTour}, back on the Tour button ${tb}`);
+  /* Part 2 pipet close-up */
+  await js(()=>{Exp5f.S.station='p2';Exp5f.render();const $=id=>document.getElementById(id);$('bNew').click();$('pRinse').click();$('pDraw').click()});
+  neutral(await lab('svg.pipzoom'),'pipet close-up');neutral((await lab('#scene')).split(/(?<=\.) /).find(x=>/meniscus/.test(x))||'','pipet scene');
+  await A.keyFocus('#pTiny',{same:true});const sr5=await srText();if(!/meniscus/.test(sr5))fail('letting vinegar out did not say where the meniscus is: "'+sr5+'"');
+  await A.reflow('pipet bench');await A.sceneAfterTap('#pTiny');
+  /* calculations and discussion */
+  await js(()=>{Exp5f.S.station='calc';Exp5f.render()});await A.keyFocus('[data-ck="mm"]',{same:true});
+  const inv3=await js(()=>document.getElementById('c_mm').getAttribute('aria-invalid')+'|'+document.getElementById('c_mm').getAttribute('aria-describedby'));if(inv3!=='true|f_mm')fail('empty calc box not marked invalid: '+inv3);
+  await A.reflow('calculations');
+  /* reduced motion: the particle view starts paused */
+  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await page.waitForTimeout(150);
+  const rm=await js(()=>{S.pmPause=null;S.tours={prelab:1,setup:1,pstart:1,bench:1,buret:1};S.station='p2';render();document.getElementById('bNew').click();return new Promise(r=>setTimeout(()=>r({red:A11Y.reduced,txt:(document.getElementById('pmPause')||{}).textContent,raf:PM.raf}),200))});
+  if(!rm.red||!/▶ Play/.test(rm.txt||'')||rm.raf)fail('reduced motion: particle view should start paused '+JSON.stringify(rm));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  console.log(`a11y: keyboard focus, live region, reader dialog + reading words, meniscus words, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ await fresh();
  /* axe + no sideways scroll on every station (pre-lab first), from a finished lab */
  const ax=async name=>{await page.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));await page.waitForTimeout(150);
   const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
@@ -102,7 +230,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${name} scrolls sideways at 375 px (${wide} px)`)};
  await ax('prelab');
  const r0=await robot(page,'careful');
- for(const s of ['setup','p1','p2','calc','disc','report']){await page.evaluate(s=>{Exp5f.S.station=s;Exp5f.render()},s);await ax(s)}
+ {const A=a11yChecks(page,fail);for(const s of ['setup','p1','p2','calc','disc','report']){await page.evaluate(s=>{Exp5f.S.station=s;Exp5f.render()},s);await ax(s);await A.reflow(s+' (finished lab, side panels open)')}}
  const mid=await page.evaluate(()=>window.__axMid||[]);if(mid.length)fail('axe mid-titration: '+mid.join('; '));
  console.log('axe + 375 px: checked 7 screens + a live titration');
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}

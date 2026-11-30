@@ -84,6 +84,40 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  function techScoreText(){const h=document.querySelector('#station details h2');return h?h.textContent:''}
 },mode)}
 
+/* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
+   A.keyFocus(sel,{same})   focus a bench control, press Enter: focus must not end on <body> (same:true = must stay on that control)
+   A.reflow(label)          320 px wide: no sideways scroll, then again with WCAG 1.4.12 text spacing
+   A.sceneAfterTap(sel)     375 × 667 phone: put the control near the top, tap it, the #scene picture must be fully on screen
+   A.quiet(ms)              nothing writes into the live region (#sr) while the student does nothing (timers, particle views)
+   A.live()                 #station is not a live region; #sr exists, is visually hidden, and is outside #station */
+function a11yChecks(page,fail){
+ const SPACING='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+ return {
+  async keyFocus(sel,o={}){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return 'missing';e.focus();return document.activeElement===e?'':'no focus'},sel);
+   if(ok){fail(`keyboard: ${sel} ${ok}`);return}
+   await page.keyboard.press('Enter');await page.waitForTimeout(80);
+   const r=await page.evaluate(s=>{const a=document.activeElement;return {body:!a||a===document.body,same:!!a&&a.matches(s),at:a?(a.id?'#'+a.id:a.tagName.toLowerCase()+(a.className?'.'+String(a.className).split(' ')[0]:'')):'none'}},sel);
+   if(r.body)fail(`keyboard: focus fell to <body> after Enter on ${sel}`);else if(o.same&&!r.same)fail(`keyboard: focus moved from ${sel} to ${r.at}`);return r},
+  async reflow(label){const vp=page.viewportSize();await page.setViewportSize({width:320,height:640});await page.waitForTimeout(60);
+   const w1=await page.evaluate(()=>document.documentElement.scrollWidth);if(w1>321)fail(`${label}: scrolls sideways at 320 px (${w1} px)`);
+   await page.evaluate(css=>{const s=document.createElement('style');s.id='a11ySpacing';s.textContent=css;document.head.append(s)},SPACING);await page.waitForTimeout(60);
+   const w2=await page.evaluate(()=>document.documentElement.scrollWidth);if(w2>321)fail(`${label}: scrolls sideways at 320 px with text spacing (${w2} px)`);
+   await page.evaluate(()=>document.getElementById('a11ySpacing').remove());await page.setViewportSize(vp);await page.waitForTimeout(60);return [w1,w2]},
+  async sceneAfterTap(sel){const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});   /* iPhone SE / 8 height: the hardest common phone */
+   const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e||e.disabled)return false;window.scrollBy(0,e.getBoundingClientRect().top-110);return true},sel);
+   if(!ok){fail(`phone: no ${sel} to tap`);return}
+   await page.tap(sel);await page.waitForTimeout(120);
+   const r=await page.evaluate(()=>{const sc=document.querySelector('#scene');if(!sc)return null;const b=sc.getBoundingClientRect();return {top:Math.round(b.top),bottom:Math.round(b.bottom),h:innerHeight}});
+   if(!r)fail(`phone: no #scene after tapping ${sel}`);else if(r.top<-1||r.bottom>r.h+1)fail(`phone: after tapping ${sel} the picture is off screen (top ${r.top}, bottom ${r.bottom}, screen ${r.h})`);
+   await page.setViewportSize(vp);return r},
+  async quiet(ms=2500){const n=await page.evaluate(ms=>new Promise(res=>{const sr=document.getElementById('sr');if(!sr)return res(-1);let c=0;
+    const m=new MutationObserver(()=>c++);setTimeout(()=>{m.observe(sr,{childList:true,characterData:true,subtree:true});setTimeout(()=>{m.disconnect();res(c)},ms)},400)}),ms);
+   if(n)fail(n<0?'live region #sr is missing':`live region #sr changed ${n} times while idle`)},
+  async live(){const r=await page.evaluate(()=>{const st=document.getElementById('station'),sr=document.getElementById('sr');
+    return {st:st&&st.getAttribute('aria-live'),sr:!!sr,inside:!!(sr&&st&&st.contains(sr)),shown:sr?getComputedStyle(sr).display:'',w:sr?sr.getBoundingClientRect().width:0}});
+   if(r.st)fail('#station is still aria-live="'+r.st+'"');if(!r.sr)fail('no #sr live region');else{if(r.inside)fail('#sr is inside #station');if(r.shown==='none'||r.w>2)fail('#sr must be clip-hidden, not display:none / visible')}}}}
+/* ==== end a11y checks v1 ==== */
+
 (async()=>{
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -91,8 +125,46 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  const fresh=async u=>{await page.goto(URL+'?reset=1'+(u?'&u='+u:''));await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1'+(u?'&u='+u:''));await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ /* 1b. keyboard, screen reader, 320 px, phone picture (a11y kit v1) */
+ {const A=a11yChecks(page,fail),f0=fails;await A.live();
+  const js=(fn,arg)=>page.evaluate(fn,arg);
+  const clickAll=async(ids)=>js(ids=>{for(const id of ids){const e=document.getElementById(id)||document.querySelector(id);if(!e)throw new Error('no '+id);e.click()}},ids);
+  await js(()=>{Exp5b.S.tours={prelab:1,makeA:1,makeD:1,dens:1,calc:1,graph:1,disc:1,report:1};Exp5b.render()});
+  await A.keyFocus('[data-pc="mp"]',{same:true});            /* Check with an empty box: stays on that Check */
+  await A.keyFocus('[data-m="make"]',{same:true});           /* station nav */
+  await A.reflow('pre-lab');
+  await js(()=>{const S=Exp5b.S;['pur','graph','mp','den','dil'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 5b is to determine the molarity of an unknown NaCl solution by measuring densities and plotting a calibration curve.';Exp5b.render()});
+  await A.keyFocus('#wOn');                                  /* the button is replaced ("Take the beaker off"): focus goes to the status line */
+  await A.keyFocus('#wTare',{same:true});await A.keyFocus('#wScoop',{same:true});
+  const cur=await js(()=>{const n=document.querySelector('.steps li.now');return n?n.getAttribute('aria-current'):'none'});if(cur!=='step')fail('current step has no aria-current="step"');
+  const nav=await js(()=>[...document.querySelectorAll('#modes [aria-pressed]')].length+'/'+document.querySelectorAll('#modes [aria-current="step"]').length);if(nav!=='0/1')fail('station nav should use aria-current, not aria-pressed ('+nav+')');
+  const sr1=await js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));if(!/balance reads/i.test(sr1))fail('scoop was not announced: "'+sr1+'"');
+  await A.reflow('balance bench');await A.sceneAfterTap('#wScoop');await A.quiet();
+  /* tour: Esc gives focus back to the 🧭 Tour button */
+  await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
+  const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
+  const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
+  /* fill solution A up into the neck: the zoom on the mark must say where the meniscus is, in words, with no digits and no verdict */
+  await js(()=>{const $=id=>document.getElementById(id),rd=()=>+$('balRead').textContent.replace(' g','');let n=0;const cap=()=>{if(++n>400)throw new Error('a11y fill loop stuck')};
+   while(rd()<14.3){cap();$('wScoop').click()}while(rd()<14.9){cap();$('wSmall').click()}while(rd()>16){cap();$('wLess').click()}
+   $('wRec').value=$('balRead').textContent.replace(' g','');$('wRecB').click();$('wPour').click();$('aRinse').click();$('aRinse').click();$('aHalf').click();while(Exp5b.S.mk.A.dis<1){cap();$('aSwirl').click()}$('aNeck').click()});
+  const words=async sel=>js(s=>{const e=document.querySelector(s);return e?e.getAttribute('aria-label'):''},sel);
+  const neutral=(lab,where)=>{const m=lab.split(/meniscus/)[1];if(!m)fail(where+': no meniscus words in "'+lab+'"');else if(/\d|✓|good|perfect|right|correct|well done/i.test(m))fail(where+': meniscus words give a number or a verdict: "'+lab+'"')};
+  neutral(await words('svg.zoom'),'flask zoom');neutral(await words('#scene'),'flask scene');
+  await A.keyFocus('#aDrop',{same:true});await A.keyFocus('#aSev',{same:true});
+  const sr2=await js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));if(!/meniscus/.test(sr2))fail('a drop did not announce the meniscus: "'+sr2+'"');
+  for(let i=0;i<3;i++)await A.sceneAfterTap('#aDrop');
+  await A.reflow('flask bench');
+  /* finish A, then the solution B pipet close-up */
+  await js(()=>{const $=id=>document.getElementById(id),A=()=>Exp5b.S.mk.A;let n=0;while(A().off<-0.02&&$('aDrop')&&++n<400)$('aDrop').click();if($('aDump'))$('aDump').click();
+   if($('aStop')){$('aStop').click();if($('aStop')){n=0;while(A().off<-0.02&&$('aDrop')&&++n<400)$('aDrop').click();$('aStop').click()}}});
+  const okA=await js(()=>!!document.getElementById('aInv5'));
+  if(okA){await clickAll(['aInv5','aInv5','aStore','[data-pip="25"]','[data-fl="50"]','gGet','pRinse','pRinse','pDraw']);
+   neutral(await words('svg.pipzoom'),'pipet close-up');await A.keyFocus('#pTiny',{same:true});await A.sceneAfterTap('#pLot');await A.reflow('pipet bench')}
+  else fail('could not get solution A stoppered for the pipet test');
+  console.log(`a11y: keyboard focus, live region, meniscus words, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
  /* 2. axe + no sideways scroll on every station, from a finished lab */
- const r0=await robot(page,'careful');
+ await fresh();const r0=await robot(page,'careful');
  for(const s of ['make','dens','calc','graph','disc','report']){
   await page.evaluate(s=>{Exp5b.S.station=s;Exp5b.render();document.querySelectorAll('details').forEach(d=>d.open=true)},s);await page.waitForTimeout(150);
   const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
