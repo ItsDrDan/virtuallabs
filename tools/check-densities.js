@@ -25,46 +25,59 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  const want={mp:(P.d-P.b)/P.m,den:(P.full-P.emp)/P.vol,dil:P.M1*P.v1/P.v2};
  for(const k of ['mp','den','dil']){let s=Number(want[k]).toPrecision(4);$('pre_'+k).value=s;await click(document.querySelector(`[data-pc=${k}]`))}
  if(!['pur','graph','mp','den','dil'].every(k=>S().pre.ok[k]))throw new Error('pre-lab not accepted '+JSON.stringify(S().pre.ok));
- /* solution A */
+ /* solution A (Batch 5: hold gestures run through Exp5b.hold, the same handlers the buttons use; G counts taps and gestures) */
+ let G=0;const c0=0;const tap=async id=>{G++;await click(id)};
+ const hold=async(id,sec,until)=>{G++;if(!$(id))throw new Error('no hold button '+id+' at '+L.S.station+' '+L.S.mk.cur+' '+L.S.dn.i);L.hold(id,sec,until);await tick()};
  const read=()=>{const t=$('balRead')||$('balTxt');return t.textContent.replace(' g','').replace('−','-')};
- await click('wOn');await click('wTare');
- while(+read()<14.3)await click('wScoop');while(+read()<14.9)await click('wSmall');while(+read()>16.0)await click('wLess');
- $('wRec').value=read();await click('wRecB');if(!S().mk.A.recOK)throw new Error('A mass not recorded');
- await click('wPour');for(let i=0;i<(careful?3:0);i++)await click('aRinse');await click('aHalf');
- if(careful)while(S().mk.A.dis<1)await click('aSwirl');
- await click('aNeck');
- const DAVG={0.6:0.055,0.4:0.04,0.3:0.029};
- const fill=async(get,sev,drop,stop,win)=>{while(get()<-win*0.6)await click(sev);
-  if(careful)while(get()<-DAVG[win]/2)await click(drop);else{await click(drop);await click(drop)}
-  await click(stop)};
- await fill(()=>S().mk.A.off,'aSev','aDrop','aStop',0.6);
- if(!S().mk.A.stop){/* crystals dissolved and the level dropped: top up (careful) or not (sloppy) */if(careful)await fill(()=>S().mk.A.off,'aSev','aDrop','aStop',0.6);else await click('aStop')}
- for(let i=0;i<(careful?2:1);i++)await click('aInv5');await click('aStore');
+ await tap('wOn');await tap('wTare');
+ if(!careful){await tap('wScoop');await tap('wTare')}   /* sloppy: tares again with salt already in the beaker */
+ while(+read()<14.3)await tap('wScoop');while(+read()<14.9)await tap('wSmall');while(+read()>16.0)await tap('wLess');
+ $('wRec').value=read();await tap('wRecB');if(!S().mk.A.recOK)throw new Error('A mass not recorded: '+$('obs').textContent);
+ await tap('wPour');for(let i=0;i<(careful?3:0);i++)await tap('aRinse');
+ const A=()=>S().mk.A;
+ await hold('aWash',20,()=>A().water>=50);
+ if(careful)while(A().dis<1)await tap('aSwirl');
+ /* eye: a careful student drags the eye until the ring is one flat line (counted as one gesture) */
+ const levelEye=async()=>{G++;for(let n=0;n<12;n++){const t=$('eyeTrk');if(!t)throw new Error('no eye rail');const v=+t.getAttribute('aria-valuenow');if(v===0)return;
+   t.dispatchEvent(new KeyboardEvent('keydown',{key:v>0?'ArrowDown':'ArrowUp',bubbles:true}));await tick()}throw new Error('eye did not level')};
+ const DAVG={0.6:0.055,0.4:0.04,0.3:0.029,0.12:0.017};
+ /* fill to the mark: one long squeeze into the bulb, short gentle squeezes up the neck, then drops.
+    careful: eye level, drops until the true level is within half a drop. sloppy: eye left where it was, stops when it LOOKS right. */
+ const fill=async(wash,drop,stop,O,key,size,win)=>{if(size>10)await hold(wash,30,()=>O()[key]>=size*0.9);   /* big flasks: fast into the bulb first; the 10-mL flask: one pour */
+  let n=0;while(O().off==null||O().off<-win*1.2){if(++n>8)throw new Error('neck fill stuck');await hold(wash,4,()=>O().off!=null&&O().off>-win*1.2)}
+  if(careful)await levelEye();
+  const app=()=>O().off-(O().eye||0)*8*win/52;
+  const near=()=>(careful?O().off:app())>=-DAVG[win]/2;n=0;while(!near()){if(++n>8)throw new Error('drops stuck');await hold(drop,30,near)}   /* hold the dropper, let go when it looks right */
+  if(careful&&drop==='nDrop'&&O().off>0.01)await hold('nOut',30,()=>O().off<=0.008);
+  await tap(stop)};
+ await fill('aWash','aDrop','aStop',A,'water',100,0.6);
+ if(!A().stop){/* crystals dissolved and the level dropped: top up (careful) or not (sloppy) */if(careful)await fill('aWash','aDrop','aStop',A,'water',100,0.6);else await tap('aStop')}
+ const mixed=o=>()=>L.mixOf(o().inv)===0;
+ await hold('aInv',careful?20:1,careful?mixed(A):null);await tap('aStore');
  /* B, C, D */
  const plan={B:[25,50],C:[5,25],D:[2,25]},PW={25:0.2,5:0.07,2:0.035},FW={50:0.4,25:0.3};
  for(const k of ['B','C','D']){const o=()=>S().mk[k];
-  await click(document.querySelector(`[data-pip="${careful?plan[k][0]:2}"]`));await click(document.querySelector(`[data-fl="${plan[k][1]}"]`));await click('gGet');
-  if(!careful&&!o().gotGlass){await click(document.querySelector(`[data-pip="${plan[k][0]}"]`));await click('gGet')}
-  if(careful){await click('pRinse');await click('pRinse')}
-  await click('pDraw');const w=PW[plan[k][0]];while(o().poff>w*0.6)await click('pLot');
-  if(careful)while(o().poff>w*0.1)await click('pTiny');
-  if(o().ps==='empty'){await click('pDraw');while(o().poff>w*0.6)await click('pLot')}
-  await click('pSet');await click(careful?'pDrain':'pBlow');await click('dNeck');
-  await fill(()=>o().off,'dSev','dDrop','dStop',FW[plan[k][1]]);
-  for(let i=0;i<(careful?2:1);i++)await click('dInv5');await click('dDone')}
+  await tap(document.querySelector(`[data-pip="${careful?plan[k][0]:2}"]`));await tap(document.querySelector(`[data-fl="${plan[k][1]}"]`));await tap('gGet');
+  if(!careful&&!o().gotGlass){await tap(document.querySelector(`[data-pip="${plan[k][0]}"]`));await tap('gGet')}
+  if(careful){await tap('pRinse');await tap('pRinse')}
+  await tap('pDraw');const w=PW[plan[k][0]];while(o().poff>w*0.6)await tap('pLot');
+  if(careful)while(o().poff>w*0.1)await tap('pTiny');
+  if(o().ps==='empty'){await tap('pDraw');while(o().poff>w*0.6)await tap('pLot')}
+  await tap('pSet');await tap(careful?'pDrain':'pBlow');
+  await fill('dWash','dDrop','dStop',o,'wv',plan[k][1],FW[plan[k][1]]);
+  await hold('dInv',careful?20:1,careful?mixed(o):null);await tap('dDone')}
  if(!['A','B','C','D'].every(k=>S().mk[k].done))throw new Error('standards not done');
- L.S.station='dens';L.render();await tick();
+ const c1=G;L.S.station='dens';L.render();await tick();
  /* weigh 10.00 mL */
- await click('nTare');await click('nOn');$('nRec').value=read();await click('nRecB');
- for(let i=1;i<7;i++){const row=['E','W','A','B','C','D','U'][i];
-  for(let r=0;r<(careful?3:1);r++)await click('nRinse');
+ await tap('nTare');await tap('nOn');$('nRec').value=read();await tap('nRecB');
+ for(let i=1;i<7;i++){const row=['E','W','A','B','C','D','U'][i],f=()=>S().dn.f;
+  if(careful)await hold('nRinse',5,()=>f().rinse>=3);else await tap('nRinse');
   if(row==='U'){const u=$('unkId');u.value=String(S().unk);u.dispatchEvent(new Event('change'))}
-  await click('nPour');const f=()=>S().dn.f;
-  while(f().off<-0.06)await click('nSev');
-  if(careful){while(f().off<-0.0085)await click('nDrop');if(f().off>0.014)await click('nOut')}else{await click('nDrop')}
-  await click('nStop');if(careful)await click('nDry');await click('nOn');$('nRec').value=read();await click('nRecB');
+  await fill('nPour','nDrop','nStop',f,'v',10,0.12);
+  if(careful)await tap('nDry');await tap('nOn');$('nRec').value=read();await tap('nRecB');
   if(!S().dn.rows[row]||!S().dn.rows[row].recOK)throw new Error('row '+row+' not recorded: '+$('obs').textContent);
-  await click('nEmpty')}
+  await tap('nEmpty')}
+ const c2=G;
  /* calculations: type the right numbers (rounded the way MOM wants) */
  L.S.station='calc';L.render();await tick();
  const typeKey=async k=>{const e=$('c_'+k);if(!e)throw new Error('no box c_'+k+' on '+L.S.station+': '+document.getElementById('station').textContent.slice(0,300));e.value=L.answerFor(k);e.dispatchEvent(new Event('input'));await click(document.querySelector(`[data-ck="${k}"]`));if(!S().calc.ok[k])throw new Error('calc '+k+' rejected '+e.value+' '+($('f_'+k)||{}).textContent)};
@@ -80,7 +93,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  for(let i=0;i<2;i++){const t=$('ans'+i);t.value=ans[i];t.dispatchEvent(new Event('input'))}
  L.S.station='report';L.render();await tick();
  const tech=[...document.querySelectorAll('#station .tech li')].map(x=>x.textContent);
- return {unk:S().unk,uM:+v.uM,perr:+v.perr,r2:+v.r2,m:+v.m,b:+v.b,tech:techScoreText(),techBad:tech.filter(t=>t.startsWith('⚠️'))};
+ return {taps:[c1,c2-c1],unk:S().unk,uM:+v.uM,perr:+v.perr,r2:+v.r2,m:+v.m,b:+v.b,tech:techScoreText(),techBad:tech.filter(t=>t.startsWith('⚠️'))};
  function techScoreText(){const h=document.querySelector('#station details h2');return h?h.textContent:''}
 },mode)}
 
@@ -147,22 +160,81 @@ function a11yChecks(page,fail){
   /* fill solution A up into the neck: the zoom on the mark must say where the meniscus is, in words, with no digits and no verdict */
   await js(()=>{const $=id=>document.getElementById(id),rd=()=>+$('balRead').textContent.replace(' g','');let n=0;const cap=()=>{if(++n>400)throw new Error('a11y fill loop stuck')};
    while(rd()<14.3){cap();$('wScoop').click()}while(rd()<14.9){cap();$('wSmall').click()}while(rd()>16){cap();$('wLess').click()}
-   $('wRec').value=$('balRead').textContent.replace(' g','');$('wRecB').click();$('wPour').click();$('aRinse').click();$('aRinse').click();$('aHalf').click();while(Exp5b.S.mk.A.dis<1){cap();$('aSwirl').click()}$('aNeck').click()});
+   $('wRec').value=$('balRead').textContent.replace(' g','');$('wRecB').click();$('wPour').click();$('aRinse').click();$('aRinse').click();Exp5b.hold('aWash',20,()=>Exp5b.S.mk.A.water>=50);while(Exp5b.S.mk.A.dis<1){cap();$('aSwirl').click()}
+   Exp5b.hold('aWash',30,()=>Exp5b.S.mk.A.water>=90);while(!((Exp5b.S.mk.A.off!=null&&Exp5b.S.mk.A.off>-0.7))){cap();Exp5b.hold('aWash',0.4,()=>(Exp5b.S.mk.A.off!=null&&Exp5b.S.mk.A.off>-0.7))}});
   const words=async sel=>js(s=>{const e=document.querySelector(s);return e?e.getAttribute('aria-label'):''},sel);
   const neutral=(lab,where)=>{const m=lab.split(/meniscus/)[1];if(!m)fail(where+': no meniscus words in "'+lab+'"');else if(/\d|✓|good|perfect|right|correct|well done/i.test(m))fail(where+': meniscus words give a number or a verdict: "'+lab+'"')};
   neutral(await words('svg.zoom'),'flask zoom');neutral(await words('#scene'),'flask scene');
-  await A.keyFocus('#aDrop',{same:true});await A.keyFocus('#aSev',{same:true});
+  await A.keyFocus('#aDrop',{same:true});await A.keyFocus('#aWash',{same:true});
   const sr2=await js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));if(!/meniscus/.test(sr2))fail('a drop did not announce the meniscus: "'+sr2+'"');
   for(let i=0;i<3;i++)await A.sceneAfterTap('#aDrop');
   await A.reflow('flask bench');
   /* finish A, then the solution B pipet close-up */
-  await js(()=>{const $=id=>document.getElementById(id),A=()=>Exp5b.S.mk.A;let n=0;while(A().off<-0.02&&$('aDrop')&&++n<400)$('aDrop').click();if($('aDump'))$('aDump').click();
-   if($('aStop')){$('aStop').click();if($('aStop')){n=0;while(A().off<-0.02&&$('aDrop')&&++n<400)$('aDrop').click();$('aStop').click()}}});
-  const okA=await js(()=>!!document.getElementById('aInv5'));
-  if(okA){await clickAll(['aInv5','aInv5','aStore','[data-pip="25"]','[data-fl="50"]','gGet','pRinse','pRinse','pDraw']);
+  await js(()=>{const $=id=>document.getElementById(id),A=()=>Exp5b.S.mk.A;let n=0;while(A().off<-0.02&&$('aDrop')&&++n<400)Exp5b.hold('aDrop',0.01);if($('aDump'))$('aDump').click();
+   if($('aStop')){$('aStop').click();if($('aStop')){n=0;while(A().off<-0.02&&$('aDrop')&&++n<400)Exp5b.hold('aDrop',0.01);$('aStop').click()}}});
+  const okA=await js(()=>!!document.getElementById('aInv'));
+  if(okA){await js(()=>Exp5b.hold('aInv',20,()=>Exp5b.mixOf(Exp5b.S.mk.A.inv)===0));await clickAll(['aStore','[data-pip="25"]','[data-fl="50"]','gGet','pRinse','pRinse','pDraw']);
    neutral(await words('svg.pipzoom'),'pipet close-up');await A.keyFocus('#pTiny',{same:true});await A.sceneAfterTap('#pLot');await A.reflow('pipet bench')}
   else fail('could not get solution A stoppered for the pipet test');
   console.log(`a11y: keyboard focus, live region, meniscus words, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
+ /* 1c. Batch 5 (B9) gestures: hold buttons (mouse, touch, keyboard, VoiceOver click), the eye rail, swirl lines, neutral status lines */
+ {const f0=fails,js=(fn,arg)=>page.evaluate(fn,arg);
+  await fresh();
+  await js(()=>{const S=Exp5b.S;S.tours={prelab:1,makeA:1,makeD:1,dens:1,calc:1,graph:1,disc:1,report:1};['pur','graph','mp','den','dil'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 5b is to determine the molarity of an unknown NaCl solution by measuring densities and plotting a calibration curve.';Exp5b.render();
+   const $=id=>document.getElementById(id);$('wOn').click();$('wTare').click();for(let i=0;i<7;i++)$('wScoop').click();$('wRec').value=$('balRead').textContent.replace(' g','');$('wRecB').click();
+   if(!S.mk.A.recOK){while(+$('balRead').textContent.replace(' g','')>16)$('wLess').click();while(+$('balRead').textContent.replace(' g','')<14.3)$('wSmall').click();$('wRec').value=$('balRead').textContent.replace(' g','');$('wRecB').click()}
+   $('wPour').click()});
+  const wat=()=>js(()=>Exp5b.S.mk.A.water);
+  /* mouse press and hold */
+  await js(()=>{const e=document.getElementById('aWash');window.scrollBy(0,e.getBoundingClientRect().top-120)});let w0=await wat();const bb=await page.locator('#aWash').boundingBox();await page.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await page.mouse.down();await page.waitForTimeout(250);
+  const pressed=await js(()=>document.getElementById('aWash').getAttribute('aria-pressed')),stream=await js(()=>/stroke-width="4"/.test(document.getElementById('scene').outerHTML));
+  await page.waitForTimeout(500);await page.mouse.up();await page.waitForTimeout(100);let w1=await wat();
+  if(pressed!=='true'||!stream)fail(`hold: during a mouse hold aria-pressed=${pressed}, stream drawn ${stream}`);if(!(w1-w0>2))fail(`hold: a 0.75 s mouse hold added only ${(w1-w0).toFixed(2)} mL`);
+  /* keyboard: Space held */
+  w0=w1;await js(()=>document.getElementById('aWash').focus());await page.keyboard.down('Space');await page.waitForTimeout(500);await page.keyboard.up('Space');await page.waitForTimeout(100);w1=await wat();
+  const kf=await js(()=>document.activeElement&&document.activeElement.id);if(!(w1-w0>0.8))fail(`hold: Space held 0.5 s added only ${(w1-w0).toFixed(2)} mL`);if(kf!=='aWash')fail('hold: focus left the button after a Space hold ('+kf+')');
+  /* screen-reader click (no press before it) = one short squeeze */
+  w0=w1;await js(()=>document.getElementById('aWash').click());await page.waitForTimeout(700);w1=await wat();if(!(w1-w0>0.3&&w1-w0<6))fail(`hold: a plain click (VoiceOver) added ${(w1-w0).toFixed(2)} mL`);
+  /* iOS: touchstart on a hold button is cancelled, and the quick-tap guard leaves hold buttons alone */
+  const ts=await js(()=>{const b=document.getElementById('aWash'),t=new Touch({identifier:1,target:b,clientX:5,clientY:5}),e=new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],cancelable:true,bubbles:true});b.dispatchEvent(e);
+   b.dispatchEvent(new TouchEvent('touchend',{changedTouches:[t],cancelable:true,bubbles:true}));if(typeof stopHold==='function')stopHold();return e.defaultPrevented});
+  if(!ts)fail('hold: touchstart on a hold button is not cancelled (iOS long-press would eat the next tap)');
+  /* swirl: neutral status, no doneness words */
+  await js(()=>{Exp5b.hold('aWash',20,()=>Exp5b.S.mk.A.water>=50);let n=0;while(Exp5b.S.mk.A.dis<1&&++n<30)document.getElementById('aSwirl').click()});
+  const so=await js(()=>document.getElementById('obs').textContent);if(/dissolved|clear|done|ready/i.test(so))fail('status line after swirling judges for the student: "'+so+'"');
+  /* fill into the neck: eye rail */
+  await js(()=>{Exp5b.hold('aWash',30,()=>Exp5b.S.mk.A.water>=90);let n=0;while(!((Exp5b.S.mk.A.off!=null&&Exp5b.S.mk.A.off>-0.7))&&++n<40)Exp5b.hold('aWash',0.4,()=>(Exp5b.S.mk.A.off!=null&&Exp5b.S.mk.A.off>-0.7))});
+  const eye0=await js(()=>{const t=document.getElementById('eyeTrk');return t?{v:+t.getAttribute('aria-valuenow'),txt:t.getAttribute('aria-valuetext'),role:t.getAttribute('role')}:null});
+  if(!eye0||eye0.role!=='slider')fail('eye rail: no role="slider" eye control on the zoom');
+  else{if(eye0.v===0)fail('eye rail: the eye starts level (it should start at a random height)');
+   const z0=await js(()=>document.getElementById('zSvg').innerHTML);await js(()=>document.getElementById('eyeTrk').focus());
+   for(let i=0;i<8&&(await js(()=>+document.getElementById('eyeTrk').getAttribute('aria-valuenow')))!==0;i++)await page.keyboard.press((await js(()=>+document.getElementById('eyeTrk').getAttribute('aria-valuenow')))>0?'ArrowDown':'ArrowUp');
+   const e1=await js(()=>({v:+document.getElementById('eyeTrk').getAttribute('aria-valuenow'),txt:document.getElementById('eyeTrk').getAttribute('aria-valuetext'),z:document.getElementById('zSvg').innerHTML,f:document.activeElement.id,e:Exp5b.S.mk.A.eye}));
+   if(e1.v!==0||e1.e!==0)fail('eye rail: arrow keys did not bring the eye level');if(e1.z===z0)fail('eye rail: the zoom did not change when the eye moved');if(e1.f!=='eyeTrk')fail('eye rail: focus left the rail');
+   for(const t of [eye0.txt,e1.txt])if(/\d|✓|good|perfect|right|correct|level|above the mark when|eye/i.test(t.replace(/meniscus is .*/,'')))fail('eye rail value text names the eye or a verdict: "'+t+'"');
+   if(!/flat line/.test(e1.txt))fail('eye rail: level eye should read "flat line": "'+e1.txt+'"');
+   /* drag: press on the rail near the top raises the eye */
+   const tb=await page.locator('#eyeTrk').boundingBox();await page.mouse.move(tb.x+tb.width/2,tb.y+8);await page.mouse.down();await page.mouse.move(tb.x+tb.width/2,tb.y+12);await page.mouse.up();
+   const e2=await js(()=>Exp5b.S.mk.A.eye);if(!(e2<0))fail('eye rail: dragging near the top did not raise the eye ('+e2+')');
+   await page.mouse.move(tb.x+tb.width/2,tb.y+tb.height*68/168);await page.mouse.down();await page.mouse.up();const e3=await js(()=>Exp5b.S.mk.A.eye);if(e3!==0)fail('eye rail: dragging to the mark height did not level the eye ('+e3+')');
+   /* parallax shows in the picture: same level, different eye → different words */
+   const wd=await js(()=>[Exp5b.flaskWords(-0.05,0.6,0),Exp5b.flaskWords(-0.05,0.6,-2)]);if(wd[0]===wd[1])fail('eye rail: the meniscus words do not change with the eye');}
+  /* quick taps on a hold button: two taps, two drops (the iOS guard must not add a third) */
+  {const r=await js(()=>{const h=Exp5b.holds.aDrop;if(!h)return -1;window.__n=0;const s0=h.start;h.start=function(){window.__n++;return s0.apply(this,arguments)};return 0});
+   if(r<0)fail('no #aDrop hold');else{await page.tap('#aDrop');await page.waitForTimeout(150);await page.tap('#aDrop');await page.waitForTimeout(400);const n=await js(()=>window.__n);if(n!==2&&n!==1)fail(`quick taps: 2 taps on Add a drop gave ${n} drops`)}}
+  /* axe on the bench with hold buttons and the eye rail */
+  {const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});if(res.length)fail('axe on the fill bench: '+res.join('; '))}
+  /* stopper, then mix: swirl lines fade, no counter */
+  await js(()=>{let n=0;while(Exp5b.S.mk.A.off<-0.02&&++n<200)Exp5b.hold('aDrop',0.01);document.getElementById('aStop').click();if(document.getElementById('aStop')){n=0;while(Exp5b.S.mk.A.off<-0.02&&++n<200)Exp5b.hold('aDrop',0.01);document.getElementById('aStop').click()}});
+  const mx=await js(()=>{const g=()=>document.getElementById('scene').getAttribute('aria-label'),t0=g(),st=document.getElementById('station').textContent;Exp5b.hold('aInv',1.3);const t1=g();Exp5b.hold('aInv',20,()=>Exp5b.mixOf(Exp5b.S.mk.A.inv)===0);
+   return {t0,t1,t2:g(),counter:/Inverted \d/.test(st+document.getElementById('station').textContent),obs:document.getElementById('obs').textContent}});
+  if(!/Wavy lines run all/.test(mx.t0)||!/wavy/i.test(mx.t1)||!/No wavy lines/.test(mx.t2))fail('swirl lines: '+JSON.stringify(mx));if(mx.counter)fail('swirl lines: an inversion counter is still shown');
+  if(/same all the way|mixed|done|enough/i.test(mx.obs))fail('status after inverting judges for the student: "'+mx.obs+'"');
+  /* tare with salt in the beaker is allowed (not blocked) */
+  await fresh();const tm=await js(()=>{const S=Exp5b.S;['pur','graph','mp','den','dil'].forEach(k=>S.pre.ok[k]=true);S.pre.purpose='The purpose of Exp 5b is to determine the molarity of an unknown NaCl solution by measuring densities and plotting a calibration curve.';Exp5b.render();
+   const $=id=>document.getElementById(id);$('wOn').click();$('wScoop').click();const before=S.mk.A.salt;$('wTare').click();return {salt:before>0,zero:Math.abs(S.bal.zero-(S.env.beaker+S.mk.A.salt))<0.0002,flag:S.mk.A.tareSalt}});
+  if(!tm.salt||!tm.zero||!tm.flag)fail('tare mistakes: adding salt before taring, or taring with salt in, is still blocked '+JSON.stringify(tm));
+  console.log(`gestures: hold (mouse, Space, VoiceOver click, touch), eye rail (keys, drag, words), swirl lines, tare mistakes, axe on the fill bench${fails===f0?' OK':': see FAIL lines'}`)}
  /* 2. axe + no sideways scroll on every station, from a finished lab */
  await fresh();const r0=await robot(page,'careful');
  for(const s of ['make','dens','calc','graph','disc','report']){
@@ -174,13 +246,14 @@ function a11yChecks(page,fail){
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh(1+i%4);await page.addScriptTag({path:axePath});runs.push(await robot(page,'careful'))}
  const pe=runs.map(r=>r.perr).sort((a,b)=>a-b),r2=runs.map(r=>r.r2);
+ console.log('taps and gestures (standards + weighing), careful:',runs.map(r=>r.taps.join('+')).join(', '));
  console.log('careful % error:',pe.join(', '),'| R²:',r2.map(x=>x.toFixed(4)).join(', '));
  if(runs.some(r=>Math.abs(r.perr)>10))fail('a careful robot was off by more than 10 %');
  if(runs.some(r=>r.r2<0.995))fail('a careful robot got R² below 0.995');
  if(new Set(runs.map(r=>r.uM)).size<Math.min(3,runs.length))fail('careful robots all got the same answer (no scatter)');
  runs.forEach(r=>{if(r.techBad.length)fail('careful robot flagged: '+r.techBad.join(' / '))});
  /* 4. sloppy robot */
- await fresh(2);const s=await robot(page,'sloppy');console.log('sloppy:',s.perr+' % error,',s.techBad.length+' habits flagged');
+ await fresh(2);const s=await robot(page,'sloppy');console.log('taps sloppy:',s.taps.join('+'));console.log('sloppy flags:',s.techBad.join(' / '));console.log('sloppy:',s.perr+' % error,',s.techBad.length+' habits flagged');
  if(s.techBad.length<5)fail('sloppy robot only flagged '+s.techBad.length+' habits: '+s.techBad.join(' / '));
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();
