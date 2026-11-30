@@ -122,6 +122,8 @@ function a11yChecks(page,fail){
  const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
+ /* Batch 3: the Data Record must build at any point in the lab (it used to throw before Part II: allNotes read offDry.toFixed) */
+ {const dr=await page.evaluate(()=>{try{return Exp3a.dataRecordHTML().length}catch(e){return 'throws: '+e.message}});if(typeof dr!=='number')fail('dataRecordHTML on a fresh lab '+dr)}
 
  /* 1b. keyboard, screen reader, 320 px, phone picture, hand-lens words (a11y kit v1) */
  {const A=a11yChecks(page,fail),f0=fails;await A.live();

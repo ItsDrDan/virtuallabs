@@ -57,12 +57,12 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;ov
  <h1>Missed a lab? Do the make-up here, with your own data</h1>
  <p>Weigh, pour, pipet and read the instruments yourself, then finish the <b>same MyOpenMath report</b> as the rest of the class.</p>
  <div class="cta"><a class="a1" href="#labs">Browse the experiments</a><a class="a2" href="#how">How a make-up works</a></div>
- <div class="facts"><div><b id="nLabs">12</b><span>experiments</span></div><div><b>📝</b><span>same MOM report</span></div><div><b>📱</b><span>works on phones</span></div></div></div>
+ <div class="facts"><div><b id="nLabs">12</b><span>experiments</span></div><div><b>📝</b><span>same MyOpenMath report</span></div><div><b>📱</b><span>works on phones</span></div></div></div>
  <div class="art" aria-hidden="true" id="heroArt"></div></div></section>
 
 <main class="wrap">
  <div class="sect" id="how"><h2>How a make-up works</h2><p>Same procedure, data tables and questions as the CHEM 1A Lab Manual.</p></div>
- <div class="how"><div><b>Check with Dr. Dan</b><span>Make sure this is the make-up you were given.</span></div><div><b>Do the virtual lab</b><span>About 1 to 1½ hours. Works on a phone or a computer, and it saves your progress.</span></div><div><b>Finish MyOpenMath</b><span>Type your numbers into the same report and upload the two PDFs the lab makes.</span></div><div><b>Send a copy</b><span>Tap “Send a copy to Dr. Dan” on the last station.</span></div></div>
+ <div class="how"><div><b>Check with Dr. Dan</b><span>Make sure this is the make-up you were given.</span></div><div><b>Do the virtual lab</b><span>About 1 to 2½ hours, depending on the lab (see each card). Works on a phone or a computer, and it saves your progress.</span></div><div><b>Finish MyOpenMath</b><span>Type your numbers into the same report and upload the two PDFs the lab makes.</span></div><div><b>Send a copy</b><span>Tap “Send a copy to Dr. Dan” on the last station.</span></div></div>
 
  <div class="sect" id="labs"><h2>Experiments</h2><p>Every CHEM 1A experiment, in lab-manual order. Each one is a full simulation with its own data.</p></div>
  <div class="grid" id="grid"></div>
@@ -70,7 +70,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;ov
  <div class="sect" id="tips"><h2>Good to know</h2></div>
  <div class="tips">
   <div class="tip"><b>💾 Your progress saves</b>It saves in this browser on this device. Come back on the same device to pick up where you left off.</div>
-  <div class="tip"><b>💡 Stuck?</b>Every step has a 💡 Hint. Your report notes any time you use Show Answer or a sample answer, so try it yourself first.</div>
+  <div class="tip"><b>💡 Stuck?</b>Every step has a 💡 Hint. Your report notes any time you use 👀 Show answer or 👀 Sample answer, so try it yourself first.</div>
   <div class="tip"><b>🧪 It is your data</b>Weigh, pour and read the instruments yourself. Your results will be a little different from a classmate’s, just like in the real lab.</div>
   <div class="tip"><b>✉️ Questions?</b>Message Dr. Dan in Canvas with the experiment and the station you are on.</div>
  </div>
@@ -80,30 +80,30 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;ov
 'use strict';
 document.getElementById('hubLogo').innerHTML = Badges.logo('1A');
 const LABS = [
- {c: 'Exp 0a', id: 'techniques', t: 'Laboratory Techniques Exercise', d: 'Read a buret, add one drop and less than one drop, dispense 2, 4, 6 and 8 mL into a graduated cylinder, and pipet and weigh 10.00 mL of water.',
-  st: ['Pre-lab & lab tour', 'Buret basics', 'Dispense volumes', 'Volumetric pipet', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 45 to 60 minutes', turn: 'MOM Exp 0a report and 2 PDFs'},
- {c: 'Exp 1a', id: 'measurements', t: 'Introduction to Measurements', d: 'Measure 10 mL of water with a graduated cylinder, a volumetric pipet, a buret and a beaker, weigh each, compare accuracy and precision, then weigh pennies and run a Grubbs test.',
-  st: ['Pre-lab', 'Glassware bench', 'Pennies', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 75 minutes', turn: 'MOM Exp 1a report and 2 PDFs'},
- {c: 'Exp 2a', id: 'observations', t: 'Introduction to Qualitative Observations', d: 'Take a copper wire through five reactions and back to copper metal, record what you see at each step, and find your percent recovery.',
-  st: ['Pre-lab & bench', 'Reactions 1–5', 'Results', 'Error analysis', 'MyOpenMath & PDFs'], time: 'About 75 to 90 minutes', turn: 'MOM Exp 2a report and 2 PDFs'},
- {c: 'Exp 3a', id: 'formula', t: 'Determination of a Chemical Formula', d: 'React zinc with iodine, weigh the zinc left over and the zinc iodide you make, and find its empirical formula from your own masses.',
-  st: ['Pre-lab & weigh', 'Reaction', 'Unreacted zinc', 'Zinc iodide', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 75 minutes', turn: 'MOM Exp 3a report and 2 PDFs'},
- {c: 'Exp 5b', id: 'densities', t: 'Densities of NaCl Solutions', d: 'Make four NaCl standards by weighing and dilution, weigh 10.00 mL of each, graph density against molarity, and use your trendline to find your unknown.',
-  st: ['Make standards', 'Weigh 10.00 mL', 'Calculations', 'Calibration curve', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MOM Exp 5b report, 2 PDFs and your Excel graph'},
- {c: 'Exp 5l', id: 'citric', t: 'Determination of Citric Acid in Soda', d: 'Standardize NaOH with oxalic acid, then titrate flat soda to find its citric acid molarity and the grams of citric acid in a can.',
-  st: ['Pre-lab & buret', 'Standardize NaOH', 'Titrate the soda', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 2 to 2½ hours', turn: 'MOM Exp 5l report and 2 PDFs'},
- {c: 'Exp 6a', id: 'volatile', t: 'Molar Mass of a Volatile Liquid', d: 'Boil an unknown liquid into a flask, trap its vapor, and use PV = nRT and the Grubbs test to find its molar mass.',
-  st: ['Set up', 'Run 4 trials', 'Flask volume', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MOM Exp 6a report and 2 PDFs'},
- {c: 'Exp 5f', id: 'vinegar', t: 'Percent Acetic Acid in Vinegar', d: 'Standardize a NaOH solution with oxalic acid, then titrate your vinegar unknown to a faint pink endpoint and find its percent acetic acid.',
-  st: ['Set up the buret', 'Standardize NaOH', 'Titrate vinegar', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 75 to 90 minutes', turn: 'MOM Exp 5f report and 2 PDFs'},
- {c: 'Exp 7b', id: 'hess', t: 'Calorimetry: Hess’s Law', d: 'Find your coffee-cup calorimeter’s heat capacity, then measure ΔH for CuSO₄ + NH₃ in one step and in two steps to test Hess’s law.',
-  st: ['Pre-lab & calorimeter', 'Complete reaction', 'Step 1 + Step 2', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 1½ to 2 hours', turn: 'MOM Exp 7b report and 2 PDFs'},
- {c: 'Mini experiment', id: 'firesalt', t: 'Fire Salt Activity', d: 'Make 1 M solutions of seven metal chlorides, run flame tests, then turn each flame color into a frequency and an energy.',
-  st: ['Make solutions', 'Flame tests', 'Calculations', 'Graph & discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MOM Fire Salt report and 2 PDFs'},
- {c: 'Exp 8a', id: 'spectra', t: 'Emission Spectra', d: 'Read element lamps through a hand-held spectroscope, calibrate it with mercury, and find the Rydberg constant from hydrogen’s lines.',
-  st: ['Pre-lab', 'Mercury lamp', 'Other lamps', 'Calibration graph', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 75 minutes', turn: 'MOM Exp 8a report, 2 PDFs and your Excel graph'},
- {c: 'Exp 14b', id: 'icecream', t: 'Making Ice Cream', d: 'Measure the freezing point of ice water, add rock salt and rock the bag until the mix turns to ice cream, then use freezing-point depression to find the molality of the salt water.',
-  st: ['Pre-lab & mix', 'Ice water', 'Salt & rock', 'Calculations', 'Explore & explain', 'MyOpenMath & uploads'], time: 'About 45 to 60 minutes', turn: 'MOM Exp 14b report, your work PDF and picture'}];
+ {c: 'Exp 0a', id: 'techniques', t: 'Laboratory Techniques Exercise', d: 'Read a buret. Add one drop and less than one drop. Dispense 2, 4, 6 and 8 mL into a graduated cylinder. Then pipet and weigh 10.00 mL of water.',
+  st: ['Pre-lab & lab tour', 'Buret basics', 'Dispense volumes', 'Volumetric pipet', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 45 to 60 minutes', turn: 'MyOpenMath Exp 0a report and 2 PDFs'},
+ {c: 'Exp 1a', id: 'measurements', t: 'Introduction to Measurements', d: 'Measure 10 mL of water with a graduated cylinder, a volumetric pipet, a buret and a beaker. Weigh each one and compare accuracy and precision. Then weigh pennies and run a Grubbs test.',
+  st: ['Pre-lab', 'Glassware bench', 'Pennies', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 75 minutes', turn: 'MyOpenMath Exp 1a report and 2 PDFs'},
+ {c: 'Exp 2a', id: 'observations', t: 'Introduction to Qualitative Observations', d: 'Take a copper wire through five reactions and back to copper metal. Record what you see at each step and find your percent recovery.',
+  st: ['Pre-lab & reactions', 'Results', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 75 to 90 minutes', turn: 'MyOpenMath Exp 2a report and 2 PDFs'},
+ {c: 'Exp 3a', id: 'formula', t: 'Determination of a Chemical Formula', d: 'React zinc with iodine. Weigh the zinc left over and the zinc iodide you make. Then find its empirical formula from your own masses.',
+  st: ['Pre-lab & weigh', 'The reaction', 'Unreacted zinc', 'Zinc iodide', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 75 minutes', turn: 'MyOpenMath Exp 3a report and 2 PDFs'},
+ {c: 'Exp 5b', id: 'densities', t: 'Densities of NaCl Solutions', d: 'Make four NaCl standards by weighing and dilution. Weigh 10.00 mL of each and graph density against molarity. Then use your trendline to find your unknown.',
+  st: ['Pre-lab & standards', 'Weigh 10.00 mL', 'Calculations', 'Calibration graph', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MyOpenMath Exp 5b report, 2 PDFs and your Excel graph'},
+ {c: 'Exp 5l', id: 'citric', t: 'Determination of Citric Acid in Soda', d: 'Standardize NaOH with oxalic acid. Then titrate flat soda to find its citric acid molarity and the grams of citric acid in a can.',
+  st: ['Pre-lab & buret', 'Standardize NaOH', 'Titrate the soda', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 2 to 2½ hours', turn: 'MyOpenMath Exp 5l report and 2 PDFs'},
+ {c: 'Exp 6a', id: 'volatile', t: 'Molar Mass of a Volatile Liquid', d: 'Boil an unknown liquid into a flask and trap its vapor. Then use PV = nRT and the Grubbs test to find its molar mass.',
+  st: ['Set up', 'Run 4 trials', 'Flask volume', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MyOpenMath Exp 6a report and 2 PDFs'},
+ {c: 'Exp 5f', id: 'vinegar', t: 'Percent Acetic Acid in Vinegar', d: 'Standardize a NaOH solution with oxalic acid. Then titrate your vinegar unknown and find its percent acetic acid.',
+  st: ['Pre-lab & buret', 'Standardize NaOH', 'Titrate vinegar', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 75 to 90 minutes', turn: 'MyOpenMath Exp 5f report and 2 PDFs'},
+ {c: 'Exp 7b', id: 'hess', t: 'Calorimetry: Hess’s Law', d: 'Find your coffee-cup calorimeter’s heat capacity. Then measure ΔH for CuSO₄ + NH₃ in one step and in two steps to test Hess’s law.',
+  st: ['Pre-lab & calorimeter', 'Complete reaction', 'Step 1 + Step 2', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 1½ to 2 hours', turn: 'MyOpenMath Exp 7b report and 2 PDFs'},
+ {c: 'Mini experiment', id: 'firesalt', t: 'Fire Salt Activity', d: 'Make 1 M solutions of seven metal chlorides and run flame tests. Then turn each flame color into a frequency and an energy.',
+  st: ['Make solutions', 'Flame tests', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 90 minutes', turn: 'MyOpenMath Fire Salt report and 2 PDFs'},
+ {c: 'Exp 8a', id: 'spectra', t: 'Emission Spectra', d: 'Read element lamps through a hand-held spectroscope and calibrate it with mercury. Then find the Rydberg constant from hydrogen’s lines.',
+  st: ['Pre-lab', 'Mercury lamp', 'Other lamps', 'Calibration graph', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 60 to 75 minutes', turn: 'MyOpenMath Exp 8a report, 2 PDFs and your Excel graph'},
+ {c: 'Exp 14b', id: 'icecream', t: 'Making Ice Cream', d: 'Measure the freezing point of ice water. Add rock salt and rock the bag until you have ice cream. Then find the molality of the salt water.',
+  st: ['Pre-lab & mix', 'Ice water', 'Salt & rock', 'Calculations', 'Discussion', 'MyOpenMath & PDFs'], time: 'About 45 to 60 minutes', turn: 'MyOpenMath Exp 14b report, your work PDF and picture'}];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 document.getElementById('grid').innerHTML = LABS.map(L => `<article class="lab"><div class="top"><span class="ic" aria-hidden="true">${Badges1A.lab(L.id)}</span><div><div class="row"><span class="code">${L.c}</span><span class="badge">Full simulation</span></div><h3>${L.t}</h3></div></div>
  <p>${L.d}</p><div class="eds" aria-label="Stations">${L.st.map(s => `<span class="ed">${esc(s)}</span>`).join('')}</div>

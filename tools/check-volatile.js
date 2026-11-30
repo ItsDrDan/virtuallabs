@@ -47,7 +47,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
   if($('hole'))await click('hole');
   const want=careful?5:2;for(let k=0;k<want;k++)await click('pump');await click('addDone');if(L.curTrial().step==='add')await click('addDone');
   await click(careful?'[data-depth=good]':'[data-depth=low]');
-  let g=0;while((L.thermoRead())<86&&g++<400)await run(4);await click('lower');if(L.curTrial().step!=='heat')throw new Error('flask not lowered: '+($('lowFb')||{}).textContent);
+  let g=0;while((L.thermoRead())<87&&g++<400)await run(4);await click('lower');if(L.curTrial().step!=='heat')throw new Error('flask not lowered: '+($('lowFb')||{}).textContent);
   if(i===0)await snap('heat');
   const t=()=>L.curTrial();let steps=0,c0=null;
   while(t().step==='heat'&&steps++<6000){
@@ -163,7 +163,7 @@ function a11yChecks(page,fail){
   await js(()=>{const $=id=>document.getElementById(id);while(Exp6a.curTrial().pumps<5)$('pump').click()});
   await A.keyFocus('#addDone');
   await A.keyFocus('[data-depth="good"]',{same:true});
-  await js(()=>{let g=0;while(Exp6a.thermoRead()<86&&g++<400)for(let x=0;x<4;x++)Exp6a.clockStep(1)});
+  await js(()=>{let g=0;while(Exp6a.thermoRead()<87&&g++<400)for(let x=0;x<4;x++)Exp6a.clockStep(1)});
   await A.keyFocus('#lower');
   if(await js(()=>Exp6a.curTrial().step)!=='heat')fail('could not lower the flask for the a11y test');
   else{

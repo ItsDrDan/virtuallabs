@@ -259,7 +259,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 1a.</li>
  <li>You read the balance, the glassware and the thermometer yourself. Your calculations use <b>your</b> numbers, so your results will differ from a classmate’s.</li>
  <li>Read every scale with your eye level with the meniscus, and estimate one digit past the smallest marking.</li>
- <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡 Hint</b>. After 3 tries, <b>👀 Show answer</b> opens. Your report will say you used it.</li>
  <li>Station 6 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
 </ul></details>
 
@@ -436,13 +436,17 @@ function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
 let OBS={msg:'',cls:''};
-function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
+/* Batch 3: warnings start with ⚠️ and good news with ✅, so color is not the only signal. Lines that already start with a marker
+   (⚠️ ✅ ✓ 💡 👀 📨 🔍) are left alone, so nothing doubles up. Hints go through sayHint() and start with 💡. */
+const mark=(msg,cls)=>{const m=String(msg||'');if(!m||/^\s*(⚠️|✅|✓|💡|👀|📨|🔍)/.test(m))return m;return cls==='warn'||cls==='bad'?'⚠️ '+m:cls==='ok'?'✅ '+m:m};
+const sayHint=m=>say('💡 '+m,'warn');
+function say(msg,cls){msg=mark(msg,cls);OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
 function act(){save();render()}
 const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}"${i===nowI?' aria-current="step"':''}>${ok?'<span class="sr">Done: </span>':''}${l}</li>`).join('')}</ol>`};
 const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
 /* a11y kit v1: #obs moved under the picture (.scenecol) so it stays on screen with it on phones; not a live region (A11Y.say is) */
 function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scenecol"><div class="scene">${scene}</div>
- <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||obsDefault}</div></div><div class="ctl">${steps}${ctl}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${mark(OBS.msg,OBS.cls)||obsDefault}</div></div><div class="ctl">${steps}${ctl}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
 
 /* ---------- balance ---------- */
 function panMass(){const L=S.bal.load;if(L==='beaker')return S.env.beaker+(S.vol.inB+S.vol.resid)*BUOY;if(L==='penny'&&S.pen.onPan>=0)return S.env.pile[S.pen.onPan].m;return 0}
@@ -550,7 +554,7 @@ function beakerSVG(){const d=S.vol.dev,m=S.env.mark10,y=v=>262-v/m*10*3.2;let t=
  return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="50-mL beaker with approximate volume marks">${BENCHTOP}
  ${d.V>0?`<rect x="133" y="${y(d.V)}" width="134" height="${266-y(d.V)}" fill="#a9d4ff" opacity=".8"/>`:''}
  <path d="M130 92 L130 264 Q130 268 134 268 L266 268 Q270 268 270 264 L270 92" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2.5"/><path d="M124 92 h152" stroke="#e8f1fa" stroke-width="3" stroke-linecap="round"/>${t}
- ${T_(200,240,'50 mL ≈ ±5 %','text-anchor="middle" font-size="12" fill="#ffffff" opacity=".7"')}</svg>`}
+ ${T_(200,240,'Marks: about ±5 %','text-anchor="middle" font-size="12" fill="#ffffff" opacity=".7"')}</svg>`}
 function thermoZoom(){const Ts=S.env.T+S.env.toff,c=Math.round(Ts);return zoomBox(scaleZoom({lo:c-2.6,hi:c+2.6,minor:1,major:1,label:2,level:Ts,thermo:true,title:'🔍 Thermometer, °C'}),'Zoomed view of the thermometer scale. '+thermoWords(Ts))}
 function thermoSVG(){return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Thermometer in the beaker of DI water">${BENCHTOP}
  ${beakerShape(200,268,120,110,0.75)}<rect x="194" y="30" width="12" height="220" rx="6" fill="#f8fbff" stroke="#e8f1fa" stroke-width="2"/><circle cx="200" cy="248" r="10" fill="#dc2626"/>
@@ -563,7 +567,7 @@ const PURS=['To learn and apply simple statistical measures for analysis of expe
 const PUR_WHY={2:'The manual says <b>not</b> to do standard deviation by hand: you use the stats function on your calculator.',3:'Changing copper into compounds is a different experiment. Here you only weigh pennies.',4:'This lab report is the online MyOpenMath report, not a formal essay report.'};
 const APD=['How close values are to each other','How close a value is to the accepted value','Mostly affected by random error','Mostly affected by systematic error','Measured by absolute error and/or percent error','Measured by standard deviation or relative standard deviation'];
 const APA=['Precision','Accuracy','Precision','Accuracy','Accuracy','Precision'];
-const PRE=[{id:'pur',t:'Purpose'},{id:'ap',t:'Accuracy vs. precision'},{id:'st',t:'Average and standard deviation'},{id:'rd',t:'Reporting an average'}];
+const PRE=[{id:'pur',t:'Purpose'},{id:'ap',t:'Accuracy versus precision'},{id:'st',t:'Average and standard deviation'},{id:'rd',t:'Reporting an average'}];
 const sh=n=>[...Array(n).keys()].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function preInit(){if(S.pre&&S.pre.v)return;
  const ms=[0,1,2,3].map(()=>+rnd(10.0001,10.9999).toFixed(4));
@@ -574,15 +578,18 @@ function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id],dis=ok?'disabled':'',dsc=`
  if(q.id==='pur')return `<fieldset class="multi" style="border:0;padding:0;margin:0" ${dsc}><legend><b>What is (are) the purpose(s) of Exp 1a? Check all that apply.</b></legend>${P.ord.p.map(k=>`<label class="opt"><input type="checkbox" data-pp="${k}" ${(P.a.p||[]).includes(k)?'checked':''} ${dis}> ${esc(PURS[k])}</label>`).join('')}</fieldset>`;
  if(q.id==='ap')return `<p><b>Match each description with accuracy or precision.</b></p>${P.ord.ap.map(k=>`<p style="margin:6px 0"><label for="ap_${k}">${esc(APD[k])}</label><br><select id="ap_${k}" ${dis} ${dsc}><option value="">choose…</option>${['Accuracy','Precision'].map(o=>`<option ${(P.a.ap||{})[k]===o?'selected':''}>${o}</option>`).join('')}</select></p>`).join('')}`;
  if(q.id==='st')return `<p>A student weighed four samples: <b>${v.ms.map(m=>m.toFixed(4)).join(' g, ')} g</b>. Use the stats function on your calculator.</p>
-  <div class="two"><div><label for="pre_sa">Average (g), 6 sig figs</label><input class="num ${ok?'ok':''}" id="pre_sa" inputmode="decimal" autocomplete="off" value="${esc((P.a.st||[])[0]||'')}" ${ok?'readonly':''} ${dsc}></div>
+  <div class="two"><div><label for="pre_sa">Average (g), 6 significant figures (sig figs)</label><input class="num ${ok?'ok':''}" id="pre_sa" inputmode="decimal" autocomplete="off" value="${esc((P.a.st||[])[0]||'')}" ${ok?'readonly':''} ${dsc}></div>
   <div><label for="pre_ss">Standard deviation (g), 4 sig figs</label><input class="num ${ok?'ok':''}" id="pre_ss" inputmode="decimal" autocomplete="off" value="${esc((P.a.st||[])[1]||'')}" ${ok?'readonly':''} ${dsc}></div></div>`;
  return `<p>A student found the average mass to be <b>${v.avg.toFixed(5)} g</b> with a standard deviation of <b>${v.sd.toFixed(8)} g</b>. How should this result be reported? Do the standard deviation first.</p>
   <div class="two"><div><label for="pre_rs">Standard deviation (g)</label><input class="num ${ok?'ok':''}" id="pre_rs" inputmode="decimal" autocomplete="off" value="${esc((P.a.rd||[])[1]||'')}" ${ok?'readonly':''} ${dsc}></div>
   <div><label for="pre_ra">Average (g)</label><input class="num ${ok?'ok':''}" id="pre_ra" inputmode="decimal" autocomplete="off" value="${esc((P.a.rd||[])[0]||'')}" ${ok?'readonly':''} ${dsc}></div></div>`}
-const PRE_HINT={pur:'Read the Introduction of Exp 1a: two goals are named there, one about statistics and one about glassware.',ap:'Accuracy compares a value with the true value (systematic error, % error). Precision compares repeated values with each other (random error, std dev).',
- st:'Enter the four masses in your calculator’s stats (1-VAR) mode. Use x̄ for the average and <b>sx</b> (sample std dev), not σx.',rd:'Round the std dev to 1 significant figure first. Then round the average to the same decimal place as that std dev.'};
+const PRE_HINT={pur:'Read the Introduction of Exp 1a: two goals are named there, one about statistics and one about glassware.',ap:'Accuracy compares a value with the true value (systematic error, % error). Precision compares repeated values with each other (random error, standard deviation).',
+ st:'Enter the four masses in your calculator’s stats (1-VAR) mode. Use x̄ for the average and <b>sₓ</b> (the sample standard deviation), not σₓ.',rd:'Round the standard deviation to 1 significant figure first. Then round the average to the same decimal place as that standard deviation.'};
+/* Batch 3: one reason after a right answer */
+const PRE_WHY={pur:'Exp 1a is about statistics for your results and about choosing the right glassware.',ap:'Accuracy compares a value with the true value. Precision compares repeated values with each other.',
+ st:'The average is x̄ and the standard deviation is sₓ, from your calculator’s stats mode.',rd:'The standard deviation has 1 significant figure, and the average ends at the same decimal place.'};
 function preQ(q){const P=S.pre,ok=P.ok[q.id];
- return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
+ return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(shown)</i>':''}</h3>${preBody(q)}
  ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}" aria-label="Check: ${q.t}">Check</button><button class="btn hint" data-ph="${q.id}" aria-label="Hint: ${q.t}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}" aria-label="Show answer: ${q.t}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
 function preCheck(id){const P=S.pre,v=P.v;let typed=true,ok=false,msg='';
  if(id==='pur'){P.a.p=[...document.querySelectorAll('[data-pp]')].filter(x=>x.checked).map(x=>+x.dataset.pp);typed=P.a.p.length>0;ok=P.a.p.length===2&&P.a.p.includes(0)&&P.a.p.includes(1);
@@ -592,20 +599,20 @@ function preCheck(id){const P=S.pre,v=P.v;let typed=true,ok=false,msg='';
  else if(id==='st'){const a=readNum($('pre_sa').value),s=readNum($('pre_ss').value);P.a.st=[$('pre_sa').value,$('pre_ss').value];typed=!isNaN(a.v)&&!isNaN(s.v);
   const wa=mean(v.ms),ws=stdev(v.ms),aOK=Math.abs(a.v-wa)<=halfUnit(wa,6)*1.001&&sigFigs(a)>=6,sOK=Math.abs(s.v-ws)<=halfUnit(ws,4)*1.001&&sigFigs(s)>=4;ok=typed&&aOK&&sOK;
   if(typed&&!ok)msg=!aOK?(Math.abs(a.v-wa)<=halfUnit(wa,Math.max(1,sigFigs(a)))*1.001?'Right average: give at least 6 significant figures.':'Average: add the four masses and divide by 4.')
-   :Math.abs(s.v-popsd(v.ms))<=halfUnit(ws,4)*1.5?'That is σx, the <b>population</b> standard deviation. Use <b>sx</b> (it divides by n − 1).':Math.abs(s.v-ws)<=halfUnit(ws,Math.max(1,sigFigs(s)))*1.001?'Right std dev: give at least 4 significant figures.':'Standard deviation: use the stats function on your calculator (sx).'}
+   :Math.abs(s.v-popsd(v.ms))<=halfUnit(ws,4)*1.5?'That is σₓ, the <b>population</b> standard deviation. Use <b>sₓ</b> (it divides by n − 1).':Math.abs(s.v-ws)<=halfUnit(ws,Math.max(1,sigFigs(s)))*1.001?'Right standard deviation: give at least 4 significant figures.':'Standard deviation: use the stats function on your calculator (sₓ).'}
  else{const a=readNum($('pre_ra').value),s=readNum($('pre_rs').value);P.a.rd=[$('pre_ra').value,$('pre_rs').value];typed=!isNaN(a.v)&&!isNaN(s.v);
   const ws=round1sf(v.sd),wa=+v.avg.toFixed(3),sOK=Math.abs(s.v-ws)<1e-9&&sigFigs(s)===1,aOK=Math.abs(a.v-wa)<1e-9&&decs(a)===3;ok=typed&&sOK&&aOK;
-  if(typed&&!ok)msg=!sOK?(sigFigs(s)!==1?'The standard deviation is rounded to <b>one</b> significant figure.':'Round the std dev to 1 sig fig: look at the first nonzero digit and the digit after it.')
-   :decs(a)!==3?'The std dev ends in the third decimal place, so the average ends in the <b>third</b> decimal place too.':'Round the average correctly: look at the fourth decimal.'}
+  if(typed&&!ok)msg=!sOK?(sigFigs(s)!==1?'The standard deviation is rounded to <b>one</b> significant figure.':'Round the standard deviation to 1 significant figure. Look at the first nonzero digit and the digit after it.')
+   :decs(a)!==3?'The standard deviation ends in the third decimal place, so the average ends in the <b>third</b> decimal place too.':'Round the average correctly: look at the fourth decimal.'}
  if(!typed)P.fb[id]=fb('Answer every part first.','bad');
- else if(ok){P.ok[id]=true;P.fb[id]=fb('✅ Correct.','good')}
- else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
+ else if(ok){P.ok[id]=true;P.fb[id]=fb('✅ Correct. '+PRE_WHY[id],'good')}
+ else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''),'bad')}
  A11Y.say(P.fb[id]);save();renderPre();buildModes()}
 function preShow(id){const P=S.pre,v=P.v;if(id==='pur')P.a.p=[0,1];else if(id==='ap'){P.a.ap={};APA.forEach((x,k)=>P.a.ap[k]=x)}
  else if(id==='st')P.a.st=[sfmt(mean(v.ms),6),sfmt(stdev(v.ms),4)];else P.a.rd=[v.avg.toFixed(3),String(round1sf(v.sd))];
- P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');A11Y.say(P.fb[id]);save();renderPre();buildModes()}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown. Your report will say you used it.','info');A11Y.say(P.fb[id]);save();renderPre();buildModes()}
 function renderPre(){const st=$('station');preInit();
- st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/4</span></div>
+ st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/4</span></div>
  <p class="tip">The same four questions as the MyOpenMath pre-lab quiz for Exp 1a (with your own numbers). Read Exp 1a in your Lab Manual first. The bench opens when all four are done.</p>
  <div class="prelab">${PRE.map(preQ).join('')}</div>${preDone()?fb('✅ Pre-lab done. Head to the glassware bench.','good')+nextBtn('vol','Go to station 2: glassware bench'):''}`;
  st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
@@ -617,19 +624,19 @@ function renderPre(){const st=$('station');preInit();
 const curD=()=>DEV[S.vol.di];
 function recRow(d,t){return (S.vol.rows[d]||[])[t]||{}}
 function notebookHTML(){const V=S.vol,c=(d,t)=>{const R=recRow(d,t);return R.ok?esc(R.rec):''};const now=(d,t)=>V.phase!=='temp'&&V.phase!=='done'&&V.phase!=='empty'&&curD()===d&&V.t===t?' style="background:#fff5d2"':'';
- return `<div class="panel"><h3>📓 Data Record</h3><p style="margin:0 0 6px">Mass of empty 100-mL beaker: <b>${V.emptyOK?esc(V.emptyRec)+' g':'—'}</b></p>
+ return `<div class="panel"><h3>📓 Your data</h3><p style="margin:0 0 6px">Mass of empty 100-mL beaker: <b>${V.emptyOK?esc(V.emptyRec)+' g':'—'}</b></p>
  <div class="tablewrap" tabindex="0" role="region" aria-label="Table 1. Mass of beaker and 10 mL of water"><table class="nb"><tr><th>Table 1. Beaker + 10 mL water (g)</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th></tr>
- ${DEV.map(d=>`<tr><td>${DNAME[d]}</td>${[0,1,2].map(t=>`<td${now(d,t)}>${c(d,t)}</td>`).join('')}</tr>`).join('')}</table></div>
- <p style="margin:6px 0 0">Water temperature: <b>${V.temp.ok?esc(V.temp.rec)+' °C':'—'}</b> · Water density: <b>${V.rho.ok?esc(V.rho.rec)+' g/mL':'—'}</b><br>Reference: <b>${V.cite.ok?esc(V.cite.rec):'—'}</b></p>
+ ${DEV.map(d=>`<tr><td>${DNAME[d]}</td>${[0,1,2].map(t=>`<td${now(d,t)}>${c(d,t)||(now(d,t)?'<span aria-hidden="true">▶</span><span class="sr">next</span>':'')}</td>`).join('')}</tr>`).join('')}</table></div>
+ <p style="margin:6px 0 0">Water temperature: <b>${V.temp.ok?esc(V.temp.rec)+' °C':'—'}</b><br>Water density: <b>${V.rho.ok?esc(V.rho.rec)+' g/mL':'—'}</b><br>Reference: <b>${V.cite.ok?esc(V.cite.rec):'—'}</b></p>
  <p class="tip" style="margin-bottom:0">Copy each value into your Lab Manual in ink as you record it.</p></div>`}
 function recInput(label){return `<div class="inline" style="margin:4px 0 8px"><div><label for="vRec" style="font-weight:800;font-size:14px">📝 ${label} (g)</label><input class="num" id="vRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals"></div><button class="btn check" id="vRecB">Record</button></div>`}
 function renderVol(){const st=$('station'),V=S.vol,b=S.bal;let L,ctl,scene,obs,title;
- const head=t=>`<div class="toprow"><h2>💧 ${t}</h2><span class="pill">${DEV.reduce((n,d)=>n+V.rows[d].filter(r=>r.ok).length,0)}/12 trials</span></div>`;
- if(V.phase==='done'){st.innerHTML=head('Glassware bench')+notebookHTML()+fb('✅ Volume data are complete. Next: the pennies.','good')+nextBtn('pen','Go to station 3: pennies');wire();return}
+ const head=t=>`<div class="toprow"><h2>💧 Glassware bench${t?': '+t:''}</h2><span class="pill">${DEV.reduce((n,d)=>n+V.rows[d].filter(r=>r.ok).length,0)}/12 trials</span></div>`;
+ if(V.phase==='done'){st.innerHTML=head('')+notebookHTML()+fb('✅ Volume data are complete. Next: the pennies.','good')+nextBtn('pen','Go to station 3: pennies');wire();return}
  if(V.phase==='empty'){title='Weigh the empty weighing beaker';
-  L=[[V.zeroedFirst,'Zero (tare) the empty balance'],[b.load==='beaker'||V.emptyOK,'Place the clean, dry 100-mL beaker on the pan'],[V.emptyOK,'Record its mass, all 4 decimals']];
+  L=[[V.zeroedFirst,'Tare (zero) the empty balance'],[b.load==='beaker'||V.emptyOK,'Place the clean, dry 100-mL beaker on the pan'],[V.emptyOK,'Record its mass, all 4 decimals']];
   scene=balanceSVG(b.load==='beaker'?'beaker':'');
-  ctl=`${readoutHTML()}${b.load==='beaker'?recInput('Mass of empty 100-mL beaker'):''}<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('bOff','Take the beaker off'):B('bOn','Place the dry 100-mL beaker on the pan')}${B('bZero','0 Tare (zero)')}</div>`;
+  ctl=`${readoutHTML()}${b.load==='beaker'?recInput('Mass of empty 100-mL beaker'):''}<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('bOff','Take the beaker off'):B('bOn','Place the dry 100-mL beaker on the pan')}${B('bZero','Tare (zero)')}</div>`;
   obs=Math.abs(balRead())>0.00005&&!b.load?`With nothing on the pan the display reads ${fmtBal(balRead())} g. Zero it first.`:'Weigh the clean, dry 100-mL beaker. It is your “weighing beaker” for all 12 trials.'}
  else if(V.phase==='temp'){title='Water temperature and density';
   L=[[V.temp.ok,'Read the thermometer in the DI water (1 decimal)'],[V.rho.ok,'Look up the density of water at that temperature'],[V.cite.ok,'Write the reference']];
@@ -637,16 +644,16 @@ function renderVol(){const st=$('station'),V=S.vol,b=S.bal;let L,ctl,scene,obs,t
   ctl=!V.temp.ok?`<p class="tip">The lines are 1 °C apart. Estimate one more digit (tenths of a degree).</p><div class="readrow">${thermoZoom()}<div><label for="tRd" style="font-weight:800;font-size:14px">📝 Water temperature (°C)</label><input class="num" id="tRd" inputmode="decimal" autocomplete="off" value="${esc(V.temp.rec)}" aria-describedby="tFb"${/fb bad/.test(V.temp.fb)?' aria-invalid="true"':''}><button class="btn check" id="tRdB" style="width:100%;margin-top:6px">Record</button></div></div><div id="tFb">${V.temp.fb}</div>`
    :!V.rho.ok?`<p>Your water: <b>${esc(V.temp.rec)} °C</b>. Find that temperature in the CRC table below (row = whole degrees, column = tenths).</p><div class="inline"><div><label for="dRho" style="font-weight:800;font-size:14px">📝 Density of water (g/mL)</label><input class="num" id="dRho" inputmode="decimal" autocomplete="off" value="${esc(V.rho.rec)}" aria-describedby="rFb"${/fb bad/.test(V.rho.fb)?' aria-invalid="true"':''}></div><button class="btn check" id="dRhoB">Record</button></div><div id="rFb">${V.rho.fb}</div>${crcTable()}`
    :`<p>Density: <b>${esc(V.rho.rec)} g/mL</b> at ${esc(V.temp.rec)} °C.</p><label for="dCite" style="font-weight:800;font-size:14px">📝 Reference citation for the water density</label><input class="num" id="dCite" autocomplete="off" value="${esc(V.cite.rec)}" placeholder="the book the table came from" aria-describedby="cFb"${/fb bad/.test(V.cite.fb)?' aria-invalid="true"':''}><div class="btnrow"><button class="btn check" id="dCiteB">Record</button></div><div id="cFb">${V.cite.fb}</div>`;
-  obs='The manual: take the temperature of the water you used, then look up its density in the CRC Handbook.'}
- else{const d=curD();title=`${DNAME[d]}: trial ${V.t+1} of 3`;
+  obs='Your Lab Manual says: take the temperature of the water you used. Then look up its density in the CRC Handbook.'}
+ else{const d=curD();title=`${DNAME[d]}, trial ${V.t+1} of 3`;
   if(V.phase==='measure'){const r=measureUI(d);L=r.L;ctl=r.ctl;scene=r.scene;obs=r.obs}
   else if(V.phase==='weigh'){L=[[true,`Measure 10 mL with the ${DNAME[d]} and pour it in`],[b.load==='beaker','Place the weighing beaker on the balance'],[false,'Record the mass of beaker + water']];
-   scene=balanceSVG(b.load==='beaker'?'beaker':'');ctl=`${readoutHTML()}${b.load==='beaker'?recInput(`Beaker + water, ${DSHORT[d]} trial ${V.t+1}`):''}<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('bOff','Take the beaker off'):B('bOn','Place the weighing beaker on the pan')}${B('bZero','0 Tare (zero)')}</div>${V.rej?`<div class="btnrow">${B('vRedo','Pour it out, dry the beaker, redo this trial')}</div>`:''}`;
+   scene=balanceSVG(b.load==='beaker'?'beaker':'');ctl=`${readoutHTML()}${b.load==='beaker'?recInput(`Beaker + water, ${DSHORT[d]} trial ${V.t+1}`):''}<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('bOff','Take the beaker off'):B('bOn','Place the weighing beaker on the pan')}${B('bZero','Tare (zero)')}</div>${V.rej?`<div class="btnrow">${B('vRedo','Pour it out, dry the beaker, redo this trial')}</div>`:''}`;
    obs='The water is in the weighing beaker. Weigh it.'}
   else{L=[[true,'Recorded the mass'],[V.emptied,'Empty the weighing beaker'],[false,'Go on to the next trial']];
    scene=balanceSVG(b.load==='beaker'?'beaker':'');ctl=`<div class="grp">Empty and dry the weighing beaker</div><div class="btnrow">${B('cEmpty','Empty it into the sink',V.emptied)}${B('cDry','Dry the inside with a paper towel',!V.emptied||V.dried)}</div><div class="btnrow">${B('cNext',nextLabel(),!V.emptied)}</div>`;
    obs=V.emptied?(V.dried?'Empty and dry.':'Emptied. A few drops of water still cling to the inside.'):'Recorded. Now empty the weighing beaker.'}}
- st.innerHTML=head(title)+'<p class="tip" style="margin:0 0 8px">🥽 Splash goggles and a lab coat on, at all times in the lab.</p>'+benchHTML(scene,stepList(L),ctl,obs)+notebookHTML();
+ st.innerHTML=head(title)+'<p class="tip" style="margin:0 0 8px">🥽 Splash goggles and a lab coat on, at all times in the lab.'+(V.phase==='empty'?' All the water in this lab is DI (deionized, very pure) water.':'')+'</p>'+benchHTML(scene,stepList(L),ctl,obs)+notebookHTML();
  wireVol();wire();stepScroll(V.phase+V.di+V.t+(V.dev.step||''))}
 /* phones: when the step changes, bring the new controls back into view (they sit above the picture) */
 let lastStep='';function stepScroll(k){if(k===lastStep)return;const first=!lastStep;lastStep=k;if(first)return;const c=document.querySelector('#station .ctl');if(!c)return;const t=c.getBoundingClientRect().top;if(t<0||t>innerHeight*0.75)window.scrollBy(0,t-80)}
@@ -666,7 +673,7 @@ function measureUI(d){const V=S.vol,dv=V.dev,R={};
    :`<div class="grp">Deliver into the weighing beaker</div>${pipetZoom(dv.poff)}<div class="btnrow">${B('pDrain','Let it drain, touch the tip to the wall')}${B('pBlow','Blow out the last drop with the bulb')}</div>`;
   R.obs=dv.ps==='empty'?'Pipet exactly 10.00 mL into the weighing beaker.':dv.ps==='above'?'Lower it slowly. Use the tiny steps near the line.':'Hold the tip against the inside of the weighing beaker and let it drain.';return R}
  if(d==='B'){const b=V.bur,need=b.lvl>14.5;
-  R.L=[[b.filled,'Fill the buret with DI water'],[!!dv.iRec,'Read the initial volume'],[!!dv.fRec,'Let out 10 mL and read the final volume']];R.scene=buretSVG();
+  R.L=[[b.filled,'Fill the buret with DI water'],[!!dv.iRec,'Read the initial volume'],[!!dv.fRec||(dv.step!=='init'&&b.lvl-(dv.init||0)>=9.8),'Let out 10 mL into the weighing beaker'],[!!dv.fRec,'Read the final volume']];R.scene=buretSVG();
   const rdBox=(lab,mid='')=>`${eyeTag()}<div class="btnrow">${B('eyeB',V.eye==='high'?'👁 Bend down':'Stand back up')}</div><div class="readrow">${buretZoom()}<div><label for="uRd" style="font-weight:800;font-size:14px">📝 ${lab} (mL)</label><input class="num" id="uRd" inputmode="decimal" autocomplete="off" placeholder="2 decimals"><button class="btn check" id="uRdB" style="width:100%;margin-top:6px">Record</button></div></div>${mid}`;
   if(!b.filled)R.ctl=`<div class="btnrow">${B('uFill','Fill the buret with DI water (funnel), a little above 0')}</div>`;
   else if(dv.step==='init')R.ctl=need?`<p class="tip">Only ${(25-b.lvl).toFixed(1)} mL is left above the 25 mL line: not enough for 10 mL.</p><div class="btnrow">${B('uRefill','Refill the buret to a little above 0')}</div>`
@@ -680,7 +687,7 @@ function measureUI(d){const V=S.vol,dv=V.dev,R={};
 function deliver(V,note){const v=S.vol,d=curD(),R=v.rows[d][v.t]={V:+V.toFixed(4),m:+(V*rhoTrue(S.env.T)).toFixed(5),resid:+v.resid.toFixed(4),dried:v.dried,eye:v.eye};
  v.inB=R.m;v.phase='weigh';S.bal.load='';say(note+' Now weigh it.','');return R}
 function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
- on('bZero',()=>{if(b.load==='beaker'){if(V.phase==='weigh'){V.fl.tareOn++;say('You tared with the beaker on the pan, so the display now hides the beaker. The Data Record wants beaker <b>+</b> water. Take it off and zero the empty balance.','warn')}
+ on('bZero',()=>{if(b.load==='beaker'){if(V.phase==='weigh'){V.fl.tareOn++;say('You tared with the beaker on the pan, so the display now hides the beaker. Your data need beaker <b>+</b> water. Take it off and tare (zero) the empty balance.','warn')}
    else say('Tared with the beaker on the pan: the display now hides its mass. Take it off and zero the empty balance.','warn');b.zero=r4(panMass()+b.noise);act();return}
   b.zero=r4(panMass());if(V.phase==='empty')V.zeroedFirst=true;say('Zeroed: 0.0000 g with nothing on the pan.','ok');act()});
  on('bOn',()=>{placeOn('beaker');say(`The balance reads ${fmtBal(balRead())} g.`,'');act()});
@@ -751,28 +758,28 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
   R.tries++;R.fb=fb(r.v>100?'Use g/mL (about 0.997), not kg/m³.':Math.abs(r.v-tableRho(Math.floor(T)))<5e-7&&T%1?'That is the whole-degree value. Use the column for your tenths too.':DW.some((_,i)=>Math.abs(r.v-tableRho(11+i/10))<5e-7)?`That is the density at a different temperature. Find row ${Math.floor(T)} and column .${Math.round((T%1)*10)}.`:'Copy all 6 decimals from the table for your temperature.','bad');A11Y.say(R.fb);act()});
  on('dCiteB',()=>{const C=V.cite;C.rec=$('dCite').value.trim();if(!/handbook|crc/i.test(C.rec)||wordCount(C.rec)<3){C.fb=fb('Name the book the table came from (its full title and edition).','bad');A11Y.say(C.fb);act();return}
   C.ok=true;C.fb='';V.phase='done';say('','');act()});
- on('tHint',()=>say(hintVol(),'warn'))}
+ on('tHint',()=>sayHint(hintVol(),'warn'))}
 function hintVol(){const V=S.vol,b=S.bal,d=curD(),dv=V.dev;
- if(V.phase==='empty')return Math.abs(balRead())>0.00005&&!b.load?'With nothing on the pan, tap Tare so it reads 0.0000 g.':!b.load?'Place the dry beaker on the pan.':'Copy the display, all 4 decimals. Do not tare with the beaker on.';
+ if(V.phase==='empty')return Math.abs(balRead())>0.00005&&!b.load?'With nothing on the pan, tap Tare (zero) so it reads 0.0000 g.':!b.load?'Place the dry beaker on the pan.':'Copy the display, all 4 decimals. Do not tare with the beaker on.';
  if(V.phase==='weigh')return !b.load?'Place the weighing beaker on the pan. Do not tare it: you want beaker + water.':V.rej?'If the water did not all go in, or you measured the wrong amount, the mass cannot be fixed on the balance. Pour it out, dry the beaker, and redo this trial.':'Copy the display, all 4 decimals.';
  if(V.phase==='clean')return !V.emptied?'Empty the water into the sink.':!V.dried?'Water left inside would be weighed with the next trial. Dry the inside with a paper towel.':'Go on to the next trial.';
  if(V.phase==='temp')return !V.temp.ok?'Find the numbered lines just below and above the top of the red column, then estimate tenths.':!V.rho.ok?'Row = the whole degrees of your temperature, column = the tenths digit.':'Give the book’s title and edition, as printed above the table.';
  if(d==='G')return dv.lvl==null?'Pour water in first.':V.eye==='high'?'Get your eye level with the meniscus: bend down so you read it straight on, not from above.':'Add one drop at a time near the line, and read the bottom of the meniscus.';
- if(d==='P')return dv.ps==='empty'?'Use the bulb to draw water above the line.':dv.ps==='above'?'Let it down slowly; use tiny steps near the line and stop when the bottom of the meniscus touches it.':'Let it drain on its own and touch the tip to the wall. Do not blow out a volumetric pipet.';
+ if(d==='P')return dv.ps==='empty'?'Use the bulb to draw water above the line.':dv.ps==='above'?'Let it down slowly. Use tiny steps near the line. Stop when the bottom of the meniscus touches it.':'Let it drain on its own and touch the tip to the wall. Do not blow out a volumetric pipet.';
  if(d==='B'){const bu=V.bur;return !bu.filled?'Fill the buret first.':bu.bubble?'Look at the tip. Air in the tip would leave the buret during your trial. Open the stopcock fully for a moment to push it out.':V.dev.step==='init'?'Get your eye level with the meniscus and read to 2 decimals. Numbers grow downward on a buret.':bu.hang>0?'Touch the tip to the beaker wall so the hanging drop goes in.':'Let it out until the reading is your initial reading + 10.00 mL. Use single drops near the end.'}
- return 'A beaker only has rough marks. Get the bottom of the meniscus on the 10 mL mark; the wash bottle adds small amounts.'}
+ return 'A beaker only has rough marks. Get the bottom of the meniscus on the 10 mL mark. The wash bottle adds small amounts.'}
 
 /* =========================================================
    STATION 3: pennies
    ========================================================= */
 function renderPen(){const st=$('station'),P=S.pen,b=S.bal,pile=S.env.pile;
  if(!P.init){P.init=true;b.load='';b.zero=r4(-rnd(0.0005,0.0016));save()}
- const head=`<div class="toprow"><h2>🪙 Penny masses</h2><span class="pill ${penDone()?'good':''}">${P.rows.filter(r=>r.ok).length}/9 weighed</span></div>`;
- if(!P.picked){st.innerHTML=head+`<p>Obtain <b>eight pennies dated after 1982</b> and <b>one penny dated before 1982</b>. (Do not use pennies dated 1982.) Tap pennies to pick them; tap again to put one back.</p>
+ const head=`<div class="toprow"><h2>🪙 Pennies</h2><span class="pill ${penDone()?'good':''}">${P.rows.filter(r=>r.ok).length}/9 weighed</span></div>`;
+ if(!P.picked){st.innerHTML=head+`<p>Obtain <b>eight pennies dated after 1982</b> and <b>one penny dated before 1982</b>. (Do not use pennies dated 1982.) Tap pennies to pick them. Tap again to put one back.</p>
   <div class="coins" role="group" aria-label="Pennies in the jar">${pile.map((c,i)=>`<button type="button" class="coin" data-coin="${i}" aria-pressed="${P.sel.includes(i)}">${c.y}<small>penny</small></button>`).join('')}</div>
   <p class="tip">Picked: <b>${P.sel.length}</b> of 9.</p><div class="btnrow"><button class="btn check" id="penUse">Use these 9 pennies</button><button class="btn hint" id="penHint">💡 Hint</button></div><div id="penFb">${P.pfb}</div>`;
   st.querySelectorAll('[data-coin]').forEach(c=>c.onclick=()=>{const i=+c.dataset.coin,k=P.sel.indexOf(i);if(k>=0)P.sel.splice(k,1);else if(P.sel.length<9)P.sel.push(i);else{toast('You already have 9. Tap one to put it back first.');return}P.pfb='';act()});
-  $('penHint').onclick=()=>{$('penFb').innerHTML=`<div class="hintbox">Read the date on each penny. “After 1982” means 1983 or later; “before 1982” means 1981 or earlier. Pennies from 1982 itself were made both ways, so leave those out.</div>`};
+  $('penHint').onclick=()=>{$('penFb').innerHTML=`<div class="hintbox">Read the date on each penny. “After 1982” means 1983 or later. “Before 1982” means 1981 or earlier. Pennies from 1982 itself were made both ways, so leave those out.</div>`};
   $('penUse').onclick=()=>{const ys=P.sel.map(i=>pile[i].y),n82=ys.filter(y=>y===1982).length,pre=ys.filter(y=>y<1982).length,post=ys.filter(y=>y>1982).length;let m='';
    if(n82)m='You picked a 1982 penny. In 1982 the Mint made both copper and copper-plated zinc pennies, so you can’t tell which kind it is. Put it back.';
    else if(ys.length!==9)m=`You need 9 pennies: you have ${ys.length}.`;else if(pre!==1)m=pre>1?`You have ${pre} pennies from before 1982. You are supposed to have only one.`:'You need one penny dated before 1982.';else if(post!==8)m='You need eight pennies dated after 1982.';
@@ -781,9 +788,9 @@ function renderPen(){const st=$('station'),P=S.pen,b=S.bal,pile=S.env.pile;
   wire();return}
  if(penDone()){st.innerHTML=head+penTable()+fb('✅ All nine pennies are weighed. Next: the calculations.','good')+nextBtn('calc','Go to the calculations');wire();return}
  const k=P.i,row=P.rows[k],c=pile[row.i],onIt=b.load==='penny'&&P.onPan===row.i;
- const L=[[P.zeroed||k>0,'Zero the empty balance'],[onIt,`Put penny ${k+1} (${row.y}) on the pan`],[false,'Record its mass, all 4 decimals']];
+ const L=[[P.zeroed||k>0,'Tare (zero) the empty balance'],[onIt,`Put penny ${k+1} (${row.y}) on the pan`],[false,'Record its mass, all 4 decimals']];
  const ctl=`${readoutHTML()}${onIt?`<div class="inline" style="margin:4px 0 8px"><div><label for="pRec" style="font-weight:800;font-size:14px">📝 Mass of the ${row.y} penny (g)</label><input class="num" id="pRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals"></div><button class="btn check" id="pRecB">Record</button></div>`:''}
- <div class="grp">Analytical balance</div><div class="btnrow">${onIt?B('pOff','Take the penny off'):B('pOn',`Put the ${row.y} penny on the pan`)}${B('pZero','0 Tare (zero)')}</div>`;
+ <div class="grp">Analytical balance</div><div class="btnrow">${onIt?B('pOff','Take the penny off'):B('pOn',`Put the ${row.y} penny on the pan`)}${B('pZero','Tare (zero)')}</div>`;
  st.innerHTML=head+benchHTML(balanceSVG(onIt?'penny':''),stepList(L),ctl,Math.abs(balRead())>0.00005&&!b.load?`With nothing on the pan the display reads ${fmtBal(balRead())} g.`:`Penny ${k+1} of 9.`)+penTable();
  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
  on('pZero',()=>{if(b.load){say('Zero the balance with the pan <b>empty</b>. Taring with the penny on would hide its mass.','warn');return}b.zero=r4(panMass());P.zeroed=true;say('Zeroed: 0.0000 g.','ok');act()});
@@ -792,9 +799,9 @@ function renderPen(){const st=$('station'),P=S.pen,b=S.bal,pile=S.env.pile;
  on('pRecB',()=>{const raw=$('pRec').value.trim(),r=readNum(raw),rd=balRead(),dd=(raw.split('.')[1]||'').length,bad=()=>A11Y.invalid($('pRec'),true,'obs');if(isNaN(r.v)){say(r.msg,'bad');bad();return}
   if(dd!==4||Math.abs(r.v-rd)>0.00005){say(dd!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');bad();return}
   Object.assign(row,{rec:raw,ok:true,shown:rd,trueM:c.m});P.i++;b.load='';P.onPan=-1;say(P.i<9?'Recorded. Next penny.':'All nine recorded.','ok');act()});
- on('tHint',()=>say(Math.abs(balRead())>0.00005&&!b.load?'The empty pan does not read 0.0000 g. Tare it first.':!onIt?'Put the next penny on the pan.':'Copy the display, all 4 decimals.','warn'));wire()}
-function penTable(){const P=S.pen;return `<div class="panel"><h3>📓 Table 2. Masses of pennies</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Table 2. Masses of pennies"><table class="nb"><tr><th>#</th><th>Year</th><th>Mass (g)</th></tr>
- ${P.rows.map((r,k)=>`<tr${k===P.i&&!penDone()?' style="background:#fff5d2"':''}><td>${k+1}</td><td>${r.y}</td><td>${r.ok?esc(r.rec):''}</td></tr>`).join('')}</table></div></div>`}
+ on('tHint',()=>sayHint(Math.abs(balRead())>0.00005&&!b.load?'The empty pan does not read 0.0000 g. Tap Tare (zero) first.':!onIt?'Put the next penny on the pan.':'Copy the display, all 4 decimals.','warn'));wire()}
+function penTable(){const P=S.pen;return `<div class="panel"><h3>📓 Your data: Table 2. Masses of pennies</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Table 2. Masses of pennies"><table class="nb"><tr><th>#</th><th>Year</th><th>Mass (g)</th></tr>
+ ${P.rows.map((r,k)=>`<tr${k===P.i&&!penDone()?' style="background:#fff5d2"':''}><td>${k+1}</td><td>${r.y}</td><td>${r.ok?esc(r.rec):k===P.i&&!penDone()?'<span aria-hidden="true">▶</span><span class="sr">next</span>':''}</td></tr>`).join('')}</table></div></div>`}
 
 /* =========================================================
    STATION 4: calculations (MOM Results page 1299644)
@@ -813,31 +820,31 @@ const pGexpW=()=>{const a=uV('pA',mean(pM())),s=uV('pS',stdev(pM()));return s?Ma
 const rejected=()=>pGexpW()>=GCRIT[9];
 const pFinal=()=>rejected()?pRest():pM();
 const CALC={th:{lab:'Theoretical mass of 10.00 mL of water (g)',want:thW,sfMin:4,
- hints:()=>['mass = density × volume.',`Your water density (${esc(S.vol.rho.rec)} g/mL) × 10.00 mL = …`,'Give at least 4 significant figures (10.00 mL has 4).'],
+ hints:()=>['Mass = density × volume.',`Your water density (${esc(S.vol.rho.rec)} g/mL) × 10.00 mL = …`,'Give at least 4 significant figures (10.00 mL has 4).'],
  wrong:v=>close(v,rhoData(),0.002)?'That is the density. Multiply by the volume, 10.00 mL.':close(v,10/rhoData(),0.002)?'Flipped: mass = density × volume.':null}};
 DEV.forEach(d=>{const nm=DNAME[d];
  [0,1,2].forEach(t=>{CALC[d+(t+1)]={lab:`Trial ${t+1} mass of water (g)`,want:()=>mW(d,t),dec:4,
   hints:()=>['Mass of water = (beaker + water) − (empty beaker).',`${esc(S.vol.rows[d][t].rec)} g − ${esc(S.vol.emptyRec)} g = …`],
-  wrong:v=>close(v,+S.vol.rows[d][t].rec,0.0005)?'That still includes the beaker. Subtract the empty beaker.':null}});
- CALC[d+'U']={lab:'Unrounded average mass (g)',want:()=>mean(mList(d)),unr:true,
+  wrong:v=>close(v,+S.vol.rows[d][t].rec,0.0005)?'That still includes the beaker. Subtract the empty beaker.':close(-v,mW(d,t),0.0005)?'Backwards: (beaker + water) − (empty beaker) is a positive number.':[0,1,2].some(u=>u!==t&&Math.abs(mW(d,u)-mW(d,t))>0.00005&&Math.abs(v-mW(d,u))<0.00005)?`That is the mass from a different trial. Use trial ${t+1}.`:null}});
+ CALC[d+'U']={lab:'Unrounded average mass (g)',want:()=>mean(mList(d)),unr:true,why:()=>'The average of the three masses of water, not rounded yet.',
   hints:()=>['Average the three masses of water (use your calculator’s stats mode).','Unrounded: keep at least 6 decimal places, so the % error comes out right.'],
   wrong:v=>close(v,mean([0,1,2].map(t=>+S.vol.rows[d][t].rec)),0.0005)?'Average the masses of <b>water</b>, not beaker + water.':null};
- CALC[d+'S']={lab:'Standard deviation (g), 1 sig fig',want:()=>stdev(mList(d)),sdr:true,
-  hints:()=>['Use sx from your calculator’s stats mode (it divides by n − 1).','Round it to <b>one</b> significant figure.'],
-  wrong:v=>Math.abs(v-round1sf(popsd(mList(d))))<1e-12&&round1sf(popsd(mList(d)))!==round1sf(stdev(mList(d)))?'That is σx (population). Use <b>sx</b>, the sample standard deviation.':null};
- CALC[d+'A']={lab:'Average mass (g), rounded',want:()=>mean(mList(d)),avg:()=>decOf(stdev(mList(d))),
-  hints:()=>['Round the average to the same decimal place as your rounded standard deviation.',`Your std dev rounds to ${round1sf(stdev(mList(d)))} g.`],wrong:()=>null};
+ CALC[d+'S']={lab:'Standard deviation (g), 1 sig fig',want:()=>stdev(mList(d)),sdr:true,why:()=>'sₓ (the sample standard deviation), rounded to 1 significant figure.',
+  hints:()=>['Use sₓ from your calculator’s stats mode (it divides by n − 1).','Round it to <b>one</b> significant figure.'],
+  wrong:v=>Math.abs(v-round1sf(popsd(mList(d))))<1e-12&&round1sf(popsd(mList(d)))!==round1sf(stdev(mList(d)))?'That is σₓ (population). Use <b>sₓ</b>, the sample standard deviation.':null};
+ CALC[d+'A']={lab:'Average mass (g), rounded',want:()=>mean(mList(d)),avg:()=>decOf(stdev(mList(d))),why:()=>'The average ends at the same decimal place as the rounded standard deviation.',
+  hints:()=>['Round the average to the same decimal place as your rounded standard deviation.',`Your standard deviation rounds to ${round1sf(stdev(mList(d)))} g.`],wrong:v=>Math.abs(v-mean([0,1,2].map(t=>+S.vol.rows[d][t].rec)))<0.01?'Average the masses of <b>water</b>, not beaker + water.':null};
  CALC[d+'E']={lab:'% error (2 sig figs)',want:()=>(uV(d+'U',mean(mList(d)))-thW())/thW()*100,sf:2,
   hints:()=>['% error = (experimental − theoretical) ÷ theoretical × 100. Keep the sign.','Use the <b>unrounded</b> average and your theoretical mass. Give 2 significant figures.'],
   wrong:v=>{const w=(uV(d+'U',mean(mList(d)))-thW())/thW()*100;const ra=uV(d+'A',NaN);return close(-v,w,0.06)&&Math.abs(w)>0.004?'Check the sign: (experimental − theoretical). Negative means your average was low.':isFinite(ra)&&Math.abs(v-(ra-thW())/thW()*100)<=halfUnit((ra-thW())/thW()*100,2)*1.001&&Math.abs(v-w)>halfUnit(w,2)?'Use the <b>unrounded</b> average, not the rounded one.':close(v,(uV(d+'U',0)-thW())/uV(d+'U',1)*100,0.03)?'Divide by the theoretical mass, not your average.':null}}});
 Object.assign(CALC,{
- pA:{lab:'Average mass, all 9 (g)',want:()=>mean(pM()),sfMin:5,hints:()=>['Average all nine penny masses, including the pre-1982 one.','Give at least 5 significant figures (do not round yet).'],wrong:v=>close(v,mean(pRest()),0.0005)?'Include all nine pennies for this first average.':null},
- pS:{lab:'Standard deviation, all 9 (g)',want:()=>stdev(pM()),sfMin:4,hints:()=>['sx of all nine masses from your calculator.','Give at least 4 significant figures (do not round yet).'],wrong:v=>close(v,popsd(pM()),0.004)?'That is σx (population). Use <b>sx</b>.':close(v,stdev(pRest()),0.01)?'Include all nine pennies for this first std dev.':null},
- pX:{lab:'Suspected outlier mass (g)',want:pX,dec:4,hints:()=>['The suspect is the value farthest from the average: here, the highest or the lowest mass.','Which penny is far from the others?'],wrong:v=>Math.abs(v-Math.min(...pM()))<1e-9?'The lightest penny is close to the others. Which mass is far from the average?':null},
- pGc:{lab:'Gcrit (95 %)',want:()=>GCRIT[9],dec:3,hints:()=>['Use Table 2 in the Background: critical values of G.','Count your values: how many pennies are in the data set?'],wrong:v=>Object.entries(GCRIT).some(([n,g])=>Math.abs(v-g)<1e-9)?`That is Gcrit for ${Object.entries(GCRIT).find(([n,g])=>Math.abs(v-g)<1e-9)[0]} values. You have 9 values.`:null},
- pGe:{lab:'Gexp (3 decimals)',want:pGexpW,dec:3,tolAbs:0.002,hints:()=>['Gexp = |x(suspect) − average| ÷ std dev.','Use your unrounded average and std dev from above. Round Gexp to 3 decimals.'],wrong:v=>{const a=uV('pA',0),s=uV('pS',1),x=uV('pX',0);return Math.abs(v-(x-a))<0.002?'Divide by the standard deviation.':Math.abs(v-s/Math.abs(x-a))<0.002?'Flipped: |x − average| goes on top.':null}},
- pFS:{lab:'Final standard deviation (g)',want:()=>stdev(pFinal()),sdr:true,hints:()=>['If the suspect was rejected, use the other 8 pennies. If it was accepted, use all 9.','Round it to one significant figure.'],wrong:v=>Math.abs(v-round1sf(stdev(rejected()?pM():pRest())))<1e-12?(rejected()?'The outlier was rejected: leave it out of the final numbers.':'The suspect was accepted: keep all 9.'):Math.abs(v-round1sf(popsd(pFinal())))<1e-12?'That is σx. Use sx.':null},
- pFA:{lab:'Final average mass (g)',want:()=>mean(pFinal()),avg:()=>decOf(stdev(pFinal())),hints:()=>['Same pennies as the final std dev.','Round the average to the same decimal place as your final std dev.'],wrong:v=>Math.abs(v-mean(rejected()?pM():pRest()))<0.01?(rejected()?'Leave the rejected penny out.':'Keep all 9 pennies.'):null}});
+ pA:{lab:'Average mass, all 9 (g)',want:()=>mean(pM()),sfMin:5,why:()=>'This first average uses all nine pennies, not rounded yet.',hints:()=>['Average all nine penny masses, including the pre-1982 one.','Give at least 5 significant figures (do not round yet).'],wrong:v=>close(v,mean(pRest()),0.0005)?'Include all nine pennies for this first average.':null},
+ pS:{lab:'Standard deviation, all 9 (g)',want:()=>stdev(pM()),sfMin:4,why:()=>'sₓ of all nine masses, not rounded yet.',hints:()=>['Use sₓ of all nine masses from your calculator.','Give at least 4 significant figures (do not round yet).'],wrong:v=>close(v,popsd(pM()),0.004)?'That is σₓ (population). Use <b>sₓ</b>.':close(v,stdev(pRest()),0.01)?'Include all nine pennies for this first standard deviation.':null},
+ pX:{lab:'Suspected outlier mass (g)',want:pX,dec:4,why:()=>'The suspect is the mass farthest from the average.',hints:()=>['The suspect is the value farthest from the average: here, the highest or the lowest mass.','Which penny is far from the others?'],wrong:v=>Math.abs(v-Math.min(...pM()))<1e-9?'The lightest penny is close to the others. Which mass is far from the average?':null},
+ pGc:{lab:'Gcrit (95 %)',want:()=>GCRIT[9],dec:3,why:()=>'Gcrit for 9 values (95 %) comes from Table 2.',hints:()=>['Use Table 2 in the Background: critical values of G.','Count your values: how many pennies are in the data set?'],wrong:v=>Object.entries(GCRIT).some(([n,g])=>Math.abs(v-g)<1e-9)?`That is Gcrit for ${Object.entries(GCRIT).find(([n,g])=>Math.abs(v-g)<1e-9)[0]} values. You have 9 values.`:null},
+ pGe:{lab:'Gexp (3 decimals)',want:pGexpW,dec:3,tolAbs:0.002,hints:()=>['Gexp = |x(suspect) − average| ÷ standard deviation.','Use your unrounded average and std dev from above. Round Gexp to 3 decimals.'],wrong:v=>{const a=uV('pA',0),s=uV('pS',1),x=uV('pX',0);return Math.abs(v-(x-a))<0.002?'Divide by the standard deviation.':Math.abs(v-s/Math.abs(x-a))<0.002?'Flipped: |x − average| goes on top.':null}},
+ pFS:{lab:'Final standard deviation (g)',want:()=>stdev(pFinal()),sdr:true,why:()=>'The final numbers use only the pennies that stayed in, rounded to 1 significant figure.',hints:()=>['If the suspect was rejected, use the other 8 pennies. If it was accepted, use all 9.','Round it to one significant figure.'],wrong:v=>Math.abs(v-round1sf(stdev(rejected()?pM():pRest())))<1e-12?(rejected()?'The outlier was rejected: leave it out of the final numbers.':'The suspect was accepted: keep all 9.'):Math.abs(v-round1sf(popsd(pFinal())))<1e-12?'That is σₓ. Use sₓ.':null},
+ pFA:{lab:'Final average mass (g)',want:()=>mean(pFinal()),avg:()=>decOf(stdev(pFinal())),why:()=>'Same pennies as the final standard deviation, rounded to the same decimal place.',hints:()=>['Same pennies as the final standard deviation.','Round the average to the same decimal place as your final std dev.'],wrong:v=>Math.abs(v-mean(rejected()?pM():pRest()))<0.01?(rejected()?'Leave the rejected penny out.':'Keep all 9 pennies.'):null}});
 function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
@@ -847,28 +854,35 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  else if(def.avg){const n=def.avg(),want=+w.toFixed(n);ok=Math.abs(r.v-want)<=0.001+1e-9&&decs(r)===n;if(!ok&&Math.abs(r.v-w)<=0.0011)msg=`Right value: round it to <b>${n} decimal place${n===1?'':'s'}</b>, the same place as the rounded std dev.`}
  else if(def.sfMin){const n=sigFigs(r);ok=n>=def.sfMin&&Math.abs(r.v-w)<=halfUnit(w,n)*1.001+1e-12;if(!ok&&n<def.sfMin&&Math.abs(r.v-w)<=halfUnit(w,n)*1.001)msg=`Right value: keep at least <b>${def.sfMin} significant figures</b> here.`}
  else{const n=sigFigs(r),want=def.sf;const valOK=Math.abs(r.v-w)<=halfUnit(w,want)*1.0001;ok=valOK&&n===want;if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>${want} significant figures</b> in this box (yours has ${n}).`}
- if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
- c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
-function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. '+wants(def)+' Tap 💡 Hint for the first step.';
+ c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct. '+(def.why?def.why():def.hints()[0]),'good'):fb(msg+tryNote(k,true),'bad')}   /* right: one reason (the box's rule) */
+/* Batch 3: what a box wants, for the wrong-answer line when there is no specific reason (no digits of the answer) */
+function wants(def){const u=(def.lab.match(/\((g|mL)\)/)||[])[1],what=u==='g'?'a mass in g':/%/.test(def.lab)&&!/^G/.test(def.lab)?'a percent':'a number';
+ const p=def.dec!=null?`${def.dec} decimal places`:def.unr?'6 to 8 decimal places (not rounded)':def.sdr?'1 significant figure':def.avg?'the same decimal place as your rounded standard deviation':def.sfMin?`at least ${def.sfMin} significant figures`:def.sf?`${def.sf} significant figures`:'';
+ return `This box wants ${what}${p?', with '+p:''}.`}
+function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''}
 function answerFor(k){const def=CALC[k],w=def.want();if(def.dec!=null)return w.toFixed(def.dec);if(def.unr)return w.toFixed(6);if(def.sdr)return String(round1sf(w));if(def.avg)return w.toFixed(def.avg());if(def.sfMin)return sfmt(w,def.sfMin+1);return sfmt(w,def.sf)}
 /* a11y kit v1: one name per box, with the glassware (the same label repeats for all four) */
 const cName=k=>esc(CALC[k].lab)+(k.length===2&&DEV.includes(k[0])?', '+DNAME[k[0]]:'');
 function cInput(k,short){const c=S.calc,def=CALC[k],ok=c.ok[k],bad=!ok&&/fb bad/.test(c.fb[k]||'');
- return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="${/E$/.test(k)?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${bad?' aria-invalid="true"':''}></div>
+ return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(shown)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="${/E$/.test(k)?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${bad?' aria-invalid="true"':''}></div>
  ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-ck="${k}" aria-label="Check: ${cName(k)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint: ${cName(k)}">💡</button>`}
  <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" aria-label="Show answer: ${cName(k)}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 CALC.pCh={lab:'Is the suspected outlier rejected or accepted?',want:()=>rejected()?1:0};
 function choiceBox(){const c=S.calc,ok=c.ok.pCh,v=c.v.pCh;
- return `<div class="qbox" style="margin:6px 0"><b>Is the suspected outlier rejected or accepted?</b>${c.as.pCh?' <i>(SA)</i>':''}<div class="pickrow">${['Accepted','Rejected'].map((o,i)=>`<button type="button" class="chip ${String(v)===String(i)?'on':''}" data-pch="${i}" aria-pressed="${String(v)===String(i)}" ${ok?'disabled':''}>${o}</button>`).join('')}</div>
- ${ok?'':`<div class="btnrow mini"><button class="btn check" id="chkCh" aria-label="Check: outlier rejected or accepted">Check</button><button class="btn hint" id="hintCh" aria-label="Hint: outlier rejected or accepted">💡</button><span>${(c.tries.pCh||0)>=SHOW_AFTER?'<button class="btn show" id="showCh" aria-label="Show answer: outlier rejected or accepted">👀 Show</button>':''}</span></div>`}<div id="f_pCh">${c.fb.pCh||''}</div></div>`}
+ return `<div class="qbox" style="margin:6px 0"><b>Is the suspected outlier rejected or accepted?</b>${c.as.pCh?' <i>(shown)</i>':''}<div class="pickrow">${['Accepted','Rejected'].map((o,i)=>`<button type="button" class="chip ${String(v)===String(i)?'on':''}" data-pch="${i}" aria-pressed="${String(v)===String(i)}" ${ok?'disabled':''}>${o}</button>`).join('')}</div>
+ ${ok?'':`<div class="btnrow mini"><button class="btn check" id="chkCh" aria-label="Check: outlier rejected or accepted">Check</button><button class="btn hint" id="hintCh" aria-label="Hint: outlier rejected or accepted">💡</button><span>${(c.tries.pCh||0)>=SHOW_AFTER?'<button class="btn show" id="showCh" aria-label="Show answer: outlier rejected or accepted">👀 Show answer</button>':''}</span></div>`}<div id="f_pCh">${c.fb.pCh||''}</div></div>`}
 const allOk=ks=>ks.every(cdone);
+/* Batch 3: the rounding rules as a list (same as MyOpenMath), used in the calculations station and in References */
+const ROUND_LI='<li>Masses: 4 decimal places</li><li>Theoretical mass: at least 4 significant figures (sig figs)</li><li>Average: do not round yet (keep 6 to 8 decimal places)</li><li>Standard deviation (sₓ): 1 sig fig. Then round the average to the same decimal place.</li><li>% error: 2 sig figs. Use the unrounded average.</li><li>Pennies: the first average has at least 5 sig figs and the first standard deviation at least 4. G has 3 decimal places.</li>';
+const ROUND_UL=`<ul class="tip" style="margin:0 0 8px;padding-left:20px">${ROUND_LI}</ul>`;
 function renderCalc(){const st=$('station');const keys=CALC_KEYS(),n=keys.filter(cdone).length;
  let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${keys.length}</span></div>
- <p class="tip">Same boxes and rounding as the MyOpenMath Results page. Every value comes from <b>your</b> Data Record. Use your calculator’s stats mode for averages and standard deviations.</p>
+ <p class="tip" style="margin-bottom:2px">Same boxes and rounding as the MyOpenMath Results page. Every value comes from <b>your</b> data. Use your calculator’s stats mode for averages and standard deviations.</p>${ROUND_UL}
  <div class="calcsec"><h3>Theoretical (accepted) mass of 10.00 mL of water</h3><div class="cgrid">${cInput('th')}</div></div>`;
  let prev=cdone('th');
  for(const d of DEV){if(!prev)break;const ks=[1,2,3].map(t=>d+t);
-  h+=`<div class="calcsec"><h3>${DNAME[d]}</h3><p class="tip" style="margin-top:0">Beaker + water: ${[0,1,2].map(t=>esc(S.vol.rows[d][t].rec)).join(', ')} g · empty beaker ${esc(S.vol.emptyRec)} g</p><div class="cgrid">${ks.map(k=>cInput(k)).join('')}</div>`;
+  h+=`<div class="calcsec"><h3>${DNAME[d]}</h3><p class="tip" style="margin-top:0">Beaker + water: ${[0,1,2].map(t=>esc(S.vol.rows[d][t].rec)).join(', ')} g. Empty beaker: ${esc(S.vol.emptyRec)} g.</p><div class="cgrid">${ks.map(k=>cInput(k)).join('')}</div>`;
   if(allOk(ks))h+=`<div class="cgrid">${cInput(d+'U')}</div>`;
   if(cdone(d+'U'))h+=`<div class="cgrid">${cInput(d+'S')}${cdone(d+'S')?cInput(d+'A'):''}</div>`;
   if(cdone(d+'A'))h+=`<div class="cgrid">${cInput(d+'E')}</div>`;
@@ -890,15 +904,15 @@ function wireCalc(root){
  root.querySelectorAll('[data-pch]').forEach(b=>b.onclick=()=>{S.calc.v.pCh=+b.dataset.pch;S.calc.fb.pCh='';act()});
  const c=S.calc,on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
  on('chkCh',()=>{if(c.v.pCh==null){c.fb.pCh=fb('Pick one first.','bad');act();return}const w=CALC.pCh.want(),g=pGexpW();
-  if(+c.v.pCh===w){c.ok.pCh=true;c.fb.pCh=fb(w?`✅ Correct: Gexp (${g.toFixed(3)}) is larger than Gcrit (2.110), so the suspect is rejected. Recalculate without it.`:`✅ Correct: Gexp (${g.toFixed(3)}) is smaller than Gcrit (2.110), so the suspect stays in.`,'good')}
+  if(+c.v.pCh===w){c.ok.pCh=true;c.fb.pCh=fb(w?`✅ Correct. Gexp (${g.toFixed(3)}) is larger than Gcrit (2.110), so the suspect is rejected. Recalculate without it.`:`✅ Correct. Gexp (${g.toFixed(3)}) is smaller than Gcrit (2.110), so the suspect stays in.`,'good')}
   else{c.fb.pCh=fb('Compare your Gexp with Gcrit: if Gexp is greater, the value is rejected.'+tryNote('pCh',true),'bad')}A11Y.say(c.fb.pCh);act()});
  on('hintCh',()=>{c.fb.pCh=`<div class="hintbox">If Gexp &gt; Gcrit, reject the outlier. If Gexp &lt; Gcrit, it must stay in the data set.</div>`;A11Y.say(c.fb.pCh);act()});
- on('showCh',()=>{c.v.pCh=CALC.pCh.want();c.ok.pCh=true;c.as.pCh=true;c.fb.pCh=fb('👀 Answer shown (marked in your report).','info');A11Y.say(c.fb.pCh);act()});
+ on('showCh',()=>{c.v.pCh=CALC.pCh.want();c.ok.pCh=true;c.as.pCh=true;c.fb.pCh=fb('👀 Answer shown. Your report will say you used it.','info');A11Y.say(c.fb.pCh);act()});
  const ax=$('appx');if(ax){ax.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ax.oninput=()=>{const was=calcDone();S.appx=ax.value;save();$('appxN').textContent=appxOK()?'✅ Written.':'At least 12 words.';if(calcDone()!==was){const y=scrollY;renderCalc();buildModes();scrollTo(0,y);const a=$('appx');if(a){a.focus();const L=a.value.length;a.setSelectionRange(L,L)}}}}}
 function calcAct(k,what,fromKey){const c=S.calc,before=CALC_KEYS().filter(cdone).length;const el=$('c_'+k);if(el)c.v[k]=el.value;
  if(what==='check')checkKey(k);
- else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
- else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 Hint for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 Answer: ${esc(c.v[k])}. Your report will say you used it.`,'info')}
  A11Y.say(c.fb[k]);save();buildModes();
  if(CALC_KEYS().filter(cdone).length!==before){const y=scrollY;renderCalc();scrollTo(0,y);if(fromKey){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}return}
  const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr);if(fromKey){const me=$('c_'+k);if(me)me.focus()}}
@@ -909,13 +923,13 @@ function calcAct(k,what,fromKey){const c=S.calc,before=CALC_KEYS().filter(cdone)
 const sdsW=()=>DEV.map(d=>stdev(mList(d)));
 const errsW=()=>DEV.map(d=>Math.abs((mean(mList(d))-thW())/thW()*100));
 const argmin=a=>a.indexOf(Math.min(...a)),argmax=a=>a.indexOf(Math.max(...a));
-const PICK_DEF={mp:{q:'Most precise',want:()=>argmin(sdsW()),why:(i)=>`Precision is about spread: the smallest standard deviation is the most precise. The ${DNAME[DEV[i]]}’s std dev is not the smallest.`},
- lp:{q:'Least precise',want:()=>argmax(sdsW()),why:i=>`The least precise has the <b>largest</b> standard deviation. The ${DNAME[DEV[i]]}’s is not the largest.`},
- ma:{q:'Most accurate',want:()=>argmin(errsW()),why:i=>`Accuracy is about closeness to the theoretical mass: the % error closest to zero (ignore the sign) is the most accurate. The ${DNAME[DEV[i]]}’s is not the closest.`},
- la:{q:'Least accurate',want:()=>argmax(errsW()),why:i=>`The least accurate has the % error farthest from zero (ignore the sign). The ${DNAME[DEV[i]]}’s is not the farthest.`}};
+const PICK_DEF={mp:{q:'Most precise',right:'It has the smallest standard deviation in your Table 3.',want:()=>argmin(sdsW()),why:(i)=>`Precision is about spread: the smallest standard deviation is the most precise. The ${DNAME[DEV[i]]}’s std dev is not the smallest.`},
+ lp:{q:'Least precise',right:'It has the largest standard deviation in your Table 3.',want:()=>argmax(sdsW()),why:i=>`The least precise has the <b>largest</b> standard deviation. The ${DNAME[DEV[i]]}’s is not the largest.`},
+ ma:{q:'Most accurate',right:'Its % error is the closest to zero in your Table 3.',want:()=>argmin(errsW()),why:i=>`Accuracy is about closeness to the theoretical mass: the % error closest to zero (ignore the sign) is the most accurate. The ${DNAME[DEV[i]]}’s is not the closest.`},
+ la:{q:'Least accurate',right:'Its % error is the farthest from zero in your Table 3.',want:()=>argmax(errsW()),why:i=>`The least accurate has the % error farthest from zero (ignore the sign). The ${DNAME[DEV[i]]}’s is not the farthest.`}};
 const CH=['10-mL grad. cylinder','10-mL vol. pipet','25-mL buret','50-mL beaker'];
 const GLASS_DEF={g15:{q:'Obtain approximately 15 mL of solution B.',ok:[0,3],why:{1:'A 10-mL volumetric pipet only delivers exactly 10.00 mL. “Approximately 15 mL” does not need that, and it can’t do 15 mL in one step.',2:'A buret would work, but it is slow, and “approximately” does not need 0.01 mL precision.'}},
- g10:{q:'Add 10.00 mL of solution A to the mixture.',ok:[1,2],why:{0:'10.00 mL has 4 sig figs (± 0.01 mL). A 10-mL graduated cylinder is not that accurate or precise: look at your own % error and std dev.',3:'A beaker’s marks are only about ± 5 %: far too rough for 10.00 mL.'}},
+ g10:{q:'Add 10.00 mL of solution A to the mixture.',ok:[1,2],why:{0:'10.00 mL has 4 sig figs (± 0.01 mL). A 10-mL graduated cylinder is not that accurate or precise. Look at your own % error and standard deviation.',3:'A beaker’s marks are only about ± 5 %: far too rough for 10.00 mL.'}},
  g85:{q:'Add 8.50 mL of solution A to the mixture.',ok:[0,2],why:{1:'A 10-mL volumetric pipet delivers only one volume: 10.00 mL, not 8.50 mL.',3:'A beaker can’t measure 8.50 mL: its marks are 10 mL apart and only about ± 5 %.'}},
  g100:{q:'Obtain 100 mL of solution C.',ok:[3],why:{0:'A 10-mL cylinder would need ten refills, and every refill adds error. “100 mL” (no decimals) only needs a rough amount.',1:'Ten pipetfuls would be slow, and “100 mL” does not need that precision.',2:'A 25-mL buret would need four refills, and 100 mL (no decimals) does not need that precision.'}}};
 const penAvgTxt=()=>`${esc(S.calc.v.pFA)} ± ${esc(S.calc.v.pFS)} g`;
@@ -925,43 +939,43 @@ const jarMaxMOM=()=>{const a=uV('pFA',mean(pFinal())),d=decOf(stdev(pFinal()));r
 const jarMaxW=()=>Math.round(jarMass()/uV('pFA',+mean(pFinal()).toFixed(decOf(stdev(pFinal())))));
 function QUESTIONS(){const v=S.calc.v,sd=sdsW(),er=errsW(),mp=DNAME[DEV[argmin(sd)]],lp=DNAME[DEV[argmax(sd)]],ma=DNAME[DEV[argmin(er)]],la=DNAME[DEV[argmax(er)]];
  const expected=/pipet|buret/.test(mp)&&/pipet|buret/.test(ma)&&/beaker/.test(lp)&&/beaker/.test(la);const rej=rejected(),x=esc(v.pX);
- const J=k=>({t:'Justification: '+GLASS_DEF[k].q,q:'Using the accuracy, precision, and ease of use of the glassware, justify your choice.',hint:'Name what the task needs (an exact volume, or only roughly), and say why your glassware fits better than the others: its accuracy, its precision, or how easy and fast it is.',
+ const J=k=>({t:'Justification: '+GLASS_DEF[k].q,q:'Using the accuracy, precision, and ease of use of the glassware, justify your choice.',hint:'Name what the task needs: an exact volume, or only a rough one. Then say why your glassware fits better than the others. Use its accuracy, its precision, or how easy and fast it is.',
   ideas:[['Says how exact the volume needs to be',/approx|about|rough|exact|precise|decimal|sig|\.00|\.50/i],['Gives a reason from accuracy, precision, or ease of use',/accura|precis|easy|easier|quick|fast|simple|convenient|std|deviation|error|calibrat|one step|single/i]],
   sample:{g15:'The volume only needs to be approximate, so a graduated cylinder (or a beaker) is quick and easy. A pipet or buret would be slower and more precise than needed.',
    g10:'10.00 mL needs to be exact to two decimals. The volumetric pipet (or buret) was the most accurate and precise in my data, so it fits this task.',
-   g85:'8.50 mL is an exact odd volume. A buret can deliver any volume to 0.01 mL, and a 10-mL graduated cylinder can be read to 0.01 mL; the pipet only does 10.00 mL.',
+   g85:'8.50 mL is an exact odd volume. A buret can deliver any volume to 0.01 mL. A 10-mL graduated cylinder can also be read to 0.01 mL. The pipet only does 10.00 mL.',
    g100:'100 mL is rough (no decimals), and it is too much for the small glassware without many refills. A beaker gets about 100 mL quickly and easily.'}[k]});
  return [
- {t:'Discussion (glassware)',q:'Are these the expected results? Why or why not?',hint:`Your results: most precise ${esc(mp)}, least precise ${esc(lp)}, most accurate ${esc(ma)}, least accurate ${esc(la)}. Which kinds of glassware are <b>made</b> to measure exact volumes (Class A, ± 0.02 or 0.03 mL)? Did your data agree?`,
+ {t:'Discussion (glassware)',q:'Are these the expected results? Why or why not?',hint:`Your results: most precise ${esc(mp)}, least precise ${esc(lp)}, most accurate ${esc(ma)}, least accurate ${esc(la)}. Which kinds of glassware are <b>made</b> to measure exact volumes? (Class A is the most exact glassware: ± 0.02 or 0.03 mL.) Did your data agree?`,
   ideas:[['Says whether the results were expected',/expect|surpris|predict|as I thought|makes sense|did not|didn.t/i],['Names the pipet or buret as the most accurate/precise kind',/pipet|buret/i],['Names the beaker as the least accurate/precise kind',/beaker/i],['Explains with the glassware design (Class A, tolerance, marks, calibration)',/class a|toleran|calibrat|mark|line|graduat|designed|made to|±|\+\/-|0\.0\d/i]],
-  sample:`${expected?'Yes, these are the expected results.':'Partly: not everything matched what I expected.'} The ${mp} was the most precise and the ${ma} was the most accurate, while the ${la} was the least accurate. I expected the volumetric pipet and the buret to be best, because they are Class A glassware calibrated to ± 0.02 and ± 0.03 mL, and the 50-mL beaker to be worst, because its marks are only about ± 5 %.${expected?'':' A difference from that could come from my technique, such as reading a meniscus from above.'}`},
+  sample:`${expected?'Yes, these are the expected results.':'Partly: not everything matched what I expected.'} The ${mp} was the most precise and the ${ma} was the most accurate. The ${la} was the least accurate. I expected the volumetric pipet and the buret to be best. They are Class A glassware, calibrated to ± 0.02 and ± 0.03 mL. I expected the 50-mL beaker to be worst, because its marks are only about ± 5 %.${expected?'':' A difference from that could come from my technique, such as reading a meniscus from above.'}`},
  {t:'Penny masses',q:'What did you find to be the average mass (and standard deviation) of a penny? Does that average include any pennies minted before 1982? What was the mass of the one penny minted before 1982?',
-  hint:`Use Table 4: final average ± std dev (${penAvgTxt()}), whether the Grubbs test rejected the pre-1982 penny, and its mass (${x} g). Why might the older penny be heavier?`,
+  hint:`Use Table 4. Give your final average ± standard deviation (${penAvgTxt()}). Say whether the Grubbs test rejected the pre-1982 penny. Give its mass (${x} g). Why might the older penny be heavier?`,
   ideas:[['Gives the average ± standard deviation',/\d\.\d+\s*(±|\+\/-|\+-|plus or minus)\s*0?\.\d/i],['Says whether the pre-1982 penny is included',/includ|exclud|reject|left out|removed|not in|without|accept/i],['Gives the mass of the pre-1982 penny',new RegExp(String(v.pX||'zzz').slice(0,4).replace('.','\\.'))],['Says why it is different (what pennies are made of)',/copper|zinc|composition|metal|made of|alloy/i]],
-  sample:`The average mass of a post-1982 penny was ${penAvgTxt()}. ${rej?'That average does not include the pre-1982 penny: the Grubbs test rejected it as an outlier.':'The Grubbs test kept the suspect penny in, so the average includes it.'} The penny minted before 1982 had a mass of ${x} g. It is heavier because older pennies are mostly copper, while newer ones are zinc with a thin copper coat, and zinc is less dense.`},
+  sample:`The average mass of a post-1982 penny was ${penAvgTxt()}. ${rej?'That average does not include the pre-1982 penny: the Grubbs test rejected it as an outlier.':'The Grubbs test kept the suspect penny in, so the average includes it.'} The penny minted before 1982 had a mass of ${x} g. It is heavier because older pennies are mostly copper. Newer ones are zinc with a thin copper coat, and zinc is less dense.`},
  J('g15'),J('g10'),J('g85'),J('g100')]}
 const SAMPLE_WORDS=25;
 const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.length&&hits.every(h=>h[1]));
-const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${esc(QUESTIONS()[i].t)}">👀 Sample</button>`:'';
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${esc(QUESTIONS()[i].t)}">👀 Sample answer</button>`:'';
 const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
 function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
  const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
 function pickBox(k,opts,qtext,why,okList){const D=S.dsc,ok=D.ok[k],v=D.pick[k];
- return `<div class="qbox" style="margin:6px 0" id="pk_${k}"><b>${qtext}</b>${D.as[k]?' <i>(SA)</i>':''}<div class="pickrow" role="group" aria-label="${esc(qtext)}">${opts.map((o,i)=>`<button type="button" class="chip ${String(v)===String(i)?'on':''}" data-pk="${k}" data-i="${i}" aria-pressed="${String(v)===String(i)}" ${ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>
- ${ok?'':`<div class="btnrow mini"><button class="btn check" data-pkc="${k}" aria-label="Check: ${esc(qtext)}">Check</button><span></span><span>${(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-pks="${k}" aria-label="Show answer: ${esc(qtext)}">👀 Show</button>`:''}</span></div>`}<div id="pkfb_${k}">${D.fb[k]||''}</div></div>`}
+ return `<div class="qbox" style="margin:6px 0" id="pk_${k}"><b>${qtext}</b>${D.as[k]?' <i>(shown)</i>':''}<div class="pickrow" role="group" aria-label="${esc(qtext)}">${opts.map((o,i)=>`<button type="button" class="chip ${String(v)===String(i)?'on':''}" data-pk="${k}" data-i="${i}" aria-pressed="${String(v)===String(i)}" ${ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+ ${ok?'':`<div class="btnrow mini"><button class="btn check" data-pkc="${k}" aria-label="Check: ${esc(qtext)}">Check</button><span></span><span>${(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-pks="${k}" aria-label="Show answer: ${esc(qtext)}">👀 Show answer</button>`:''}</span></div>`}<div id="pkfb_${k}">${D.fb[k]||''}</div></div>`}
 function essayBox(i,Q){const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
- <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+ <p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${esc(q.t)}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`}
-function jarBox(){const D=S.dsc;const box=(k,lab)=>`<div class="crow"><div><label for="j_${k}">${lab}${D.as[k]?' <i>(SA)</i>':''}</label><input class="num ${D.ok[k]?'ok':''}" id="j_${k}" inputmode="numeric" autocomplete="off" value="${esc(D.pick[k]||'')}" ${D.ok[k]?'readonly':''} aria-describedby="jfb_${k}"${!D.ok[k]&&/fb bad/.test(D.fb[k]||'')?' aria-invalid="true"':''}></div>
+function jarBox(){const D=S.dsc;const box=(k,lab)=>`<div class="crow"><div><label for="j_${k}">${lab}${D.as[k]?' <i>(shown)</i>':''}</label><input class="num ${D.ok[k]?'ok':''}" id="j_${k}" inputmode="numeric" autocomplete="off" value="${esc(D.pick[k]||'')}" ${D.ok[k]?'readonly':''} aria-describedby="jfb_${k}"${!D.ok[k]&&/fb bad/.test(D.fb[k]||'')?' aria-invalid="true"':''}></div>
  ${D.ok[k]?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-jc="${k}" aria-label="Check: ${lab}">✓</button><button class="btn hint" data-jh="${k}" aria-label="Hint: ${lab}">💡</button>`}<div class="cfb" id="jfb_${k}">${D.fb[k]||''}${!D.ok[k]&&(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-js="${k}" aria-label="Show answer: ${lab}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`;
  return `<div class="calcsec"><h3>Post-lab: the penny jar</h3><p>Suppose you had a sealed jar full of pennies, and you do not know how many were minted before or after 1982. From your data and the data below, find the possible range of the number of pennies in the jar.</p>
- <p class="tip">Jar full of pennies: <b>${JAR_FULL} g</b> · Empty jar: <b>${JAR_EMPTY} g</b> · Use your average post-1982 penny mass (${esc(S.calc.v.pFA)} g) and your pre-1982 penny mass (${esc(S.calc.v.pX)} g). Hint: was the pre-1982 penny heavier or lighter than the average?</p>
+ <ul class="tip" style="margin:0 0 6px;padding-left:20px"><li>Jar full of pennies: <b>${JAR_FULL} g</b></li><li>Empty jar: <b>${JAR_EMPTY} g</b></li><li>Your average post-1982 penny mass: ${esc(S.calc.v.pFA)} g</li><li>Your pre-1982 penny mass: ${esc(S.calc.v.pX)} g</li></ul><p class="tip">Was the pre-1982 penny heavier or lighter than the average?</p>
  <div class="cgrid">${box('jmin','Minimum number of pennies')}${box('jmax','Maximum number of pennies')}</div><p class="tip">MyOpenMath also asks you to upload your work here: it is on PDF 2.</p></div>`}
 function renderDisc(){const st=$('station');const Q=QUESTIONS(),v=S.calc.v;
- const res=`<div class="panel"><h3>📓 Your Table 3</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Your results"><table class="res"><tr><th>Glassware</th><th>Average ± std dev (g)</th><th>% error</th></tr>${DEV.map(d=>`<tr><td>${DNAME[d]}</td><td>${esc(v[d+'A'])} ± ${esc(v[d+'S'])}</td><td>${esc(v[d+'E'])} %</td></tr>`).join('')}</table></div><p class="tip" style="margin-bottom:0">Theoretical mass: ${esc(v.th)} g</p></div>`;
- st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>${res}
+ const res=`<div class="panel"><h3>📓 Your results (Table 3)</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Your results"><table class="res"><tr><th>Glassware</th><th>Average ± std dev (g)</th><th>% error</th></tr>${DEV.map(d=>`<tr><td>${DNAME[d]}</td><td>${esc(v[d+'A'])} ± ${esc(v[d+'S'])}</td><td>${esc(v[d+'E'])} %</td></tr>`).join('')}</table></div><p class="tip" style="margin-bottom:0">Theoretical mass: ${esc(v.th)} g</p></div>`;
+ st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div><p class="tip">Answer the discussion and conclusion questions. Write in your own words (pasting is off).</p>${res}
  <div class="calcsec"><h3>Discussion of glassware results</h3><p class="tip" style="margin-top:0">Compare the standard deviations (precision) and the percent errors (accuracy) in your Table 3. MyOpenMath gives you only two tries on these.</p>
  ${Object.entries(PICK_DEF).map(([k,P])=>pickBox(k,Object.values(DNAME),P.q)).join('')}${essayBox(0,Q)}</div>
  <div class="calcsec"><h3>Penny masses</h3>${essayBox(1,Q)}</div>
@@ -974,12 +988,12 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),v=S.calc.v;
  st.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{D.pick[b.dataset.pk]=+b.dataset.i;D.fb[b.dataset.pk]='';A11Y.say(b.textContent+' picked.');discAct()});
  st.querySelectorAll('[data-pkc]').forEach(b=>b.onclick=()=>{const k=b.dataset.pkc,v=D.pick[k];if(v==null){D.fb[k]=fb('Pick one first.','bad');discAct(k);return}
   const P=PICK_DEF[k],G=GLASS_DEF[k],ok=P?v===P.want():G.ok.includes(v);
-  if(ok){D.ok[k]=true;D.fb[k]=fb(P?'✅ Correct, from your own data.':'✅ Good choice. Now justify it below.','good')}
-  else{D.tries[k]=(D.tries[k]||0)+1;D.fb[k]=fb((P?P.why(v):G.why[v]||'Think about how exact the volume must be.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show is open now (your report will note it).</small>':''),'bad')}discAct(k)});
- st.querySelectorAll('[data-pks]').forEach(b=>b.onclick=()=>{const k=b.dataset.pks,P=PICK_DEF[k];D.pick[k]=P?P.want():GLASS_DEF[k].ok[0];D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown (marked in your report).','info');discAct(k)});
+  if(ok){D.ok[k]=true;D.fb[k]=fb(P?'✅ Correct. '+P.right:'✅ Good choice. Now justify it below.','good')}
+  else{D.tries[k]=(D.tries[k]||0)+1;D.fb[k]=fb((P?P.why(v):G.why[v]||'Think about how exact the volume must be.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''),'bad')}discAct(k)});
+ st.querySelectorAll('[data-pks]').forEach(b=>b.onclick=()=>{const k=b.dataset.pks,P=PICK_DEF[k];D.pick[k]=P?P.want():GLASS_DEF[k].ok[0];D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown. Your report will say you used it.','info');discAct(k)});
  st.querySelectorAll('[data-jc]').forEach(b=>b.onclick=()=>jarCheck(b.dataset.jc));
  st.querySelectorAll('[data-jh]').forEach(b=>b.onclick=()=>{const k=b.dataset.jh;D.fb[k]=`<div class="hintbox">${k==='jmin'?'Mass of the pennies = full jar − empty jar. The <b>fewest</b> pennies happens if every penny is the heavier kind.':'The <b>most</b> pennies happens if every penny is the lighter kind: divide by the average post-1982 mass. Round to a whole penny.'}</div>`;discAct(k)});
- st.querySelectorAll('[data-js]').forEach(b=>b.onclick=()=>{const k=b.dataset.js;D.pick[k]=String(k==='jmin'?jarMinW():jarMaxW());D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown (marked in your report).','info');discAct(k)});
+ st.querySelectorAll('[data-js]').forEach(b=>b.onclick=()=>{const k=b.dataset.js;D.pick[k]=String(k==='jmin'?jarMinW():jarMaxW());D.ok[k]=true;D.as[k]=true;D.fb[k]=fb('👀 Answer shown. Your report will say you used it.','info');discAct(k)});
  st.querySelectorAll('[id^=j_]').forEach(el=>{el.oninput=()=>{D.pick[el.id.slice(2)]=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jarCheck(el.id.slice(2))}}});
  Q.forEach((q,i)=>{const ta=$('ans'+i);if(!ta)return;ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
@@ -987,18 +1001,18 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),v=S.calc.v;
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ Discussion done.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
  st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
- function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report will say you viewed it, and it flags answers that match it.<br>'+esc(Q[i].sample),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 function discAct(k){const y=scrollY;if(k&&S.dsc.fb[k])A11Y.say(S.dsc.fb[k]);save();renderDisc();buildModes();scrollTo(0,y)}
 function jarCheck(k){const D=S.dsc,el=$('j_'+k);D.pick[k]=el.value.trim();const r=readNum(D.pick[k]);if(isNaN(r.v)){D.fb[k]=fb(r.msg,'bad');discAct(k);return}
  const ws=k==='jmin'?[jarMinW()]:[jarMaxW(),jarMaxMOM()],ok=ws.some(w=>Math.abs(r.v-w)<=1);
- if(ok){D.ok[k]=true;D.fb[k]=fb('✅ Correct.','good')}
+ if(ok){D.ok[k]=true;D.fb[k]=fb(k==='jmin'?'✅ Correct. Fewest pennies = mass of the pennies ÷ the heavier (pre-1982) mass.':'✅ Correct. Most pennies = mass of the pennies ÷ the lighter (post-1982) average mass.','good')}
  else{D.tries[k]=(D.tries[k]||0)+1;const other=k==='jmin'?jarMass()/uV('pFA',2.5):jarMass()/uV('pX',3.1),full=JAR_FULL/(k==='jmin'?uV('pX',3.1):uV('pFA',2.5));
-  D.fb[k]=fb((Math.abs(r.v-other)<=1.5?(k==='jmin'?'That is the most pennies (all light ones). The fewest happens when they are all the heavy kind.':'That is the fewest pennies (all heavy ones). The most happens when they are all the light kind.'):Math.abs(r.v-full)<=1.5?'Subtract the empty jar first: you want the mass of the pennies only.':'Not quite. Tap 💡 for the setup.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}discAct(k)}
+  D.fb[k]=fb((Math.abs(r.v-other)<=1.5?(k==='jmin'?'That is the most pennies (all light ones). The fewest happens when they are all the heavy kind.':'That is the fewest pennies (all heavy ones). The most happens when they are all the light kind.'):Math.abs(r.v-full)<=1.5?'Subtract the empty jar first: you want the mass of the pennies only.':'Not quite. This box wants a whole number of pennies. Tap 💡 Hint for the first step.')+(D.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''),'bad')}discAct(k)}
 function detectiveHTML(){const R=S.vol.rows,row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
- return `<p class="tip">Now that your calculations are done, here is what really happened. Your water was really <b>${S.env.T.toFixed(2)} °C</b> (your thermometer read ${(S.env.toff>=0?'+':'')+S.env.toff.toFixed(2)} °C off). A balance is calibrated with dense steel weights, so air pushing up on 10 mL of water makes it read about <b>0.1 % low</b>: even a perfect 10.00 mL weighs about ${(10*rhoTrue(S.env.T)*BUOY).toFixed(3)} g, not ${(10*rhoTrue(S.env.T)).toFixed(3)} g.</p>
+ return `<p class="tip">Your calculations are done, so here is what really happened. Your water was really <b>${S.env.T.toFixed(2)} °C</b>. Your thermometer read ${(S.env.toff>=0?'+':'')+S.env.toff.toFixed(2)} °C off. A balance is set with heavy steel weights. Air pushes up a little on 10 mL of water, so the balance reads about <b>0.1 % low</b>. Even a perfect 10.00 mL weighs about ${(10*rhoTrue(S.env.T)*BUOY).toFixed(3)} g, not ${(10*rhoTrue(S.env.T)).toFixed(3)} g.</p>
  <div class="tablewrap" tabindex="0" role="region" aria-label="Volumes you really delivered"><table class="detect"><tr><th>Really delivered (mL)</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th></tr>${DEV.map(d=>row(DNAME[d],[0,1,2].map(t=>(R[d][t]||{}).V!=null?R[d][t].V.toFixed(3):'—'))).join('')}</table></div>
- <p class="tip">Your pipet really delivers ${S.env.Vp.toFixed(3)} mL (Class A: 10.00 ± 0.02). Your graduated cylinder’s 10.0 line is ${(S.env.gcCal>=0?'+':'')+S.env.gcCal.toFixed(2)} mL off, and about ${S.env.gcCling.toFixed(2)} mL clings to its walls when you pour (it is marked “to contain”). Your beaker’s “10 mL” mark is really ${S.env.mark10.toFixed(1)} mL. ${S.vol.fl.notDry?'Drops left in an undried weighing beaker were weighed with the next trial.':''}</p>`}
+ <ul class="tip" style="margin:4px 0 0;padding-left:20px"><li>Your pipet really delivers ${S.env.Vp.toFixed(3)} mL. (Class A allows 10.00 ± 0.02 mL.)</li><li>Your graduated cylinder’s 10.0 line is ${(S.env.gcCal>=0?'+':'')+S.env.gcCal.toFixed(2)} mL off.</li><li>About ${S.env.gcCling.toFixed(2)} mL stays on the cylinder walls when you pour. A cylinder is marked “to contain”, not “to deliver”.</li><li>Your beaker’s “10 mL” mark is really ${S.env.mark10.toFixed(1)} mL.</li>${S.vol.fl.notDry?'<li>You did not always dry the weighing beaker. The drops left in it were weighed with the next trial.</li>':''}</ul>`}
 
 /* =========================================================
    STATION 6: MyOpenMath sheet, PDFs, copy to Dr. Dan
@@ -1018,9 +1032,9 @@ function techniqueList(){const F=S.vol.fl,L=[],chk=(ok,good,bad)=>L.push([!!ok,o
  chk(!S.pen.notZero,'Balance zeroed before weighing the pennies','Pennies weighed on a balance that was not zeroed');
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
-function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show Answer':''}.</small></p></section>`}
-function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')}
-const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show answer':''}.</small></p></section>`}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show answer or sample answer view(s), marked “(shown)”.':'none.')}
+const SA=k=>S.calc.as[k]?' <i>(shown)</i>':'';
 const cv=k=>esc(S.calc.v[k]||'');
 function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  return `<section><h1>Exp 1a – Introduction to Measurements: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
@@ -1028,7 +1042,7 @@ function header(title){const date=new Date().toLocaleDateString(undefined,{year:
 function dataRecordHTML(){const V=S.vol;return header('Data Record')+`<section><h2>DATA</h2><h3>Volume Measurements</h3><p>Mass of empty 100-mL beaker (g): <b>${esc(V.emptyRec)}</b></p>
  <table><tr><th>Table 1. Mass of Beaker and 10 mL of Water (g)</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th></tr>${DEV.map(d=>`<tr><td>${DNAME[d]}</td>${[0,1,2].map(t=>`<td>${esc(recRow(d,t).rec||'')}</td>`).join('')}</tr>`).join('')}</table>
  <p>Water temperature (°C): <b>${esc(V.temp.rec)}</b><br>Water density (g/mL): <b>${esc(V.rho.rec)}</b><br>Reference citation for water density: <b>${esc(V.cite.rec)}</b></p>
- <p>Buret readings (mL): ${V.rows.B.map((r,t)=>`trial ${t+1}: ${esc(r.iRec||'')} → ${esc(r.fRec||'')}`).join('; ')}</p>
+ <p>Buret readings (mL): ${V.rows.B.map((r,t)=>`trial ${t+1} from ${esc(r.iRec||'')} to ${esc(r.fRec||'')}`).join(', ')}</p>
  <h3>Mass Measurements</h3><table><tr><th>Table 2. Year</th><th>Mass (g)</th></tr>${S.pen.rows.map(r=>`<tr><td>${r.y}</td><td>${esc(r.rec)}</td></tr>`).join('')}</table>
  <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>`}
 function calcResultsHTML(){const V=S.vol,r0=recRow('G',0);return header('Calculations & Results')+techniqueHTML()+`<section><h2>CALCULATIONS</h2><p>
@@ -1044,9 +1058,9 @@ function calcResultsHTML(){const V=S.vol,r0=recRow('G',0);return header('Calcula
  <tr><td>G<sub>crit</sub></td><td>${cv('pGc')}${SA('pGc')}</td></tr><tr><td>G<sub>exp</sub></td><td>${cv('pGe')}${SA('pGe')}</td></tr><tr><td>Suspected outlier</td><td>${S.calc.v.pCh===1?'Rejected':S.calc.v.pCh===0?'Accepted':''}${SA('pCh')}</td></tr>
  <tr><td>Final average mass</td><td>${cv('pFA')}${SA('pFA')}</td></tr><tr><td>Final standard deviation</td><td>${cv('pFS')}${SA('pFS')}</td></tr></table></section>
  <section><h2>Appendix: average and standard deviation on my calculator</h2><p>${esc(S.appx).replace(/\n/g,'<br>')||'—'}</p></section>`}
-function answersHTML(){const Q=QUESTIONS(),D=S.dsc,nm=k=>D.pick[k]!=null?esc(Object.values(DNAME)[D.pick[k]]):'—',gn=k=>D.pick[k]!=null?esc(CH[D.pick[k]]):'—',as=k=>D.as[k]?' <i>(SA)</i>':'';
+function answersHTML(){const Q=QUESTIONS(),D=S.dsc,nm=k=>D.pick[k]!=null?esc(Object.values(DNAME)[D.pick[k]]):'—',gn=k=>D.pick[k]!=null?esc(CH[D.pick[k]]):'—',as=k=>D.as[k]?' <i>(shown)</i>':'';
  const ans=i=>`${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}`;
- return `<section><h2>Discussion and conclusion</h2><p><b>Most precise:</b> ${nm('mp')}${as('mp')} · <b>Least precise:</b> ${nm('lp')}${as('lp')} · <b>Most accurate:</b> ${nm('ma')}${as('ma')} · <b>Least accurate:</b> ${nm('la')}${as('la')}</p>
+ return `<section><h2>Discussion and conclusion</h2><p><b>Most precise:</b> ${nm('mp')}${as('mp')}<br><b>Least precise:</b> ${nm('lp')}${as('lp')}<br><b>Most accurate:</b> ${nm('ma')}${as('ma')}<br><b>Least accurate:</b> ${nm('la')}${as('la')}</p>
  <p><b>Are these the expected results?</b>${ans(0)}</p><p><b>Penny masses</b>${ans(1)}</p>
  ${GLASS.map((k,j)=>`<p><b>${esc(GLASS_DEF[k].q)}</b> ${gn(k)}${as(k)}${ans(2+j)}</p>`).join('')}
  <p><b>Penny jar:</b> minimum ${esc(D.pick.jmin||'')}${as('jmin')}, maximum ${esc(D.pick.jmax||'')}${as('jmax')}</p></section>`}
@@ -1058,7 +1072,7 @@ function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const
  <h3 style="margin:14px 0 6px">Question 3: Results</h3>${T(row('Theoretical mass of 10.00 mL',cv('th')))}
  ${T(`<tr><th></th><th>Masses of water</th><th>Unrounded avg</th><th>Average ± std dev</th><th>% Error</th></tr>`+DEV.map(d=>`<tr><td>${DNAME[d]}</td><td>${[1,2,3].map(t=>cv(d+t)).join('<br>')}</td><td>${cv(d+'U')}</td><td>${cv(d+'A')} ± ${cv(d+'S')}</td><td>${cv(d+'E')}</td></tr>`).join(''))}
  ${T(row('Average mass',cv('pA'))+row('Standard deviation',cv('pS'))+row('Suspected outlier mass',cv('pX'))+row('Gcrit',cv('pGc'))+row('Gexp',cv('pGe'))+row('Rejected or accepted',S.calc.v.pCh===1?'Rejected':'Accepted')+row('Final average mass',cv('pFA'))+row('Final standard deviation',cv('pFS')))}
- <p class="tip">Type the values exactly as shown: MOM checks the same rounding this lab did.</p>
+ <p class="tip">Type the values exactly as shown. MyOpenMath checks the same rounding this lab did.</p>
  <h3 style="margin:14px 0 6px">Question 4: upload PDF 2 (Calculations, Results & Appendix)</h3>
  <h3 style="margin:14px 0 6px">Question 5: Discussion of glassware results</h3>${T(row('Most precise',esc(Object.values(DNAME)[D.pick.mp]||''))+row('Least precise',esc(Object.values(DNAME)[D.pick.lp]||''))+row('Most accurate',esc(Object.values(DNAME)[D.pick.ma]||''))+row('Least accurate',esc(Object.values(DNAME)[D.pick.la]||'')))}<p class="tip">Then type your “expected results” answer from Station 5.</p>
  <h3 style="margin:14px 0 6px">Question 6: Penny masses</h3><p class="tip">Type your penny answer from Station 5.</p>
@@ -1099,7 +1113,7 @@ window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
 $('refBody').innerHTML=`<div class="refcard"><b>Equations (Exp 1a)</b><br>Mass = density × volume<br>% error = (experimental − accepted) ÷ accepted × 100 (keep the sign)<br>G<sub>exp</sub> = |x<sub>suspect</sub> − x̄| ÷ s<sub>x</sub></div>
  <div class="refcard"><b>Table 2: Critical values for G (95 %)</b><table><tr><th># of values</th><th>G<sub>crit</sub></th></tr>${Object.entries(GCRIT).map(([n,g])=>`<tr><td>${n}</td><td>${g.toFixed(3)}</td></tr>`).join('')}</table></div>
  <div class="refcard"><b>Exp 0a Table 1: precision of glassware</b><table><tr><th>Graduated devices</th><td>estimate 1 place beyond the markings</td></tr><tr><th>Volumetric pipet (Class A)</th><td>10.00 ± 0.02 mL</td></tr><tr><th>Buret (Class A)</th><td>25.00 ± 0.03 mL</td></tr><tr><th>Balance</th><td>record all 4 decimals (g)</td></tr></table></div>
- <div class="refcard"><b>Rounding (MyOpenMath)</b><br>Masses: 4 decimals · theoretical mass: 4 sig figs · unrounded average: 6–8 decimals · std dev: 1 sig fig, then the average to the same decimal place · % error: 2 sig figs, from the unrounded average · pennies: first average 5 sig figs, first std dev 4 sig figs, G 3 decimals</div>`;
+ <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul style="margin:4px 0 0;padding-left:20px">${ROUND_LI}</ul></div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 1a and Exp 0a Table 1, and the MyOpenMath report for Exp 1a and its pre-lab quiz (same boxes, water-density table, G values and rounding).</div>
  <div class="refcard"><b>Physics behind the numbers:</b> each trial weighs the water you really delivered: your stopping point at the line, the glassware’s own calibration (Class A pipets and burets are within ± 0.02–0.03 mL; beaker marks only about ± 5 %), water that clings when you pour, drops left in the weighing beaker, and air buoyancy on the balance. Post-1982 pennies are copper-plated zinc (about 2.5 g); older ones are mostly copper (about 3.1 g).</div>`;
 const VIDEO={list:[
@@ -1142,12 +1156,12 @@ window.Exp1a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,a
 function tourKey(){const s=S.station;if(s==='vol')return S.vol.phase==='empty'?'volE':S.vol.phase==='done'?'':'vol';if(s==='pen')return S.pen.picked?'penW':'pen';return s}
 const TOURS={
  pre:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the bench.']],
- volE:[['#scene','The bench. It shows the balance or the glassware you are working on.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .panel','Your Data Record. Copy every value into your Lab Manual too.']],
+ volE:[['#scene','The bench. It shows the balance or the glassware you are working on.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .panel','📓 Your data. Copy every value into your Lab Manual too.']],
  vol:[['#scene','Each trial: measure 10 mL with this glassware, pour it into the weighing beaker, then weigh it.'],['#station .ctl .btnrow','You decide when the volume is right. Near a line, add one drop at a time, and read the zoomed view with your eye level with the meniscus.']],
  pen:[['#station .coins','Read the date on each penny and pick the nine you need.']],
  penW:[['#balRead','Weigh each penny and copy all 4 decimals.']],
- calc:[['#station .calcsec','The same boxes and rounding as the MyOpenMath Results page. Every value comes from your Data Record.']],
- disc:[['#station .calcsec','Use your own Table 3 to answer. Write in your own words (pasting is off); the checklist shows the key ideas you covered.'],['#det','🔍 Lab detective: see what really happened.']],
+ calc:[['#station .calcsec','The same boxes and rounding as the MyOpenMath Results page. Every value comes from your data.']],
+ disc:[['#station .calcsec','Use your own Table 3 to answer. Write in your own words (pasting is off). The checklist shows the key ideas you covered.'],['#det','🔍 Lab detective: see what really happened.']],
  report:[['#nm','Type your name and email. They go on your PDFs.'],['#pData','Make your two PDFs here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};
 const TOUR_INTRO=[['#modes','These are the stations. Do them in order: each one unlocks the next, and ✓ Done marks the ones you have finished. Your work saves on this device as you go.'],
  ['.howto','“How to use this lab” has the rules: what you turn in and how the checks work.']];

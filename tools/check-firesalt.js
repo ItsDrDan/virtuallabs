@@ -165,7 +165,8 @@ function a11yChecks(page,fail){
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
  /* static rules */
  const pre=await page.evaluate(()=>({howto:document.querySelector('.howto').textContent,safety:(document.querySelector('#station .safety')||{}).textContent||''}));
- if(!/After 3 tries/.test(pre.howto))fail('How-to box does not state the 3-tries Show answer rule');
+ if(!/After 3 tries, 👀 Show answer opens/.test(pre.howto))fail('How-to box does not state the 3-tries Show answer rule');
+ if(/Show Answer|Plot it for me|E format/.test(pre.howto))fail('How-to box uses an old help label');
  for(const w of [/hair/i,/sleeves/i,/goggles/i,/irritant/i,/aqueous waste/i])if(!w.test(pre.safety))fail('safety box is missing '+w);
  await axeHere(page,'prep (pick a salt)');
  /* 1b. keyboard, screen reader, 320 px, phone picture (a11y kit v1, Batch 2) */

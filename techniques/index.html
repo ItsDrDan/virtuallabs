@@ -257,7 +257,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
  <div>
   <span class="badge">🧪 Exp 0a • ItsDrDan • CHEM 1A</span>
   <h1><span class="a">Lab Techniques</span> <span class="b">Skills Lab</span></h1>
-  <p class="subtitle">Read a buret, add one drop and less than one drop, dispense 2, 4, 6 and 8 mL into a graduated cylinder, and pipet and weigh 10.00 mL of water.</p>
+  <p class="subtitle">Read a buret. Add one drop and less than one drop. Dispense 2, 4, 6 and 8 mL into a graduated cylinder. Pipet and weigh 10.00 mL of water.</p>
  </div>
  <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
   <rect x="45" y="4" width="10" height="66" rx="2" fill="#fff" stroke="#52677a" stroke-width="2.5"/>
@@ -271,8 +271,8 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 <details class="howto"><summary>📘 How to use this lab</summary><ul>
  <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 0a.</li>
  <li>You read the buret, the graduated cylinder and the balance yourself. Your calculations use <b>your</b> readings, so your results will differ a little from a classmate’s.</li>
- <li>Read every scale at eye level, at the bottom of the meniscus, one digit past the smallest marks. Buret and cylinder readings have <b>2 decimal places</b>; the balance has 4.</li>
- <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
+ <li>Read every scale at eye level, at the bottom of the meniscus. Read one digit past the smallest marks. Buret and cylinder readings have <b>2 decimal places</b>. The balance has 4.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡 Hint</b>. After 3 tries, <b>👀 Show answer</b> opens. Your report will say you used it.</li>
  <li>Station 7 lists exactly what to type into MyOpenMath and makes your two PDF uploads (the first one includes your lab-room map and Table 1).</li>
 </ul></details>
 
@@ -489,7 +489,11 @@ function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
 let OBS={msg:'',cls:''};
-function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
+/* Batch 3: warnings start with ⚠️ and good news with ✅, so color is not the only signal. Lines that already start with a marker
+   (⚠️ ✅ ✓ 💡 👀 📨 🔍) are left alone, so nothing doubles up. Hints go through sayHint() and start with 💡. */
+const mark=(msg,cls)=>{const m=String(msg||'');if(!m||/^\s*(⚠️|✅|✓|💡|👀|📨|🔍)/.test(m))return m;return cls==='warn'||cls==='bad'?'⚠️ '+m:cls==='ok'?'✅ '+m:m};
+const sayHint=m=>say('💡 '+m,'warn');
+function say(msg,cls){msg=mark(msg,cls);OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}A11Y.say(msg)}
 /* redraw the station and keep the button you just tapped (or the station card) at the same spot on screen: iOS Safari otherwise jumps */
 let lastTapId='';document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button[id]');lastTapId=b?b.id:''},true);
 function act(){save();const y0=scrollY,ref=()=>(lastTapId&&$(lastTapId))||$('station'),r0=ref(),t0=r0.getBoundingClientRect().top,same=r0.id;render();
@@ -500,18 +504,18 @@ const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
 /* a11y kit v1: #obs sits under the picture (.scenecol), which stays on screen on phones on every bench (was only while the valve was open);
    #obs is not a live region (A11Y.say is). The old 5th argument (live) is no longer needed. */
 function benchHTML(scene,steps,ctl,obsDefault){return `<div class="benchgrid"><div class="scenecol"><div class="scene" id="scn">${scene}</div>
- <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||obsDefault}</div></div><div class="ctl">${steps}${ctl}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${mark(OBS.msg,OBS.cls)||obsDefault}</div></div><div class="ctl">${steps}${ctl}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
 
 /* =========================================================
    PRE-LAB (the five MOM "EXP 0a (Pre-lab)" questions)
    ========================================================= */
 const PUR=['To become familiar with common lab equipment','To understand how to perform common laboratory techniques','To earn points towards your course grade','To have fun','To learn how to write a formal lab report'];
 const ERR=['Cross it out using a single line, and then re-write it.','Scribble it out until it is no longer legible, then rewrite it.','Use pencil or erasable pen so that you can erase it and correct it.','Use white-out (or correction tape) and then re-write on top of the error.','Carefully cut out the entire page and re-write it.'];
-const ERR_WHY=['','Scribbling hides what you wrote. Your record has to stay readable, mistakes included.','Lab data is written in non-erasable ink, so nobody (you included) can change it later.','White-out covers the original value. Mistakes stay visible under a single line.','Pages are never removed from a lab notebook: it is a complete record of your work.'];
+const ERR_WHY=['','Scribbling hides what you wrote. Your record has to stay readable, mistakes included.','Lab data is written in non-erasable ink, so nobody (you included) can change it later.','White-out covers the original value. Mistakes stay visible under a single line.','Pages are never removed from your Lab Manual. It is a complete record of your work.'];
 const BRING=['Pen (not erasable)','Calculator','Lab Manual','Lab Coat','Goggles','Flip-Flops','Pencil and Eraser'];
 const BRING_WHY={5:'Flip-flops are never allowed in lab: you need closed-toe shoes.',6:'Data is recorded in non-erasable ink, never pencil.'};
 const STEP_OPTS=[6,7,8,9,10,11,12,13];
-const PRE=[{id:'pur',t:'Purpose'},{id:'err',t:'Correcting an error in your data'},{id:'glass',t:'Class A glassware'},{id:'steps',t:'Steps in the procedure'},{id:'bring',t:'What to bring'}];
+const PRE=[{id:'pur',t:'Purpose'},{id:'err',t:'Correcting an error in your data'},{id:'glass',t:'Class A (the most exact) glassware'},{id:'steps',t:'Steps in the procedure'},{id:'bring',t:'What to bring'}];
 function preInit(){if(S.pre&&S.pre.v)return;
  S.pre={v:{vol:[2,10,25][Math.floor(Math.random()*3)],bur:[25,50][Math.floor(Math.random()*2)]},a:{},ok:{},tries:{},as:{},fb:{},ord:{p:shuffle([0,1,2,3,4]),e:shuffle([0,1,2,3,4]),b:shuffle([0,1,2,3,4,5,6])}};save()}
 const volText=v=>v===2?'2.000':v===10?'10.00':'25.00';
@@ -525,11 +529,11 @@ function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id],dis=ok?'disabled':'',dsc=`
   return `<p><b>Identify which step of the procedure corresponds to each measurement on the Data Record.</b> (Count the numbered steps in the Procedure of Exp 0a.)</p><div class="two" style="grid-template-columns:1fr">${sel(0,'Water level in buret')}${sel(1,'Table 1: initial and final buret readings and volume in cylinder, Trials 1–4')}${sel(2,'Mass of 10 mL of water from pipet')}</div>`}
  return `<fieldset class="multi" style="border:0;padding:0;margin:0" ${dsc}><legend><b>For future experiments, what items must you have with you during lab? Check all that apply.</b></legend>${P.ord.b.map(k=>`<label class="opt"><input type="checkbox" data-br="${k}" ${(P.a.bring||[]).includes(k)?'checked':''} ${dis}> ${esc(BRING[k])}</label>`).join('')}</fieldset>`}
 function preQ(q){const P=S.pre,ok=P.ok[q.id];
- return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
+ return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(shown)</i>':''}</h3>${preBody(q)}
  ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}" aria-label="Check: ${q.t}">Check</button><button class="btn hint" data-ph="${q.id}" aria-label="Hint: ${q.t}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}" aria-label="Show answer: ${q.t}">👀 Show answer</button>`:''}</div>`}<div id="pfb_${q.id}">${P.fb[q.id]||''}</div></div>`}
 const PRE_HINT={pur:'Read the Introduction of Exp 0a: what will you be familiar with, and what will you be able to do? Course points are not a purpose of the experiment.',
- err:'The lab notebook is a legal record: written in ink, never erased, no pages removed. How do you fix a mistake and still keep it readable?',
- glass:'Table 1 lists the precision of Class A glassware. A volumetric pipet gives one volume with a fixed number of decimals; a buret is read one place past its 0.1 mL lines.',
+ err:'Your Lab Manual is a legal record. It is written in ink, never erased, and no pages are removed. How do you fix a mistake and still keep it readable?',
+ glass:'Table 1 lists the precision of Class A glassware. A volumetric pipet gives one volume with a fixed number of decimals. A buret is read one place past its 0.1 mL lines.',
  steps:'Number the top-level steps of the Procedure: step 5 is “Sketch a map of the lab room”. The next steps are the techniques, in order.',
  bring:'Think about safety (eyes, body) and about recording and calculating data. Two items on the list are not allowed in lab.'};
 function preCheck(id){const P=S.pre,v=P.v;let typed=true,ok=false,msg='';
@@ -549,13 +553,13 @@ function preCheck(id){const P=S.pre,v=P.v;let typed=true,ok=false,msg='';
   if(typed&&!ok){const bad=P.a.bring.filter(k=>k>4);msg=bad.length?bad.map(k=>BRING_WHY[k]).join(' '):'Something you need every lab is missing. Think about eyes, body, data and math.'}}
  if(!typed)P.fb[id]=fb('Answer every part first.','bad');
  else if(ok){P.ok[id]=true;P.fb[id]=fb({pur:'✅ Correct. Exp 0a is about the equipment and the techniques you will use all semester.',err:'✅ Correct. A single line keeps the mistake readable, which is what a legal record needs.',
-  glass:`✅ Correct: ${volText(v.vol)} mL from the pipet, and buret readings to 2 decimal places.`,steps:'✅ Correct: step 6 (reading a buret), step 9 (dispensing volumes) and step 11 (pipetting and weighing 10.00 mL).',bring:'✅ Correct: pen, calculator, Lab Manual, lab coat and goggles, every time.'}[id],'good')}
- else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
+  glass:`✅ Correct. ${volText(v.vol)} mL from the pipet, and buret readings to 2 decimal places.`,steps:'✅ Correct. Step 6 (reading a buret), step 9 (dispensing volumes) and step 11 (pipetting and weighing 10.00 mL).',bring:'✅ Correct. Pen, calculator, Lab Manual, lab coat and goggles, every time.'}[id],'good')}
+ else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''),'bad')}
  A11Y.say(P.fb[id]);save();renderStart();buildModes()}
 function preShow(id){const P=S.pre;({pur:()=>P.a.pur=[0,1],err:()=>P.a.err=0,glass:()=>{P.a.gv=volText(P.v.vol);P.a.gd='2'},steps:()=>P.a.steps=['6','9','11'],bring:()=>P.a.bring=[0,1,2,3,4]})[id]();
- P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');A11Y.say(P.fb[id]);save();renderStart();buildModes()}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown. Your report will say you used it.','info');A11Y.say(P.fb[id]);save();renderStart();buildModes()}
 function renderPrelab(st){
- st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/5</span></div>
+ st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab &amp; lab tour: Questions</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/5</span></div>
  <p class="tip">Before you touch the glassware: the same five questions as the MyOpenMath pre-lab quiz for Exp 0a. Read Exp 0a in your Lab Manual first. The lab opens when all five are done.</p>
  <div class="prelab">${PRE.map(preQ).join('')}</div>`;
  st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
@@ -569,7 +573,7 @@ const sized=(id,sc,lab)=>k=>`<g transform="translate(${50-50*sc} ${92-92*sc}) sc
 const gc10=k=>`${k.shadow(50,93,14,2)}${k.glass('M44 22 L46 25 V84 H54 V25 L56 22',{sw:1.8})}${k.ticks(46,[32,38,44,50,56,62,68,74,80],y=>(y-32)%12?3:5,{sw:.9})}${k.hl(47.6,27,82,1.4)}<path d="M36 84 H64 L60 92 H40 Z" fill="${k.plastic()}" stroke="#5b7184" stroke-width="1.6" stroke-linejoin="round"/><text x="50" y="18" font-size="9" font-weight="800" text-anchor="middle" fill="#2a3a48">10 mL</text>`;
 /* the Exp 0a Supply List (Lab Manual): shared supplies, then bin supplies */
 const SUPPLY=[
- {id:'bur',name:'25-mL buret',look:A3.bur.look,where:'shared',use:'delivers measured volumes through its stopcock; read it to 0.01 mL.',art:k=>A3.bur.art(k)},
+ {id:'bur',name:'25-mL buret',look:A3.bur.look,where:'shared',use:'delivers measured volumes through its stopcock. Read it to 0.01 mL.',art:k=>A3.bur.art(k)},
  {id:'bc',name:'Buret clamp',look:A3.bc.look,where:'shared',use:'holds the buret on the ring stand.',art:k=>A3.bc.art(k)},
  {id:'rs',name:'Ring stand',look:A3.rs.look,where:'shared',use:'the rod and heavy base that the buret clamp attaches to.',art:k=>A3.rs.art(k)},
  {id:'bk2',name:'2-L beaker',look:'the biggest short wide glass cup with a pouring spout, marked 2 L',where:'shared',use:'a big beaker: here it is your waste beaker under the buret tip.',art:sized('bk',1,'2 L')},
@@ -585,11 +589,11 @@ const SHELF=Object.fromEntries([...SUPPLY,...DISTRACT].map(x=>[x.id,x]));
 const icon=it=>{const k=Art.kit(),body=it.art(k);return `<svg viewBox="0 0 100 100" aria-hidden="true">${k.defs()}${body}</svg>`};
 function renderSupplies(st){const U=S.sup;if(!U.shelf){U.shelf=shuffle(Object.keys(SHELF));save()}
  const target=SUPPLY.find(x=>!U.got.includes(x.id));
- st.innerHTML=`<div class="toprow"><h2>🧺 Gather your supplies</h2><span class="pill ${supDone()?'good':''}">${U.got.length}/${SUPPLY.length}</span></div>
- <p class="tip">The Supply List for Exp 0a. Some items are in the bin at your bench; others are shared with the class: return shared items when you are done.</p>
+ st.innerHTML=`<div class="toprow"><h2>🧺 Pre-lab &amp; lab tour: Supplies</h2><span class="pill ${supDone()?'good':''}">${U.got.length}/${SUPPLY.length}</span></div>
+ <p class="tip">The Supply List for Exp 0a. Some items are in the bin at your bench. Others are shared with the class, so return them when you are done. The wash bottle holds DI (deionized, very pure) water.</p>
  <ul class="supl">${SUPPLY.map(x=>`<li class="${U.got.includes(x.id)?'got':''}">${U.got.includes(x.id)?'✓ ':''}${esc(x.name)} <small>(${x.where})</small></li>`).join('')}</ul>
  <div class="findbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0">${target?`<b style="font-size:19px">Find the ${esc(target.name.replace(/^./,c=>c.toLowerCase()).replace(/^(\d)/,'$1'))}.</b>`:'<b style="font-size:19px">✓ Everything on the list.</b>'}<span class="pill ${U.miss?'warn':''}" id="supMiss">${U.miss} wrong pick${U.miss===1?'':'s'}</span></div>
- <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||'Tap the drawing that matches the name.'}</div>
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${mark(OBS.msg,OBS.cls)||'Tap the drawing that matches the name.'}</div>
  <div class="shelf" role="group" aria-label="Equipment shelf">${U.shelf.map((id,i)=>{const it=SHELF[id],g=U.got.includes(id);
   return `<button type="button" class="itm ${g?'got':''}" data-it="${id}" ${g?'aria-disabled="true"':''}>${icon(it)}<small>${g?'✓ '+esc(it.name):'Item '+(i+1)+'<span class="sr">: '+esc(it.look)+'</span>'}</small></button>`}).join('')}</div>
  ${supDone()?fb('✅ You have every item on the Supply List.','good'):''}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div>`;
@@ -597,7 +601,7 @@ function renderSupplies(st){const U=S.sup;if(!U.shelf){U.shelf=shuffle(Object.ke
   if(id===t.id){U.got.push(id);OBS={msg:`✓ ${esc(it.name)}: ${esc(it.use)}`,cls:'ok'};act()}
   else{U.miss++;save();b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');$('supMiss').textContent=`${U.miss} wrong pick${U.miss===1?'':'s'}`;
    say(it.no?`Not that one: that is a <b>${esc(it.name.toLowerCase())}</b>, which ${esc(it.use)} It is not on the Exp 0a Supply List.`:`That is the <b>${esc(it.name)}</b>, which is on the list, but find the ${esc(t.name)} first.`,'warn')}});
- on('tHint',()=>say(target?{bur:'The buret is the longest, thinnest glass tube, with lines and a stopcock at the bottom.',bc:'A buret clamp has two spring jaws, one on each side.',rs:'A tall metal rod on a heavy flat base.',bk2:'Beakers are short wide cups with a spout. The 2-L one is the biggest.',bulb:'A red rubber squeeze ball.',vp:'A volumetric pipet is a long tube with a bulge in the middle and one ring above it.',erl:'Cone-shaped flask with a narrow neck.',wb:'Plastic squeeze bottle with a bent spout.',bk50:'A medium-sized beaker, marked 50 mL.',gc10:'The narrow graduated cylinder marked 10 mL (not the big 100-mL one).',bks:'The smallest beaker on the shelf.'}[target.id]:'You have everything. Next: the lab map.','warn'))}
+ on('tHint',()=>sayHint(target?{bur:'The buret is the longest, thinnest glass tube, with lines and a stopcock at the bottom.',bc:'A buret clamp has two spring jaws, one on each side.',rs:'A tall metal rod on a heavy flat base.',bk2:'Beakers are short wide cups with a spout. The 2-L one is the biggest.',bulb:'A red rubber squeeze ball.',vp:'A volumetric pipet is a long tube with a bulge in the middle and one ring above it.',erl:'Cone-shaped flask with a narrow neck.',wb:'Plastic squeeze bottle with a bent spout.',bk50:'A medium-sized beaker, marked 50 mL.',gc10:'The narrow graduated cylinder marked 10 mL (not the big 100-mL one).',bks:'The smallest beaker on the shelf.'}[target.id]:'You have everything. Next: the lab map.','warn'))}
 const ROOM=[
  {id:'door1',ic:'🚪',name:'Exit',look:'a door in the wall'},{id:'hood1',ic:'🌬️',name:'Fume hood',look:'a glass-fronted cabinet with a fan'},{id:'hood2',ic:'🌬️',name:'Fume hood',look:'a glass-fronted cabinet with a fan'},
  {id:'board',ic:'📋',name:'Whiteboard',look:'a board on the wall'},{id:'gog',ic:'🥽',name:'Goggle cabinet',look:'a cabinet of goggles'},{id:'eye',ic:'🚿',name:'Eyewash & safety shower',look:'a pull handle and a shower head over a basin'},
@@ -610,16 +614,16 @@ const MAP_TASKS=[{id:'eye',name:'the eyewash and safety shower',ids:['eye']},{id
 const mapSeen=id=>{const t=MAP_TASKS.find(x=>x.ids.includes(id));return !!t&&S.map.found.includes(t.id)};
 function renderMap(st){const M=S.map;if(!M.order){M.order=shuffle(MAP_TASKS.map(x=>x.id));save()}
  const tid=M.order.find(x=>!M.found.includes(x)),t=MAP_TASKS.find(x=>x.id===tid);
- st.innerHTML=`<div class="toprow"><h2>🗺️ Map of the lab room</h2><span class="pill ${mapDone()?'good':''}">${M.found.length}/${MAP_TASKS.length}</span></div>
- <p class="tip">Lab Manual, “For Future Reference”: know where the safety equipment and the things you use every week are. Your finished map goes on PDF 1 as your <b>Sketch of Lab Classroom</b>. In your real lab room, look for each one too.</p>
+ st.innerHTML=`<div class="toprow"><h2>🗺️ Pre-lab &amp; lab tour: Lab map</h2><span class="pill ${mapDone()?'good':''}">${M.found.length}/${MAP_TASKS.length}</span></div>
+ <p class="tip">Your Lab Manual says, in “For Future Reference”: know where the safety equipment is, and the things you use every week. Your finished map goes on PDF 1 as your <b>Sketch of Lab Classroom</b>. In your real lab room, look for each one too.</p>
  <div style="margin:6px 0"><b style="font-size:19px">${t?`Tap ${esc(t.name)}.`:'✓ Your map is complete.'}</b></div>
- <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||'The room seen from above. The front of the room is at the bottom.'}</div>
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${mark(OBS.msg,OBS.cls)||'The room seen from above. The front of the room is at the bottom.'}</div>
  <div class="room" role="group" aria-label="Lab room seen from above">${ROOM.map(c=>{const f=mapSeen(c.id);return `<button type="button" class="rc ${c.bench?'bench':''} ${f?'found':''}" data-rc="${c.id}" aria-label="${f?esc(c.name):esc(c.look)}"><span aria-hidden="true">${c.ic||'▭'}</span><small>${f||c.bench?esc(c.name):'&nbsp;'}</small></button>`}).join('')}</div>
- ${mapDone()?fb('✅ Map done. In an emergency you now know where to go: the eyewash and shower for chemicals in the eyes or on skin, the extinguisher, the first aid kit, and two exits.','good')+nextBtn('buret','Go to station 2: buret basics'):''}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div>`;
+ ${mapDone()?fb('✅ Map done. Now you know where to go in an emergency. Use the eyewash and shower for chemicals in the eyes or on skin. You also know where the extinguisher, the first aid kit, and two exits are.','good')+nextBtn('buret','Go to station 2: buret basics'):''}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div>`;
  st.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const tid=M.order.find(x=>!M.found.includes(x));if(!tid)return;const t=MAP_TASKS.find(x=>x.id===tid),c=ROOM.find(x=>x.id===b.dataset.rc);
   if(t.ids.includes(c.id)){M.found.push(t.id);OBS={msg:`✓ ${esc(c.name)} marked on your map.`,cls:'ok'};act()}
   else{M.miss++;save();b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');say(`That is ${c.bench?'a lab bench':'the '+esc(c.name.toLowerCase())}. Look for ${esc(t.name)}: ${esc(ROOM.find(x=>t.ids.includes(x.id)).look)}.`,'warn')}});
- on('tHint',()=>say(t?`Look for ${esc(ROOM.find(x=>t.ids.includes(x.id)).look)}.`:'Done.','warn'));wire()}
+ on('tHint',()=>sayHint(t?`Look for ${esc(ROOM.find(x=>t.ids.includes(x.id)).look)}.`:'Done.','warn'));wire()}
 function renderStart(){const st=$('station');preInit();if(!preDone()){renderPrelab(st);return}if(!supDone()){renderSupplies(st);return}renderMap(st)}
 
 /* =========================================================
@@ -746,7 +750,7 @@ function closeDlg(){const d=$('dlg'),kb=d.contains(document.activeElement);if(d.
  if(kb)setTimeout(()=>{const a=document.activeElement;if(a&&a!==document.body&&a.isConnected)return;const el=(dlgFrom&&$(dlgFrom))||$('obs')||document.querySelector('#station h2');if(el){if(!el.matches('button,input,[tabindex]'))el.tabIndex=-1;el.focus({preventScroll:true})}},0)}
 /* opts: kind 'bur'|'cyl', r = true reading, title, rec = label for the Record button (null = look only), note, onRecord(raw,val,par) */
 function openReader(o){const r=o.r;eye=o.eye!=null?o.eye:[-2,-1,-1,1,0][Math.floor(Math.random()*5)];
- openDlg(`<h3 style="margin-top:0" id="dlgTitle">🔍 ${esc(o.title)}</h3><p class="tip" style="font-size:15px">Get your eye <b>level with the liquid</b>: the ring lines look flat, not like ovals. Read the <b>bottom of the curved surface</b> (the meniscus). Small lines are 0.1 mL; estimate one more digit.${o.kind==='bur'?' Buret numbers increase going <b>down</b>.':' Cylinder numbers increase going <b>up</b>.'}</p>
+ openDlg(`<h3 style="margin-top:0" id="dlgTitle">🔍 ${esc(o.title)}</h3><p class="tip" style="font-size:15px">Get your eye <b>level with the liquid</b>: the ring lines look flat, not like ovals. Read the <b>bottom of the curved surface</b> (the meniscus). Small lines are 0.1 mL. Estimate one more digit.${o.kind==='bur'?' Buret numbers increase going <b>down</b>.':' Cylinder numbers increase going <b>up</b>.'}</p>
   <div class="eye" id="eyeRow"><button class="btn lab" id="eyeUp">▲ Raise eye</button><button class="btn lab" id="eyeDn">▼ Lower eye</button></div>
   <div class="inline"><div><label for="rd" style="font-weight:800;font-size:14px">📝 Reading (mL)</label><input id="rd" class="num" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="2 decimal places" aria-describedby="rdMsg"></div>
   ${o.rec?`<button class="btn check" id="rdRec">${esc(o.rec)}</button>`:''}</div><div id="rdMsg"></div><div id="rdSvg">${readerSVG(o.kind,r)}</div>
@@ -760,7 +764,7 @@ function openReader(o){const r=o.r;eye=o.eye!=null?o.eye:[-2,-1,-1,1,0][Math.flo
   if(!/^\d*\.?\d+$/.test(v)){msg('Type the reading as a number, like the scale shows.');return}
   const d=(v.split('.')[1]||'').length,val=+v,app=apparent(o.kind,r);
   if(d!==2){msg('Record the reading to <b>2 decimal places</b>: the small lines are 0.1 mL, and you estimate the next digit.');return}
-  if(Math.abs(val-r)>0.025&&Math.abs(val-app)>0.025){msg(`Look again. Find the last numbered line ${o.kind==='bur'?'above':'below'} the meniscus, count the small lines (0.1 mL each) to the bottom of the curve, then estimate the second decimal.`);return}
+  if(Math.abs(val-r)>0.025&&Math.abs(val-app)>0.025){msg(`Look again. Find the last numbered line ${o.kind==='bur'?'above':'below'} the meniscus. Count the small lines (0.1 mL each) to the bottom of the curve. Then estimate the second decimal.`);return}
   const par=eye!==0&&Math.abs(val-r)>0.012;
   const res=o.onRecord(v,val,par);if(res&&res.err){msg(res.err);return}closeDlg()}}
 
@@ -771,7 +775,7 @@ const BST=['class','clamp','fill','funnel','flush','drop','half','touch','done']
 const bPast=x=>BST.indexOf(S.B.st)>BST.indexOf(x);
 function renderBuret(){const st=$('station'),b=S.B,C=S.cls,s0=b.st;
  const L=[[bPast('class'),'Read the classroom buret (instructor check)'],[bPast('clamp'),'Clamp your buret to the ring stand'],[bPast('fill'),'Fill the buret with DI water through a funnel'],
-  [bPast('funnel'),'The buret is full: get it ready to use'],[bPast('flush'),'Look at the tip'],[bPast('drop'),'Add 1 drop at a time to the Erlenmeyer flask'],[bPast('touch'),'Add less than 1 drop: let it hang, then touch it to the flask wall']];
+  [bPast('funnel'),'The buret is full: get it ready to use'],[bPast('flush'),'Look at the tip'],[bPast('drop'),'Add 1 drop at a time to the Erlenmeyer flask'],[bPast('half'),'Add less than 1 drop: let part of a drop hang on the tip'],[bPast('touch'),'Touch the hanging drop to the flask wall']];
  let ctl='',def='';
  if(s0==='class'){ctl=`${C.ok?'':`<div class="btnrow"><button class="btn check" id="rdC">🔍 Read the classroom buret</button></div>`}<p class="tip">A buret partly filled with water is set up in the classroom. Read the level, record it, and check with your instructor.</p>`;def='Step 6 of the procedure: reading a buret.'}
  else if(s0==='clamp'){ctl=`<div class="btnrow">${B('bClamp','Clamp the buret to the ring stand')}</div>`;def='Get the 25-mL buret, the buret clamp and the ring stand (Figure 2, titration apparatus).'}
@@ -786,7 +790,7 @@ function renderBuret(){const st=$('station'),b=S.B,C=S.cls,s0=b.st;
  const scene=s0==='class'?buretSVG({cls:true,R:classLevel()}):buretSVG();
  st.innerHTML=`<div class="toprow"><h2>🔍 Buret basics</h2><span class="pill ${buretDone()?'good':''}">${L.filter(x=>x[0]).length}/${L.length}</span></div>
  ${benchHTML(scene,stepList(L),ctl,def)}
- <div class="panel"><h3>📓 Notebook</h3><p style="margin:0">Water level in buret: <b>${C.ok?esc(C.rec)+' mL':'—'}</b>${C.ok?' <span class="pill good">instructor check ✓</span>':''}</p>${C.ok?`<p class="tip" style="margin:6px 0 0">📨 <b>Heads up:</b> in this virtual lab the classroom buret level is set for you alone, so it will not match the class value MyOpenMath expects. If you turn in your report in MyOpenMath, message your professor so this answer is graded by hand.</p>`:''}</div>`;
+ <div class="panel"><h3>📓 Your data</h3><p style="margin:0">Water level in buret: <b>${C.ok?esc(C.rec)+' mL':'—'}</b>${C.ok?' <span class="pill good">instructor check ✓</span>':''}</p>${C.ok?`<p class="tip" style="margin:6px 0 0">📨 <b>Heads up:</b> in this virtual lab the classroom buret level is set for you alone, so it will not match the class value MyOpenMath expects. If you turn in your report in MyOpenMath, message your professor so this answer is graded by hand.</p>`:''}</div>`;
  wireBuret();wire()}
 function wireBuret(){const b=S.B,C=S.cls;const gos=x=>{b.st=x;stopFlow();act()};
  on('rdC',()=>openReader({kind:'bur',r:classLevel(),title:'Classroom buret',rec:'Record',note:'Then your instructor checks it.',onRecord:(raw,val,par)=>{
@@ -802,7 +806,7 @@ function wireBuret(){const b=S.B,C=S.cls;const gos=x=>{b.st=x;stopFlow();act()};
  on('bNoflush',()=>{b.flushed=false;OBS={msg:'There is still an air bubble in the tip.',cls:'warn'};b.under='erl';b.st='drop';act()});
  on('bD1',()=>{if(b.drops<5){say('Add 5 drops in a row, one at a time.','warn');return}OBS={msg:'Five single drops. That control is what you need at the end of a titration.',cls:'ok'};b.st='half';act()});
  on('bTouch',()=>{tipIn();b.touched=true;OBS={msg:'You touched the partial drop to the inside wall of the flask. It ran down into the flask: less than one drop added.',cls:'ok'};b.st='done';act()});
- on('tHint',()=>say({class:'Tap Read. Raise or lower your eye until the ring lines look flat. The numbers go down the tube: find the last number above the meniscus, count 0.1 mL lines, then estimate one more digit.',
+ on('tHint',()=>sayHint({class:'Tap Read. Raise or lower your eye until the ring lines look flat. The numbers go down the tube. Find the last number above the meniscus. Count the 0.1 mL lines, then estimate one more digit.',
   clamp:'Clamp the buret to the ring stand.',fill:b.open?'The stopcock is open: water would run out of the tip. Close it first.':'Pour the DI water in through the funnel.',funnel:'Take the funnel off before you read a buret: drops left in it can drain in later.',
   flush:'Look at the tip: an air bubble is trapped there. Opening the stopcock wide for a moment pushes it out. A bubble that comes out later makes your volume wrong.',
   drop:'Move the stopcock slider just a little past Closed, or hold the button. If you get a stream, turn it back: the count starts again.',half:'Open just a crack and close it while the drop is still growing on the tip.',touch:'Touch the hanging drop to the inside wall of the flask.'}[b.st]||'Go on to station 3.','warn'));
@@ -825,8 +829,8 @@ function needLeft(){const n=tnum();return TARGET.slice(n-1).reduce((a,b)=>a+b,0)
 function renderDisp(){const st=$('station'),D=S.D,b=S.B,ph=D.ph,n=tnum(),t=curT(),N=TARGET[Math.min(3,n-1)];
  if(dispDone()){b.under='none';st.innerHTML=`<div class="toprow"><h2>💧 Dispense volumes</h2><span class="pill good">4/4 trials</span></div>${notebookD()}${fb('✅ All four trials are in Table 1. Copy them into your Lab Manual in ink. Next: the volumetric pipet.','good')}${nextBtn('pip','Go to station 4: volumetric pipet')}`;wire();return}
  const live=t&&t.ti!=null&&!t.tf;
- const L=[[ph!=='level'||n>1,n===1?'Fill the buret nearly full: between the 0.5 and 3 mL lines (not 0.00)':'Do not add water: keep going from where the buret is'],[!!(t&&t.ti),'Read and record the initial buret reading'],[ph==='disp'||!!(t&&t.tf),'Put the empty 10-mL graduated cylinder under the tip'],
-  [!!(t&&t.tf),`Dispense ${N} mL (± 0.2 mL): lower the level to “initial reading + ${N}”, then record the final reading`],[!!(t&&t.cy),'Read the volume in the cylinder (2 decimals: do not assume it is '+N+'.00)'],[false,'Empty the cylinder']];
+ const L=[[ph!=='level'||n>1,n===1?'Fill the buret to between the 0.5 and 3 mL lines (not 0.00)':'Keep going from where the buret is. Do not add water'],[!!(t&&t.ti),'Read and record the initial buret reading'],[ph==='disp'||!!(t&&t.tf),'Put the empty 10-mL graduated cylinder under the tip'],
+  [!!(t&&t.tf),`Let out ${N} mL (± 0.2 mL), down to “initial reading + ${N}”`],[!!(t&&t.tf),'Read and record the final buret reading'],[!!(t&&t.cy),'Read the volume in the cylinder to 2 decimal places. Do not assume it is '+N+'.00'],[false,'Empty the cylinder']];
  let ctl='',def='';
  if(ph==='level'){b.under='waste';ctl=`${b.funnel?'':`<div class="btnrow">${B('dAdd','Add DI water through a funnel')}</div>`}${b.funnel?`<div class="btnrow">${B('dFoff','Take the funnel off')}${B('dAdd','Pour in a little more')}</div>`:''}${valveHTML()}<p class="tip">Drain into the waste beaker with the stopcock until the level is between 0.5 and 3 mL.</p>
   <div class="btnrow"><button class="btn check" id="dRead">🔍 Read the initial buret reading</button></div>`;def='Trial 1 starts with the buret nearly full. Starting exactly at 0.00 mL is a bias: do not aim for it.'}
@@ -838,13 +842,13 @@ function renderDisp(){const st=$('station'),D=S.D,b=S.B,ph=D.ph,n=tnum(),t=curT(
  else if(ph==='cyl'){ctl=`<div class="btnrow"><button class="btn check" id="dRdCyl">🔍 Read the graduated cylinder</button></div>`;def='Take the cylinder out and read it at eye level on the bench.'}
  else if(ph==='empty'){ctl=`<div class="btnrow">${B('dEmpty','Empty the cylinder into the waste beaker')}${B('dNoEmpty','Go on without emptying it')}</div>`;def='Trial recorded.'}
  else if(ph==='redo'){ctl=`<div class="btnrow">${B('dEmpty','Empty the cylinder and redo this trial')}</div>`;def='This trial cannot be used.'}
- st.innerHTML=`<div class="toprow"><h2>💧 Dispense volumes: Trial ${n} (~${N} mL)</h2><span class="pill">${okTrials().length}/4 trials</span></div>
+ st.innerHTML=`<div class="toprow"><h2>💧 Dispense volumes: Trial ${n} (about ${N} mL)</h2><span class="pill">${okTrials().length}/4 trials</span></div>
  ${benchHTML(buretSVG(),stepList(L),ctl,def)}${notebookD()}`;
  wireDisp();wire()}
 function notebookD(){const D=S.D,c=v=>esc(v||'');let rows='',k=0;
  D.trials.forEach(t=>{if(t.ok)k++;rows+=`<tr${t.bad?' class="xrow"':''}><td>${t.ok?k:(t.bad?'<s>'+(k+1)+'</s>':k+1)}</td><td class="${t.bad?'x':''}">${c(t.ti)}</td><td class="${t.bad?'x':''}">${c(t.tf)}</td><td class="${t.bad?'x':''}">${c(t.cy)}</td></tr>`});
- return `<div class="panel"><h3>📓 Table 1. Data for Dispensing Volumes from a Buret</h3><p style="margin:0 0 6px">Water level in buret: <b>${esc(S.cls.rec)} mL</b></p><div class="tablewrap" tabindex="0" role="region" aria-label="Table 1"><table class="nb"><tr><th>Trial</th><th>Initial buret reading (mL)</th><th>Final buret reading (mL)</th><th>Volume in cylinder (mL)</th></tr>${rows||'<tr><td colspan="4">—</td></tr>'}</table></div>
- <p class="tip" style="margin-bottom:0">${D.trials.some(t=>t.bad)?'A crossed-out row is a trial you redid: in your Lab Manual, draw one line through it, keep it readable, and write the new values. ':''}Copy each value into your Lab Manual in ink as you record it.</p></div>`}
+ return `<div class="panel"><h3>📓 Your data: Table 1. Data for Dispensing Volumes from a Buret</h3><p style="margin:0 0 6px">Water level in buret: <b>${esc(S.cls.rec)} mL</b></p><div class="tablewrap" tabindex="0" role="region" aria-label="Table 1"><table class="nb"><tr><th>Trial</th><th>Initial buret reading (mL)</th><th>Final buret reading (mL)</th><th>Volume in cylinder (mL)</th></tr>${rows||'<tr><td colspan="4">—</td></tr>'}</table></div>
+ <p class="tip" style="margin-bottom:0">${D.trials.some(t=>t.bad)?'A crossed-out row is a trial you redid. In your Lab Manual, draw one line through it and write the new values. ':''}Copy each value into your Lab Manual in ink as you record it.</p></div>`}
 function wireDisp(){const D=S.D,b=S.B,n=tnum(),N=TARGET[n-1],t=curT();
  on('dAdd',()=>{if(D.ph!=='level'){D.addTried++;say('Do not add any water to the buret between trials. The new initial reading is the last final reading.','warn');save();return}
   b.funnel=true;b.R=+(b.R-rnd(2,4)).toFixed(3);if(b.R<-1.9){b.R=-1.9;say('It is filled all the way to the top, above the 0 mL line. Drain some into the waste beaker.','warn')}else say('DI water poured in through the funnel.','');act()});
@@ -852,7 +856,7 @@ function wireDisp(){const D=S.D,b=S.B,n=tnum(),N=TARGET[n-1],t=curT();
  on('dRead',()=>{const ph=D.ph;
   if(b.R<0){say('The level is above the 0 mL line, where there are no marks. Drain a little into the waste beaker first.','warn');return}
   if(ph==='level'||ph==='init')openReader({kind:'bur',r:b.R,title:`Initial buret reading, Trial ${n}`,rec:'Record initial',onRecord:(raw,val,par)=>{
-   if(n===1&&(val<0.5||val>3))return {err:val<0.5?'The manual says start between the 0.5 and 3 mL lines, not at 0.00 mL: starting at 0.00 biases your data. Close this and drain a little more.':'That is below the 3 mL line. Trial 1 starts between 0.5 and 3 mL so there is enough water for all four trials (2 + 4 + 6 + 8 = 20 mL). Close this and add water.'};
+   if(n===1&&(val<0.5||val>3))return {err:val<0.5?'Your Lab Manual says to start between the 0.5 and 3 mL lines, not at 0.00 mL. Starting at 0.00 biases your data. Close this and drain a little more.':'That is below the 3 mL line. Trial 1 starts between 0.5 and 3 mL so there is enough water for all four trials (2 + 4 + 6 + 8 = 20 mL). Close this and add water.'};
    if(b.R+needLeft()/S.env.bk>24.9)return {err:`There is not enough water left for ${N} mL${n<4?' and the trials after it':''}. Close this and start over at Trial 1 (see the button below).`};
    const prev=okTrials().slice(-1)[0];
    D.trials.push({n,ti:raw,Ri:b.R,tf:'',Rf:null,cy:'',cyR:null,par:par?['initial']:[],funnel:b.funnel,bubble:b.bubble>0,flags:[],ok:false});
@@ -864,13 +868,13 @@ function wireDisp(){const D=S.D,b=S.B,n=tnum(),N=TARGET[n-1],t=curT();
    if(t.bubble&&b.popped>0.01){t.flags.push('air bubble came out of the tip');t.bubbleOut=b.popped;b.popped=0}
    if(t.funnel&&b.dripped&&!t.dripNoted){t.flags.push('funnel left on: it dripped into the buret');t.dripNoted=true}
    b.under='none';stopFlow();
-   if(Math.abs(d-N)>BUR_TOL){t.bad=true;t.why=`delivered ${d.toFixed(2)} mL, not ${N} ± ${BUR_TOL} mL`;D.redo++;D.ph='redo';OBS={msg:`Final reading recorded: ${esc(raw)} mL. That is ${d.toFixed(2)} mL from the buret, outside ${N} ± ${BUR_TOL} mL (MyOpenMath checks this). This trial cannot be used: empty the cylinder and redo Trial ${n} from your new reading.`,cls:'bad'};act();return}
+   if(Math.abs(d-N)>BUR_TOL){t.bad=true;t.why=`delivered ${d.toFixed(2)} mL, not ${N} ± ${BUR_TOL} mL`;D.redo++;D.ph='redo';OBS={msg:`Final reading recorded: ${esc(raw)} mL. That is ${d.toFixed(2)} mL from the buret, outside ${N} ± ${BUR_TOL} mL (MyOpenMath checks this). This trial cannot be used. Empty the cylinder and redo Trial ${n} from your new reading.`,cls:'bad'};act();return}
    D.ph='cyl';OBS={msg:`Final reading recorded: <b>${esc(raw)} mL</b>.${par?' Your eye was not level (parallax).':''}${t.tipLeft?' A drop was still hanging on the tip: it was counted by the buret but never went into the cylinder.':''} Now read the cylinder.`,cls:par||t.tipLeft?'warn':'ok'};act()}});});
  on('dPlace',()=>{if(b.tip>0.004){b.bench+=b.tip;b.tip=0}b.under='cyl';D.cyl.n=+clamp(gauss()*0.025,-0.06,0.06).toFixed(3);/* drops on the walls, the meniscus shape: a little different every fill */D.cyl.under=true;D.ph='disp';OBS={msg:D.cyl.v>0.5?'The cylinder under the tip still has water in it from the last trial.':'The 10-mL graduated cylinder is under the tip.',cls:D.cyl.v>0.5?'warn':''};act()});
  on('dDrop',()=>{if(b.R>=25.6)return;if(b.tip>0)tipIn();outflow(S.env.drop,false);redrawBuret();say('One drop went into the cylinder.','');A11Y.say('One drop went into the cylinder. '+levelWords(b.R))});
  on('dTouch',()=>{tipIn();say('You touched the tip to the inside of the cylinder: the hanging drop went in.','ok');act()});
  on('dRdCyl',()=>openReader({kind:'cyl',r:cylTrue(),title:`10-mL graduated cylinder, Trial ${n}`,rec:'Record volume',onRecord:(raw,val,par)=>{
-  const vb=+t.tf-+t.ti;if(Math.abs(val-vb)>CYL_TOL){t.bad=true;t.cy=raw;t.why='cylinder volume far from the buret volume';D.redo++;D.ph='redo';OBS={msg:`You read ${esc(raw)} mL, but the buret delivered ${vb.toFixed(2)} mL. MyOpenMath expects the two to agree within ${CYL_TOL} mL. ${D.cyl.v>vb+0.8?'The cylinder was not empty when the trial started: last trial’s water is still in it. ':''}This trial cannot be used: empty the cylinder and redo Trial ${n}.`,cls:'bad'};act();return}
+  const vb=+t.tf-+t.ti;if(Math.abs(val-vb)>CYL_TOL){t.bad=true;t.cy=raw;t.why='cylinder volume far from the buret volume';D.redo++;D.ph='redo';OBS={msg:`You read ${esc(raw)} mL, but the buret delivered ${vb.toFixed(2)} mL. MyOpenMath expects the two to agree within ${CYL_TOL} mL. ${D.cyl.v>vb+0.8?'The cylinder was not empty when the trial started: last trial’s water is still in it. ':''}This trial cannot be used. Empty the cylinder and redo Trial ${n}.`,cls:'bad'};act();return}
   t.cy=raw;t.cyR=cylTrue();t.vin=D.cyl.v;if(par)t.par.push('cylinder');t.ok=true;D.ph='empty';
   OBS={msg:`Volume in cylinder recorded: <b>${esc(raw)} mL</b>.${par?' Your eye was not level (parallax).':''} Now empty the cylinder.`,cls:par?'warn':'ok'};act()}}));
  on('dEmpty',()=>{D.cyl.v=S.env.film;D.cyl.wet=true;const redo=D.ph==='redo';D.ph='init';
@@ -878,7 +882,7 @@ function wireDisp(){const D=S.D,b=S.B,n=tnum(),N=TARGET[n-1],t=curT();
    OBS={msg:'There is not enough water left in the buret for the rest of the trials. Start over at Trial 1: refill it to between 0.5 and 3 mL.',cls:'warn'};act();return}
   OBS={msg:redo?`Emptied. Redo Trial ${tnum()} from where the buret is now.`:dispDone()?'All four trials done.':`Emptied (a thin film of water stays on the walls). Trial ${tnum()} next.`,cls:''};act()});
  on('dNoEmpty',()=>{D.ph='init';OBS={msg:'You kept the water in the cylinder.',cls:'warn'};act()});
- on('tHint',()=>{const ph=D.ph;say(ph==='level'?(b.funnel?'Take the funnel off before you read. Then drain with the stopcock until the level is between the 0.5 and 3 mL lines.':b.R<0.5?'The level is above the 0.5 mL line. Open the stopcock a little over the waste beaker to bring it down.':b.R>3?'Add DI water through the funnel so the level is between 0.5 and 3 mL.':'The level is in the right range. Read the initial buret reading.')
+ on('tHint',()=>{const ph=D.ph;sayHint(ph==='level'?(b.funnel?'Take the funnel off before you read. Then drain with the stopcock until the level is between the 0.5 and 3 mL lines.':b.R<0.5?'The level is above the 0.5 mL line. Open the stopcock a little over the waste beaker to bring it down.':b.R>3?'Add DI water through the funnel so the level is between 0.5 and 3 mL.':'The level is in the right range. Read the initial buret reading.')
   :ph==='init'?'Read the buret: the new initial reading.':ph==='place'?'Put the empty 10-mL cylinder under the tip.':ph==='disp'?`Watch the buret. You want to lower the level to your target. Open the stopcock to a stream at first, then slow to drops near the end. If a drop hangs on the tip, touch it to the cylinder wall. Then read the final reading.`
   :ph==='cyl'?'Read the cylinder at eye level. Numbers go up. Read the bottom of the meniscus to 2 decimals.':'Empty the cylinder before the next trial, so it only holds the water from that trial.','warn')});
  const closed=()=>A11Y.say('Stopcock closed. '+levelWords(S.B.R));
@@ -921,17 +925,19 @@ function pipetCtl(where){const P=S.P;
  if(P.ps==='above')return `<div class="grp">Set the meniscus on the line</div>${pipZoom()}<p class="tip">Ease the bulb (or your finger) off to let water out until the <b>bottom of the meniscus</b> sits on the line.</p><div class="btnrow">${B('pLot','Let out a little')}${B('pTiny','Let out a tiny bit')}</div><div class="btnrow">${B('pSet','The meniscus is on the line')}</div>`;
  return `<div class="grp">Deliver into the ${where}</div>${P.outside>0&&!P.wiped?'<p class="tip">A drop of water clings to the <b>outside</b> of the tip.</p>':''}<div class="btnrow">${B('pWipe','Wipe the outside of the tip with a tissue',P.wiped)}</div><div class="btnrow">${B('pDrain','Let it drain, touch the tip to the wall')}${B('pBlow','Blow out the last drop with the bulb')}</div>`}
 function renderPip(){const st=$('station'),P=S.P,ph=P.ph;
- const L=[[P.demo,'Practice: pipet 10 mL from the beaker into the Erlenmeyer flask (instructor check)'],[ph==='pipW'||ph==='weigh'||P.done,'Put the empty 50-mL beaker on the balance, tare it, and take it off'],[ph==='weigh'||P.done,'Pipet 10 mL of DI water into the beaker'],[P.done,'Put it back on the balance and record the mass (9.9300 to 10.0000 g)']];
+ const later=ph==='pipW'||ph==='weigh'||P.done;   /* Batch 3: one action per step */
+ const L=[[P.demo,'Practice: pipet 10 mL from the beaker into the Erlenmeyer flask (instructor check)'],[later||(ph==='tare'&&P.load==='beaker'),'Put the empty 50-mL beaker on the balance'],[later||!!P.taredEmpty,'Tare (zero) the balance'],[later,'Take the beaker off'],
+  [ph==='weigh'||P.done,'Pipet 10 mL of DI water into the beaker'],[P.done||(ph==='weigh'&&P.load==='beaker'),'Put the beaker back on the balance'],[P.done,'Record the mass (9.9300 to 10.0000 g)']];
  let ctl='',def='';
  if(P.done)ctl=fb(`✅ Mass of 10 mL of water from the pipet: <b>${esc(P.rec)} g</b>. You can pipet 10.00 mL.`,'good')+nextBtn('calc','Go to station 5: calculations');
  else if(ph==='prac'){ctl=pipetCtl('Erlenmeyer flask');def='Practice first. Never pipet by mouth: use the bulb.'}
- else if(ph==='tare'){ctl=`<div class="readout" id="balRead">${fmtBal(balRead())} g</div><div class="grp">Analytical balance</div><div class="btnrow">${P.load==='beaker'?B('wOff','Take the beaker off the balance'):B('wOn','Place the empty, dry 50-mL beaker on the balance')}${B('wTare','0 Tare (zero)')}</div>`;def='Bring the empty beaker, the beaker of DI water, the pipet and the bulb to the balance.'}
+ else if(ph==='tare'){ctl=`<div class="readout" id="balRead">${fmtBal(balRead())} g</div><div class="grp">Analytical balance</div><div class="btnrow">${P.load==='beaker'?B('wOff','Take the beaker off the balance'):B('wOn','Place the empty, dry 50-mL beaker on the balance')}${B('wTare','Tare (zero)')}</div>`;def='Bring the empty beaker, the beaker of DI water, the pipet and the bulb to the balance.'}
  else if(ph==='pipW'){ctl=pipetCtl('50-mL beaker');def='Pipet 10 mL of DI water into the empty beaker.'}
  else{ctl=`<div class="readout" id="balRead">${fmtBal(balRead())} g</div>${P.load==='beaker'?`<div class="inline" style="margin:4px 0 8px"><div><label for="wRec" style="font-weight:800;font-size:14px">📝 Mass of 10 mL of water from pipet (g)</label><input class="num" id="wRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(P.rec)}"></div><button class="btn check" id="wRecB">Record</button></div>`:''}
   <div class="btnrow">${P.load==='beaker'?'':B('wOn','Put the beaker back on the tared balance')}</div>${P.retry?`<div class="btnrow">${B('wRetry','Pour it out, dry the beaker, and try again')}</div>`:''}`;def='Record all the digits the analytical balance shows.'}
- st.innerHTML=`<div class="toprow"><h2>⚖️ Volumetric pipet</h2><span class="pill ${P.done?'good':''}">${L.filter(x=>x[0]).length}/4</span></div>
+ st.innerHTML=`<div class="toprow"><h2>⚖️ Volumetric pipet</h2><span class="pill ${P.done?'good':''}">${L.filter(x=>x[0]).length}/${L.length}</span></div>
  ${benchHTML(pipScene(),stepList(L),ctl,def)}
- <div class="panel"><h3>📓 Notebook</h3><p style="margin:0">Mass of 10 mL of water from pipet: <b>${P.done?esc(P.rec)+' g':'—'}</b></p>${P.att.length?`<p class="tip" style="margin:4px 0 0">Earlier tries (crossed out in your manual): ${P.att.filter(a=>!a.ok).map(a=>'<s>'+esc(a.rec)+' g</s>').join(', ')||'none'}</p>`:''}</div>`;
+ <div class="panel"><h3>📓 Your data</h3><p style="margin:0">Mass of 10 mL of water from pipet: <b>${P.done?esc(P.rec)+' g':'—'}</b></p>${P.att.length?`<p class="tip" style="margin:4px 0 0">Earlier tries (crossed out in your Lab Manual): ${P.att.filter(a=>!a.ok).map(a=>'<s>'+esc(a.rec)+' g</s>').join(', ')||'none'}</p>`:''}</div>`;
  wirePip();wire()}
 function wirePip(){const P=S.P;
  on('pDraw',()=>{P.ps='above';P.poff=PW*rnd(1.3,2.4);P.outside=Math.random()<0.7?+rnd(0.01,0.03).toFixed(3):0;P.wiped=false;P.blown=false;OBS={msg:'Water is drawn above the line. Now let it down to the line.',cls:''};act()});
@@ -954,12 +960,12 @@ function wirePip(){const P=S.P;
   if(isNaN(r.v)){say(r.msg,'bad');bad();save();return}
   if(d!==4||Math.abs(r.v-rd)>0.00005){say(d!==4?'Record every digit the analytical balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');bad();save();return}
   const a={rec:raw,ok:rd>=MASS_LO&&rd<=MASS_HI,last:P.last,tared:!!P.taredEmpty};P.att.push(a);
-  if(!a.ok){P.retry=true;say(rd>20?`${esc(raw)} g includes the beaker: the balance was not tared with the empty beaker on it. Pour out the water, dry the beaker, and start again at the balance.`
-   :`${esc(raw)} g is not between 9.9300 and 10.0000 g, so try again (the Lab Manual says so). ${rd>MASS_HI?'Too much water: was the meniscus above the line, did you blow out the tip, or was there a drop on the outside?':'Too little water: was the meniscus below the line?'} Draw a single line through ${esc(raw)} in your manual.`,'bad');save();render();return}
+  if(!a.ok){P.retry=true;say(rd>20?`${esc(raw)} g includes the beaker. The balance was not tared with the empty beaker on it. Pour out the water, dry the beaker, and start again at the balance.`
+   :`${esc(raw)} g is not between 9.9300 and 10.0000 g, so try again (your Lab Manual says so). ${rd>MASS_HI?'Too much water: was the meniscus above the line, did you blow out the tip, or was there a drop on the outside?':'Too little water: was the meniscus below the line?'} Draw a single line through ${esc(raw)} in your Lab Manual.`,'bad');save();render();return}
   P.done=true;P.retry=false;OBS={msg:'',cls:''};act()});
  on('wRetry',()=>{Object.assign(P,{ph:'tare',ps:'empty',load:'empty',inBk:0,rec:'',retry:false,taredEmpty:false,zero:0});OBS={msg:'The beaker is empty and dry. Start again at the balance.',cls:''};act()});
- on('tHint',()=>{const ph=P.ph;say(ph==='prac'||ph==='pipW'?(P.ps==='empty'?'Squeeze the bulb, then use it to draw water above the line.':P.ps==='above'?'Use the tiny steps near the line. Stop when the bottom of the meniscus touches the line in the close-up.':'Wipe off any drop on the outside, then let it drain with the tip touching the wall. Never blow out a volumetric pipet.')
-  :ph==='tare'?(P.load==='beaker'?(P.taredEmpty?'Take the beaker off the balance: you pipet into it on the counter.':'Tap Tare with the empty beaker on the pan.'):'Put the empty, dry beaker on the balance.'):P.load==='beaker'?'Copy the display, all 4 decimals.':'Put the beaker back on the balance.','warn')})}
+ on('tHint',()=>{const ph=P.ph;sayHint(ph==='prac'||ph==='pipW'?(P.ps==='empty'?'Squeeze the bulb, then use it to draw water above the line.':P.ps==='above'?'Use the tiny steps near the line. Stop when the bottom of the meniscus touches the line in the close-up.':'Wipe off any drop on the outside, then let it drain with the tip touching the wall. Never blow out a volumetric pipet.')
+  :ph==='tare'?(P.load==='beaker'?(P.taredEmpty?'Take the beaker off the balance: you pipet into it on the counter.':'Tap Tare (zero) with the empty beaker on the pan.'):'Put the empty, dry beaker on the balance.'):P.load==='beaker'?'Copy the display, all 4 decimals.':'Put the beaker back on the balance.','warn')})}
 
 /* =========================================================
    STATION 5: calculations (MOM Results, Table 2)
@@ -969,39 +975,47 @@ const tv=(i,f)=>+T4()[i-1][f];
 const typedV=k=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?null:r.v};
 const c2=x=>Math.round(x*100)/100,vbW=i=>c2(tv(i,'tf')-tv(i,'ti')),cyW=i=>tv(i,'cy'),dfW=i=>c2(vbW(i)-cyW(i)),avW=i=>Math.round((vbW(i)+cyW(i))/2*1000)/1000,pdW=i=>avW(i)?dfW(i)/avW(i)*100:0;
 const CALC={};
+/* Batch 3: a value that matches another trial's answer (but not this one) = the wrong trial was used */
+const otherTrial=(i,f,v)=>[1,2,3,4].find(j=>j!==i&&Math.abs(f(j)-f(i))>0.004&&Math.abs(v-f(j))<=0.0051)||0;
 [1,2,3,4].forEach(i=>{
  CALC['vb'+i]={i,lab:'Volume dispensed from buret (mL)',want:()=>vbW(i),dec:2,
   hints:()=>['Volume dispensed = final buret reading − initial buret reading.',`${T4()[i-1].tf} mL − ${T4()[i-1].ti} mL = …`,'Keep 2 decimal places, like your readings.'],
-  wrong:v=>close(v,-vbW(i),0.002)?'Backwards: the buret reads larger as water leaves, so it is final − initial.':close(v,TARGET[i-1],0.0001)&&Math.abs(vbW(i)-TARGET[i-1])>0.004?'That is the target. Use your two readings.':close(v,cyW(i),0.002)?'That is the cylinder volume. This box is the buret: final − initial.':null};
+  wrong:v=>close(v,-vbW(i),0.002)?'Backwards: the buret reads larger as water leaves, so it is final − initial.':otherTrial(i,vbW,v)?`That is the Trial ${otherTrial(i,vbW,v)} volume. Use your Trial ${i} readings.`:close(v,TARGET[i-1],0.0001)&&Math.abs(vbW(i)-TARGET[i-1])>0.004?'That is the target. Use your two readings.':close(v,cyW(i),0.002)?'That is the cylinder volume. This box is the buret: final − initial.':null};
  CALC['df'+i]={i,lab:'Difference (mL)',want:()=>dfW(i),dec:2,signed:true,
   hints:()=>['Difference = volume dispensed by the buret − volume in the cylinder.','If the cylinder holds more than the buret delivered, the difference is negative: keep the minus sign.'],
-  wrong:v=>Math.abs(dfW(i))>0.004&&close(v,-dfW(i),0.002)?'Check the order: buret volume − cylinder volume. A negative answer stays negative.':close(v,vbW(i)+cyW(i),0.002)?'Subtract, do not add.':null};
+  wrong:v=>Math.abs(dfW(i))>0.004&&close(v,-dfW(i),0.002)?'Check the order: buret volume − cylinder volume. A negative answer stays negative.':otherTrial(i,dfW,v)?`That is the Trial ${otherTrial(i,dfW,v)} difference. Use your Trial ${i} volumes.`:close(v,vbW(i)+cyW(i),0.002)?'Subtract, do not add.':null};
  CALC['av'+i]={i,lab:'Average volume (mL)',want:()=>avW(i),avg:true,
   hints:()=>['Average = (volume dispensed by the buret + volume in the cylinder) ÷ 2.','Do not round it: if it ends in 5 in the third decimal, keep 3 decimals.'],
   wrong:v=>close(v,vbW(i)+cyW(i),0.002)?'That is the sum. Divide by 2.':close(v,vbW(i),0.0005)||close(v,cyW(i),0.0005)?'That is one of the two volumes. Average them.':null};
  CALC['pd'+i]={i,lab:'% Difference',want:()=>pdW(i),sf:2,signed:true,
   hints:()=>['% difference = difference ÷ average volume × 100.','Use the unrounded average. If the difference is negative, the % difference is negative too.','Round to 2 significant figures.'],
   wrong:v=>{const w=pdW(i);if(Math.abs(w)<1e-9)return null;return close(v,-w,0.03)?'Keep the sign of the difference.':close(v,w/100,0.03)?'Multiply by 100 to make it a percent.':close(v,dfW(i)/vbW(i)*100,0.03)&&Math.abs(vbW(i)-avW(i))>0.004?'Divide by the average volume, not the buret volume.':close(v,dfW(i)/cyW(i)*100,0.03)&&Math.abs(cyW(i)-avW(i))>0.004?'Divide by the average volume, not the cylinder volume.':null}}});
-function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
+/* Batch 3: what a box wants, for the wrong-answer line when there is no specific reason */
+function wants(def){const u=(def.lab.match(/\((mL|g)\)/)||[])[1],what=u==='mL'?'a volume in mL':u==='g'?'a mass in g':/%/.test(def.lab)?'a percent':'a number';
+ const p=def.dec!=null?`${def.dec} decimal places`:def.avg?'2 or 3 decimal places (not rounded)':def.sf?`${def.sf} significant figures`:'';return `This box wants ${what}${p?', with '+p:''}.`}
+function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''}
 function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
  if(def.dec!=null){ok=Math.abs(r.v-w)<=0.005+1e-9;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: write it with <b>${def.dec} decimal places</b>${def.signed?' (a zero difference is 0.00)':''}.`}}
  else if(def.avg){const d=decs(r);ok=(d===2||d===3)&&Math.abs(r.v-w)<=0.5*10**-d+1e-9;if(!ok&&Math.abs(r.v-w)<=0.005+1e-9)msg=d<2?'Right value: keep at least 2 decimal places (do not round the average).':d>3?'Right value: 3 decimal places is enough.':''}
  else{if(Math.abs(w)<1e-9){ok=Math.abs(r.v)<1e-9}else{const n=sigFigs(r);const valOK=Math.abs(r.v-w)<=Math.max(halfUnit(w,2)*1.0001,Math.abs(w)*0.002);ok=valOK&&n===2;if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>2 significant figures</b> (yours has ${n}).`}}
- if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
- c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. '+wants(def)+' Tap 💡 Hint for the first step.';
+ c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct. '+esc(def.hints()[0]),'good'):fb(msg+tryNote(k,true),'bad')}   /* right: the box's rule (its first hint line) */
 function answerFor(k){const def=CALC[k],w=def.want();if(def.dec!=null)return f2(w).replace(/^-0\.00$/,'0.00');if(def.avg){const t=Math.round(w*1000)/1000;return Math.abs(t*100-Math.round(t*100))<1e-6?t.toFixed(2):t.toFixed(3)}return sfmt(w,2)}
 function cInput(k){const c=S.calc,def=CALC[k],ok=c.ok[k],bad=!ok&&/fb bad/.test(c.fb[k]||'');
- return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="${def.signed?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${bad?' aria-invalid="true"':''}></div>
+ return `<div class="crow" id="row_${k}"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(shown)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="${def.signed?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''} aria-describedby="f_${k}"${bad?' aria-invalid="true"':''}></div>
  ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-ck="${k}" aria-label="Check: ${esc(def.lab)}, trial ${def.i}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint: ${esc(def.lab)}, trial ${def.i}">💡</button>`}
  <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" aria-label="Show answer: ${esc(def.lab)}, trial ${def.i}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 const allOk=ks=>ks.every(cdone);
 function calcPhase(){return [1,2,3,4].map(i=>[cdone('vb'+i),cdone('df'+i),cdone('av'+i)].join()).join('|')}
+/* Batch 3: the rounding rules as a list (same as MyOpenMath), used in the calculations station and in References */
+const ROUND_LI='<li>Buret and cylinder readings: 2 decimal places</li><li>Buret volume and difference: 2 decimal places</li><li>Average: do not round (keep 2 or 3 decimal places)</li><li>% difference: 2 significant figures (sig figs)</li><li>Mass: 4 decimal places</li>';
+const ROUND_UL=`<ul class="tip" style="margin:0 0 8px;padding-left:20px">${ROUND_LI}</ul>`;
 function renderCalc(){const st=$('station');const n=CALC_KEYS.filter(cdone).length;
  let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS.length}</span></div>
- <p class="tip">Same boxes and rounding as the MyOpenMath Results page: buret volume and difference to <b>2 decimals</b>, the average <b>not rounded</b> (2 or 3 decimals), and the % difference to <b>2 significant figures</b>. Every value comes from <b>your</b> Table 1.</p>`;
- [1,2,3,4].forEach(i=>{const t=T4()[i-1];h+=`<div class="calcsec"><h3>Trial ${i} (~${TARGET[i-1]} mL) <small style="font-weight:600">initial ${esc(t.ti)} · final ${esc(t.tf)} · cylinder <span class="cylv">${esc(t.cy)}</span> mL</small></h3><div class="trow">${cInput('vb'+i)}${cdone('vb'+i)?cInput('df'+i):''}${cdone('df'+i)?cInput('av'+i):''}${cdone('av'+i)?cInput('pd'+i):''}</div></div>`});
+ <p class="tip" style="margin-bottom:2px">Same boxes and rounding as the MyOpenMath Results page. Every value comes from <b>your</b> Table 1.</p>${ROUND_UL}`;
+ [1,2,3,4].forEach(i=>{const t=T4()[i-1];h+=`<div class="calcsec"><h3>Trial ${i} (about ${TARGET[i-1]} mL) <small style="font-weight:600">initial ${esc(t.ti)} mL, final ${esc(t.tf)} mL, cylinder <span class="cylv">${esc(t.cy)}</span> mL</small></h3><div class="trow">${cInput('vb'+i)}${cdone('vb'+i)?cInput('df'+i):''}${cdone('df'+i)?cInput('av'+i):''}${cdone('av'+i)?cInput('pd'+i):''}</div></div>`});
  if(calcDone())h+=fb('✅ Table 2 is complete. Next: what your results mean.','good')+nextBtn('disc','Go to the discussion');
  st.innerHTML=h;wireCalc(st,renderCalc);wire()}
 function wireCalc(root,rerender){
@@ -1012,8 +1026,8 @@ function wireCalc(root,rerender){
   el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcAct(el.id.slice(2),'check',true,rerender)}}})}
 function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el=$('c_'+k);if(el)c.v[k]=el.value;
  if(what==='check')checkKey(k);
- else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).map(esc).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
- else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).map(esc).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 Hint for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 Answer: ${esc(c.v[k])}. Your report will say you used it.`,'info')}
  A11Y.say(c.fb[k]);save();buildModes();
  if(calcPhase()!==ph||calcDone()){const y=scrollY;rerender();scrollTo(0,y);if(fromKey){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus()}return}
  const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);
@@ -1029,50 +1043,51 @@ function QUESTIONS(){const v=S.calc.v,E=extremes(),dfs=[1,2,3,4].map(i=>+v['df'+
  const trialRe=n=>new RegExp('(trial|#|number|no\\.?)\\s*'+n+'\\b|\\b'+['','one','two','three','four'][n]+'\\b|\\b'+n+'(st|nd|rd|th)?\\s*trial','i');
  return [
  {t:'Discussion',q:'In your own words: Were the differences between the volume dispensed from the buret and the volume contained in the cylinder close to the same for each trial? Why would we expect that they are similar?',
-  hint:`Look at your four differences: ${[1,2,3,4].map(dfv).join(', ')} mL. Are they about the same size? Then: where did the water in the cylinder come from, and how precisely can each piece of glassware be read?`,
+  hint:`Look at your four differences: ${[1,2,3,4].map(dfv).join(', ')} mL. Are they about the same size? Then think: where did the water in the cylinder come from? How exactly can each piece of glassware be read?`,
   ideas:[['Says whether the differences were about the same',/(about|roughly|nearly|close to|fairly|pretty)?\s*(the )?same|similar|close|consistent|equal|did not change|varied|not the same|different/i],['Uses your numbers (the differences)',/-?\d?\.\d\d/],
    ['The cylinder holds the same water the buret delivered',/same water|water (that|which)? ?(was )?(came|come|dispensed|delivered|from the buret)|went (in)?to the cylinder|into the cylinder|(should|would) (be|hold|contain|measure) the same|same (amount|volume)|no water (was )?lost/i],
    ['Each device has a small, fixed reading uncertainty',/uncertain|precision|precise|estimat|read(ing)? (error|uncertaint)|parallax|meniscus|±|0\.0[1-5]|markings?|graduations?|calibrat|accura/i]],
-  sample:`My differences were ${[1,2,3,4].map(dfv).join(', ')} mL, so they were ${spread<=0.1?'close to the same for every trial':'similar in size but not identical'}. We would expect them to be similar because the cylinder holds the same water the buret delivered, so the two volumes should agree. The difference comes only from how precisely each piece of glassware can be read and how well it is calibrated: the buret can be read to about ±0.02 mL and the 10-mL cylinder to a few hundredths of a mL, and those errors are about the same size no matter how much water is measured.`},
+  sample:`My differences were ${[1,2,3,4].map(dfv).join(', ')} mL, so they were ${spread<=0.1?'close to the same for every trial':'similar in size but not identical'}. We expect them to be similar because the cylinder holds the same water the buret delivered. The two volumes should agree. The difference comes from the glassware: how exactly each piece can be read and how well it is calibrated. You can read the buret to about 0.02 mL. You can read the 10-mL cylinder to a few hundredths of a mL. Those errors are about the same size for 2 mL and for 8 mL.`},
  {t:'Conclusion',q:'In your own words: Which trial had the smallest percent difference and which had the largest percent difference? Why would we expect trial 4 to have the smallest percent difference and trial 1 to have the largest?',
   hint:`Compare the sizes of your % differences (ignore the sign): ${[1,2,3,4].map(i=>'Trial '+i+': '+esc(v['pd'+i]||'')+' %').join(', ')}. Then think: the difference stays about the same size, but what happens to it when you divide by a bigger volume?`,
   ideas:[[`Names the trial with the smallest % difference (Trial ${E.lo})`,trialRe(E.lo)],[`Names the trial with the largest % difference (Trial ${E.hi})`,trialRe(E.hi)],
    ['The difference (error) is about the same size every time',/(same|similar|constant|fixed|about equal)[^.]{0,40}(difference|error|uncertaint|amount)|(difference|error|uncertaint)[^.]{0,40}(same|similar|constant|fixed|does not change|doesn.t change)/i],
    ['A larger volume makes the same error a smaller percent',/(larger|bigger|greater|more|8)[^.]{0,40}(volume|ml|water)[^.]{0,80}(smaller|less|lower)[^.]{0,30}(percent|%|fraction|portion|part|proportion)|(divid|fraction|proportion|relative|percent|%)[^.]{0,60}(larger|bigger|greater|more) (volume|ml|amount)|(smaller|small) (volume|amount)[^.]{0,60}(larger|bigger|greater|more)[^.]{0,20}(percent|%|fraction|portion|part)/i]],
-  sample:`Trial ${E.lo} had the smallest percent difference (${esc(v['pd'+E.lo]||'')} %) and Trial ${E.hi} had the largest (${esc(v['pd'+E.hi]||'')} %). We would expect Trial 4 to have the smallest percent difference because the error in reading the buret and the cylinder is about the same size in every trial, a few hundredths of a mL. Dividing that same error by 8 mL makes it a much smaller percent than dividing it by 2 mL, so Trial 1, the smallest volume, should have the largest percent difference.`}]}
+  sample:`Trial ${E.lo} had the smallest percent difference (${esc(v['pd'+E.lo]||'')} %). Trial ${E.hi} had the largest (${esc(v['pd'+E.hi]||'')} %). The error in reading the buret and the cylinder is about the same size in every trial, a few hundredths of a mL. Dividing that same error by 8 mL gives a much smaller percent than dividing it by 2 mL. So we expect Trial 4 to have the smallest percent difference. Trial 1, the smallest volume, should have the largest.`}]}
 const SAMPLE_WORDS=25;
 const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
-const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${['Discussion','Conclusion'][i]}">👀 Sample</button>`:'';
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${['Discussion','Conclusion'][i]}">👀 Sample answer</button>`:'';
 const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
 function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
  const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
 function allNotes(){const out=[],b=S.B,D=S.D,P=S.P;const T=T4();
  if(S.cls.par)out.push('Classroom buret: first look was taken with the eye not level.');
- if(b.spill)out.push('Started filling the buret with the stopcock open; water ran out of the tip.');
+ if(b.spill)out.push('Started filling the buret with the stopcock open. Water ran out of the tip.');
  if(b.funnelLeft)out.push('Left the funnel on top of the buret.');
  if(b.flushed===false)out.push('Did not flush the air bubble out of the buret tip.');
  if(b.streamed)out.push(`Got a stream instead of single drops ${b.streamed} time${b.streamed>1?'s':''} while practicing.`);
- T.forEach((t,i)=>{const f=[...t.flags];if(t.par.length)f.push(t.par.join(' and ')+' reading taken with the eye not level (parallax)');if(f.length)out.push(`Trial ${i+1}: ${f.join('; ')}.`)});
- const red=D.trials.filter(t=>t.bad);if(red.length)out.push(`Redid ${red.length} trial${red.length>1?'s':''} (${red.map(t=>t.why).join('; ')}).`);
+ T.forEach((t,i)=>{const f=[...t.flags];if(t.par.length)f.push(t.par.join(' and ')+' reading taken with the eye not level (parallax)');if(f.length)out.push(`Trial ${i+1}: ${f.join(', ')}.`)});
+ const red=D.trials.filter(t=>t.bad);if(red.length)out.push(`Redid ${red.length} trial${red.length>1?'s':''} (${red.map(t=>t.why).join(', ')}).`);
  if(D.addTried)out.push('Tried to add water to the buret between trials.');
  const bad=P.att.filter(a=>!a.ok);if(bad.length)out.push(`Pipet: ${bad.length} weighing${bad.length>1?'s':''} outside 9.9300–10.0000 g before a good one.`);
  if(P.last&&P.last.blown)out.push('Pipet: blew out the last drop.');if(P.last&&!P.last.wiped&&P.last.outside>0)out.push('Pipet: did not wipe a drop off the outside of the tip.');
  return out.length?out.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>Nothing unusual.</li>'}
 function detectiveHTML(){const T=T4(),e=S.env;const row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
- return `<p class="tip">Now that your calculations are done, here is what really happened. Your 10-mL cylinder’s scale reads <b>${(e.cs*100).toFixed(1)} %</b> ${e.cs>=0?'high':'low'} and is off by <b>${e.c0>=0?'+':''}${e.c0.toFixed(2)} mL</b> at the bottom (a graduated cylinder is far less exact than Class A glassware). After the first trial it was wet: about <b>${e.film.toFixed(2)} mL</b> of water left on its walls drained into the next measurement.</p>
+ return `<p class="tip" style="margin-bottom:2px">Your calculations are done, so here is what really happened.</p><ul class="tip" style="margin:0 0 8px;padding-left:20px"><li>Your 10-mL cylinder’s scale reads <b>${(e.cs*100).toFixed(1)} %</b> ${e.cs>=0?'high':'low'}.</li><li>It is also off by <b>${e.c0>=0?'+':''}${e.c0.toFixed(2)} mL</b> near the bottom.</li><li>A graduated cylinder is much less exact than Class A glassware.</li><li>After Trial 1 the cylinder was wet. About <b>${e.film.toFixed(2)} mL</b> of water stayed on its walls. It went into the next reading.</li></ul>
  <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="detect"><tr><th></th>${T.map((t,i)=>`<th>Trial ${i+1}</th>`).join('')}</tr>
  ${row('Really left the buret (mL)',T.map(t=>((t.Rf-t.Ri)*e.bk).toFixed(3)))}${row('Really in the cylinder (mL)',T.map(t=>(t.vin||0).toFixed(3)))}${row('Cylinder scale showed (mL)',T.map(t=>(t.cyR||0).toFixed(3)))}${row('<b>Your difference (mL)</b>',T.map((t,i)=>'<b>'+dfv(i+1)+'</b>'))}</table></div>
- <p class="tip">Your 10-mL pipet really delivers <b>${e.pip.toFixed(3)} mL</b> (Class A: 10.00 ± 0.02 mL), and water at ${e.T} °C has a density of ${rhoW(e.T).toFixed(5)} g/mL, so a perfect pipetting weighs ${(e.pip*rhoW(e.T)).toFixed(4)} g.</p>`}
+ <p class="tip">Your 10-mL pipet really delivers <b>${e.pip.toFixed(3)} mL</b>. (Class A allows 10.00 ± 0.02 mL.) Water at ${e.T} °C has a density of ${rhoW(e.T).toFixed(5)} g/mL. So a perfect pipetting weighs ${(e.pip*rhoW(e.T)).toFixed(4)} g.</p>`}
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
   return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
-  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  <p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  const v=S.calc.v;
- st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
+ st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
+ <p class="tip">Answer the Discussion and Conclusion questions. Write in your own words (pasting is off).</p>
  <div class="panel"><h3>📓 Your results (Table 2)</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Table 2"><table class="nb t2"><tr><th>Trial</th><th>Buret (mL)</th><th>Cylinder (mL)</th><th>Difference (mL)</th><th>% Difference</th></tr>${[1,2,3,4].map(i=>`<tr><td>${i}</td><td>${esc(v['vb'+i])}</td><td>${esc(T4()[i-1].cy)}</td><td>${esc(v['df'+i])}</td><td>${esc(v['pd'+i])}</td></tr>`).join('')}</table></div>
- <h3 style="margin-top:10px">Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul></div>
+ <h3 style="margin-top:10px">Notes on your technique</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul></div>
  ${Q.map((_,i)=>qBlock(i)).join('')}
  <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: what really happened?</b></summary>${detectiveHTML()}</details>
  <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
@@ -1082,7 +1097,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
  st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
- function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+Q[i].sample,'info')+'</div>'})}
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report will say you viewed it, and it flags answers that match it.<br>'+Q[i].sample,'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 
 /* =========================================================
@@ -1104,19 +1119,19 @@ function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]
  chk(P.demoTries<=1,'Pipet practice passed the instructor check first try',`Pipet practice took ${P.demoTries} tries`);
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
-function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show Answer':''}.</small></p></section>`}
-function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')}
-const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show answer':''}.</small></p></section>`}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show answer or sample answer view(s), marked “(shown)”.':'none.')}
+const SA=k=>S.calc.as[k]?' <i>(shown)</i>':'';
 const cv=k=>esc(S.calc.v[k]||'');
 function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  return `<section><h1>Exp 0a – Laboratory Techniques Exercise: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
  <small>Completed with the Lab Techniques Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
 function table1HTML(){const T=T4();return `<table><tr><th>Trial</th><th>Initial buret reading (mL)</th><th>Final buret reading (mL)</th><th>Volume in cylinder (mL)</th></tr>${T.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.ti)}</td><td>${esc(t.tf)}</td><td>${esc(t.cy)}</td></tr>`).join('')}</table>`}
 function mapHTML(){return `<div class="mapprint">${ROOM.map(c=>`<div>${c.ic||''}<br>${c.bench?'bench':esc(c.name)}</div>`).join('')}</div><p><small>Front of the room at the bottom.</small></p>`}
-function glassTableHTML(){return `<table><tr><th>Device</th><th>Precision</th></tr><tr><td>Graduated measuring devices</td><td>Estimate 1 place beyond the markings shown</td></tr><tr><td>Volumetric flasks (Class A)</td><td>10.00 ± 0.02 · 25.00 ± 0.03 · 50.00 ± 0.05 · 100.00 ± 0.08 · 250.0 ± 0.12 mL</td></tr><tr><td>Volumetric pipets (Class A)</td><td>1.000 ± 0.002 · 2.000 ± 0.005 · 5.00 ± 0.01 · 10.00 ± 0.02 · 25.00 ± 0.03 mL</td></tr><tr><td>Burets (Class A)</td><td>25.00 ± 0.03 · 50.00 ± 0.05 mL</td></tr><tr><td>Autopipets</td><td>Same as Class A volumetric pipets</td></tr></table>`}
+function glassTableHTML(){return `<table><tr><th>Device</th><th>Precision</th></tr><tr><td>Graduated measuring devices</td><td>Estimate 1 place beyond the markings shown</td></tr><tr><td>Volumetric flasks (Class A)</td><td>10.00 ± 0.02, 25.00 ± 0.03, 50.00 ± 0.05, 100.00 ± 0.08, 250.0 ± 0.12 mL</td></tr><tr><td>Volumetric pipets (Class A)</td><td>1.000 ± 0.002, 2.000 ± 0.005, 5.00 ± 0.01, 10.00 ± 0.02, 25.00 ± 0.03 mL</td></tr><tr><td>Burets (Class A)</td><td>25.00 ± 0.03, 50.00 ± 0.05 mL</td></tr><tr><td>Autopipets</td><td>Same as Class A volumetric pipets</td></tr></table>`}
 function dataRecordHTML(){return header('Data Record')+`<section><h2>DATA</h2><p>Water level in buret: <b>${esc(S.cls.rec)} mL</b></p><h3>Table 1. Data for Dispensing Volumes from a Buret</h3>${table1HTML()}
  <p>Mass of 10 mL of water from pipet: <b>${esc(S.P.rec)} g</b>${S.P.att.filter(a=>!a.ok).length?` &nbsp; <small>(earlier tries, crossed out: ${S.P.att.filter(a=>!a.ok).map(a=>'<s>'+esc(a.rec)+'</s>').join(', ')})</small>`:''}</p>
- <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section><section><h2>Notebook observations</h2><ul>${allNotes()}</ul></section>
+ <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section><section><h2>Lab notes</h2><ul>${allNotes()}</ul></section>
  <section><h2>Appendix: Exp 0a</h2><h3>Sketch of Lab Classroom</h3>${mapHTML()}<h3>Table 1. Appropriate Precision for Volumetric Glassware</h3>${glassTableHTML()}</section>`}
 function calcResultsHTML(){const T=T4();return header('Calculations & Results')+techniqueHTML()+`<section><h2>CALCULATIONS (Trial 1)</h2><p>
  Volume dispensed from buret: ${esc(T[0].tf)} mL − ${esc(T[0].ti)} mL = <b>${cv('vb1')} mL</b>${SA('vb1')}<br>
@@ -1133,7 +1148,7 @@ function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const
  ${Tb(`<tr><th>Trial</th><th>Initial buret reading (mL)</th><th>Final buret reading (mL)</th><th>Volume in cylinder (mL)</th></tr>${T.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.ti)}</td><td>${esc(t.tf)}</td><td>${esc(t.cy)}</td></tr>`).join('')}`)}
  ${Tb(row('Mass of 10 mL of water from pipet (g)',esc(S.P.rec)))}
  <h3 style="margin:14px 0 6px">Question 3: Results (Table 2)</h3>${Tb(`<tr><th>Trial</th><th>Buret (mL)</th><th>Difference (mL)</th><th>Average (mL)</th><th>% Difference</th></tr>${[1,2,3,4].map(i=>`<tr><td>${i}</td><td>${cv('vb'+i)}</td><td>${cv('df'+i)}</td><td>${cv('av'+i)}</td><td>${cv('pd'+i)}</td></tr>`).join('')}`)}
- <p class="tip">Type the values exactly as shown: MOM checks the same decimals and sig figs this lab did. MOM shows the cylinder volumes in Table 2 for you.</p>
+ <p class="tip">Type the values exactly as shown. MyOpenMath checks the same decimals and significant figures this lab did. MyOpenMath shows the cylinder volumes in Table 2 for you.</p>
  <h3 style="margin:14px 0 6px">Question 4: upload PDF 2 (Calculations & Results)</h3>
  <h3 style="margin:14px 0 6px">Questions 5–6: Discussion and Conclusion</h3><p class="tip">Copy your two answers from Station 6.</p>`}
 function renderReport(){const st=$('station');
@@ -1169,10 +1184,10 @@ window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report')
 window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
 
 /* ---------- side panels ---------- */
-$('refBody').innerHTML=`<div class="refcard"><b>Reading glassware</b><br>Eye level with the liquid · bottom of the meniscus · estimate one place past the smallest marks.<br>Buret (0.1 mL lines): 2 decimals, numbers go <b>down</b>. 10-mL cylinder (0.1 mL lines): 2 decimals, numbers go <b>up</b>. Analytical balance: every digit (4 decimals).</div>
+$('refBody').innerHTML=`<div class="refcard"><b>Reading glassware</b><ul style="margin:4px 0 0;padding-left:20px"><li>Get your eye level with the liquid.</li><li>Read the bottom of the meniscus.</li><li>Estimate one place past the smallest marks.</li><li>Buret (0.1 mL lines): 2 decimal places. The numbers go <b>down</b>.</li><li>10-mL cylinder (0.1 mL lines): 2 decimal places. The numbers go <b>up</b>.</li><li>Analytical balance: every digit (4 decimal places).</li></ul></div>
  <div class="refcard"><b>Equations</b><br>Volume dispensed = final − initial buret reading<br>Difference = buret volume − cylinder volume<br>Average = (buret + cylinder) ÷ 2<br>% difference = difference ÷ average × 100</div>
  <div class="refcard"><b>Table 1 (Exp 0a): precision for volumetric glassware</b>${glassTableHTML()}</div>
- <div class="refcard"><b>Rounding (MyOpenMath)</b><br>Readings: 2 decimals · buret volume and difference: 2 decimals · average: do not round (2 or 3 decimals) · % difference: 2 sig figs · mass: 4 decimals</div>`;
+ <div class="refcard"><b>Rounding (same as MyOpenMath)</b><ul style="margin:4px 0 0;padding-left:20px">${ROUND_LI}</ul></div>`;
 $('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, rules:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 0a and its Table 1, and the MyOpenMath report “Exp 0a” and its pre-lab quiz (same boxes, ranges and rounding).</div>
  <div class="refcard"><b>Physics behind the numbers:</b> the buret level moves with every drop that leaves the tip; the 10-mL graduated cylinder has a small calibration error, and a wet cylinder keeps a film of water from the last trial, the same pattern as real FCC class data (the cylinder usually reads a little more than the buret delivered). The pipet delivers its own true volume, and water’s density at your lab temperature turns that into grams. Your technique decides the rest: air in the tip, a funnel left on, hanging drops, parallax, and how you set and drain the pipet.</div>
  <div class="refcard"><b>Pictures:</b> glassware drawings from the CHEM 3A Virtual Lab Hub (Exp 0a).</div>`;
@@ -1220,7 +1235,7 @@ const TOURS={
  map:[['#station .room','The lab room from above. Tap each place as it is named. Your map goes on PDF 1.']],
  buretC:[['#scene','The classroom buret. Tap Read to look at it up close.'],['#rdC','Read it at eye level and record it with 2 decimal places.'],['#station .steps','Your steps. The one marked ▶ is next.']],
  buret:[['#scene','Your buret. The picture shows what you do: the stopcock, the tip, and what is under it.'],['#station .steps','Your steps. The one marked ▶ is next.'],['#station .ctl .btnrow','Buttons for this step. You decide when each step is done.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.']],
- disp:[['#scene','The buret over the 10-mL graduated cylinder. Drag the stopcock or use the slider.'],['#station .steps','The steps for each trial, from the Lab Manual.'],['#station .nb','Your notebook (Table 1). Copy every value into your Lab Manual in ink.']],
+ disp:[['#scene','The buret over the 10-mL graduated cylinder. Drag the stopcock or use the slider.'],['#station .steps','The steps for each trial, from the Lab Manual.'],['#station .nb','📓 Your data (Table 1). Copy every value into your Lab Manual in ink.']],
  pip:[['#scene','The bench: a beaker of DI water, the pipet, and where it goes.'],['#station .steps','Practice first, then pipet into a tared beaker and weigh it.']],
  calc:[['#station .calcsec','The same boxes and rounding as the MyOpenMath Results page. Every value comes from your Table 1.']],
  disc:[['#station .qbox','Answer each question in your own words (pasting is off). The checklist under each box shows the key ideas you covered.'],['#det','🔍 Lab detective: see what really happened.']],
