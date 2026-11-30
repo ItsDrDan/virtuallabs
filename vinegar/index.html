@@ -1385,11 +1385,14 @@ window.selfTest=function(){const out=[];
 /* hook for the robot check (tools/check-vinegar.js) */
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it. */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
+   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
  if(tg.closest&&tg.closest('input,textarea,select'))return;
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
+ e.preventDefault();if(b)b.click()}
 window.Exp5f={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,eqTotal,look,kept,g1,g2,known,stopStream,deliver,balRead,cur,CALC_KEYS,techniqueList,preDone};
 
 function tourKey(){const s=S.station;if(s==='setup')return preDone()?'setup':'prelab';
