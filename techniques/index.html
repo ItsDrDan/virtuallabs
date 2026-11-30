@@ -700,7 +700,7 @@ function renderBuret(){const st=$('station'),b=S.B,C=S.cls,s0=b.st;
  const scene=s0==='class'?buretSVG({cls:true,R:classLevel()}):buretSVG();
  st.innerHTML=`<div class="toprow"><h2>🔍 Buret basics</h2><span class="pill ${buretDone()?'good':''}">${L.filter(x=>x[0]).length}/${L.length}</span></div>
  ${benchHTML(scene,stepList(L),ctl,def,['drop','half'].includes(s0))}
- <div class="panel"><h3>📓 Notebook</h3><p style="margin:0">Water level in buret: <b>${C.ok?esc(C.rec)+' mL':'—'}</b>${C.ok?' <span class="pill good">instructor check ✓</span>':''}</p></div>`;
+ <div class="panel"><h3>📓 Notebook</h3><p style="margin:0">Water level in buret: <b>${C.ok?esc(C.rec)+' mL':'—'}</b>${C.ok?' <span class="pill good">instructor check ✓</span>':''}</p>${C.ok?`<p class="tip" style="margin:6px 0 0">📨 <b>Heads up:</b> in this virtual lab the classroom buret level is set for you alone, so it will not match the class value MyOpenMath expects. If you turn in your report in MyOpenMath, message your professor so this answer is graded by hand.</p>`:''}</div>`;
  wireBuret();wire()}
 function wireBuret(){const b=S.B,C=S.cls;const gos=x=>{b.st=x;stopFlow();act()};
  on('rdC',()=>openReader({kind:'bur',r:classLevel(),title:'Classroom buret',rec:'Record',note:'Then your instructor checks it.',onRecord:(raw,val,par)=>{
@@ -1042,6 +1042,7 @@ function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and c
 function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const Tb=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;const T=T4();
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record + lab-room sketch)</h3>
  <h3 style="margin:14px 0 6px">Question 2: Data</h3>${Tb(row('Water level in buret (mL)',esc(S.cls.rec)))}
+ <p class="tip">📨 <b>Heads up:</b> in this virtual lab the classroom buret level is set for you alone, so it will not match the class value MyOpenMath expects. If you turn in your report in MyOpenMath, message your professor so this answer is graded by hand.</p>
  ${Tb(`<tr><th>Trial</th><th>Initial buret reading (mL)</th><th>Final buret reading (mL)</th><th>Volume in cylinder (mL)</th></tr>${T.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.ti)}</td><td>${esc(t.tf)}</td><td>${esc(t.cy)}</td></tr>`).join('')}`)}
  ${Tb(row('Mass of 10 mL of water from pipet (g)',esc(S.P.rec)))}
  <h3 style="margin:14px 0 6px">Question 3: Results (Table 2)</h3>${Tb(`<tr><th>Trial</th><th>Buret (mL)</th><th>Difference (mL)</th><th>Average (mL)</th><th>% Difference</th></tr>${[1,2,3,4].map(i=>`<tr><td>${i}</td><td>${cv('vb'+i)}</td><td>${cv('df'+i)}</td><td>${cv('av'+i)}</td><td>${cv('pd'+i)}</td></tr>`).join('')}`)}
