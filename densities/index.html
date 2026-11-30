@@ -778,10 +778,10 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  else if(def.tolAbs!=null)ok=Math.abs(r.v-w)<=def.tolAbs;
  else if(def.rel!=null)ok=Math.abs(r.v-w)<=Math.abs(w)*def.rel;
  else{const n=sigFigs(r),want=sfOf(def);const valOK=Math.abs(r.v-w)<=Math.max(def.tol*Math.abs(w),halfUnit(w,Math.max(n,want))*1.0001)||(k==='uM'&&Math.abs(r.v-(uV('dU',dens('U'))-fit().b)/fit().m)<=0.02*Math.abs(w));
-  ok=valOK&&n===want;if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>${want} significant figures</b> in this box (yours has ${n}).`}
+  ok=valOK&&n===want;if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>${want} significant figures</b> in this box (yours has ${n}).`+(n<want&&!/\./.test(r.mant)&&/0$/.test(r.mant)?' Zeros at the end of a whole number don’t count. Put a decimal point after it (like 20.) to show they are measured.':'')}
  if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
  c.ok[k]=ok;c.fb[k]=ok?fb(k==='uM'?'✅ Correct. Your unknown is marked on the graph.':'✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
-function answerFor(k){const def=CALC[k],w=def.want();if(def.dec!=null)return w.toFixed(def.dec);if(def.tolAbs!=null)return w.toFixed(2);if(def.rel!=null)return sfmt(w,k==='r2'?4:4);return sfmt(w,sfOf(def))}
+function answerFor(k){const def=CALC[k],w=def.want();if(def.dec!=null)return w.toFixed(def.dec);if(def.tolAbs!=null)return w.toFixed(2);if(def.rel!=null)return sfmt(w,k==='r2'?4:4);const t=sfmt(w,sfOf(def));return sigFigs(readNum(t))<sfOf(def)&&!/[.e]/.test(t)?t+'.':t}
 function cInput(k,short){const c=S.calc,def=CALC[k],ok=c.ok[k];
  return `<div class="crow"><div><label for="c_${k}">${short||def.lab}${c.as[k]?' <i>(SA)</i>':''}</label><input class="num ${ok?'ok':c.tried[k]?'no':''}" id="c_${k}" inputmode="${k==='perr'||k==='b'?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
  ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}

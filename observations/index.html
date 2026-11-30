@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Exp 2a Virtual Lab: Introduction to Qualitative Observations (the copper cycle), CHEM 1A make-up.
+     Matches the MyOpenMath report "Exp 2a - Introduction to Qualitative Observations" (aid 23137764, cid 334694), in order:
+     1307355 mass of copper wire (4 decimals, 0.1–0.9 g); 757122 Rxn 1 clarity/color of Cu(NO3)2(aq) (transparent, blue); 757134 what indicated NO2 (essay);
+     958177 Rxn 1 observations; 757131 Rxn 2 NaNO3(aq) supernatant (transparent, colorless); 958182 observations; 757137 what showed Cu(OH)2 → CuO (essay);
+     757138 removed when filtering CuO (H2O(l), NaNO3(aq), NaOH(aq) of 8); 958190 observations; 757133 CuSO4(aq) (transparent, blue); 958194 observations;
+     1307446 removed when Cu washed/decanted (H2SO4(aq), H2O(l), ZnSO4(aq) of 7); 958195 observations; 1307468 beaker 10–150 g, beaker + Cu between
+     beaker + 10 % and + 200 % of the wire (4 decimals); 1307482 Data Record upload; 1307421 Results: mass recovered (4 decimals), % recovery (2–4 sig figs);
+     1307419 Calculations upload; 1310223 error analysis a–g (high/low/not affected + explain: spill L, too much NaOH N, bump L, too little H2SO4 H,
+     leftover Zn H, solid lost decanting acetone L, not dry H). Pre-lab quiz aid 23137752: 1309483 purpose, 1309481 hazards (13 blanks),
+     1977727 bumping, 1977729 flocculent, 1977731 percent recovery (5 sig figs).
+     Copper ledger: every gram of the wire is tracked. Real stoichiometry: 4.0 mL 16 M HNO3 leaves excess acid that NaOH must neutralize before Cu(OH)2
+     forms (about 9 mL of 6 M NaOH needed); Zn reduces Cu2+ while part of it reacts with the excess H2SO4 (about 0.6 g needed of the 1.0 g).
+     Calibrated to FA26 class reports (15 partner pairs: wire 0.430–0.477 g, median recovery 78 %, p10–p90 about 64–119 %).
+     Sources: FCC CHEM 1A Lab Manual Fall 2026, Exp 2a. Layout, checks, report and tour from the Exp 5b density lab. -->
+<title>Copper Cycle Virtual Lab • ItsDrDan • CHEM 1A</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%94%8E%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation}button,.chip,.btn,.mode,input,select,textarea,label,summary{touch-action:manipulation}.hidden{display:none!important}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}.mode:disabled{opacity:.5;cursor:not-allowed}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:16.5px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
+#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:26px;font-weight:900}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16.5px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
+.lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
+.tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
+.num{min-width:0;width:100%;min-height:50px;font-size:18px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px;background:#fff}
+.num.ok{border-color:#4fa36a;background:#f0faf3}.num.no{border-color:#d9776f;background:#fff6f5}
+.hintbox{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5;padding:12px 14px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.fb.info{border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 150px}
+.btnrow.mini{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.btnrow.mini:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:800;cursor:pointer;font-size:15.5px}
+.chip.on{background:#263840;color:#fff;border-color:#263840}.chip.done:not(.on){border-color:#4fa36a;background:#eef9f1}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0002}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#eef3f7}
+.pill.good{background:#e5f6ea;color:#2f7d4a}.pill.warn{background:#fff1d1;color:#8a5a00}.pill.bad{background:#fdecea;color:#a2433b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding:6px 8px;text-align:left;font-size:14.5px;vertical-align:top}th{background:#f3f7fa}
+.tablewrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene{background:linear-gradient(180deg,#232c3a,#3a4658);border-radius:18px;padding:8px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;background:#d7f0e4;color:#123;border-radius:10px;padding:6px 12px;text-align:right;border:3px solid #6b7a86}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{counter-reset:s;margin:6px 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;margin:4px 0;background:#f6f8fa;font-weight:700;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
+.steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
+.steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
+.graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
+.graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
+.ideas{list-style:none;padding:0;margin:8px 0}.ideas li{padding:3px 0;font-weight:600}
+.class{font-size:13.5px;background:#f4f1fb;border-radius:12px;padding:8px 10px;margin-top:8px}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
+.vidbtn.on{border:2px solid #c0645a}
+.vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+#report{display:none}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
+ .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h3{margin:0 0 6px;font-size:18px}
+.trialtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.trialtabs .pill{font-size:13px}
+.speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
+.liq{font-weight:800}
+.notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
+.notebook table td,.notebook table th{background:#fffef8}
+.ok-dot{color:#2f7d4a;font-weight:900}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline .btn{min-height:50px}
+.choice{display:grid;gap:8px;margin:8px 0}
+.choice .chip{border-radius:14px;text-align:left}
+.calcsec{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff;margin:10px 0}
+.calcsec h3{margin:0 0 8px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cgrid label,.crow label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:end;margin:6px 0}
+.crow .btn{min-height:50px;padding:6px}
+.cfb{grid-column:1/-1}
+.detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
+ #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
+ #report section{break-inside:avoid}
+}
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
+.benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.g{background:#f6f8fa;border-radius:12px;padding:6px 8px;text-align:center}.g small{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.g b{font-size:16px;display:flex;gap:6px;align-items:center;justify-content:center}
+.obs{margin-top:10px;border-radius:14px;padding:11px 14px;border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff);font-weight:600}
+.obs.ok{border-left-color:#4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}.obs.warn{border-left-color:#efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec)}.obs.bad{border-left-color:#d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.grp{font-weight:900;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 2px 2px}
+.ctl .btnrow{margin-top:6px}.ctl .btnrow .btn{flex:1 1 130px;font-size:15.5px;padding:9px 10px}
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold.on{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
+dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#0b1a2a88}
+.zoom{display:block;width:100%;max-width:280px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.eye{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.eye .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.nb th,.nb td{font-size:13.5px;white-space:nowrap}.nb td.x{text-decoration:line-through;color:#8a97a6}.nb td.rough{color:#6b7883;font-style:italic}
+.newtrial{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.pipzoom{max-width:240px}
+.curve{display:block;width:100%;max-width:420px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.prelab .qbox select{min-height:44px;font-size:15.5px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%}
+.prelab .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.tech li{margin:2px 0}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 5px}.sciprev{flex:1 1 140px}
+.scib{min-height:38px;min-width:48px;padding:2px 10px;border-radius:10px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+dialog .zoom{max-height:42vh;width:auto;max-width:100%}
+@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+.tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
+.tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
+.tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
+.tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
+.tourbtn{border:2px solid #cdbbec;background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
+@media print{.tourpop,.tourbtn{display:none!important}}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.multi .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.multi input,.prelab input[type=radio],.rowpick input{width:22px;height:22px;flex:0 0 22px}
+.rowpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
+.rowpick label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:2px solid #cfdbe6;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+.sheet td,.sheet th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.sheet th{font-family:inherit}
+.sheet td:nth-child(2){font-family:inherit;font-weight:700}
+@media(max-width:480px){.sheet th,.sheet td{font-size:12.5px;padding:4px 5px}.sheet .chip{min-width:44px!important;padding:4px 8px!important}}
+.chart{display:block;width:100%;max-width:560px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.xl{border:2px solid #1f7a4d;border-radius:14px;padding:10px 12px;background:#f3fbf6;margin:10px 0}
+.xl h3{margin:0 0 6px;font-size:17px;color:#16603b}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.ticks label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}
+.ticks input{width:22px;height:22px}
+.unkb{display:inline-block;background:#fff7d6;border:2px solid #e3c45a;border-radius:10px;padding:2px 10px;font-weight:900}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.benchgrid .ctl .steps{margin-top:0}
+body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation}
+.pipzoom{max-height:150px;width:auto}
+.nb td:first-child{white-space:normal;min-width:150px}.nb td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+@media(max-width:900px){.benchgrid .ctl{order:-1}.benchgrid .scene svg{height:34vh}.benchgrid{gap:8px}}
+.dropfall{animation:dropf .35s ease-in forwards}@keyframes dropf{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}
+
+.modes{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cchips .chip{min-height:44px;font-size:15px;padding:6px 12px}
+.chip.bad{border-color:#d9776f;background:#fff6f5}.chip.good{border-color:#4fa36a;background:#eef9f1}
+.tog{min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:700;cursor:pointer;text-align:left;font-size:15px}
+.chip.on:disabled{opacity:1}.chip:disabled:not(.on){opacity:.55}
+.btnrow.mini{display:flex;justify-content:flex-start}.btnrow.mini>span:empty{display:none}.btnrow.mini .btn{flex:0 1 auto;min-width:120px}
+.tog[aria-pressed="true"]{background:#263840;color:#fff;border-color:#263840}
+.multigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
+.style{list-style:none;padding:0;margin:4px 0;font-size:14px}.style li{padding:2px 0;font-weight:600;color:#8a5a00}
+.ledger td:nth-child(2),.ledger td:nth-child(3){font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right}
+.rxhead{font-size:15px;margin:4px 0 8px;color:#334155}
+.sent{font-size:16.5px}
+.haz select{min-height:44px;font-size:15px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%;margin:2px 0}
+.haz p{line-height:2.4;margin:4px 0}
+</style></head><body>
+<div class="app">
+<header class="hero">
+ <div>
+  <span class="badge">🔎 Exp 2a • ItsDrDan • CHEM 1A</span>
+  <h1><span class="a">The Copper Cycle</span> <span class="b">Observation Lab</span></h1>
+  <p class="subtitle">Take a copper wire through five reactions and back to copper. Describe what you see like a scientist, then find your percent recovery.</p>
+ </div>
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <path d="M30 14h40v6h-4v52c0 10-7 16-16 16s-16-6-16-16V20h-4z" fill="#fff" stroke="#52677a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M35 50h30v22c0 7-6 12-15 12s-15-5-15-12z" fill="#3b8fd8" opacity=".75"/>
+  <path d="M38 78q12 6 24 0" stroke="#b5562e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="74" cy="30" r="15" fill="#fff" stroke="#f59e0b" stroke-width="4"/><path d="M84 41l10 10" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M68 30q6-8 12 0" stroke="#a0522d" stroke-width="3" fill="none"/>
+ </svg></div>
+</header>
+
+<details class="howto"><summary>📘 How to use this lab</summary><ul>
+ <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 2a: five reactions that turn copper into other compounds and back into copper.</li>
+ <li>Look closely at the picture after every step. A lined white card sits behind the beaker so you can judge clarity: can you see the lines through the liquid?</li>
+ <li>Write observations the way the manual asks: past tense, no I/we/you, enough detail that someone else could see the same thing, and no conclusions.</li>
+ <li>You decide how to do each step. Your technique changes how much copper you get back, just like in the real lab.</li>
+ <li>Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it. A sample observation opens after you write your own.</li>
+ <li>Station 4 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
+</ul></details>
+
+<div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
+<nav class="modes" id="modes" aria-label="Lab stations"></nav>
+
+<div class="main">
+ <section class="card" id="station" aria-live="polite"></section>
+ <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
+ <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
+ <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
+</div>
+<div id="report"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const r4=x=>Math.round(x*1e4)/1e4;
+const sh=n=>[...Array(n).keys()].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+
+/* ---------- constants ---------- */
+const CU=63.55,CUO=79.55,ZN=65.38;                 /* yellow-sheet molar masses (g/mol) */
+const HNO3_MMOL=4.0*16,NAOH_M=6;                   /* 4.0 mL of 16 M HNO3; 6 M NaOH */
+const SHOW_AFTER=3,SAMPLE_WORDS=25,MIN_WORDS=8;
+const CLAR=['transparent','translucent','opaque'];
+const COLS=['red','orange','yellow','green','blue','purple','black','white','colorless'];
+const SWATCH={red:'#d9363e',orange:'#f08a24',yellow:'#f2d33b',green:'#3f9a5a',blue:'#2f86d6',purple:'#8a4fc4',black:'#1c1c1c',white:'#ffffff',colorless:'linear-gradient(135deg,#fff 45%,#cfd8e3 50%,#fff 55%)'};
+
+/* ---------- state ---------- */
+const KEY='observationsLab.v1';
+const qs=new URLSearchParams(location.search);
+const makeEnv=()=>({wire:+rnd(0.432,0.478).toFixed(4),coat:+rnd(0.0006,0.0016).toFixed(4),wet:+rnd(0.006,0.014).toFixed(4),bk:+rnd(96.5,108.5).toFixed(4),
+ evap:+rnd(0.05,0.12).toFixed(3),fines:+rnd(0.01,0.06).toFixed(4),dec:+rnd(0.0015,0.006).toFixed(4),paper:+rnd(0.06,0.09).toFixed(3),salt:+rnd(0.10,0.16).toFixed(3),
+ zr:+rnd(0.18,0.26).toFixed(3),film:+rnd(0.35,0.5).toFixed(3),outWet:+rnd(0.06,0.16).toFixed(4),zn:+rnd(0.985,1.03).toFixed(4),hotOff:+rnd(0.002,0.005).toFixed(4)});
+const fresh=()=>{const env=makeEnv();return {v:1,station:'bench',cur:1,name:'',email:'',env,started:new Date().toISOString(),pre:null,
+ bal:{zero:0,load:''},rec:{wire:'',bk:'',fin:''},recOK:{wire:false,bk:false,fin:false},flags:{},
+ r1:{clean:0,rinsed:false,dried:false,hood:false,acid:false,inBk:false,dis:0,t:0,hard:0,spill:0,water:false},
+ r2:{cyl:0,added:0,slow:0,dump:0,settled:false},
+ r3:{T:22,conv:0,steps:0,nostir:0,bumps:0,removed:false,after:false,setup:false,wet:false,vac:false,poured:false,fast:false,dryPour:false,rinses:0,vacOff:false,lifted:false,torn:false,gray:false},
+ r4:{acid:false,dis:0,lifted:false,pc:0,pc0:0,rinses:0,trashed:false,water:false,und:0},
+ r5:{weighed:false,added:0,cu2:1,znM:0,lumps:false,trap:0,everLumps:false,bath:false,decanted:false,decBubbles:false,decBlue:0,trans:0,moved:false,di:0,ac:0,diFast:0,acFast:0,salt:0,water:0,acWet:false,mins:0,outWet:false,hot:false},
+ cu:{sys:env.wire,lost:{},cuo:0,ox:0},
+ q:{},tx:{},txAs:{},calc:{v:{},ok:{},as:{},tries:{},fb:{}},detective:false,sent:null,tours:{}}};
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+if(qs.has('reset'))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+/* ---------- numbers ---------- */
+function readNum(raw){let s=String(raw||'').trim();if(!s)return {v:NaN,msg:'Type a number first.'};
+ if(/^-?\d+,\d{1,2}$/.test(s))return {v:NaN,msg:'Use a period for decimals (2.5, not 2,5).'};
+ s=s.replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/(g|%)$/i,'');
+ const v=Number(s);return isFinite(v)&&s!==''?{v,mant:s}:{v:NaN,msg:'I could not read that number.'}}
+function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=String(r.mant).replace(/^[-+]/,'').split(/e/i)[0];const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+const decs=s=>{const m=String(s||'').split('.');return m.length>1?m[1].length:0};
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);
+const sfOfMass=m=>{const r=readNum(m);return sigFigs(r)};
+
+/* ---------- small UI helpers ---------- */
+const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
+let OBS={msg:'',cls:''};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
+const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
+const row=(...b)=>`<div class="btnrow">${b.join('')}</div>`;
+const grp=t=>`<div class="grp">${t}</div>`;
+const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>`};
+function act(){save();render()}
+
+/* =========================================================
+   COPPER LEDGER: where every gram of copper goes
+   ========================================================= */
+function lose(k,frac){const m=S.cu.sys*clamp(frac,0,1);S.cu.sys-=m;S.cu.lost[k]=(S.cu.lost[k]||0)+m;return m}
+const LOSS_NAME={spill:'Splashed out while swirling (Reaction 1)',filtrate:'Stayed dissolved and went through the filter (not enough NaOH)',bump:'Bumped out of the beaker while heating',
+ fines:'Very fine solid that passed through the filter paper',edge:'Solid that ran around the edge of the paper',tear:'Specks lost when the wet paper tore',paper:'Left in the filter paper you threw away',
+ blue:'Still dissolved as blue Cu²⁺ when you decanted',transfer:'Left behind in the first beaker',dec:'Fine copper poured off while decanting'};
+const nCuStart=()=>S.env.wire/CU*1000;                 /* mmol */
+const nHexcess=()=>HNO3_MMOL*(1-S.env.evap)-8/3*nCuStart();
+function r2frac(){const n=S.cu.sys/CU*1000;return n>0?clamp((NAOH_M*S.r2.added-nHexcess())/(2*n),0,1):1}
+function finalMass(){const E=S.env,r=S.r5;
+ return r4(E.bk+S.cu.sys+S.cu.cuo*CUO/CU+r.znM+r.trap+r.salt+r.water+(r.acWet?0.02:0)+S.cu.ox+(r.outWet?E.outWet:0)-(r.hot?E.hotOff:0))}
+function panMass(){const L=S.bal.load,E=S.env;
+ if(L==='wire')return E.wire+(S.r1.clean>=1?0:E.coat)+(S.r1.rinsed&&!S.r1.dried?E.wet:0);
+ if(L==='bk')return E.bk;if(L==='bkcu')return finalMass();return 0}
+const balRead=()=>r4(panMass()-S.bal.zero);
+const fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
+const readoutHTML=()=>`<div class="readout" id="balRead" aria-live="polite" aria-label="Balance reading">${fmtBal(balRead())} g</div>`;
+
+/* =========================================================
+   PICTURES
+   ========================================================= */
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),C=p(b);return '#'+A.map((x,i)=>Math.round(x+(C[i]-x)*clamp(t,0,1)).toString(16).padStart(2,'0')).join('')};
+const BENCHTOP=`<rect x="0" y="272" width="400" height="28" fill="#4a3a2e"/><rect x="0" y="270" width="400" height="4" fill="#7a6250"/>`;
+const coil=(cx,cy,s,col)=>`<path d="M${cx} ${cy} m-${14*s} 0 a${14*s} ${5*s} 0 1 0 ${28*s} 0 a${10*s} ${3.6*s} 0 1 0 -${20*s} 0 a${6*s} ${2.2*s} 0 1 0 ${12*s} 0" fill="none" stroke="${col}" stroke-width="${Math.max(1.2,3*s)}" stroke-linecap="round"/>`;
+const wireCol=()=>S.r1.clean>=1?'#e08a4a':S.r1.clean>0?'#c07040':'#8f5a3c';
+function balanceSVG(){const L=S.bal.load,rd=balRead();let thing='';
+ if(L==='wire')thing=coil(200,160,1.2,wireCol())+(S.r1.rinsed&&!S.r1.dried?`<circle cx="186" cy="158" r="2.5" fill="#9fd3ff"/><circle cx="214" cy="161" r="2.2" fill="#9fd3ff"/>`:'');
+ if(L==='bk'||L==='bkcu'){thing=`<path d="M166 92 L166 160 Q166 166 172 166 L228 166 Q234 166 234 160 L234 92" fill="#ffffff18" stroke="#e8f1fa" stroke-width="2.5"/><path d="M162 92 h76" stroke="#e8f1fa" stroke-width="3" stroke-linecap="round"/>`;
+  if(L==='bkcu')thing+=`<path d="M170 164 Q200 ${158-6*clamp(S.cu.sys/0.45,0,1.4)} 230 164 Z" fill="${S.r5.water>0.05?'#7a3a20':'#b5562e'}"/>`+(S.r5.outWet?`<circle cx="168" cy="140" r="2.5" fill="#9fd3ff"/><circle cx="233" cy="128" r="2.2" fill="#9fd3ff"/><circle cx="231" cy="150" r="2.5" fill="#9fd3ff"/>`:'')}
+ const side=S.station==='bench'&&S.cur===1&&L!=='wire'?coil(70,262,0.9,wireCol()):'';
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtBal(rd)} grams">
+ <defs><linearGradient id="balBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#d5dde8"/></linearGradient>
+  <radialGradient id="balPan" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f2f5f9"/><stop offset="1" stop-color="#a9b5c4"/></radialGradient></defs>
+ ${BENCHTOP}${side}<ellipse cx="200" cy="270" rx="150" ry="6" fill="#000" opacity=".25"/>
+ <rect x="60" y="196" width="280" height="72" rx="14" fill="url(#balBody)" stroke="#b9c4d2" stroke-width="2"/>
+ <rect x="76" y="210" width="156" height="42" rx="8" fill="#0f1c24" stroke="#33424d" stroke-width="2"/>
+ <text x="222" y="239" fill="#7cf2b0" font-family="ui-monospace,Menlo,monospace" font-size="21" font-weight="700" text-anchor="end">${fmtBal(rd)} g</text>
+ <rect x="246" y="214" width="78" height="34" rx="8" fill="#a9b6c6"/><text x="285" y="236" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>
+ <rect x="76" y="40" width="248" height="156" rx="6" fill="#ffffff10" stroke="#e8f1fa" stroke-opacity=".55" stroke-width="2"/>
+ <rect x="194" y="168" width="12" height="26" fill="#9aa7b8"/><ellipse cx="200" cy="168" rx="66" ry="9" fill="url(#balPan)" stroke="#8c99aa" stroke-width="1.5"/>
+ ${thing}</svg>`}
+/* o: {lvl 0-1, c, op, card, layer:{c,h,kind}, wire, gas, bubbles, steam, hood, plate:'off'|'on', paper:{c,up}, cyl, zn, lumps, label, bath} */
+function beakerSVG(o){const lvl=o.lvl||0,top=252-lvl*150;let s='';
+ if(o.hood)s+=`<rect x="20" y="8" width="360" height="262" rx="6" fill="#2b3646" stroke="#8fa3b8" stroke-width="3"/><rect x="20" y="8" width="360" height="26" fill="#ffd36b" opacity=".85"/><text x="200" y="26" text-anchor="middle" font-size="13" font-weight="900" fill="#3b2a00" font-family="Inter,system-ui,sans-serif">FUME HOOD · sash lowered</text>`;
+ s+=BENCHTOP;
+ if(o.bath)s+=`<path d="M108 120 L108 252 L292 252 L292 120" fill="#bfe0ff" fill-opacity=".25" stroke="#e8f1fa" stroke-width="2"/><rect x="110" y="150" width="180" height="102" fill="#9fd3ff" opacity=".35"/><text x="200" y="118" text-anchor="middle" font-size="12" fill="#cfe0ef" font-family="Inter,system-ui,sans-serif">400-mL hot water bath</text>`;
+ s+=o.plate?`<rect x="110" y="252" width="180" height="20" rx="4" fill="#c9d1da" stroke="#8c99aa"/><rect x="120" y="248" width="160" height="6" rx="2" fill="${o.plate==='on'?'#e2553f':'#7d8794'}"/><circle cx="270" cy="262" r="5" fill="${o.plate==='on'?'#ff9c5b':'#555'}"/>`
+  :`<rect x="120" y="252" width="160" height="20" rx="3" fill="#e9e4d8" stroke="#bdb5a3"/>`;
+ if(o.card!==false){s+=`<rect x="152" y="104" width="96" height="140" rx="3" fill="#fff"/>`;for(let i=0;i<9;i++)s+=`<line x1="160" x2="240" y1="${116+i*14}" y2="${116+i*14}" stroke="#111" stroke-width="3"/>`}
+ s+=`<clipPath id="bkIn"><path d="M134 88 L134 246 Q134 250 138 250 L262 250 Q266 250 266 246 L266 88 Z"/></clipPath><g clip-path="url(#bkIn)">`;
+ if(lvl>0)s+=`<rect x="130" y="${top}" width="140" height="${252-top}" fill="${o.c}" opacity="${o.op}"/><ellipse cx="200" cy="${top}" rx="66" ry="3" fill="#fff" opacity=".25"/>`;
+ if(o.layer&&o.layer.h>0){const L=o.layer,y=250-L.h;
+  if(L.kind==='gel')s+=`<path d="M134 250 L134 ${y+4} Q150 ${y-4} 166 ${y+2} T200 ${y} T234 ${y+3} T266 ${y} L266 250 Z" fill="${L.c}" opacity=".95"/>`;
+  else{s+=`<path d="M134 250 L134 ${y+3} Q200 ${y-5} 266 ${y+3} L266 250 Z" fill="${L.c}"/>`;for(let i=0;i<26;i++)s+=`<circle cx="${140+(i*37)%122}" cy="${y+4+(i*11)%Math.max(3,L.h-4)}" r="1.6" fill="#000" opacity=".25"/>`}}
+ if(o.zn>0)for(let i=0;i<Math.ceil(o.zn*30);i++)s+=`<rect x="${144+(i*29)%110}" y="${244-(i*7)%8}" width="4" height="4" fill="#a9b0b8" transform="rotate(${i*31} ${146+(i*29)%110} ${246-(i*7)%8})"/>`;
+ if(o.lumps)s+=`<circle cx="176" cy="243" r="7" fill="#8b5a3c"/><circle cx="222" cy="244" r="6" fill="#8b5a3c"/>`;
+ if(o.wire>0)s+=coil(200,240,0.6+0.9*o.wire,'#e08a4a');
+ if(o.bubbles)for(let i=0;i<o.bubbles;i++)s+=`<circle cx="${146+(i*41)%108}" cy="${Math.max(top+6,246-(i*23)%Math.max(6,250-top-8))}" r="${1.6+(i%3)}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".85"/>`;
+ if(o.paper&&!o.paper.up)s+=`<ellipse cx="200" cy="236" rx="42" ry="8" fill="${o.paper.c}" stroke="#ddd" opacity=".95"/>`;
+ s+=`</g><path d="M130 84 L134 88 L134 246 Q134 252 140 252 L260 252 Q266 252 266 246 L266 88 L270 84" fill="none" stroke="#e8f1fa" stroke-width="3" stroke-linejoin="round"/>`;
+ for(let i=1;i<5;i++)s+=`<line x1="138" x2="150" y1="${252-i*30}" y2="${252-i*30}" stroke="#e8f1fa" stroke-width="1.5" opacity=".7"/>`;
+ if(o.rod)s+=`<line x1="236" y1="40" x2="214" y2="246" stroke="#e8f1fa" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+ if(o.gas>0)s+=`<g opacity="${clamp(o.gas,0,0.9)}"><ellipse cx="200" cy="66" rx="58" ry="20" fill="#a0522d"/><ellipse cx="176" cy="46" rx="30" ry="14" fill="#8b4513"/><ellipse cx="228" cy="40" rx="34" ry="13" fill="#b5652d"/></g>`;
+ if(o.steam)s+=`<g stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"><path d="M180 78 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M216 78 q-8 -12 0 -24 q8 -12 0 -24"/></g>`;
+ if(o.paper&&o.paper.up)s+=`<line x1="300" y1="30" x2="246" y2="96" stroke="#9aa7b8" stroke-width="4"/><ellipse cx="236" cy="104" rx="34" ry="9" fill="${o.paper.c}" stroke="#ccc" transform="rotate(-28 236 104)"/>`;
+ if(o.cyl!=null){const h=150*o.cyl/25;s+=`<rect x="306" y="100" width="30" height="152" rx="4" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2"/>${h>0?`<rect x="308" y="${250-h}" width="26" height="${h}" fill="#e9f3ff" opacity=".55"/>`:''}${[5,10,15,20,25].map(v=>`<line x1="306" x2="316" y1="${252-150*v/25}" y2="${252-150*v/25}" stroke="#e8f1fa"/><text x="340" y="${256-150*v/25}" font-size="10" fill="#cfe0ef" font-family="Inter,system-ui,sans-serif">${v}</text>`).join('')}<text x="321" y="96" text-anchor="middle" font-size="11" fill="#cfe0ef" font-family="Inter,system-ui,sans-serif">NaOH</text>`}
+ if(o.label)s+=`<text x="200" y="${o.hood?52:22}" text-anchor="middle" font-size="13" fill="#cfe0ef" font-family="Inter,system-ui,sans-serif">${o.label}</text>`;
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="${esc(o.alt||'Reaction beaker')}">${s}</svg>`}
+function filtSVG(){const r=S.r3,fr=S.cu.lost;const solid=r.poured&&!r.lifted;
+ const filt=r.poured?(r.gray?'#7d838a':(S.cu.lost.filtrate||0)>0.002?'#7fb6e6':'#e9f3ff'):null;
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Vacuum filtration: Büchner funnel on a filter flask${r.poured?', filtrate '+(r.gray?'gray':'nearly colorless'):''}">
+ ${BENCHTOP}<rect x="300" y="30" width="8" height="242" fill="#9aa7b8"/><rect x="250" y="96" width="60" height="10" rx="3" fill="#7d8794"/>
+ <path d="M178 150 L178 176 C150 196 132 226 136 256 C140 266 260 266 264 256 C268 226 250 196 222 176 L222 150 Z" fill="#ffffff12" stroke="#e8f1fa" stroke-width="2.5"/>
+ ${filt?`<path d="M140 246 C142 262 258 262 260 246 C258 236 142 236 140 246 Z" fill="${filt}" opacity=".8"/><rect x="141" y="236" width="118" height="14" fill="${filt}" opacity=".8"/>`:''}
+ <path d="M222 168 L270 168" stroke="#e8f1fa" stroke-width="5"/><path d="M270 168 C300 168 320 190 340 240" stroke="#c0392b" stroke-width="6" fill="none"/>
+ <text x="392" y="262" text-anchor="end" font-size="11" fill="#cfe0ef" font-family="Inter,system-ui,sans-serif">vacuum ${r.vac&&!r.vacOff?'ON':'off'}</text>
+ <rect x="184" y="138" width="32" height="16" rx="4" fill="#333"/>
+ <path d="M140 80 L260 80 L248 126 L212 130 L212 142 L188 142 L188 130 L152 126 Z" fill="#f4f4f4" stroke="#cfd6de" stroke-width="2"/>
+ ${r.setup&&!r.lifted?`<ellipse cx="200" cy="${r.wet?94:92}" rx="52" ry="6" fill="${r.wet?'#e6edf3':'#fff'}" stroke="#bbb"/>`:''}
+ ${solid?`<ellipse cx="200" cy="92" rx="${r.fast||!r.wet?56:40}" ry="5" fill="#1d1d1d"/>`:''}
+ ${r.vac&&!r.vacOff&&r.poured?`<g fill="#fff" opacity=".7"><circle cx="200" cy="200" r="2"/><circle cx="194" cy="216" r="2"/></g>`:''}
+ <text x="200" y="24" text-anchor="middle" font-size="13" fill="#cfe0ef" font-family="Inter,system-ui,sans-serif">Büchner funnel, filter paper, filter flask</text></svg>`}
+
+/* =========================================================
+   PRE-LAB (MOM "Pre-Lab Quiz - EXP 2a", aid 23137752)
+   ========================================================= */
+const PUR=[["practice making detailed qualitative observations","dissolve a copper wire in acid","make metallic copper","use the fume hood","work with several hazardous chemicals","dry metallic copper using a hot water bath"],
+ ["the percent recovery of copper","the color of aqueous Cu(NO₃)₂","the mass of a beaker","the products of copper reactions","the best method for recovering copper","the mass of a copper wire"],
+ ["carrying out five reactions that convert copper into different compounds and ultimately re-generate metallic copper","watching another student do the experiment","performing vacuum filtration","dividing the mass of copper recovered by the mass of the copper wire","dissolving a copper wire in acid"]];
+const HZ_T=['a concentrated acid','a concentrated base','flammable'],HZ_H=['cause severe burns','cause severe burns and has hazardous fumes','cause severe burns and is especially hazardous to eyes'],HZ_P=['use PPE','avoid open flames','stir the solution'];
+const HZ=[HZ_T,[...HZ_H,'flammable'],HZ_P,HZ_T,HZ_H,HZ_P,[...HZ_T,'the formation of a large steam bubble which can cause splashing of hot liquid'],HZ_P,HZ_T,HZ_H,HZ_P,HZ_T,HZ_P];
+const HZ_ANS=[0,1,0,1,2,0,3,2,0,1,0,2,1];
+const HZ_WHY=['Look at the name: nitric <b>acid</b>.','Re-read the warning box under Reaction 1: it names two dangers.','Burns from a corrosive acid: what do you wear to protect yourself?',
+ 'NaOH, sodium hydroxide, is a hydroxide. Re-read the warning box under Reaction 2.','The warning box under Reaction 2 names one body part as especially at risk.','A corrosive base on skin or eyes: what protects you?',
+ 'Re-read the bumping warning under Reaction 3: it describes what happens in the liquid.','What does the manual tell you to do while heating, to keep it from bumping?',
+ 'Sulfuric acid is the acid in Reaction 4.','Re-read the warning box under Reaction 4: it matches the one for nitric acid.','Protect yourself from a corrosive acid.',
+ 'Acetone is neither an acid nor a base. Re-read the warning box under Reaction 5.','A flammable liquid needs one specific precaution.'];
+const BUMP=["Bumping is when a large steam bubble forms in an overheated area, which can cause the solution to splatter, which may cause burns","Bumping is when you knock two flasks together before saying “Cheers” and drinking.","Bumping (of fists) is an alternative to giving “high-fives” to congratulate someone","Bumping is a term used to describe an accidental spill of a solid material."];
+const FLOC=["it is fluffy","it looks like jelly, slime, or jello","it has small, shiny particles (like granulated sugar)","it has dull undefined particles (like flour)"];
+const FLOC_WHY=['','Jelly-like is <b>gelatinous</b>. Re-read the four precipitate words in the Background.','Small crystal-like particles is <b>crystalline</b>.','Dull, flour-like particles is <b>powdery</b>.'];
+const PRE=[{id:'pur',t:'Purpose'},{id:'haz',t:'Hazards'},{id:'bump',t:'Bumping'},{id:'floc',t:'“Flocculent”'},{id:'prc',t:'Percent recovery'}];
+const PRENAMES=['Maya','Luis','Priya','Jordan','Ana','Kai','Noor','Diego','Sam','Lena'];
+function preInit(){if(S.pre&&S.pre.v)return;const ini=+rnd(2,3).toFixed(4),y=rnd(0.7,0.98);
+ S.pre={v:{who:PRENAMES[Math.floor(Math.random()*PRENAMES.length)],ini:+sfmt(ini,5),fin:+sfmt(ini*y,5)},a:{},ok:{},tries:{},as:{},fb:{},ord:{p0:sh(6),p1:sh(6),p2:sh(5),b:sh(4),f:sh(4)}};save()}
+const prcWant=v=>v.fin/v.ini*100;
+const preDone=()=>!!(S.pre&&PRE.every(q=>S.pre.ok[q.id]));
+const selHTML=(id,opts,ord,val,dis,al)=>`<select id="${id}" aria-label="${al||'Choose an answer'}" ${dis?'disabled':''}><option value="">choose…</option>${(ord||opts.map((_,i)=>i)).map(k=>`<option value="${k}" ${String(val)===String(k)?'selected':''}>${esc(opts[k])}</option>`).join('')}</select>`;
+function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id],a=P.a;
+ if(q.id==='pur')return `<p class="sent haz">In Exp 2a, students will ${selHTML('pp0',PUR[0],P.ord.p0,a.p0,ok,'What students will do')} and determine ${selHTML('pp1',PUR[1],P.ord.p1,a.p1,ok,'What will be determined')}. This will be done by ${selHTML('pp2',PUR[2],P.ord.p2,a.p2,ok,'How it will be done')}.</p>`;
+ if(q.id==='haz'){const s=i=>selHTML('hz'+i,HZ[i],null,(a.hz||[])[i],ok,'Blank '+(i+1));
+  return `<div class="haz"><p><b>Select the type of hazard and needed precaution for each of the following:</b></p><p>Nitric acid (HNO₃) is ${s(0)} which can ${s(1)} so ${s(2)}.</p><p>Sodium hydroxide (NaOH) is ${s(3)} which can ${s(4)} so ${s(5)}.</p><p>Bumping is ${s(6)} so ${s(7)}.</p><p>Sulfuric acid (H₂SO₄) is ${s(8)} which can ${s(9)} so ${s(10)}.</p><p>Acetone is ${s(11)} so ${s(12)}.</p></div>`}
+ if(q.id==='bump'||q.id==='floc'){const L=q.id==='bump'?BUMP:FLOC,ord=q.id==='bump'?P.ord.b:P.ord.f;
+  return `<p><b>${q.id==='bump'?'Which of these best defines “bumping” (as it pertains to this lab)?':'What does the word “flocculent” mean?'}</b></p>${ord.map(k=>`<label class="opt"><input type="radio" name="pre_${q.id}" value="${k}" ${String(a[q.id])===String(k)?'checked':''} ${ok?'disabled':''}> ${esc(L[k])}</label>`).join('')}`}
+ return `<p>At the beginning of the lab period, ${v.who} had <b>${v.ini.toFixed(4)} g</b> of copper. At the end of the lab period, ${v.who} had recovered <b>${String(v.fin)} g</b> of copper. What is ${v.who}'s percent recovery?</p>
+ <div><label for="pre_prc" style="font-weight:800;font-size:14px">Percent recovery (%), 5 significant figures</label><input class="num ${ok?'ok':''}" id="pre_prc" inputmode="decimal" autocomplete="off" value="${esc(a.prc||'')}" ${ok?'readonly':''}></div>`}
+function preQ(q){const P=S.pre,ok=P.ok[q.id];
+ return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div>${P.fb[q.id]||''}</div></div>`}
+const PRE_HINT={pur:'The purpose names what you will <b>practice</b>, the one number you will <b>determine</b> at the end, and <b>how</b> (the whole procedure, not one step). Re-read the Introduction.',
+ haz:'Every answer is in the red warning boxes in the Procedure (one under each reaction) and in the bumping note under Reaction 3.',bump:'Re-read the note under Reaction 3 in the Procedure.',
+ floc:'The Background lists four words for precipitates: powdery, gelatinous, flocculent, crystalline.',prc:'Percent recovery = (mass recovered ÷ starting mass) × 100. Keep 5 significant figures.'};
+function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
+ if(id==='pur'){['p0','p1','p2'].forEach(k=>P.a[k]=$('p'+k).value);typed=['p0','p1','p2'].every(k=>P.a[k]!=='');ok=typed&&['p0','p1','p2'].every(k=>+P.a[k]===0);
+  if(typed&&!ok){const bad=['p0','p1','p2'].findIndex(k=>+P.a[k]!==0);msg=['The first blank is what you will <b>practice</b> the whole time, not one single step.','The second blank is the one <b>number</b> you calculate at the end.','The third blank is <b>how</b>: the whole procedure, not one step or one calculation.'][bad]}}
+ else if(id==='haz'){P.a.hz=HZ.map((_,i)=>$('hz'+i).value);typed=P.a.hz.every(x=>x!=='');const bad=P.a.hz.map((x,i)=>+x!==HZ_ANS[i]?i:-1).filter(i=>i>=0);ok=typed&&!bad.length;
+  if(typed&&!ok)msg=`${bad.length} blank${bad.length>1?'s are':' is'} not right yet. Blank ${bad[0]+1}: ${HZ_WHY[bad[0]]}`}
+ else if(id==='bump'||id==='floc'){const e=document.querySelector(`input[name=pre_${id}]:checked`);typed=!!e;if(e)P.a[id]=+e.value;ok=typed&&P.a[id]===0;
+  if(typed&&!ok)msg=id==='bump'?(P.a[id]===3?'A spill is not what the manual means. Bumping happens while a liquid is being heated.':'That is the everyday meaning, not the lab one. Re-read the note under Reaction 3.'):FLOC_WHY[P.a[id]]}
+ else{const e=$('pre_prc');P.a.prc=e.value;const r=readNum(e.value);typed=!isNaN(r.v);const w=prcWant(P.v);
+  const valOK=typed&&Math.abs(r.v-w)<=Math.max(halfUnit(w,5),w*1e-5);ok=valOK&&sigFigs(r)===5;
+  if(valOK&&!ok)msg='Right value: give exactly <b>5 significant figures</b>.';
+  else if(typed&&!ok)msg=Math.abs(r.v-P.v.ini/P.v.fin*100)<0.05?'Flipped: divide the mass recovered by the starting mass.':Math.abs(r.v-P.v.fin/P.v.ini)<0.001?'That is a fraction. Multiply by 100 to make it a percent.':'Tap 💡 for the setup.'}
+ if(!typed)P.fb[id]=fb('Answer every part first.','bad');
+ else if(ok){P.ok[id]=true;P.fb[id]=fb({pur:'✅ Correct. You will practice observations and find the percent recovery of copper by taking it through five reactions.',haz:'✅ Correct. Goggles and gloves for the acids and base, stir to stop bumping, and no flames near acetone.',bump:'✅ Correct: a large steam bubble in an overheated spot. Stirring prevents it.',floc:'✅ Correct: fluffy.',prc:'✅ Correct.'}[id],'good')}
+ else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
+ save();renderBench();buildModes()}
+function preShow(id){const P=S.pre;if(id==='pur'){P.a.p0=P.a.p1=P.a.p2='0'}else if(id==='haz')P.a.hz=HZ_ANS.map(String);else if(id==='prc')P.a.prc=sfmt(prcWant(P.v),5);else P.a[id]=0;
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderBench();buildModes()}
+function renderPrelab(st){
+ st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/5</span></div>
+ <p class="tip">Before you touch the copper: the same five questions as the MyOpenMath pre-lab quiz for Exp 2a. Read Exp 2a in your Lab Manual first. The bench opens when all five are done.</p>
+ <div class="prelab">${PRE.map(preQ).join('')}</div>`;
+ st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id]})}
+
+/* =========================================================
+   DATA RECORD QUESTIONS (one block per reaction, same as MOM)
+   ========================================================= */
+function clarWhy(v){return v===1?'Translucent means some light gets through but you cannot make out details. Look through the liquid at the lined card behind the beaker: are the lines sharp?':v===2?'Opaque means no light gets through. Can you see the lined card through the liquid?':'Transparent means you can see clearly through it. Look through the liquid at the lined card behind the beaker.'}
+const SEL={
+ r1c:{t:'Clarity of Cu(NO₃)₂(aq)',opts:CLAR,want:()=>0,why:clarWhy},
+ r1k:{t:'Color of Cu(NO₃)₂(aq)',opts:COLS,want:()=>4,why:v=>v===3?'It looked green while the copper dissolved in the concentrated acid. What color is it now, after you added the DI water?':v===6||v===7?'Look at the liquid itself, in front of the white card, not the gas above it.':'Compare the liquid in front of the white card with the color chips again.'},
+ r2c:{t:'Clarity of NaNO₃(aq), the supernatant liquid',opts:CLAR,want:()=>0,why:clarWhy},
+ r2k:{t:'Color of NaNO₃(aq), the supernatant liquid',opts:COLS,want:()=>r2frac()>=0.995?8:4,why:v=>r2frac()>=0.995?(v===4?'The blue you see is the solid at the bottom. The question asks only about the liquid above it. Look just under the surface.':v===7?'White describes a solid or a cloudy mixture. A liquid you can see through with no color at all is colorless.':'Look only at the liquid above the solid, in front of the lined card.'):'Look again just under the surface: the liquid above your solid still has some color.'},
+ r4c:{t:'Clarity of CuSO₄(aq)',opts:CLAR,want:()=>0,why:clarWhy},
+ r4k:{t:'Color of CuSO₄(aq)',opts:COLS,want:()=>4,why:v=>v===6?'Black was the CuO solid before it dissolved. Look at the liquid now.':v===3?'Compare the liquid with the blue and green chips again: which is closer?':'Look at the liquid in front of the white card and compare with the color chips.'}};
+const M3=['HNO₃(aq)','Cu(s)','O₂(g)','Cu(NO₃)₂(aq)','H₂O(l)','NO₂(g)','NaNO₃(aq)','NaOH(aq)'];
+const M5=['CuO(s)','H₂SO₄(aq)','CuSO₄(aq)','Zn(s)','Cu(s)','H₂O(l)','ZnSO₄(aq)'];
+const MULTI={
+ m3:{t:'What is removed when you filter and wash the CuO? Look at Equations 2 and 3. Select excess reactants and liquid or aqueous products.',opts:M3,want:[4,6,7],
+  why:{0:'There is no HNO₃ left by now: the NaOH neutralized the extra acid in Reaction 2.',1:'There is no copper metal left: it all dissolved in Reaction 1.',2:'O₂ was a reactant in Reaction 1. A gas is not something you filter.',3:'Cu(NO₃)₂ was used up in Reaction 2: its copper is now in the solid.',5:'The NO₂ gas left the beaker in the fume hood during Reaction 1.',
+   4:'Water is a liquid: it goes through the filter paper.',6:'NaNO₃ is a product, and it is aqueous (dissolved): it goes through with the liquid.',7:'Extra NaOH is an excess reactant dissolved in the liquid.'}},
+ m5:{t:'What is removed when the copper is washed and decanted? Look at Equations 4 and 5. Include excess reactants and liquid or aqueous products.',opts:M5,want:[1,5,6],
+  why:{0:'The CuO dissolved in Reaction 4 to make CuSO₄. None should be left.',2:'Zinc used up the CuSO₄ (the blue faded). Its copper is the solid you keep.',3:'Zinc should be used up. Leftover zinc is a solid, so it would stay with the copper, not pour off.',4:'Cu(s) is the product you keep!',
+   1:'The extra H₂SO₄ is an excess reactant dissolved in the liquid.',5:'Water is a liquid: it pours off.',6:'ZnSO₄ is a product, and it is aqueous: it pours off with the liquid.'}}};
+const Qk=k=>S.q[k]||(S.q[k]={v:null,ok:false,tries:0,as:false,fb:''});
+const tryNote=c=>c.tries>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':'';
+function selHTMLq(k){const d=SEL[k],c=Qk(k),w=d.want();const isCol=d.opts===COLS;
+ return `<div class="qbox" id="qb_${k}"><b>${c.ok?'✅ ':''}${d.t}${c.as?' <i>(SA)</i>':''}</b><div class="cchips" role="group" aria-label="${esc(d.t)}">${d.opts.map((o,i)=>`<button type="button" class="chip ${c.ok&&i===c.v?'on':''} ${!c.ok&&c.v===i?'bad':''}" data-sq="${k}" data-v="${i}" ${c.ok?'disabled':''} aria-pressed="${c.v===i}">${isCol?`<span class="sw" style="background:${SWATCH[o]}"></span>`:''}${o}</button>`).join('')}</div>
+ ${c.ok?'':`<div class="btnrow mini"><span></span><button class="btn hint" data-sh="${k}">💡 Hint</button>${c.tries>=SHOW_AFTER?`<button class="btn show" data-ss="${k}">👀 Show</button>`:'<span></span>'}</div>`}<div id="qf_${k}">${c.fb}</div></div>`}
+function multiHTMLq(k){const d=MULTI[k],c=Qk(k),pick=c.pick||[];
+ return `<div class="qbox" id="qb_${k}"><b>${c.ok?'✅ ':''}${d.t}${c.as?' <i>(SA)</i>':''}</b><div class="multigrid" role="group" aria-label="Choose all that apply">${d.opts.map((o,i)=>`<button type="button" class="tog" data-mq="${k}" data-v="${i}" aria-pressed="${pick.includes(i)}" ${c.ok?'disabled':''}>${o}</button>`).join('')}</div>
+ ${c.ok?'':`<div class="btnrow mini"><button class="btn check" data-mc="${k}">Check</button><button class="btn hint" data-sh="${k}">💡 Hint</button>${c.tries>=SHOW_AFTER?`<button class="btn show" data-ss="${k}">👀 Show</button>`:'<span></span>'}</div>`}<div id="qf_${k}">${c.fb}</div></div>`}
+const Q_HINT={r1c:'Clarity: can you see the black lines on the card through the liquid? Clearly (transparent), blurry (translucent), or not at all (opaque)?',r2c:'Look only at the liquid above the settled solid. Can you see the card’s lines through it?',r4c:'Can you see the card’s lines through the liquid?',
+ r1k:'Describe the liquid as it is now, after the DI water went in.',r2k:'Ignore the solid at the bottom. What color is the liquid on top?',r4k:'Look at the liquid in front of the white card.',
+ m3:'Filtering keeps the solid on the paper. Everything that is a liquid or is dissolved (aq) goes through. Which of these are still in the beaker after Reactions 2 and 3?',
+ m5:'Decanting keeps the solid. Which of these are liquids or aqueous, and are still in the beaker after Reactions 4 and 5?'};
+function selPick(k,v){const d=SEL[k],c=Qk(k);if(c.ok)return;c.v=v;
+ if(v===d.want()){c.ok=true;c.fb=fb('✅ '+{r1c:'Transparent: you can read the lines through it.',r2c:'Transparent.',r4c:'Transparent.',r1k:'Blue: Cu²⁺ ions in water.',r2k:v===8?'Colorless: all of the copper is in the solid now, so only Na⁺ and NO₃⁻ ions are left in the liquid.':'Yes: your liquid is still blue, so some copper is still dissolved. Mention it in your observation.',r4k:'Blue: Cu²⁺ ions again, now with sulfate.'}[k],'good')}
+ else{c.tries++;c.fb=fb('<b>Not quite.</b> '+d.why(v)+tryNote(c),'bad')}save();renderBench();buildModes()}
+function multiCheck(k){const d=MULTI[k],c=Qk(k),p=(c.pick||[]).slice().sort();if(!p.length){c.fb=fb('Choose at least one.','bad');save();renderBench();return}
+ const extra=p.filter(i=>!d.want.includes(i)),miss=d.want.filter(i=>!p.includes(i));
+ if(!extra.length&&!miss.length){c.ok=true;c.fb=fb('✅ Correct. Liquids and dissolved (aq) substances leave; the solid stays.','good')}
+ else{c.tries++;const i=extra.length?extra[0]:miss[0];c.fb=fb(`<b>Not quite.</b> ${extra.length?extra.length+' of your choices should stay.':''} ${miss.length?(extra.length?'And ':'')+miss.length+' more should be removed.':''}<br>${extra.length?'<b>'+d.opts[i]+':</b> '+d.why[i]:'Think about the ones you did not pick: which is a liquid or aqueous?'}${tryNote(c)}`,'bad')}
+ save();renderBench();buildModes()}
+function qShow(k){const c=Qk(k);c.ok=true;c.as=true;if(SEL[k])c.v=SEL[k].want();else c.pick=MULTI[k].want.slice();c.fb=fb('👀 Answer shown (marked in your report).','info');save();renderBench();buildModes()}
+const qOK=k=>!!(S.q[k]&&S.q[k].ok);
+const qAns=k=>{const c=S.q[k];if(!c||c.v==null&&!c.pick)return '';return SEL[k]?SEL[k].opts[c.v]:(c.pick||[]).slice().sort().map(i=>MULTI[k].opts[i]).join(', ')};
+
+/* ---------- written answers (observations, short answers, error analysis) ---------- */
+const PRON=/\b(i|we|my|our|me|us|you|your|i'm|i've)\b/i;
+const CONCL=/\b(because|therefore|which means|this means|proves?|shows? that|so it was|evidence)\b/i;
+const PRESENT=/\b(is|are|turns|forms|becomes|bubbles|dissolves|changes|appears|gets|goes)\b/i,PAST=/\b(was|were|\w+ed|became|rose|grew|began|formed|turned|felt|took|got|went|fell|sank|gave|made|stayed)\b/i;
+function styleIssues(t,obs){const L=[];if(!obs||wordCount(t)<3)return L;
+ if(PRON.test(t))L.push('Leave out personal pronouns (I, we, my, you). Write “The wire was added”, not “I added the wire”.');
+ if(PRESENT.test(t)&&!PAST.test(t))L.push('Use past tense: “turned”, “formed”, “was”.');
+ if(CONCL.test(t))L.push('Observations describe what you saw, heard and felt. Leave the conclusions (“because…”, “this shows…”) for the discussion.');
+ return L}
+function txSampleOK(id){const d=TX[id],t=S.tx[id]||'';return !!(S.txAs[id]||wordCount(t)>=SAMPLE_WORDS||d.ideas().every(([,re])=>re.test(t)))}
+const txDone=id=>{const t=S.tx[id]||'',d=TX[id];return wordCount(t)>=MIN_WORDS&&!(d.obs&&PRON.test(t))};
+function txHTML(id){const d=TX[id],t=S.tx[id]||'',hits=d.ideas().map(([l,re])=>[l,re.test(t)]);
+ return `<div class="qbox"><label for="tx_${id}"><b><span id="tk_${id}">${txDone(id)?'✅ ':''}</span>${d.t}</b> ${d.q}</label><textarea id="tx_${id}" data-tx="${id}" spellcheck="true">${esc(t)}</textarea>
+ <ul class="ideas" id="ti_${id}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul><ul class="style" id="ts_${id}">${styleIssues(t,d.obs).map(x=>`<li>⚠️ ${x}</li>`).join('')}</ul>
+ <div class="btnrow mini"><span></span><button class="btn hint" data-th="${id}">💡 Hint</button><span id="tb_${id}">${txSampleOK(id)?`<button class="btn show" data-tsm="${id}">👀 Sample</button>`:''}</span></div>
+ <p class="tip" id="tn_${id}" style="margin:4px 0 0">${txSampleOK(id)?'':`👀 A sample opens after you write your own (${SAMPLE_WORDS}+ words or every key idea).`}</p><div id="tf_${id}"></div></div>`}
+function nearSample(id){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
+ const A=tri(w(S.tx[id])),B2=tri(w(TX[id].sample()));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B2.has(x))n++});return n/A.size>=0.5}
+function wireTx(root,after){
+ root.querySelectorAll('[data-tx]').forEach(ta=>{const id=ta.dataset.tx,d=TX[id];ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ta.ondrop=e=>e.preventDefault();
+  ta.oninput=()=>{const was=txDone(id);S.tx[id]=ta.value;save();const t=ta.value;$('ti_'+id).innerHTML=d.ideas().map(([l,re])=>`<li>${re.test(t)?'✅':'⬜'} ${l}</li>`).join('');
+   $('ts_'+id).innerHTML=styleIssues(t,d.obs).map(x=>`<li>⚠️ ${x}</li>`).join('');const so=txSampleOK(id);$('tb_'+id).innerHTML=so?`<button class="btn show" data-tsm="${id}">👀 Sample</button>`:'';$('tn_'+id).innerHTML=so?'':`👀 A sample opens after you write your own (${SAMPLE_WORDS}+ words or every key idea).`;wireSmp(root);const tk=$('tk_'+id);if(tk)tk.textContent=txDone(id)?'✅ ':'';
+   if(was!==txDone(id)&&after)after()}});
+ root.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{$('tf_'+b.dataset.th).innerHTML=`<div class="hintbox">${TX[b.dataset.th].hint()}</div>`});wireSmp(root)}
+function wireSmp(root){root.querySelectorAll('[data-tsm]').forEach(b=>b.onclick=()=>{const id=b.dataset.tsm;S.txAs[id]=1;save();$('tf_'+id).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(TX[id].sample()),'info')+'</div>'})}
+
+const mWire=()=>S.recOK.wire?S.rec.wire:'0.4xxx';
+const OBS_HINT='Past tense, no I/we/you, no conclusions. Include what was done (amounts and names), colors, clarity, any gas, solid or temperature change, and how fast it happened. The manual’s examples: “A flocculent pale pink precipitate quickly formed.” “Effervescence occurred.”';
+const TX={
+ e1:{t:'What did you observe that indicated the formation of NO₂ gas?',q:'Write at least one complete sentence.',ideas:()=>[['The color of the gas',/brown|red|orange|amber/i],['That it was a gas (fumes, vapor) rising from the beaker',/gas|fume|vapou?r|smoke|cloud/i]],
+  hint:()=>'Think about what you saw above the liquid while the wire dissolved. NO₂ is a colored gas.',sample:()=>'A reddish-brown gas rose out of the beaker and filled the space above the liquid while the copper wire dissolved in the nitric acid.'},
+ o1:{obs:1,t:'Observations for Reaction 1:',q:'Write at least one descriptive observation.',ideas:()=>[['A color (the solution or the wire)',/green|blue|colorless|shiny|copper-colored|orange/i],['The brown gas',/brown|red/i],['What happened to the copper (dissolved, got smaller)',/dissolv|disappear|smaller|shr[ai]nk|gone|consumed/i],['Bubbles or warmth',/bubbl|effervesc|fizz|warm|hot|heat/i]],
+  hint:()=>OBS_HINT,sample:()=>{const r=S.r1;return `A ${mWire()} g piece of shiny copper wire was placed in 4.0 mL of 16 M HNO₃ in the fume hood. Bubbles formed on the copper at once and a reddish-brown gas rose from the beaker. The colorless acid turned dark green and the beaker became warm.${r.spill?' Some green liquid splashed out during a hard swirl.':''} The copper dissolved completely in about ${Math.max(2,Math.round(r.t))} minutes. When DI water was added to half full, the solution turned transparent blue.`}},
+ o2:{obs:1,t:'Observations for Reaction 2:',q:'Write at least one descriptive observation.',ideas:()=>[['A solid formed (a precipitate)',/precipitat|solid/i],['Its color and texture',/(gelatinous|jell|flocc|powder|thick|lump).*|.*(gelatinous|jell|flocc|powder|thick|lump)/i],['The liquid above it (the supernatant)',/supernatant|liquid above|above the|on top|colorless/i],['What was added and how (15 mL, 6 M, slowly, stirring)',/mL|6 ?M|slow|stir|dropwise/i]],
+  hint:()=>OBS_HINT,sample:()=>{const f=r2frac();return `${S.r2.added} mL of 6 M NaOH was added ${S.r2.dump?'all at once':'slowly while stirring'} to the blue solution. The beaker became warm${f>0.05?' and a light blue, gelatinous precipitate formed, making the mixture thick and opaque':' and blue clouds formed and disappeared'}. After settling, the supernatant liquid above the solid was transparent and ${f>=0.995?'colorless':'still blue'}.`}},
+ e3:{t:'What did you observe that indicated that the Cu(OH)₂ had transformed into CuO?',q:'Write at least one complete sentence.',ideas:()=>[['The starting color (blue)',/blue/i],['The new color (black)',/black|dark/i],['That the solid changed',/solid|precipitate|particles|powder/i]],
+  hint:()=>'Compare the solid at the start of heating with the solid at the end. Equation 3 says Cu(OH)₂ became CuO.',sample:()=>'The light blue gelatinous precipitate turned into a fine black solid as the mixture was heated, and the liquid above it became nearly colorless.'},
+ o3:{obs:1,t:'Observations for Reaction 3:',q:'Write at least one descriptive observation.',ideas:()=>[['The blue solid turned black',/black/i],['Heating or boiling',/heat|boil|hot|steam/i],['What happened in the filter (solid on the paper, filtrate)',/filt|paper|funnel/i],['The liquid became colorless or nearly colorless',/colorless|clear/i]],
+  hint:()=>OBS_HINT,sample:()=>{const r=S.r3;return `The mixture was heated on a hot plate${r.nostir?'':' with constant stirring'} until it just began to boil. The light blue precipitate darkened and turned into a fine black solid in a nearly colorless liquid.${r.bumps?' The mixture bumped and some hot liquid and solid splashed out.':''} The black solid was collected on wet filter paper by vacuum filtration and the filtrate was ${r.gray?'gray':'colorless'}.`}},
+ o4:{obs:1,t:'Observations for Reaction 4:',q:'Write at least one descriptive observation.',ideas:()=>[['The black solid dissolved',/dissolv|disappear/i],['The color of the solution',/blue/i],['Its clarity',/transparent|clear|translucent/i],['What was added (15 mL of 6 M H₂SO₄)',/H2SO4|H₂SO₄|sulfuric|mL/i]],
+  hint:()=>OBS_HINT,sample:()=>`15 mL of 6 M H₂SO₄ was added to the beaker containing the filter paper. With gentle swirling, the black solid ${S.r4.und>0.01?'mostly dissolved (a few black specks remained)':'dissolved completely'} and formed a transparent blue solution. The filter paper was rinsed with DI water until it was white.`},
+ o5:{obs:1,t:'Observations for Reaction 5:',q:'Write at least one descriptive observation.',ideas:()=>[['The blue color faded',/fad|decolori|colorless|lighter|pale/i],['Bubbles (gas)',/bubbl|effervesc|fizz|gas/i],['The reddish-brown copper solid',/brown|red|copper-colored|orange/i],['Warmth, or how the dry copper looked',/warm|hot|sand|powder|dry/i]],
+  hint:()=>OBS_HINT,sample:()=>`Gray zinc powder was added a little at a time to the blue solution while stirring. Effervescence occurred, the beaker became warm, and a reddish-brown solid formed as the blue color slowly faded to colorless.${S.r5.everLumps?' Some zinc formed lumps that were broken up with the stir rod.':''} After washing with DI water and acetone and drying in a hot water bath, the copper was a reddish-brown powder that moved freely like dry sand.`}};
+
+/* =========================================================
+   STATION 1: the bench, reaction by reaction
+   ========================================================= */
+const RX_T={1:'Cu → Cu(NO₃)₂',2:'Cu(NO₃)₂ → Cu(OH)₂',3:'Cu(OH)₂ → CuO',4:'CuO → CuSO₄',5:'CuSO₄ → Cu'};
+const RX_EQ={1:'8 HNO₃(aq) + 3 Cu(s) + O₂(g) → 3 Cu(NO₃)₂(aq) + 4 H₂O(l) + 2 NO₂(g)',2:'Cu(NO₃)₂(aq) + 2 NaOH(aq) → Cu(OH)₂(s) + 2 NaNO₃(aq)',3:'Cu(OH)₂(s) → CuO(s) + H₂O(l)',4:'CuO(s) + H₂SO₄(aq) → CuSO₄(aq) + H₂O(l)',5:'CuSO₄(aq) + Zn(s) → ZnSO₄(aq) + Cu(s)'};
+const RX_SAYS={1:'Solid Cu dissolves in HNO₃ to form NO₂ gas and an aqueous solution of Cu(NO₃)₂.',2:'Adding NaOH to aqueous Cu(NO₃)₂ causes a precipitate of Cu(OH)₂ to form.',3:'When heated, solid Cu(OH)₂ changes into solid CuO.',4:'Solid CuO dissolves in H₂SO₄ to form an aqueous solution of CuSO₄.',5:'When solid Zn is added to a solution of CuSO₄, the Zn dissolves and solid Cu is formed.'};
+const RX_ITEMS={1:['r1c','r1k','e1','o1'],2:['r2c','r2k','o2'],3:['e3','m3','o3'],4:['r4c','r4k','o4'],5:['m5','o5']};
+const itemDone=k=>TX[k]?txDone(k):qOK(k);
+const benchDone=n=>({1:()=>S.recOK.wire&&S.r1.water,2:()=>S.r2.settled,3:()=>S.r3.lifted,4:()=>S.r4.water,5:()=>S.recOK.fin})[n]();
+const rxDone=n=>benchDone(n)&&RX_ITEMS[n].every(itemDone);
+const allRx=()=>[1,2,3,4,5].every(rxDone);
+function itemHTML(k){return TX[k]?txHTML(k):SEL[k]?selHTMLq(k):multiHTMLq(k)}
+
+const STATIONS=[
+ {id:'bench',icon:'⚗️',title:'1. Pre-lab & bench',short:'Five reactions, your observations',mb:'#fff1ea',ma:'#e0897a',done:()=>preDone()&&allRx(),open:()=>true},
+ {id:'calc',icon:'🧮',title:'2. Results',short:'Mass recovered, % recovery',mb:'#e9f6ff',ma:'#4a9fd6',done:()=>calcDone(),open:()=>preDone()&&allRx()},
+ {id:'disc',icon:'💬',title:'3. Error analysis',short:'What changes your % recovery',mb:'#eefaf4',ma:'#43a98a',done:()=>discDone(),open:()=>calcDone()},
+ {id:'report',icon:'📄',title:'4. MyOpenMath & PDFs',short:'What to type, two PDF uploads',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>discDone()}];
+function buildModes(){
+ $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
+ const n=STATIONS.slice(0,3).filter(m=>m.done()).length;$('progBar').style.width=(n/3*100)+'%';$('prog').setAttribute('aria-valuenow',n)}
+function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='bench';buildModes();({bench:renderBench,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
+function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
+function wireGo(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+
+/* ---------- each reaction: picture, steps, controls ---------- */
+function view1(){const r=S.r1,b=S.bal;
+ const steps=[[r.clean>=1,'Clean the wire by rubbing it with steel wool'],[r.rinsed&&r.dried,'Rinse it with DI water and dry it'],[S.recOK.wire,'Mass it precisely and record the mass'],[r.acid,'In the fume hood, add 4.0 mL of 16 M HNO₃ to your 250-mL beaker'],[r.inBk,'Curl the wire into a flat spiral and place it in the beaker'],[r.dis>=1,'Swirl now and then until the copper has completely dissolved'],[r.water,'Add DI water until the beaker is half full']];
+ if(!S.recOK.wire)return {steps,scene:balanceSVG(),def:'Your copper wire (about 10 cm of 20-gauge) is on the bench next to the balance.',
+  ctl:`${readoutHTML()}<div class="inline" style="margin:4px 0 8px"><div><label for="recWire" style="font-weight:800;font-size:14px">📝 Mass of copper wire (g)</label><input class="num" id="recWire" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(S.rec.wire)}"></div><button class="btn check" id="w1Rec">Record</button></div>
+  ${grp('Prepare the wire')}${row(B('w1Rub','Rub the wire with steel wool'),B('w1Rinse','Rinse it with DI water'))}${row(B('w1Dry','Dry it with a paper towel'))}
+  ${grp('Analytical balance')}${row(b.load==='wire'?B('w1Off','Take the wire off'):B('w1On','Put the wire on the balance'),B('balTare','0 Tare (zero)'))}`};
+ const dark=clamp(r.dis,0,1),gas=r.acid&&r.inBk&&!r.water?clamp(0.25+0.65*(1-r.dis)*Math.min(1,r.dis*3+0.4),0,0.85):0;
+ const o={hood:!r.water||r.hood&&!r.water,lvl:r.water?0.55:r.acid?0.12:0,c:r.water?'#3b8fd8':mix('#eef3f8','#1f7a3e',Math.min(1,dark*1.3)),op:r.water?0.42:0.8,wire:r.inBk?1-r.dis:0,gas,bubbles:r.inBk&&r.dis<1?8:0,label:r.hood&&!r.water?'':'Your 250-mL beaker',alt:`Beaker ${r.water?'half full of transparent blue solution':r.inBk?'with the copper wire in green nitric acid, brown gas above':'in the fume hood'}`};
+ if(!r.hood)o.hood=false;
+ let ctl;
+ if(!r.acid)ctl=grp('In the fume hood')+row(r.hood?'':B('w1Hood','Carry your 250-mL beaker to the fume hood'),B('w1Acid','Add 4.0 mL of 16 M HNO₃'));
+ else if(!r.inBk)ctl=grp('In the fume hood')+row(B('w1Curl','Curl the wire into a flat spiral and drop it in'));
+ else if(r.dis<1)ctl=grp('Let it react (in the hood)')+row(B('w1Swirl','Swirl gently'),B('w1Hard','Swirl hard'))+row(B('w1Wait','Wait 1 minute'),B('w1Water','Add DI water to half full'));
+ else if(!r.water)ctl=grp('Dilute')+row(B('w1Water','Add DI water to half full'));
+ else ctl=fb('✅ Reaction 1 is done at the bench. Answer the Data Record questions below.','good');
+ return {steps,scene:beakerSVG(o),ctl,def:r.acid?'The beaker is in the fume hood with the sash lowered.':'The wire is massed. Next: the fume hood.'}}
+function view2(){const r=S.r2,f=r2frac(),sol=r.added>0;
+ const steps=[[r.added>0||r.cyl>=14,'Measure 15 mL of 6 M NaOH in a clean graduated cylinder'],[r.added>0,'Add it slowly to your reaction beaker while stirring with a stir rod'],[r.settled,'Let the solid settle just enough to see the liquid above it (the supernatant)']];
+ const susp=sol&&f>0.05&&!r.settled,sup=f>=0.995?'#eef6ff':mix('#cfe5fb','#3b8fd8',1-f);
+ const o={lvl:0.55+r.added/250,c:susp?'#7fbbe9':sol&&r.settled?sup:'#3b8fd8',op:susp?1:sol&&r.settled?(f>=0.995?0.18:0.42):0.42,layer:r.settled&&f>0.02?{kind:'gel',c:'#79b9ea',h:14+30*f}:null,rod:sol,cyl:r.cyl,
+  alt:`Beaker: ${susp?'opaque light blue mixture':r.settled?'blue gelatinous solid at the bottom under the supernatant liquid':'transparent blue solution'}`};
+ let ctl=grp('6 M NaOH in the graduated cylinder: '+r.cyl+' mL')+row(B('n2p5','+5 mL'),B('n2p1','+1 mL'),B('n2m1','−1 mL',!r.cyl))+
+  (r.cyl?grp('Add it to the beaker')+row(B('n2Slow','Add it slowly while stirring'),B('n2Dump','Pour it all in at once')):'')+
+  (r.added>0&&!r.settled?row(B('n2Settle','Let the solid settle a little')):'');
+ if(r.settled)ctl+=fb('✅ Reaction 2 is done at the bench. Answer the Data Record questions below.','good');
+ return {steps,scene:beakerSVG(o),ctl,def:'Your blue Cu(NO₃)₂ solution is back at your bench.'}}
+function view3(){const r=S.r3,f=r2frac();
+ const steps=[[r.T>=100||r.removed,'Heat on the hot plate until it just starts to boil, stirring so it does not bump'],[r.removed&&r.conv>=0.97,'When the solid is all black in a near-colorless liquid, take it off the hot plate'],[r.after,'Keep stirring for a minute, then let it settle'],[r.setup&&r.wet&&r.vac,'Set up the vacuum filtration, wet the paper with DI water, vacuum on'],[r.poured,'Pour slowly into the center of the paper; rinse the beaker into the funnel'],[r.lifted,'Vacuum off. Put the paper (with the solid) back into the same beaker']];
+ if(!r.after){const c=mix('#7fbbe9','#1a1a1a',r.conv);
+  const o={plate:r.removed?'off':'on',lvl:0.65,c:r.removed&&r.conv>0.9?mix('#eef6ff','#cfe5fb',1-f):c,op:r.removed&&r.conv>0.9?0.3:1,layer:r.removed&&r.conv>0.9?{kind:'dots',c:'#1d1d1d',h:12}:null,steam:r.T>=85&&!r.removed,rod:true,bubbles:r.T>=100&&!r.removed?10:0,
+   alt:`Beaker on a hot plate, ${r.conv<0.1?'light blue':r.conv<0.97?'blue turning black':'black'} mixture, about ${Math.round(r.T)} °C`};
+  const ctl=!r.removed?grp('Hot plate on high')+row(B('h3Stir','🔥 Heat 30 s, stirring'),B('h3No','🔥 Heat 30 s, no stirring'))+(r.steps?row(B('h3Off','Take the beaker off the hot plate')):'')
+   :grp('Off the heat')+row(B('h3After','Keep stirring for 1 minute'));
+  return {steps,scene:beakerSVG(o),ctl,def:'Your beaker of blue Cu(OH)₂ is on the hot plate.'}}
+ let ctl='';
+ if(!r.setup)ctl=grp('Vacuum filtration (Figure 1)')+row(B('f3Set','Set up the Büchner funnel, paper and filter flask'));
+ else if(!r.poured)ctl=grp('Before you pour')+row(r.wet?'':B('f3Wet','Wet the filter paper with DI water'),r.vac?'':B('f3Vac','Turn on the vacuum'))+grp('Pour')+row(B('f3Slow','Pour slowly into the center'),B('f3Fast','Pour it in quickly'));
+ else if(!r.lifted)ctl=grp('Finish')+row(B('f3Rinse','Rinse the beaker into the funnel'+(r.rinses?' ('+r.rinses+')':'')))+row(r.vacOff?'':B('f3VacOff','Turn off the vacuum'),B('f3Lift','Lift the paper out with forceps'));
+ else ctl=fb('✅ Reaction 3 is done at the bench. Answer the Data Record questions below.','good');
+ return {steps,scene:filtSVG(),ctl,def:'The black solid has settled. Time to filter.'}}
+function view4(){const r=S.r4,E=S.env;
+ const steps=[[r.acid,'Add 15 mL of 6 M H₂SO₄ to the beaker with the filter paper'],[r.lifted&&r.dis>=1||r.dis>=1,'Swirl gently until the black solid dissolves'],[r.lifted&&(r.rinses>=1),'Lift the paper out with forceps; rinse it with DI water until it is white'],[r.trashed,'Throw the paper in the regular trash'],[r.water,'Add DI water to about 50 mL']];
+ const pcF=r.pc0?r.pc/r.pc0:1,pc=r.lifted?(pcF<0.06?'#ffffff':mix('#ffffff','#4a90d9',Math.min(1,pcF*1.2))):r.acid?mix('#5b8fc9','#222',1-r.dis):'#222';
+ const o={lvl:r.water?0.33:r.acid?0.16:0.04,c:r.acid?'#2f86d6':'#dfe8f0',op:r.acid?(r.dis<0.6?0.7:0.5):0.2,layer:(r.acid?(1-r.dis):1)>0.01?{kind:'dots',c:'#1d1d1d',h:4+10*(r.acid?1-r.dis:1)}:null,paper:r.trashed?null:{c:pc,up:r.lifted},
+  alt:`Beaker with ${r.acid?'blue solution':'the filter paper and black CuO'}${r.lifted&&!r.trashed?', paper held up with forceps':''}`};
+ let ctl;
+ if(!r.acid)ctl=row(B('a4Acid','Add 15 mL of 6 M H₂SO₄'));
+ else if(!r.lifted)ctl=row(B('a4Swirl','Swirl gently'),B('a4Lift','Lift the paper out with forceps'));
+ else if(!r.trashed)ctl=row(B('a4Rinse','Rinse the paper with DI water (over the beaker)'+(r.rinses?' ('+r.rinses+')':'')),B('a4Trash','Throw the paper in the trash'));
+ else if(!r.water)ctl=row(B('a4Water','Add DI water to about 50 mL'));
+ else ctl=fb('✅ Reaction 4 is done at the bench. Answer the Data Record questions below.','good');
+ return {steps,scene:beakerSVG(o),ctl,def:'The filter paper with the black CuO is back in your beaker.'}}
+function view5(){const r=S.r5,b=S.bal;
+ const quiet=r.cu2<0.01&&r.znM<0.001&&r.trap<0.0005;
+ const steps=[[r.weighed,'Weigh out 1.0 g of zinc onto weighing paper'],[r.added>=0.4,'In the hood, add about half the zinc very slowly while stirring hard; break up lumps'],[quiet||r.decanted,'If it is still blue, add more zinc. Wait until the bubbling stops'],[r.decanted,'Decant the liquid into a waste beaker; keep the copper'],
+  [S.recOK.bk,'Record the mass of a clean, dry 250-mL beaker'],[r.moved,'Transfer the copper with DI water; let it settle and decant'],[r.di>=3,'Wash with DI water and decant two more times'],[r.ac>=3,'Wash with acetone three times, decanting each time'],[r.bath,'Set up the hot water bath (400-mL beaker, hot plate on medium)'],[r.mins>0&&dryNow(),'Heat in the water bath until the copper moves like dry sand'],[S.recOK.fin,'Weigh the beaker and copper and record the mass']];
+ if(r.decanted&&!S.recOK.bk||r.moved&&!S.recOK.fin&&(b.load==='bkcu'||r.weighing)){const fin=S.recOK.bk;
+  return {steps,scene:balanceSVG(),def:fin?'Weigh your dry copper in the beaker you massed.':'Weigh a clean, dry 250-mL beaker.',
+   ctl:`${readoutHTML()}<div class="inline" style="margin:4px 0 8px"><div><label for="${fin?'recFin':'recBk'}" style="font-weight:800;font-size:14px">📝 ${fin?'Mass of beaker and recovered copper':'Mass of beaker'} (g)</label><input class="num" id="${fin?'recFin':'recBk'}" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(fin?S.rec.fin:S.rec.bk)}"></div><button class="btn check" id="${fin?'f5Rec':'b5Rec'}">Record</button></div>
+   ${grp('Analytical balance')}${row(b.load?B('b5Off','Take it off the balance'):B(fin?'f5On':'b5On',fin?'Put the beaker + copper on the balance':'Put the clean, dry beaker on the balance'),B('balTare','0 Tare (zero)'))}${fin?row(B('f5Back','Back to the water bath')):''}`}}
+ const inNew=r.moved;let o;
+ if(!inNew){o={hood:!r.decanted,lvl:r.decanted?0.03:0.33,c:mix('#eef6ff','#2f86d6',r.cu2),op:r.cu2>0.05?0.55:0.25,zn:r.znM+r.trap>0.003?Math.min(1,(r.znM+r.trap)*3):0,lumps:r.lumps,layer:r.added>0?{kind:'dots',c:'#b5562e',h:2+12*(1-r.cu2)}:null,bubbles:r.znM>0.003?Math.min(14,4+Math.round(r.znM*40)):r.trap>0?2:0,rod:r.added>0&&!r.decanted,plate:r.bath?'on':null,
+   alt:`Beaker with ${r.cu2>0.05?'blue':'colorless'} solution, reddish-brown copper${r.znM>0.003?', bubbling':''}`};if(!r.bath)delete o.plate}
+ else o={bath:r.bath,plate:r.bath?'on':null,lvl:r.water>0.05&&!r.acWet?0.03:r.acWet?0.03:0,c:r.acWet?'#f3f6fa':'#e9f3ff',op:0.3,layer:{kind:'dots',c:dryNow()?'#c1643a':'#7a3a20',h:4+6*clamp(S.cu.sys/0.45,0,1.4)},card:false,label:r.bath?'Your massed 250-mL beaker in the hot water bath':'Your massed 250-mL beaker',alt:'Copper in the massed beaker in the water bath'};
+ let ctl;
+ if(!r.decanted){ctl=(r.weighed?'':row(B('z5Weigh','Weigh out about 1.0 g of zinc')))+(r.weighed?grp(`Zinc left on the paper: ${(S.env.zn-r.added).toFixed(2)} g`)+row(B('z5Add','Add a little zinc while stirring hard',S.env.zn-r.added<0.005),B('z5Dump','Dump in the rest of the zinc',S.env.zn-r.added<0.005))+row(r.lumps?B('z5Break','Break up the lumps with the stir rod'):'',B('z5Wait','Wait 1 minute (keep stirring)')):'')+
+  (r.bath?'':row(B('z5Bath','Set up the hot water bath')))+(r.added>0?grp('When you are ready')+row(B('z5Dec','Decant the liquid into a waste beaker')):'')}
+ else if(!r.moved)ctl=hclBtn()+grp('Move the copper to the beaker you massed')+row(B('c5Trans','Rinse the copper into it with DI water'+(r.trans?' ('+r.trans+')':'')))+row(B('c5DI','Let it settle, then decant the water',!r.trans));
+ else ctl=hclBtn()+grp(`Washes: DI water ${r.di} · acetone ${r.ac}`)+row(B('c5DI','💧 DI wash, decant slowly'),B('c5DIf','💧 DI wash, pour off fast'))+row(B('c5Ac','Acetone wash, decant slowly'),B('c5Acf','Acetone wash, pour off fast'))+
+  grp('Dry and weigh')+(r.bath?'':row(B('z5Bath','Set up the hot water bath')))+row(B('c5Heat','Heat in the water bath 1 minute'),B('c5Tilt','Tilt the beaker to check'))+row(B('c5Wipe','Dry the outside of the beaker'),B('c5Cool','Let it cool 2 minutes'))+row(B('c5Weigh','Weigh the beaker + copper'));
+ if(S.recOK.fin)ctl=fb('✅ Reaction 5 is done at the bench. Answer the Data Record questions below.','good');
+ return {steps,scene:beakerSVG(o),ctl,def:inNew?'Your copper is in the beaker you massed.':r.decanted?'Your copper is still in the reaction beaker. Move it to the beaker you massed.':'Your blue CuSO₄ solution, about 50 mL, is in the fume hood.'}}
+const dryNow=()=>S.r5.water<0.002&&!S.r5.acWet;
+const hclBtn=()=>S.r5.znM+S.r5.trap>0.002?grp('Gray zinc is still mixed with your copper')+row(B('c5HCl','Ask your instructor: add 6 M HCl to dissolve the zinc')):'';
+
+/* ---------- what each button does ---------- */
+function recMass(key,inputId,load,check){const v=$(inputId).value.trim();S.rec[key]=v;const r=readNum(v),rd=balRead();
+ if(isNaN(r.v)){say(r.msg,'bad');save();return}
+ if(S.bal.load!==load){say('Put it on the balance first, then copy the display.','warn');save();return}
+ if(Math.abs(r.v-rd)>0.00005||decs(v)!==4){say(decs(v)!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');save();return}
+ const msg=check(r.v);if(msg){say(msg,'warn');save();return}
+ S.recOK[key]=true;return true}
+const ACT={
+ balTare(){const b=S.bal;if(b.load){S.flags.taredLoaded=1;b.zero=r4(panMass());say('Tared with something on the pan. The display now reads 0.0000 g, so it will not show that object’s mass. Take it off and tare the empty balance.','warn')}else{b.zero=0;say('Zeroed with nothing on the pan: 0.0000 g.','ok')}act()},
+ w1Rub(){const r=S.r1;r.clean=Math.min(1,r.clean+0.5);r.rinsed=false;r.dried=false;say(r.clean>=1?'The wire is bright, shiny copper all over. Tiny bits of steel wool cling to it.':'Half done: the dull, dark coating is coming off.','');act()},
+ w1Rinse(){const r=S.r1;r.rinsed=true;r.dried=false;say('Rinsed with DI water. The wire is wet.','');act()},
+ w1Dry(){const r=S.r1;if(!r.rinsed){say(r.clean?'Rinse off the steel wool bits first.':'It is already dry.','');act();return}r.dried=true;say('Patted dry with a paper towel.','');act()},
+ w1On(){S.bal.load='wire';say(`Wire on the pan. The display reads ${fmtBal(balRead())} g.${S.r1.rinsed&&!S.r1.dried?' Water drops are still on the wire.':''}`,'');act()},
+ w1Off(){S.bal.load='';say('Wire off the balance.','');act()},
+ w1Rec(){if(!recMass('wire','recWire','wire',v=>v<=0.1||v>=0.9?'That is not a reasonable mass for about 10 cm of 20-gauge wire (MyOpenMath accepts 0.1 to 0.9 g). Is the balance zeroed with nothing on the pan?':''))return;
+  const r=S.r1;S.flags.wireDirty=r.clean<1;S.flags.wireWet=r.rinsed&&!r.dried;S.flags.wireNoRinse=r.clean>0&&!r.rinsed;S.bal.load='';say('Recorded. That number goes in your notebook in ink: it is your data.','ok');act()},
+ w1Hood(){S.r1.hood=true;say('Your beaker is in the fume hood. Sash down to the line.','');act()},
+ w1Acid(){const r=S.r1;if(!r.hood){S.flags.acidOut=1;say('Stop! 16 M HNO₃ fumes are hazardous. Concentrated nitric acid is added only in the fume hood.','bad');return}r.acid=true;say('4.0 mL of 16 M HNO₃ is in the beaker. It is colorless.','');act()},
+ w1Curl(){const r=S.r1;r.inBk=true;r.dis=0.08;r.t=0.5;say('Bubbles formed on the copper at once. A reddish-brown gas started to rise and the acid turned green near the wire.','');act()},
+ w1Swirl(){const r=S.r1;r.dis=Math.min(1,r.dis+rnd(0.16,0.22));r.t+=0.5;say(r.dis>=1?'The last of the copper is gone. The solution is dark green and warm; the brown fumes are thinning.':'You swirled gently. The wire is smaller, brown gas keeps rising, and the green is darker. The beaker feels warm.','');act()},
+ w1Hard(){const r=S.r1;r.dis=Math.min(1,r.dis+rnd(0.28,0.36));r.t+=0.3;r.hard++;
+  if(Math.random()<0.5||r.hard>=2&&!r.spill){const m=lose('spill',rnd(0.02,0.05));r.spill+=m;say('Swirled hard: green liquid sloshed up the side and some splashed out onto the hood floor.','bad')}else say('Swirled hard. It dissolved faster, but the liquid sloshed close to the rim.','warn');act()},
+ w1Wait(){const r=S.r1;r.dis=Math.min(1,r.dis+rnd(0.1,0.14));r.t+=1;say(r.dis>=1?'The copper is completely dissolved. The solution is dark green.':'A minute passed. The reaction keeps going on its own, more slowly.','');act()},
+ w1Water(){const r=S.r1;if(r.dis<1){say('Some copper is still there. The manual says to swirl until the copper has completely dissolved first.','warn');return}r.water=true;r.hood=false;say('DI water added to half full. The dark green turned to a transparent blue solution. No more brown gas.','');act()},
+ n2p5(){S.r2.cyl=Math.min(25,S.r2.cyl+5);act()},n2p1(){S.r2.cyl=Math.min(25,S.r2.cyl+1);act()},n2m1(){S.r2.cyl=Math.max(0,S.r2.cyl-1);act()},
+ n2Slow(){n2add(false)},n2Dump(){n2add(true)},
+ n2Settle(){S.r2.settled=true;const f=r2frac();say(f<0.02?'Nothing settles: no solid formed. The solution is still transparent blue.':`The blue gelatinous solid settled a little. The liquid above it is ${f>=0.995?'transparent and colorless':'transparent but still '+(f>0.6?'pale blue':'blue')}.`,'');act()},
+ h3Stir(){heat3(true)},h3No(){heat3(false)},
+ h3Off(){const r=S.r3;r.removed=true;say(r.conv>=0.97?'Off the hot plate. A fine black solid in a nearly colorless liquid.':'Off the hot plate. Some of the solid is still blue.','');act()},
+ h3After(){const r=S.r3;r.after=true;if(r.T>70)r.conv=Math.min(1,r.conv+0.04);say('Stirred for a minute off the heat, then the black solid settled to the bottom.','');act()},
+ f3Set(){S.r3.setup=true;say('Büchner funnel in the neoprene adaptor on the filter flask, clamped to the ring stand. Filter paper in the funnel.','');act()},
+ f3Wet(){S.r3.wet=true;say('The paper is wet and lies flat against the funnel.','');act()},
+ f3Vac(){S.r3.vac=true;say(S.r3.wet?'Vacuum on. You can hear air being pulled through the wet paper.':'Vacuum on. The dry paper lifts and flutters a little at the edges.','');act()},
+ f3Slow(){pour3(false)},f3Fast(){pour3(true)},
+ f3Rinse(){S.r3.rinses++;say(S.r3.rinses===1?'You squirted DI water around the beaker and rinsed the last black specks into the funnel.':'Rinsed again. The beaker looks clean.','');act()},
+ f3VacOff(){S.r3.vacOff=true;say('Vacuum off.','');act()},
+ f3Lift(){const r=S.r3;if(!r.vacOff){r.torn=true;lose('tear',rnd(0.01,0.03));say('The vacuum was still pulling, so the wet paper tore as you lifted it. A few black specks stayed stuck in the funnel.','bad')}else say('You lifted out the damp paper with the black solid and put it back into the same beaker. The filtrate went into the aqueous waste.','');r.lifted=true;act()},
+ a4Acid(){S.r4.acid=true;S.r4.dis=0.12;say('15 mL of 6 M H₂SO₄ added. The black solid near the liquid started to dissolve into blue.','');act()},
+ a4Swirl(){const r=S.r4;r.dis=Math.min(1,r.dis+rnd(0.25,0.35));say(r.dis>=1?'All the black solid has dissolved. Transparent blue solution.':'Swirled gently. More black solid dissolved; the blue got deeper.','');act()},
+ a4Lift(){const r=S.r4,E=S.env;r.lifted=true;r.und=1-r.dis;const und=S.cu.sys*r.und;S.cu.sys-=und;S.cu.cuo+=und*0.85;S.cu.lost.paper=(S.cu.lost.paper||0)+und*0.15;
+  r.pc=r.pc0=S.cu.sys*E.paper;S.cu.sys-=r.pc;say(r.und>0.01?'You lifted the paper out. Black specks are still on the paper and at the bottom of the beaker. The paper is soaked with blue solution.':'You lifted the paper out with forceps. It is soaked with blue solution.',r.und>0.01?'warn':'');act()},
+ a4Rinse(){const r=S.r4;const back=r.pc*0.65;r.pc-=back;S.cu.sys+=back;r.rinses++;say(r.pc/r.pc0<0.06?'Rinsed into the beaker. The paper is white now.':'Rinsed into the beaker. The paper is lighter blue.','');act()},
+ a4Trash(){const r=S.r4;S.cu.lost.paper=(S.cu.lost.paper||0)+r.pc;const was=r.pc/(r.pc0||1);r.pc=0;r.trashed=true;r.trashBlue=was>=0.06;say(was<0.06?'The white paper went into the regular trash.':'The paper went in the trash while it was still blue, with copper solution in it.',was<0.06?'':'warn');act()},
+ a4Water(){S.r4.water=true;say('DI water added to about 50 mL. Transparent blue solution.','');act()},
+ z5Weigh(){S.r5.weighed=true;say(`${S.env.zn.toFixed(4)} g of gray zinc (20 mesh) on weighing paper.`,'');act()},
+ z5Add(){zn5(Math.min(0.1,S.env.zn-S.r5.added),false)},z5Dump(){zn5(S.env.zn-S.r5.added,true)},
+ z5Break(){const r=S.r5;r.lumps=false;r.znM+=r.trap;r.trap=0;znReact(0.2);say('You broke up the lumps with the glass rod. Fresh zinc showed and bubbled again.','');act()},
+ z5Wait(){znReact(1);const r=S.r5;say(r.znM+r.trap<0.001&&r.cu2<0.01?'No more bubbles. The liquid is colorless over a reddish-brown solid.':r.znM>0.003?`Still bubbling${r.cu2>0.01?' and still a little blue':''}.`:r.cu2>0.01?'The bubbling stopped, but the liquid is still blue.':'A few bubbles still rise from the lumps.','');act()},
+ z5Bath(){S.r5.bath=true;say('400-mL beaker half full of DI water on the hot plate, set to medium.','');act()},
+ z5Dec(){const r=S.r5;r.decanted=true;r.decBubbles=r.znM+r.trap>0.002;r.decBlue=r.cu2;lose('blue',r.cu2);r.cu2=0;lose('dec',S.env.dec);r.salt=S.env.salt;
+  say(r.decBubbles?'Decanted, but it was still bubbling: there is unreacted zinc in your copper. (In lab, you would see your instructor.)':r.decBlue>0.01?'Decanted while still blue: copper ions went into the waste beaker.':'You poured the liquid down a stir rod into the waste beaker. The copper stayed behind.',r.decBubbles||r.decBlue>0.01?'warn':'');act()},
+ b5On(){S.bal.load='bk';say(`Clean, dry beaker on the pan: ${fmtBal(balRead())} g.`,'');act()},f5On(){S.bal.load='bkcu';S.r5.weighing=true;say(`Beaker + copper on the pan: ${fmtBal(balRead())} g.${S.r5.hot?' The reading creeps up as the warm beaker cools.':''}`,'');act()},
+ b5Off(){S.bal.load='';act()},
+ b5Rec(){if(!recMass('bk','recBk','bk',v=>v<=10||v>=150?'MyOpenMath accepts a beaker mass between 10 and 150 g. Is the balance zeroed with nothing on it?':''))return;S.bal.load='';say('Recorded.','ok');act()},
+ f5Rec(){const bk=+S.rec.bk,w=+S.rec.wire;if(!recMass('fin','recFin','bkcu',v=>v<=bk+0.1*w||v>=bk+2*w?`MyOpenMath accepts beaker + copper only between ${(bk+0.1*w).toFixed(4)} and ${(bk+2*w).toFixed(4)} g (10 % to 200 % recovery). Is the balance zeroed?`:''))return;
+  const r=S.r5;S.flags.finWet=!dryNow();S.flags.finOut=r.outWet;S.flags.finHot=r.hot;S.bal.load='';r.weighing=false;say('Recorded. The copper goes in the copper waste container in the hood.','ok');act()},
+ f5Back(){S.bal.load='';S.r5.weighing=false;act()},
+ c5Trans(){const r=S.r5;r.trans++;say(r.trans===1?'You squirted DI water and washed most of the copper into the massed beaker.':r.trans===2?'Rinsed again. Only a few copper specks are left behind.':'Rinsed again. Nothing visible is left in the old beaker.','');act()},
+ c5DI(){wash5('di',false)},c5DIf(){wash5('di',true)},c5Ac(){wash5('ac',false)},c5Acf(){wash5('ac',true)},
+ c5Heat(){const r=S.r5;if(!r.bath){say('Set up the hot water bath first.','warn');return}const wasDry=dryNow();r.mins++;if(r.acWet){r.acWet=false;r.water=Math.max(0,r.water-0.03)}else r.water=Math.max(0,r.water-0.05);if(wasDry)S.cu.ox+=0.0003;r.outWet=true;r.hot=true;
+  say(dryNow()?'A minute in the bath. The copper looks dry.':'A minute in the bath. Steam rises from the copper.','');act()},
+ c5Tilt(){const r=S.r5;say(dryNow()?'You tilted the beaker: the copper slid freely, like dry sand. Reddish-brown powder.':r.acWet?'Damp with acetone (you can smell it). It sticks to the glass.':r.water>0.05?'Wet: the copper clumps and sticks to the bottom; water glistens on it.':'Almost dry: a few clumps still stick to the glass.',dryNow()?'ok':'');act()},
+ c5HCl(){const r=S.r5;r.znM=0;r.trap=0;r.lumps=false;r.hcl=true;r.salt+=0.05;if(r.moved){r.water=S.env.film;r.acWet=false}say('Your instructor added a little 6 M HCl. It fizzed as the leftover zinc dissolved; the copper did not react. Now wash the copper again: the HCl and ZnCl₂ have to come off too.','warn');act()},
+ c5Wipe(){S.r5.outWet=false;say('You dried the outside of the beaker with a paper towel.','');act()},
+ c5Cool(){S.r5.hot=false;say('The beaker cooled to room temperature on the bench.','');act()},
+ c5Weigh(){if(!S.recOK.bk){say('Record the empty beaker first.','warn');return}S.r5.weighing=true;S.bal.load='';say('At the balance. Check that it reads 0.0000 g with nothing on it.','');act()}};
+function n2add(dump){const r=S.r2;if(!r.cyl)return;r.added+=r.cyl;r.cyl=0;if(dump)r.dump++;else r.slow++;const f=r2frac();
+ say(f<0.02?'The beaker got warm. Blue clouds formed where the NaOH hit and then disappeared on stirring.':`${dump?'It all went in at once: ':''}A light blue, gelatinous precipitate formed at once and the mixture became thick and opaque${dump?', with lumps':''}. The beaker got warm.`,dump?'warn':'');act()}
+function heat3(stir){const r=S.r3;r.steps++;r.T=Math.min(100,r.T+rnd(9,13));r.conv=Math.min(1,r.conv+clamp((r.T-55)/45,0,1)*0.34);if(!stir)r.nostir++;
+ if(!stir&&r.T>=88&&Math.random()<0.55){r.bumps++;lose('bump',rnd(0.04,0.1));say('BUMP! A large steam bubble burst and hot liquid and solid splashed out of the beaker.','bad');act();return}
+ say(`${r.T>=100?'It is just starting to boil. ':''}${r.conv<0.05?'Still light blue.':r.conv<0.5?'The blue solid is darkening, turning brownish-black.':r.conv<0.97?'Mostly black now, with a few blue bits.':'All black: a fine black solid in a nearly colorless liquid.'}${!stir&&r.T>=70?' Without stirring, big bubbles are forming on the bottom.':''}`,!stir&&r.T>=70?'warn':'');act()}
+function pour3(fast){const r=S.r3,E=S.env;if(!r.vac){say('Turn on the vacuum first, or the liquid just sits in the funnel.','warn');return}
+ r.poured=true;r.fast=fast;r.dryPour=!r.wet;lose('filtrate',1-r2frac());lose('fines',E.fines*(r.conv<0.97?1.4:1));
+ if(!r.wet){lose('edge',rnd(0.03,0.06));r.gray=true}if(fast){lose('edge',rnd(0.02,0.05));r.gray=true}
+ say(r.gray?'Black solid spread past the edge of the paper and the filtrate in the flask turned gray. (In lab, you would see your instructor.)':'The black solid collected on the paper and the filtrate came through '+((S.cu.lost.filtrate||0)>0.002?'pale blue.':'colorless.'),r.gray?'bad':'');act()}
+function znReact(min){const r=S.r5,E=S.env;const nTot=S.cu.sys/CU*1000;if(r.cu2>0&&r.znM>0){const z=r.znM/ZN*1000,ion=r.cu2*nTot,use=Math.min(z,ion);r.cu2-=use/nTot;r.znM-=use*ZN/1000}
+ r.znM=Math.max(0,r.znM-E.zr*min*(r.lumps?0.6:1));if(r.cu2<1e-4)r.cu2=0}
+function zn5(p,dump){const r=S.r5;if(p<=0)return;r.added+=p;const nTot=S.cu.sys/CU*1000;let z=p/ZN*1000;z-=z*(dump?0.12:0.22);
+ const ion=r.cu2*nTot,use=Math.min(z,ion);r.cu2-=use/nTot;z-=use;r.znM+=z*ZN/1000;
+ if(dump){r.lumps=true;r.everLumps=true;const t=Math.min(r.znM,rnd(0.015,0.04));r.znM-=t;r.trap+=t}
+ znReact(dump?0.2:0.5);
+ say(dump?'Violent fizzing! The zinc clumped into lumps coated with reddish-brown copper, and the beaker got hot.':`Gray zinc went in a little at a time. Fizzing, and reddish-brown solid formed on the zinc. ${r.cu2<0.01?'The blue is gone: the liquid is colorless.':r.cu2<0.3?'The blue is fading: pale blue now.':'The solution is still blue.'}`,dump?'warn':'');act()}
+function wash5(kind,fast){const r=S.r5,E=S.env;if(!r.trans){say('First rinse the copper into the beaker you massed.','warn');return}
+ if(!r.moved){r.moved=true;lose('transfer',Math.pow(0.25,r.trans));r.water=E.film}
+ lose('dec',fast?rnd(0.03,0.07):E.dec*(kind==='ac'?0.8:1));
+ if(kind==='di'){r.di++;if(fast)r.diFast++;r.salt*=0.1;r.water=E.film;r.acWet=false}else{r.ac++;if(fast)r.acFast++;r.water*=0.12;r.salt*=0.9;r.acWet=true}
+ say(fast?`You poured off the ${kind==='ac'?'acetone':'water'} fast: a cloud of fine copper went with it.`:`${kind==='ac'?'Acetone':'DI water'} added, swirled, settled, and decanted slowly down a stir rod into the waste beaker.`,fast?'bad':'');act()}
+
+function hintFor(n){const r1=S.r1,r2=S.r2,r3=S.r3,r4=S.r4,r5=S.r5;
+ if(n===1){if(!S.recOK.wire)return r1.clean<1?'Start by cleaning the wire: the dull coating is not copper metal and would add to the mass.':!r1.rinsed||!r1.dried?'Rinse off the steel wool bits, then dry the wire. A wet wire weighs more.':S.bal.load!=='wire'?'Zero the empty balance, then put the wire on.':'Copy all 4 decimals from the display into the box.';
+  if(!r1.acid)return 'Concentrated nitric acid goes in only inside the fume hood.';if(r1.dis<1)return 'Swirl now and then, gently, and give it time. A hard swirl is faster, but think about what can splash out.';return 'Now dilute it with DI water to half full.'}
+ if(n===2){if(!r2.added)return 'Fill the cylinder to the volume in the procedure, then add it to the beaker. How fast does the manual say to add it?';if(!r2.settled)return 'Let it settle a little so you can see the liquid above the solid.';return 'Look at the liquid above the solid. If it is still blue, some copper is still dissolved: think about what that would need.'}
+ if(n===3){if(!r3.removed)return 'Heat until it just starts to boil. The manual says to stir the whole time; an unstirred liquid near boiling can bump.';if(!r3.after)return 'Keep stirring for a minute off the heat.';if(!r3.poured)return 'Before you pour: wet the paper so it seals, and turn the vacuum on. Then pour slowly into the center.';if(!r3.lifted)return 'Rinse the beaker into the funnel, and turn the vacuum off before you lift the wet paper.';return 'Answer the questions below.'}
+ if(n===4){if(!r4.acid)return 'Add the sulfuric acid to the beaker with the filter paper.';if(!r4.lifted)return 'Swirl gently until no black solid is left, then lift the paper out.';if(!r4.trashed)return 'The paper is soaked with blue copper solution. Rinse it over the beaker until it is white before you throw it away.';return 'Add DI water to about 50 mL.'}
+ if(!r5.weighed)return 'Start by weighing out the zinc.';if(!r5.decanted)return 'Add zinc slowly while stirring and break up any lumps. Still blue? Add more. Still bubbling? Wait. Decant only when it is colorless and quiet.';
+ if(!S.recOK.bk)return 'Weigh a clean, dry 250-mL beaker: zero the empty balance first.';if(!r5.moved)return 'Rinse all of the copper into the massed beaker (more than once), then let it settle and decant.';
+ if(r5.di<3||r5.ac<3)return 'Three DI washes remove the dissolved salts; three acetone washes remove the water. Decant slowly so the fine copper stays behind.';
+ if(!dryNow())return 'Heat it in the water bath and tilt the beaker to check: dry copper moves like dry sand.';return 'Before you weigh: the outside of the beaker came out of a water bath, and it is hot.'}
+
+function notebookHTML(){return `<div class="panel"><h3>📓 Notebook</h3><table class="nb"><tr><td>Mass of copper wire (g)</td><td>${S.recOK.wire?esc(S.rec.wire):'—'}</td></tr><tr><td>Mass of beaker (g)</td><td>${S.recOK.bk?esc(S.rec.bk):'—'}</td></tr><tr><td>Mass of beaker and recovered copper (g)</td><td>${S.recOK.fin?esc(S.rec.fin):'—'}</td></tr></table></div>`}
+function renderBench(){const st=$('station');preInit();if(!preDone()){renderPrelab(st);return}
+ const n=S.cur;const can=k=>k===1||rxDone(k-1);if(!can(n))S.cur=1;
+ const tabs=`<div id="rxTabs">${tabsHTML()}</div>`;
+ const V=[null,view1,view2,view3,view4,view5][S.cur]();
+ const items=benchDone(S.cur)?`<div class="panel"><h3>📝 Data Record: Reaction ${S.cur}</h3><p class="tip">${RX_SAYS[S.cur]}</p>${RX_ITEMS[S.cur].map(itemHTML).join('')}
+  <div id="rxNext">${rxNextHTML()}</div></div>`:'';
+ st.innerHTML=`<div class="toprow"><h2>⚗️ Reaction ${S.cur}: ${RX_T[S.cur]}</h2><span class="pill ${allRx()?'good':''}" id="rxPill">${[1,2,3,4,5].filter(rxDone).length}/5 done</span></div>${tabs}<p class="rxhead">${RX_EQ[S.cur]}</p>
+ <div class="benchgrid"><div class="scene">${V.scene}</div><div class="ctl">${stepList(V.steps)}${V.ctl}<div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||V.def}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>
+ ${items}${notebookHTML()}`;
+ wireRxBits();
+ st.querySelectorAll('.ctl button[id]').forEach(b=>{if(ACT[b.id])b.onclick=ACT[b.id]});
+ $('tHint').onclick=()=>say('💡 '+hintFor(S.cur),'warn');
+ st.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>selPick(b.dataset.sq,+b.dataset.v));
+ st.querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>{const c=Qk(b.dataset.mq),v=+b.dataset.v;c.pick=c.pick||[];c.pick=c.pick.includes(v)?c.pick.filter(x=>x!==v):[...c.pick,v];save();b.setAttribute('aria-pressed',c.pick.includes(v))});
+ st.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>multiCheck(b.dataset.mc));
+ st.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{$('qf_'+b.dataset.sh).innerHTML=`<div class="hintbox">${Q_HINT[b.dataset.sh]}</div>`});
+ st.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>qShow(b.dataset.ss));
+ wireTx(st,rxRefresh);wireGo()}
+function tabsHTML(){const can=k=>k===1||rxDone(k-1);return `<div class="chips" role="group" aria-label="Reactions">${[1,2,3,4,5].map(k=>`<button type="button" class="chip ${S.cur===k?'on':''} ${rxDone(k)?'done':''}" data-rx="${k}" ${can(k)?'':'disabled'} aria-pressed="${S.cur===k}">${rxDone(k)?'✓ ':''}Reaction ${k}</button>`).join('')}</div>`}
+function rxNextHTML(){return rxDone(S.cur)?(S.cur<5?`<div class="btnrow"><button class="btn dark" id="nextRx">Go to Reaction ${S.cur+1} →</button></div>`:fb('✅ All five reactions are done.','good')+nextBtn('calc','Go to station 2: Results')):''}
+function wireRxBits(){const st=$('station');st.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.rx;OBS={msg:'',cls:''};act()});
+ const nx=$('nextRx');if(nx)nx.onclick=()=>{S.cur++;OBS={msg:'',cls:''};act();$('station').scrollIntoView({block:'start'})};wireGo()}
+/* while typing: update only the status bits, never redraw the station (that closed the iPhone keyboard mid-sentence) */
+function rxRefresh(){const t=$('rxTabs'),n=$('rxNext'),p=$('rxPill');if(t)t.innerHTML=tabsHTML();if(n)n.innerHTML=rxNextHTML();if(p){p.textContent=[1,2,3,4,5].filter(rxDone).length+'/5 done';p.classList.toggle('good',allRx())}wireRxBits();buildModes()}
+
+/* =========================================================
+   STATION 2: Results (MOM 1307421)
+   ========================================================= */
+const mrWant=()=>+S.rec.fin-(+S.rec.bk);
+const typed=k=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?null:r.v};
+const mrUse=()=>S.calc.ok.mr&&typed('mr')!=null?typed('mr'):mrWant();
+const prWant=()=>mrUse()/(+S.rec.wire)*100;
+const CALC={
+ mr:{t:'Mass of recovered copper (g)',tip:'4 decimal places, like your balance.',hint:()=>'Mass recovered = (mass of beaker and recovered copper) − (mass of beaker). Use your two recorded masses.',
+  check(v,raw){const w=mrWant();if(Math.abs(v-w)<0.00005&&decs(raw)===4)return true;if(Math.abs(v-w)<0.00005)return 'Right value: keep 4 decimal places (a subtraction keeps the decimal places of the data).';
+   if(Math.abs(v+w)<0.0002)return 'Flipped: subtract the empty beaker from the beaker + copper.';if(Math.abs(v-(+S.rec.fin-(+S.rec.wire)))<0.0002)return 'Subtract the mass of the <b>beaker</b>, not the wire.';if(Math.abs(v-(w-(+S.rec.wire)))<0.0002)return 'That is the difference from your wire. The mass recovered is just the copper in the beaker.';return 'Use your two masses from the notebook. Tap 💡 for the setup.'},answer:()=>mrWant().toFixed(4)},
+ pr:{t:'Percent recovered (%)',tip:'Sig figs: the fewest in your two masses (usually 4).',hint:()=>'Percent recovery (Equation 6) = (mass of recovered copper ÷ mass of copper wire) × 100.',
+  check(v,raw){const w=prWant(),r=readNum(raw),n=sigFigs(r),sfW=Math.min(sfOfMass(S.calc.v.mr||mrWant().toFixed(4)),sfOfMass(S.rec.wire));
+   const ok=n>=2&&n<=4&&Math.abs(v-w)<=Math.max(halfUnit(w,n),Math.abs(w)*1e-4);
+   if(ok&&n===sfW)return true;if(ok)return n<sfW?`MyOpenMath accepts it, but your masses support <b>${sfW} significant figures</b>.`:'Too many digits.';
+   if(Math.abs(v-w)<=Math.abs(w)*2e-3)return n>4?`Round it: your masses support <b>${sfW} significant figures</b>.`:'Close, but round correctly.';
+   if(Math.abs(v-(+S.rec.wire)/mrUse()*100)<0.5)return 'Flipped: divide the copper you recovered by the copper you started with.';if(Math.abs(v-w/100)<0.002)return 'That is a fraction. Multiply by 100.';return 'Tap 💡 for the setup.'},answer:()=>sfmt(prWant(),Math.min(sfOfMass(S.calc.v.mr||mrWant().toFixed(4)),sfOfMass(S.rec.wire)))}};
+const calcDone=()=>!!(S.calc.ok.mr&&S.calc.ok.pr);
+function renderCalc(){const st=$('station'),c=S.calc;
+ const box=k=>{const d=CALC[k],ok=c.ok[k];return `<div class="calcsec"><h3>${ok?'✅ ':''}${d.t}${c.as[k]?' <i>(SA)</i>':''}</h3><p class="tip">${d.tip}</p><div class="inline"><input class="num ${ok?'ok':''}" id="c_${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(d.t)}" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}>${ok?'':`<button class="btn check" data-ck="${k}">Check</button>`}</div>
+  ${ok?'':`<div class="btnrow mini"><span></span><button class="btn hint" data-chh="${k}">💡 Hint</button>${(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}">👀 Show</button>`:'<span></span>'}</div>`}<div id="f_${k}">${c.fb[k]||''}</div></div>`};
+ st.innerHTML=`<div class="toprow"><h2>🧮 Results</h2><span class="pill ${calcDone()?'good':''}">${['mr','pr'].filter(k=>c.ok[k]).length}/2</span></div>
+ <div class="panel"><h3>📓 Your data</h3><table class="nb"><tr><td>Mass of copper wire</td><td>${esc(S.rec.wire)} g</td></tr><tr><td>Mass of beaker</td><td>${esc(S.rec.bk)} g</td></tr><tr><td>Mass of beaker and recovered copper</td><td>${esc(S.rec.fin)} g</td></tr></table></div>
+ <p class="tip">The same two boxes as the MyOpenMath Results page. Write the calculations, with units, on the Calculations page of your Lab Manual too.</p>${box('mr')}${box('pr')}
+ ${calcDone()?fb(`✅ You recovered ${esc(c.v.pr)} % of your copper. Station 3 asks what changes a percent recovery, and what happened to yours.`,'good')+nextBtn('disc','Go to station 3: Error analysis'):''}`;
+ st.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const k=b.dataset.ck,raw=$('c_'+k).value.trim();c.v[k]=raw;const r=readNum(raw);
+  if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad')}else{const res=CALC[k].check(r.v,raw);if(res===true){c.ok[k]=true;c.fb[k]=fb('✅ Correct.','good')}else{c.tries[k]=(c.tries[k]||0)+1;c.fb[k]=fb('<b>Not quite.</b> '+res+(c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show is open now (your report will note it).</small>':''),'bad')}}
+  save();renderCalc();buildModes()});
+ st.querySelectorAll('[data-chh]').forEach(b=>b.onclick=()=>{$('f_'+b.dataset.chh).innerHTML=`<div class="hintbox">${CALC[b.dataset.chh].hint()}</div>`});
+ st.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{const k=b.dataset.cs;c.v[k]=CALC[k].answer();c.ok[k]=true;c.as[k]=true;c.fb[k]=fb('👀 Answer shown (marked in your report).','info');save();renderCalc();buildModes()});
+ st.querySelectorAll('input.num').forEach(i=>i.oninput=()=>{c.v[i.id.slice(2)]=i.value;save()});wireGo()}
+
+/* =========================================================
+   STATION 3: Error analysis (MOM 1310223) + your own recovery
+   ========================================================= */
+const EA_OPTS=['erroneously high','erroneously low','not affected'];
+const EA=[
+ {t:'spilled some of the solution in reaction 1.',want:1,why:{0:'Think about what is in the spilled liquid: dissolved copper. Can that copper still reach your final beaker?',2:'The spilled drops contain Cu²⁺ ions. That copper is gone for good.'},
+  ideas:[['The spilled solution had copper in it (Cu(NO₃)₂, Cu²⁺)',/copper|Cu/i],['Less copper is recovered (the mass recovered is smaller)',/less|lower|smaller|decreas|lost|lose/i]],sample:'The spilled solution contained dissolved Cu(NO₃)₂, so some of the copper left the beaker. Less copper was left to recover at the end, so the mass of recovered copper (the top of the fraction) is smaller and the percent recovery is low.'},
+ {t:'added too much NaOH in reaction 2.',want:2,why:{0:'Extra NaOH does not stay with the copper: it is dissolved and goes through the filter with the liquid.',1:'Extra NaOH does not remove copper. All of the copper already formed the solid once enough NaOH was added.'},
+  ideas:[['The extra NaOH is an excess reactant that stays dissolved (removed with the filtrate)',/excess|extra|left ?over|dissolv|filtrate|filter|removed|aqueous/i],['All the copper still ends up in the solid, so the copper mass does not change',/same|not change|no change|unchanged|still|all (of )?the copper|not affect/i]],sample:'Extra NaOH is just an excess reactant. All of the copper still forms Cu(OH)₂, and the extra NaOH stays dissolved and is removed with the filtrate, so the mass of copper recovered does not change.'},
+ {t:'was heating the solution in reaction 3, it bumped and some solid splashed out.',pre:'When ',want:1,why:{0:'The splashed solid contained copper (as Cu(OH)₂ and CuO). It left the beaker.',2:'The solid that splashed out had copper in it. Will it get back into your beaker?'},
+  ideas:[['Solid with copper in it splashed out',/splash|spatter|out of the beaker|lost|lose/i],['Less copper at the end',/less|lower|smaller|decreas/i]],sample:'When the mixture bumped, some of the solid splashed out of the beaker, and that solid contained copper. Less copper reached the end of the cycle, so the mass recovered and the percent recovery are low.'},
+ {t:'did not add enough H₂SO₄ in reaction 4.',want:0,why:{1:'The CuO that does not dissolve stays in the beaker (rinsing the paper washes it back in). Zinc cannot turn it into copper, so it is weighed at the end. Is CuO heavier or lighter than the copper in it?',2:'The undissolved CuO is still in the beaker at the end, and it is weighed along with the copper. Does it weigh the same as the copper it contains?'},
+  ideas:[['Some black CuO did not dissolve and stayed in the beaker',/CuO|black|undissolved|not dissolve|didn.?t dissolve|did not dissolve/i],['It is weighed with the copper, and CuO is heavier than the copper in it (it has oxygen too)',/heav|oxygen|extra mass|more mass|weigh|higher|greater|adds/i]],sample:'With too little H₂SO₄, some black CuO did not dissolve. It stayed in the beaker, zinc could not turn it into copper, and it was weighed with the copper at the end. CuO also contains oxygen, so it weighs more than the copper in it, and the percent recovery comes out high.'},
+ {t:'finished reaction 5 there was some unreacted Zn remaining with the product.',pre:'When ',want:0,why:{1:'Zinc is a solid, so it is not poured off when you decant. It is weighed along with the copper.',2:'The leftover zinc has mass too, and it is on the balance with your copper.'},
+  ideas:[['Leftover zinc stays with the copper',/zinc|Zn/i],['The zinc’s mass makes the final mass too high',/heav|extra|more|higher|adds|greater/i]],sample:'Unreacted zinc is a solid, so it stayed with the copper through the washing and was weighed with it. The extra zinc mass makes the mass of “copper” too high, so the percent recovery is high.'},
+ {t:'lost some solid when decanting acetone from the final product.',want:1,why:{0:'The lost solid was copper. Less copper goes on the balance.',2:'The solid that poured off with the acetone was your copper.'},
+  ideas:[['Copper was poured off with the acetone',/poured|lost|lose|decant|acetone|waste/i],['Less copper is weighed',/less|lower|smaller|decreas/i]],sample:'The solid that poured off with the acetone was copper, so less copper was left in the beaker to weigh. The mass recovered is smaller and the percent recovery is low.'},
+ {t:'weighed the recovered copper before it was completely dried.',want:0,why:{1:'Water still in the copper is on the balance too. Does that add mass or take it away?',2:'Wet copper weighs more than dry copper: the water has mass.'},
+  ideas:[['Water (or acetone) is still in the copper',/water|acetone|wet|moist|liquid|damp/i],['It adds mass, so the mass of copper looks too high',/heav|adds|extra|more|higher|greater/i]],sample:'Water left in the copper was weighed along with it. The extra mass makes the mass of recovered copper too high, so the percent recovery is high.'}];
+const EA_NAMES=['Alex','Brianna','Carlos','Dani','Elena','Femi','Grace'];
+EA.forEach((e,i)=>{TX['a'+i]={t:'Explain.',q:'',ideas:()=>e.ideas,hint:()=>'Follow the copper: does this error remove copper, add something that is not copper to the final weighing, or change nothing? Then say what happens to the mass recovered.',sample:()=>e.sample}});
+TX.cm={t:'Comment on your percent recovery of copper.',q:'(Lab Manual, end of Reaction 5.) Give your percent recovery, say whether it is above or below 100 %, and name the most likely causes from your own lab.',
+ ideas:()=>{const p=String(S.calc.v.pr||'zzz').replace('.','\\.');return [['Your percent recovery',new RegExp(p)],['Whether it is above or below 100 %',/below|less than|under|above|over|more than|greater|higher|lower/i],['A likely cause from your own lab',/spill|bump|splash|filter|paper|decant|lost|zinc|dry|water|wet|transfer|rinse|fine|particle|CuO|salt|outside|hot/i]]},
+ hint:()=>'Look at your notebook notes and the technique list below. Which steps could have lost copper, and which could have added mass that is not copper?',
+ sample:()=>{const p=+S.calc.v.pr,big=topCauses();return `My percent recovery was ${S.calc.v.pr} %, which is ${p<100?'below':'above'} 100 %. ${p<100?'Some copper was lost along the way':'Something besides copper was weighed'}; the most likely causes in my lab were ${big.join(' and ')}.`}};
+function topCauses(){const L=Object.entries(S.cu.lost).filter(([,m])=>m>0.0015).sort((a,b)=>b[1]-a[1]).map(([k])=>LOSS_NAME[k].toLowerCase());const r=S.r5,ex=[];
+ if(S.cu.cuo>0.002)ex.push('undissolved CuO weighed with the copper');if(r.znM+r.trap>0.002)ex.push('leftover zinc in the copper');if(S.flags.finWet)ex.push('copper that was not completely dry');if(S.flags.finOut)ex.push('a wet outside on the beaker');if(r.salt>0.002)ex.push('dissolved salts left by too few DI washes');
+ const all=(+S.calc.v.pr>=100?ex.concat(L):L.concat(ex));return all.length?all.slice(0,2):['very fine copper lost through the filter and while decanting']}
+const discDone=()=>EA.every((_,i)=>qOK('ea'+i)&&txDone('a'+i))&&txDone('cm');
+function eaHTML(i){const e=EA[i],k='ea'+i,c=Qk(k),nm=EA_NAMES[i];
+ return `<div class="qbox" id="qb_${k}"><b>${String.fromCharCode(97+i)}. ${c.ok?'✅ ':''}${e.pre||''}${nm} ${e.t}</b>${c.as?' <i>(SA)</i>':''}<p style="margin:6px 0 2px">The calculated % recovery would be…</p>
+ <div class="cchips" role="group" aria-label="Effect on percent recovery">${EA_OPTS.map((o,j)=>`<button type="button" class="chip ${c.ok&&j===c.v?'on':''} ${!c.ok&&c.v===j?'bad':''}" data-ea="${i}" data-v="${j}" ${c.ok?'disabled':''} aria-pressed="${c.v===j}">${o}</button>`).join('')}</div>
+ ${c.ok?'':(c.tries>=SHOW_AFTER?`<div class="btnrow mini"><span></span><span></span><button class="btn show" data-eas="${i}">👀 Show</button></div>`:'')}<div>${c.fb}</div>${c.ok?txHTML('a'+i):''}</div>`}
+function ledgerHTML(){const E=S.env,r=S.r5,L=S.cu.lost,rows=[];const g=x=>x.toFixed(4);
+ Object.keys(LOSS_NAME).forEach(k=>{if((L[k]||0)>0.00005)rows.push([LOSS_NAME[k],'−'+g(L[k])])});
+ const ex=[['Undissolved CuO weighed with the copper (Reaction 4)',S.cu.cuo*CUO/CU],['Unreacted zinc left in the copper',r.znM+r.trap],['Salts left by too few DI washes',r.salt],['Water or acetone still in the copper',r.water+(r.acWet?0.02:0)],['Copper oxide film from heating dry copper',S.cu.ox],['Water on the outside of the beaker',S.flags.finOut?E.outWet:0],['Warm beaker reads low (air rising off it)',S.flags.finHot?-E.hotOff:0]].filter(x=>Math.abs(x[1])>0.00005);
+ return `<p class="tip">Now that your results are in, here is where your copper really went. Your wire was <b>${g(E.wire)} g</b> of copper${S.flags.wireDirty?' (plus a thin dull coating you weighed with it)':''}${S.flags.wireWet?' (and you weighed it wet)':''}.</p>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="Copper ledger"><table class="ledger"><tr><th>Where it went</th><th>Copper (g)</th></tr>${rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')||'<tr><td>No copper lost anywhere</td><td>0</td></tr>'}
+ <tr><td><b>Copper that reached your weighed beaker</b></td><td><b>${g(S.cu.sys)}</b></td></tr>${ex.map(x=>`<tr><td>+ ${x[0]}</td><td>${x[1]<0?'−':'+'}${g(Math.abs(x[1]))}</td></tr>`).join('')}</table></div>
+ <p class="tip">Real labs lose a little copper at every filtration and decant, so even careful work usually lands around 90–97 %. Last term’s class median was about 78 %.</p>`}
+function renderDisc(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>💬 Error analysis</h2><span class="pill">${EA.filter((_,i)=>qOK('ea'+i)).length}/7</span></div>
+ <p class="tip">How would the calculated % recovery for copper change <b>if</b> these errors were made? Pick an answer, then explain. Same seven as MyOpenMath (there you get only two attempts per box).</p>
+ ${EA.map((_,i)=>eaHTML(i)).join('')}
+ <div class="panel"><h3>📓 Your own lab</h3><p style="margin:0 0 6px">Your percent recovery: <b>${esc(S.calc.v.pr)} %</b></p><ul class="tech">${techniqueList().filter(x=>!x[0]).map(x=>`<li>⚠️ ${esc(x[1])}</li>`).join('')||'<li>✅ No technique problems noted.</li>'}</ul></div>
+ ${txHTML('cm')}
+ <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: where did your copper go?</b></summary>${ledgerHTML()}</details>
+ <div id="discNext">${discDone()?fb('✅ All done.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
+ st.querySelectorAll('[data-ea]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ea,c=Qk('ea'+i),v=+b.dataset.v,e=EA[i];if(c.ok)return;c.v=v;
+  if(v===e.want){c.ok=true;c.fb=fb('✅ Correct. Now explain why in your own words.','good')}else{c.tries++;c.fb=fb('<b>Not quite.</b> '+e.why[v]+tryNote(c),'bad')}save();renderDisc();buildModes()});
+ st.querySelectorAll('[data-eas]').forEach(b=>b.onclick=()=>{const i=+b.dataset.eas,c=Qk('ea'+i);c.ok=true;c.as=true;c.v=EA[i].want;c.fb=fb('👀 Answer shown (marked in your report).','info');save();renderDisc();buildModes()});
+ wireTx(st,()=>{$('discNext').innerHTML=discDone()?fb('✅ All done.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wireGo();buildModes()});
+ $('det').ontoggle=()=>{S.detective=$('det').open;save()};wireGo()}
+
+/* =========================================================
+   STATION 4: MyOpenMath sheet, PDFs, copy to Dr. Dan
+   ========================================================= */
+function techniqueList(){const f=S.flags,r1=S.r1,r2=S.r2,r3=S.r3,r4=S.r4,r5=S.r5,L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);
+ chk(!f.wireDirty,'Wire cleaned with steel wool before weighing','Wire weighed without cleaning it with steel wool');
+ chk(!f.wireWet&&!f.wireNoRinse,'Wire rinsed and dried before weighing',f.wireWet?'Wire weighed while still wet':'Steel wool bits not rinsed off before weighing');
+ chk(!f.taredLoaded,'Balance zeroed with nothing on the pan','Balance tared with something on the pan');
+ chk(!f.acidOut,'Concentrated acid handled only in the fume hood','Tried to add 16 M HNO₃ outside the fume hood');
+ chk(!r1.spill,'No splashes while swirling (Reaction 1)','Solution splashed out during a hard swirl');
+ chk(!r2.dump,'NaOH added slowly while stirring','NaOH poured in all at once');
+ chk(r2frac()>=0.995,'Enough NaOH: the supernatant was colorless','Not enough NaOH: copper stayed dissolved');
+ chk(!r3.nostir,'Stirred the whole time while heating','Heated without stirring'+(r3.bumps?' (it bumped)':''));
+ chk(r3.conv>=0.97,'Heated until all of the solid was black','Took it off the heat before all of the solid turned black');
+ chk(!r3.dryPour,'Filter paper wetted before pouring','Poured onto dry filter paper');
+ chk(!r3.fast,'Poured slowly into the center of the paper','Poured quickly: solid ran past the paper');
+ chk(!r3.torn,'Vacuum off before lifting the paper','Lifted the paper with the vacuum still on (it tore)');
+ chk(r4.und<0.01,'All of the black CuO dissolved in the H₂SO₄','Lifted the paper before all of the CuO dissolved');
+ chk(!r4.trashBlue,'Filter paper rinsed until white before it was thrown away',`Filter paper thrown away while still blue (rinsed ${r4.rinses} time(s))`);
+ chk(!r5.everLumps,'Zinc added slowly with stirring (no lumps)','Zinc dumped in at once (lumps formed)');
+ chk(r5.decBlue<0.01,'Blue color gone before decanting','Decanted while the solution was still blue');
+ chk(!r5.decBubbles,'Bubbling stopped before decanting','Decanted while still bubbling (unreacted zinc)');
+ chk(!r5.hcl,'No leftover zinc to dissolve','Needed 6 M HCl to dissolve leftover zinc');
+ chk(r5.trans>=3,'Copper rinsed completely into the massed beaker',`Copper rinsed over only ${r5.trans} time(s)`);
+ chk(r5.di>=3,'Washed 3 times with DI water',`Only ${r5.di} DI water wash(es)`);
+ chk(r5.ac>=3,'Washed 3 times with acetone',`Only ${r5.ac} acetone wash(es)`);
+ chk(!r5.diFast&&!r5.acFast,'Every decant done slowly down a stir rod',`Poured off fast ${r5.diFast+r5.acFast} time(s): fine copper lost`);
+ chk(!f.finWet,'Copper dry (like dry sand) before weighing','Copper weighed before it was dry');
+ chk(!f.finOut,'Outside of the beaker dried before weighing','Weighed with water on the outside of the beaker');
+ chk(!f.finHot,'Beaker cooled before weighing','Weighed the beaker while it was still warm');
+ return L}
+const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
+function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,t])=>`<li>${ok?'✅':'⚠️'} ${esc(t)}</li>`).join('')}</ul></section>`}
+function helpCount(){const q=Object.values(S.q).filter(c=>c.as).length;return q+Object.keys(S.calc.as).length+Object.keys(S.txAs).length+Object.keys((S.pre&&S.pre.as)||{}).length}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample view(s), marked “(SA)”.':'none.')}
+const SAq=k=>S.q[k]&&S.q[k].as?' <i>(SA)</i>':'';
+const cv=k=>esc(S.calc.v[k]||'');
+function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<section><h1>Exp 2a – Introduction to Qualitative Observations: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
+ <small>Completed with the Copper Cycle Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
+const txOut=id=>`${esc(S.tx[id]||'—').replace(/\n/g,'<br>')}${S.txAs[id]?' <i>(viewed sample'+(nearSample(id)?'; <b>closely matches the sample</b>':'')+')</i>':''}`;
+const sig=()=>`<p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p>`;
+function dataRecordHTML(){return header('Data Record')+`<section><h2>DATA</h2><p>Mass of copper wire (g): <b>${esc(S.rec.wire)}</b></p>
+ <h2>Reaction #1</h2><p>Color of Cu(NO₃)₂(aq): <b>${esc(qAns('r1c'))}, ${esc(qAns('r1k'))}</b>${SAq('r1c')}${SAq('r1k')}</p><p>What indicated NO₂ gas: ${txOut('e1')}</p><p>Observations: ${txOut('o1')}</p>
+ <h2>Reaction #2</h2><p>NaNO₃(aq), the supernatant: <b>${esc(qAns('r2c'))}, ${esc(qAns('r2k'))}</b>${SAq('r2c')}${SAq('r2k')}</p><p>Observations: ${txOut('o2')}</p>${sig()}</section>
+ <section><h2>Reaction #3</h2><p>What indicated Cu(OH)₂ → CuO: ${txOut('e3')}</p><p>Removed when filtering the CuO: <b>${esc(qAns('m3'))}</b>${SAq('m3')}</p><p>Observations: ${txOut('o3')}</p>
+ <h2>Reaction #4</h2><p>CuSO₄(aq): <b>${esc(qAns('r4c'))}, ${esc(qAns('r4k'))}</b>${SAq('r4c')}${SAq('r4k')}</p><p>Observations: ${txOut('o4')}</p>${sig()}</section>
+ <section><h2>Reaction #5</h2><p>Removed when the copper was washed and decanted: <b>${esc(qAns('m5'))}</b>${SAq('m5')}</p><p>Observations: ${txOut('o5')}</p>
+ <p>Mass of beaker (g): <b>${esc(S.rec.bk)}</b><br>Mass of beaker and recovered copper (g): <b>${esc(S.rec.fin)}</b></p>${sig()}</section>`}
+function calcResultsHTML(){return header('Calculations & Results')+`<section><h2>CALCULATIONS</h2><p>Mass of recovered copper: ${esc(S.rec.fin)} g − ${esc(S.rec.bk)} g = <b>${cv('mr')} g</b>${S.calc.as.mr?' <i>(SA)</i>':''}<br>
+ Percent recovery: (${cv('mr')} g ÷ ${esc(S.rec.wire)} g) × 100 = <b>${cv('pr')} %</b>${S.calc.as.pr?' <i>(SA)</i>':''}</p></section>
+ <section><h2>RESULTS</h2><p>Mass of recovered copper (g): <b>${cv('mr')}</b><br>Percent recovered: <b>${cv('pr')} %</b></p></section>`+techniqueHTML()}
+function answersHTML(){return `<section><h2>Error analysis</h2>${EA.map((e,i)=>`<p><b>${String.fromCharCode(97+i)}.</b> ${e.pre||''}${EA_NAMES[i]} ${esc(e.t)} → <b>${esc(EA_OPTS[(S.q['ea'+i]||{}).v]||'—')}</b>${SAq('ea'+i)}<br>${txOut('a'+i)}</p>`).join('')}
+ <h2>Comment on percent recovery</h2><p>${txOut('cm')}</p></section>`}
+function momSheet(){const row2=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;const h=t=>`<h3 style="margin:14px 0 6px">${t}</h3>`;
+ return `${h('Question 1: Mass of copper wire')}${T(row2('Mass of copper wire (g)',esc(S.rec.wire)))}
+ ${h('Question 2: Reaction 1, Cu(NO₃)₂(aq)')}${T(row2('Clarity',esc(qAns('r1c')))+row2('Color',esc(qAns('r1k'))))}
+ ${h('Questions 3–4: what indicated NO₂, and your Reaction 1 observations')}<p class="tip">Copy your answers from Station 1.</p>
+ ${h('Question 5: Reaction 2, NaNO₃(aq)')}${T(row2('Clarity',esc(qAns('r2c')))+row2('Color',esc(qAns('r2k'))))}${r2frac()<0.995?'<p class="tip">Your supernatant stayed blue because you added too little NaOH. MyOpenMath’s key expects what you see when all the copper precipitates (colorless). Say what you saw in your observation.</p>':''}
+ ${h('Question 6: Reaction 2 observations')}${h('Question 7: what showed Cu(OH)₂ turned into CuO')}<p class="tip">Copy from Station 1.</p>
+ ${h('Question 8: removed when you filter and wash the CuO')}${T(row2('Check these boxes',esc(qAns('m3'))))}
+ ${h('Question 9: Reaction 3 observations')}${h('Question 10: Reaction 4, CuSO₄(aq)')}${T(row2('Clarity',esc(qAns('r4c')))+row2('Color',esc(qAns('r4k'))))}
+ ${h('Question 11: Reaction 4 observations')}${h('Question 12: removed when the copper is washed and decanted')}${T(row2('Check these boxes',esc(qAns('m5'))))}
+ ${h('Question 13: Reaction 5 observations')}${h('Question 14: masses')}${T(row2('Mass of beaker (g)',esc(S.rec.bk))+row2('Mass of beaker and recovered copper (g)',esc(S.rec.fin)))}
+ ${h('Question 15: upload PDF 1 (Data Record)')}${h('Question 16: Results')}${T(row2('Mass of recovered copper (g)',cv('mr'))+row2('Percent recovered (%)',cv('pr')))}
+ ${h('Question 17: upload PDF 2 (Calculations & Results)')}${h('Question 18: Error analysis a–g')}${T(EA.map((e,i)=>row2(String.fromCharCode(97+i)+'. '+esc(EA_NAMES[i])+'…',esc(EA_OPTS[(S.q['ea'+i]||{}).v]||''))).join(''))}
+ <p class="tip">MyOpenMath uses different names in each question; the errors are in the same order. Copy each explanation from Station 3. There you get only two attempts per box.</p>`}
+function renderReport(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>📄 MyOpenMath & PDFs</h2></div>
+ <div class="qbox"><div class="two"><div><label for="nm">Your name</label><input class="num" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+  <div><label for="em">Your school email</label><input class="num" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(S.email)}"></div></div>
+  <p class="tip">Your name goes on both PDFs.</p>
+  <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
+  <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+ <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 2a - Introduction to Qualitative Observations” and fill it in from this list, top to bottom.</p>
+ ${momSheet()}
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
+ $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
+ const pr=html=>{$('report').innerHTML=html;window.print()};
+ $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
+ if(REPORT_URL)$('send').onclick=sendCopy;
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with a new wire?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
+async function sendCopy(){const f=$('sendFb');
+ if(!S.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){f.innerHTML=fb('Type your name and school email first.','bad');return}
+ const b=$('send');b.disabled=true;f.innerHTML=fb('Sending…','info');
+ const payload={kind:'vlab-report',lab:'Exp 2a Introduction to Qualitative Observations',name:S.name.trim(),email:S.email,help:helpCount(),technique:techScore(),
+  summary:`Technique ${techScore()}; wire ${S.rec.wire} g; recovered ${S.calc.v.mr} g; ${S.calc.v.pr} % recovery`,
+  data:{env:S.env,rec:S.rec,cu:S.cu,r1:S.r1,r2:S.r2,r3:S.r3,r4:S.r4,r5:S.r5,flags:S.flags,pre:S.pre,q:S.q,tx:S.tx,txAs:S.txAs,technique:techniqueList(),calc:S.calc.v,as:S.calc.as,started:S.started},
+  html:dataRecordHTML()+calcResultsHTML()+answersHTML()};
+ try{const r=await fetch(REPORT_URL,{method:'POST',body:JSON.stringify(payload)});let ok=r.ok;try{const j=await r.json();ok=!!j.ok}catch(e){}
+  if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and type your answers into MyOpenMath.','good')}
+ catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
+ b.disabled=false}
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=allRx()?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
+
+/* ---------- side panels ---------- */
+$('refBody').innerHTML=`<div class="refcard"><b>The five reactions</b><br>${[1,2,3,4,5].map(n=>n+'. '+RX_EQ[n]).join('<br>')}</div>
+ <div class="refcard"><b>Percent recovery (Equation 6)</b><br>% recovery = (mass of recovered copper ÷ mass of copper wire) × 100</div>
+ <div class="refcard"><b>Clarity</b><br><b>transparent</b>: see-through (it can still have a color) · <b>translucent</b>: some light, no details · <b>opaque</b>: no light. Clear does not mean colorless.</div>
+ <div class="refcard"><b>Precipitates</b><br><b>powdery</b>: like flour · <b>gelatinous</b>: like jelly · <b>flocculent</b>: fluffy · <b>crystalline</b>: crystal-shaped particles</div>
+ <div class="refcard"><b>Writing observations</b><br>Past tense, no personal pronouns, enough detail for someone else to see the same thing, and no conclusions. Include amounts, names, colors, clarity, what was done, and how fast.</div>
+ <div class="refcard"><b>Yellow sheet molar masses</b><br>Cu 63.55 · Zn 65.38 · CuO 79.55 g/mol</div>`;
+$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, questions, rounding:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 2a, and the MyOpenMath report “Exp 2a - Introduction to Qualitative Observations” and its pre-lab quiz (same questions, ranges and sig-fig rules).</div>
+ <div class="refcard"><b>Physics behind the numbers:</b> every milligram of your copper is tracked. 4.0 mL of 16 M HNO₃ is more than the copper needs, so the NaOH first neutralizes the extra acid (about 9 mL of 6 M NaOH before any Cu(OH)₂ forms). Part of the zinc reacts with the extra H₂SO₄, so about 0.6 g of zinc is needed. Small losses at each filtration and decant are real. Ranges were set from last term’s class reports (wires 0.43–0.48 g, median recovery about 78 %).</div>`;
+const VIDEO={list:[
+  {id:'sCmUQWVB90Q',t:812,lab:'Dr. Dan',title:'Observations need detail (Scientific Method)',for:['bench']},
+  {id:'2MsgPQYwsjA',t:0,lab:'Dr. Dan',title:'Types of Chemical Reactions',for:[]},
+  {id:'RsPUbM1DivA',t:0,lab:'Dr. Dan',title:'Net Ionic Equations: Precipitation Reactions',for:[]},
+  {id:'IsypcIC7XqA',t:0,lab:'Dr. Dan',title:'Oxidation and Reduction: LEO Goes GER!',for:[]},
+  {id:'EcT5aqQzaYA',t:0,lab:'Dr. Dan',title:'How to Calculate Theoretical and Percent Yield',for:['calc','disc','report']}],
+ cur:null,
+ pickFor(st){const v=this.list.find(x=>x.for.includes(st))||this.list[0];if(this.cur!==v.id){this.cur=v.id;this.render(false)}},
+ render(play){const v=this.list.find(x=>x.id===this.cur);$('vidBody').innerHTML=`<div class="vwrap">${play?`<iframe src="https://www.youtube-nocookie.com/embed/${this.cur}?start=${v.t}&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  :`<button class="btn dark" id="vplay" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;height:auto;min-height:56px;padding:10px 14px">▶ Play: ${esc(v.title)}</button>`}</div>`+
+  this.list.map(x=>`<button class="vidbtn ${x.id===this.cur?'on':''}" data-v="${x.id}"><small>${x.lab}</small>${esc(x.title)}</button>`).join('');
+  const p=$('vplay');if(p)p.onclick=()=>this.render(true);
+  $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
+
+/* ---------- self check (run selfTest() in the console) ---------- */
+window.selfTest=function(){const out=[];const near=(a,b,t)=>Math.abs(a-b)<=t;
+ if(!near(CU+15.999,CUO,0.01))out.push('CuO molar mass');
+ /* NaOH: 15 mL of 6 M precipitates everything, 5 mL precipitates nothing (with a typical 0.46 g wire, 8 % acid lost as fumes) */
+ const nCu=0.46/CU*1000,nH=64*0.92-8/3*nCu,fr=mL=>clamp((6*mL-nH)/(2*nCu),0,1);if(fr(15)<1)out.push('15 mL NaOH not enough');if(fr(5)>0)out.push('5 mL NaOH precipitates');if(!(fr(10)>0.6))out.push('10 mL NaOH');
+ /* zinc: half the zinc (0.5 g) leaves it blue; 1.0 g is enough */
+ const used=g=>Math.min(nCu,g/ZN*1000*0.78)/nCu;if(used(0.5)>=0.99)out.push('half the zinc already enough');if(used(1.0)<1)out.push('1.0 g zinc not enough');
+ [['0.4612',4],['0.0456',3],['93.8',3],['100.0',4]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
+ /* careful technique: about 3–9 % lost (fines, decants, paper, transfer) */
+ const E=makeEnv();let keep=(1-E.fines)*Math.pow(1-E.dec,7)*(1-E.paper*Math.pow(0.35,3))*(1-Math.pow(0.25,3));if(!(keep>0.9&&keep<0.98))out.push('careful keep '+keep.toFixed(3));
+ /* MOM ranges: wire 0.1–0.9 g, final between 10 % and 200 % */
+ if(E.wire<=0.1||E.wire>=0.9)out.push('wire range');if(E.bk<=10||E.bk>=150)out.push('beaker range');
+ return out.length?out:'OK'};
+/* iOS Safari: a quick second tap can zoom or get lost after a redraw; treat it as a plain click on the button under the finger. */
+/* The guard is attached to the touched element itself at touchstart: when the first tap redraws the station, the second tap's
+   element is detached from the page, and its touchend never bubbles up to document (that let iOS zoom in; seen on the iPhone 17 simulator). */
+let lastTE=0;function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+ const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
+ if(tg.closest&&tg.closest('input,textarea,select'))return;
+ const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
+ e.preventDefault();if(b)b.click()}
+document.addEventListener('touchstart',e=>{const t=e.target;if(t&&t.addEventListener)t.addEventListener('touchend',quickTap,{once:true,passive:false})},{passive:true});
+window.Exp2a={get S(){return S},set S(v){S=v},render,save,fresh,ACT,CALC,r2frac,finalMass,techniqueList,TX,SEL,MULTI,EA,dryNow};
+
+function tourKey(){const s=S.station;if(s==='bench')return preDone()?'bench':'prelab';return s}
+const TOURS={
+ prelab:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the bench.']],
+ bench:[['#station .chips','Reactions 1 to 5. Each one opens when the one before it is done.'],['#scene','The bench. Look closely after every step: colors, gas, solids. The lined card behind the beaker helps you judge clarity.'],['#station .steps','Your steps from the Lab Manual. The highlighted one is next.'],['#station .ctl .btnrow','Buttons for this step. You decide how to do it, and your technique changes your copper.'],['#obs','What you see, hear and feel shows up here. Use it in your observations.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.']],
+ calc:[['#station .calcsec','The same two boxes and rounding as the MyOpenMath Results page.']],
+ disc:[['#station .qbox','Pick high, low or not affected, then explain in your own words (pasting is off).'],['#det','🔍 Lab detective: see where your own copper went.']],
+ report:[['#nm','Type your name and email. They go on your PDFs.'],['#pData','Make your two PDFs here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};
+const TOUR_INTRO=[['#modes','These are the stations. Do them in order: each one unlocks the next. Your work saves on this device as you go.'],['.howto','“How to use this lab” has the rules: how to write observations and how the checks work.']];
+const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station you are on.'],['#refPanel','📋 References: the five equations, clarity and precipitate words, molar masses.'],['#srcPanel','📚 Where the numbers in this lab come from.']];
+const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
+let tourI=-1,tourL=[],tourK='';
+function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
+ if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
+ el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
+ const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
+ p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
+addEventListener('resize',()=>{if(tourI>=0)showTour(false)});
+let tourT=0;
+function tourHook(){const tr=document.querySelector('#station .toprow');if(tr&&!tr.querySelector('.tourbtn')){const b=document.createElement('button');b.type='button';b.className='tourbtn';b.textContent='🧭 Tour';b.title='A short tour of this station';b.onclick=()=>startTour(!(S.tours&&Object.keys(S.tours).length));tr.append(b)}
+ if(tourI>=0){if(tourK!==tourKey())endTour();else showTour(false);return}
+ clearTimeout(tourT);tourT=setTimeout(()=>{if(tourI>=0||document.querySelector('dialog[open]'))return;const k=tourKey();S.tours=S.tours||{};if(!S.tours[k]&&TOURS[k])startTour(!Object.keys(S.tours).length)},600)}
+new MutationObserver(tourHook).observe($('station'),{childList:true});
+render();VIDEO.pickFor(S.station);
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>

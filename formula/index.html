@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Exp 3a Virtual Lab: Determination of a Chemical Formula (zinc iodide), CHEM 1A make-up.
+     Matches the MyOpenMath report "Exp 3a - Determination of Chemical Formula" (aid 23137766, cid 334694; questions 1319592 Data Record upload,
+     958227 Data (6 masses, 4 decimals; empty flask 40–120 g, flask + zinc = flask + 2.0 ± 0.5 g, + iodine = 2.0 ± 0.5 g more, empty beaker 80–150 g,
+     beaker + zinc iodide between the empty beaker and the beaker + all of the zinc and iodine), 1319598 Descriptions (4 essays),
+     1319594 Results (masses 4 decimals ±0.0001; moles 6 sig figs ±0.1 % with Zn from the MOM chemistry library and moles of iodine = g ÷ M(I₂) × 2, i.e. moles of I atoms;
+     Zn[x]I[y] mole ratios ÷ the smaller, 4 decimals ±0.1 %; theoretical formula ZnI₂; experimental % Zn = reacted Zn ÷ zinc iodide, 4 sig figs;
+     theoretical % Zn 4 sig figs; % error from the student's own two typed percents, 2 sig figs ±5 %; reactants = Zn added + I₂; products = zinc iodide + unreacted Zn, 4 decimals;
+     conservation % error (products − reactants) ÷ reactants, 2 sig figs ±5 %), 799933 balanced equation Zn(s) + I₂(s) → ZnI₂(s), 1319590 Calculations upload,
+     discussion 958497 formula, 958499 mass percent (2 parts), 1320108 conservation of mass, 757592 compounds vs elements)
+     and the pre-lab quiz (aid 23137753: 1314648 purpose, 1313547 hazards, 1316946 mass of iodine (5 sf), 1316948 mass of zinc reacted (4 sf), 1315905 conservation (5 sf)).
+     Calibrated to 25 FA26 class reports: median I:Zn ratio 1.96, zinc iodide 100.6 % of the reacting mass, experimental % Zn 20.56 (theory 20.48), conservation +0.4 %.
+     Sources: FCC CHEM 1A Lab Manual Fall 2026 (Exp 3a). Layout, checks, report and tour from the Exp 5b density lab; glassware art from the shared kit (shared/art.js). -->
+<title>Zinc Iodide Formula Virtual Lab • ItsDrDan • CHEM 1A</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%9A%97%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<script src="../shared/art.js"></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+html{touch-action:manipulation}button,.chip,.btn,.mode,input,select,textarea,label,summary{touch-action:manipulation}.hidden{display:none!important}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}.mode:disabled{opacity:.5;cursor:not-allowed}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:16.5px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.mode .done{font-size:12px;font-weight:900;color:#2f7d4a}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card vid" "card src";gap:14px;align-items:start;margin-top:10px}
+#station{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#videoPanel{grid-area:vid}#srcPanel{grid-area:src}
+#station:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:26px;font-weight:900}
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:16.5px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.lab{background:#fff;border:2px solid #cfdbe6;box-shadow:0 3px 0 #b9c8d6}
+.lab.go{border-color:#43b6a8;background:#eafaf6;box-shadow:0 3px 0 #2f9c8e}
+.prompt{font-size:19px;font-weight:800;margin:14px 0 8px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:10px 0;font-size:16.5px}
+.tip{font-size:13.5px;color:var(--muted);margin:4px 2px}
+.num{min-width:0;width:100%;min-height:50px;font-size:18px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 12px;background:#fff}
+.num.ok{border-color:#4fa36a;background:#f0faf3}.num.no{border-color:#d9776f;background:#fff6f5}
+.hintbox{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5;padding:12px 14px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.fb.info{border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 150px}
+.btnrow.mini{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.btnrow.mini:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:46px;padding:8px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:800;cursor:pointer;font-size:15.5px}
+.chip.on{background:#263840;color:#fff;border-color:#263840}.chip.done:not(.on){border-color:#4fa36a;background:#eef9f1}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid #0002}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13.5px;background:#eef3f7}
+.pill.good{background:#e5f6ea;color:#2f7d4a}.pill.warn{background:#fff1d1;color:#8a5a00}.pill.bad{background:#fdecea;color:#a2433b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e6ea;padding:6px 8px;text-align:left;font-size:14.5px;vertical-align:top}th{background:#f3f7fa}
+.tablewrap{overflow-x:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene{background:linear-gradient(180deg,#232c3a,#3a4658);border-radius:18px;padding:8px;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:800;background:#d7f0e4;color:#123;border-radius:10px;padding:6px 12px;text-align:right;border:3px solid #6b7a86}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{counter-reset:s;margin:6px 0;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;margin:4px 0;background:#f6f8fa;font-weight:700;font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:#cfdbe6;display:grid;place-items:center;font-size:12px}
+.steps li.ok{background:#eaf7ee}.steps li.ok:before{content:'✓';background:#4fa36a;color:#fff}
+.steps li.now{background:#fff5d2}.steps li.now:before{background:#efc94c}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calcgrid label{font-weight:800;font-size:14px;display:block;margin-bottom:3px}
+.graphwrap{background:#fff;border:2px solid #e1ebf3;border-radius:16px;padding:6px;touch-action:manipulation}
+.graphwrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;resize:vertical}
+.ideas{list-style:none;padding:0;margin:8px 0}.ideas li{padding:3px 0;font-weight:600}
+.class{font-size:13.5px;background:#f4f1fb;border-radius:12px;padding:8px 10px;margin-top:8px}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#srcPanel>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table th,.refcard table td{font-size:12.5px;padding:3px 5px}
+.vidbtn{display:block;width:100%;text-align:left;margin:0 0 8px;background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;cursor:pointer;min-height:48px}
+.vidbtn.on{border:2px solid #c0645a}
+.vidbtn small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222;margin-bottom:10px}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50;max-width:92vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.progress{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.momtable td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+#report{display:none}
+.pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
+.pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
+ .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bench{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.panel{background:#fbfdff;border:2px solid #e1ebf3;border-radius:18px;padding:12px 14px;margin:10px 0}
+.panel h3{margin:0 0 6px;font-size:18px}
+.trialtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.trialtabs .pill{font-size:13px}
+.speed{font-size:12.5px;font-weight:800;color:#cfe3f2}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px 6px;flex-wrap:wrap}
+.liq{font-weight:800}
+.notebook{background:repeating-linear-gradient(#fffef6 0 27px,#dfe9f3 27px 28px);border:2px solid #e8dcc0;border-radius:14px;padding:10px 12px}
+.notebook table td,.notebook table th{background:#fffef8}
+.ok-dot{color:#2f7d4a;font-weight:900}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.inline .btn{min-height:50px}
+.choice{display:grid;gap:8px;margin:8px 0}
+.choice .chip{border-radius:14px;text-align:left}
+.calcsec{border:2px solid #e1ebf3;border-radius:16px;padding:12px;background:#fff;margin:10px 0}
+.calcsec h3{margin:0 0 8px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cgrid label,.crow label{font-weight:800;font-size:13.5px;display:block;margin-bottom:3px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:6px;align-items:end;margin:6px 0}
+.crow .btn{min-height:50px;padding:6px}
+.cfb{grid-column:1/-1}
+.detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:430px){.cgrid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
+ #report{font-size:12px}#report h1{font-size:19px;margin:0 0 4px}#report h2{font-size:15px;margin:14px 0 4px}#report th,#report td{font-size:11px;padding:3px 5px}
+ #report section{break-inside:avoid}
+}
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.benchgrid .scene svg{height:min(480px,64vh);width:auto;max-width:100%;margin:0 auto}
+.benchgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px;align-items:start}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.g{background:#f6f8fa;border-radius:12px;padding:6px 8px;text-align:center}.g small{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.g b{font-size:16px;display:flex;gap:6px;align-items:center;justify-content:center}
+.obs{margin-top:10px;border-radius:14px;padding:11px 14px;border-left:7px solid #82afd2;background:linear-gradient(90deg,#eaf4fc,#f7fbff);font-weight:600}
+.obs.ok{border-left-color:#4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6)}.obs.warn{border-left-color:#efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec)}.obs.bad{border-left-color:#d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6)}
+.grp{font-weight:900;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 2px 2px}
+.ctl .btnrow{margin-top:6px}.ctl .btnrow .btn{flex:1 1 130px;font-size:15.5px;padding:9px 10px}
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold.on{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
+dialog{border:0;border-radius:20px;padding:16px 18px;width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#0b1a2a88}
+.zoom{display:block;width:100%;max-width:280px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.eye{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.eye .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.nb th,.nb td{font-size:13.5px;white-space:nowrap}.nb td.x{text-decoration:line-through;color:#8a97a6}.nb td.rough{color:#6b7883;font-style:italic}
+.newtrial{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.pipzoom{max-width:240px}
+.curve{display:block;width:100%;max-width:420px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.prelab .qbox select{min-height:44px;font-size:15.5px;border:2px solid #9fb6c8;border-radius:10px;padding:4px 6px;max-width:100%}
+.prelab .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.tech li{margin:2px 0}
+.sci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 5px}.sciprev{flex:1 1 140px}
+.scib{min-height:38px;min-width:48px;padding:2px 10px;border-radius:10px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:15px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.scib:active{background:#eaf4fc}
+.sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
+dialog .zoom{max-height:42vh;width:auto;max-width:100%}
+@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+.tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
+.tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
+.tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
+.tourhi{outline:4px solid #f59e0b!important;outline-offset:3px}
+.tourbtn{border:2px solid #cdbbec;background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
+@media print{.tourpop,.tourbtn{display:none!important}}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.multi .opt{display:flex;gap:8px;align-items:center;padding:6px 4px;min-height:44px}
+.multi input,.prelab input[type=radio],.rowpick input{width:22px;height:22px;flex:0 0 22px}
+.rowpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
+.rowpick label{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:2px solid #cfdbe6;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+.sheet td,.sheet th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.sheet th{font-family:inherit}
+.sheet td:nth-child(2){font-family:inherit;font-weight:700}
+@media(max-width:480px){.sheet th,.sheet td{font-size:12.5px;padding:4px 5px}.sheet .chip{min-width:44px!important;padding:4px 8px!important}}
+.chart{display:block;width:100%;max-width:560px;margin:6px auto;background:#fff;border-radius:12px;border:2px solid #e1ebf3}
+.xl{border:2px solid #1f7a4d;border-radius:14px;padding:10px 12px;background:#f3fbf6;margin:10px 0}
+.xl h3{margin:0 0 6px;font-size:17px;color:#16603b}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.ticks label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}
+.ticks input{width:22px;height:22px}
+.unkb{display:inline-block;background:#fff7d6;border:2px solid #e3c45a;border-radius:10px;padding:2px 10px;font-weight:900}
+@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.benchgrid .ctl .steps{margin-top:0}
+body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation}
+.pipzoom{max-height:150px;width:auto}
+.nb td:first-child{white-space:normal;min-width:150px}.nb td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+@media(max-width:900px){.benchgrid .ctl{order:-1}.benchgrid .scene svg{height:34vh}.benchgrid{gap:8px}}
+.dropfall{animation:dropf .35s ease-in forwards}@keyframes dropf{from{transform:translateY(0);opacity:1}to{transform:translateY(34px);opacity:0}}
+.modes{grid-template-columns:repeat(7,minmax(0,1fr))}@media(max-width:1100px){.modes{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.modes{grid-template-columns:1fr 1fr}}
+.clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:15px;color:#e6f0f8;background:#1d2a36;border-radius:10px;padding:3px 10px}
+.scenebar .speed{color:#334155;font-size:13px}
+.pv canvas{max-width:560px;margin:6px auto}
+.heat .chip{min-width:64px}
+.closeup{display:block;width:100%;max-width:220px;margin:6px auto;border-radius:12px;border:2px solid #e1ebf3;background:#fff}
+.desc textarea{min-height:64px}
+.desc label{font-weight:800;font-size:14px;display:block;margin:8px 0 3px}
+.fx-bub{animation:bubrise linear infinite}@keyframes bubrise{from{transform:translateY(0);opacity:.9}85%{opacity:.85}to{transform:translateY(var(--rise));opacity:0}}
+.fx-wisp{animation:wisp 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes wisp{0%{opacity:0;transform:translateY(6px) scale(.9)}35%{opacity:.6}100%{opacity:0;transform:translateY(-14px) scale(1.15)}}
+.fx-flow{animation:flow .5s linear infinite}@keyframes flow{to{stroke-dashoffset:-10}}
+@media(prefers-reduced-motion:reduce){.fx-bub,.fx-wisp,.fx-flow{animation:none}}
+.scene{background:#e9edef}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style></head><body>
+<div class="app">
+<header class="hero">
+ <div>
+  <span class="badge">⚗️ Exp 3a • ItsDrDan • CHEM 1A</span>
+  <h1><span class="a">Zinc Iodide</span> <span class="b">Formula Lab</span></h1>
+  <p class="subtitle">React weighed zinc with iodine, wash and weigh the zinc that is left, dry the zinc iodide, and find its empirical formula from your own masses.</p>
+ </div>
+ <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100">
+  <path d="M42 8h16v24c0 3 2 5 6 9 10 10 18 22 18 36 0 12-10 17-32 17S18 89 18 77c0-14 8-26 18-36 4-4 6-6 6-9z" fill="#fff" stroke="#52677a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M40 6q10-5 20 0v6q-10 4-20 0z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+  <path d="M21 70q29 9 58 0v6c0 11-10 16-29 16S21 87 21 76z" fill="#fde68a"/>
+  <g fill="#94a3b8" stroke="#475569" stroke-width="1"><circle cx="36" cy="86" r="4"/><circle cx="46" cy="88" r="3.5"/><circle cx="57" cy="87" r="4"/><circle cx="65" cy="84" r="3"/></g>
+  <g fill="#4c1d95"><path d="M30 60l5-4 4 4-5 4z"/><path d="M60 58l5-3 3 5-5 3z"/></g>
+ </svg></div>
+</header>
+
+<details class="howto"><summary>📘 How to use this lab</summary><ul>
+ <li>Do the stations in order. Each one unlocks the next. It is the same procedure as the Lab Manual, Exp 3a (Parts I and II).</li>
+ <li>You read the balance yourself and decide when each step is finished (is the iodine color gone? is the zinc dry? is it cool yet?). Your calculations use <b>your</b> numbers, so your results will differ a little from a classmate’s.</li>
+ <li>Time moves only when you tap a ⏱ Wait button. The clock shows how long each step has run.</li>
+ <li>Your work saves on this device as you go. Stuck? Tap <b>💡</b>. <b>👀 Show Answer</b> opens after 3 tries, and your report will say you used it.</li>
+ <li>Station 7 lists exactly what to type into MyOpenMath and makes your two PDF uploads.</li>
+</ul></details>
+
+<div class="progress" id="prog" role="progressbar" aria-label="Lab progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div id="progBar" style="width:0"></div></div>
+<nav class="modes" id="modes" aria-label="Lab stations"></nav>
+
+<div class="main">
+ <section class="card" id="station" aria-live="polite"></section>
+ <details class="card side" id="refPanel"><summary>📋 References</summary><div class="body" id="refBody"></div></details>
+ <details class="card side" id="videoPanel" open><summary>🎬 Learn with Dr. Dan</summary><div class="body" id="vidBody"></div></details>
+ <details class="card side" id="srcPanel"><summary>📚 Where this data comes from</summary><div class="body" id="srcBody"></div></details>
+</div>
+<div id="report"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
+const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacOMFmOOAsgPOXVi9kTpwl21RYI3TM1nqURCW0X7X3fXPJzQ/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const r4=x=>Math.round(x*1e4)/1e4;
+/* ---------- number reading ---------- */
+function readNum(raw){
+ let s=String(raw||'').trim();if(!s)return {v:NaN,msg:'Type a number first.'};
+ if(/^-?\d+,\d{1,2}$/.test(s))return {v:NaN,msg:'Use a period for decimals (2.5, not 2,5).'};
+ s=s.replace(/,(?=\d{3}(\D|$))/g,'').replace(/\s+/g,'').replace(/[−–]/g,'-');
+ const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
+ s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
+ s=s.replace(/(g\/mol|mol\/L|mol|mL|L|M|g|%)$/i,'');
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+}
+/* ---------- scientific-notation helper (×10ⁿ / ± buttons + live preview) ---------- */
+const sciParts=raw=>{const s=String(raw||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/);return m&&m[1]!==''?{m:m[1],e:m[2]}:null};
+const supE=e=>String(e).replace(/^\+/,'').replace('-','−');
+function sciPreview(raw){const p=sciParts(raw);if(!p)return '';return `${esc(p.m)} × 10<sup>${esc(supE(p.e))||'□'}</sup><small>${p.e&&p.e!=='-'?'In MyOpenMath type: '+esc(p.m+'E'+p.e.replace(/^\+/,'')):'Now type the exponent.'}</small>`}
+function sciTools(id){return `<div class="sci"><button type="button" class="scib" data-sx="${id}" aria-label="Times ten to the power (scientific notation)">×10ⁿ</button><button type="button" class="scib" data-sn="${id}" aria-label="Change the sign">±</button><span class="sciprev" id="sp_${id}" aria-live="polite">${sciPreview(($(id)||{}).value)}</span></div>`}
+function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
+ b.onclick=()=>{const id=b.dataset.sx||b.dataset.sn,el=$(id);if(!el||el.readOnly||el.disabled)return;let v=el.value.trim().replace(/[−–]/g,'-');const p=sciParts(v);
+  if(b.dataset.sx){if(!p)v=(v||'')+'×10^'}
+  else if(p){const tail=v.length-p.e.length;v=v.slice(0,tail)+(p.e.startsWith('-')?p.e.slice(1):'-'+p.e.replace(/^\+/,''))}
+  else v=v.startsWith('-')?v.slice(1):'-'+v;
+  el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();const L=v.length;try{el.setSelectionRange(L,L)}catch(_){}}});
+ root.querySelectorAll('input[data-sci]').forEach(el=>el.addEventListener('input',()=>{const sp=$('sp_'+el.id);if(sp)sp.innerHTML=sciPreview(el.value)}))}
+const prettyNum=raw=>{const p=sciParts(raw);return p&&p.e?`${esc(p.m)} × 10<sup>${esc(supE(p.e))}</sup>`:esc(raw||'')};
+const momNum=raw=>{const p=sciParts(raw);return p&&p.e?esc(p.m+'E'+p.e.replace(/^\+/,'')):esc(raw||'')};
+function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
+const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const stdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const popsd=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);
+
+const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+function linreg(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;
+ for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;syy+=(y[i]-my)**2}const m=sxy/sxx;return {m,b:my-m*mx,r2:sxx&&syy?sxy*sxy/(sxx*syy):1}}
+
+/* ---------- constants (Lab Manual + MyOpenMath values) ---------- */
+const ZN=65.38, I1=126.90, I2M=253.80;                 /* MOM: Zn 65.38 (chemistry library), I₂ 253.80; theoretical % Zn = 20.48 */
+const ZN_T=65.38, I2_T=253.809;                        /* nature */
+const PCT_TH=ZN/(ZN+I2M)*100;
+const SHOW_AFTER=3;
+const ROWS=['E','FZ','FZI','B','FU','BZ'];
+const ROWLAB={E:'Empty flask',FZ:'Flask with zinc',FZI:'Flask with zinc & iodine',FU:'Flask with dry unreacted zinc',B:'Empty beaker',BZ:'Beaker with dry zinc iodide'};
+const HEAT={off:'Off',low:'Low',ml:'Medium-low',med:'Medium',high:'High'};
+const PLATE_T={off:22,low:70,ml:110,med:150,high:230};  /* hot-plate surface, °C */
+
+/* ---------- state ---------- */
+const KEY='formulaLab.v1';
+const qs=new URLSearchParams(location.search);
+const makeEnv=()=>({flask:+rnd(62,92).toFixed(4),beaker:+rnd(92,108).toFixed(4),paper:+rnd(0.33,0.46).toFixed(4),
+ z0:+((Math.random()<.5?-1:1)*rnd(0.0007,0.0024)).toFixed(4),keepI:+rnd(0.1,0.2).toFixed(3),wet0:+rnd(0.3,0.42).toFixed(3),moist:+rnd(0.0017,0.003).toFixed(5)});
+const fresh=()=>{const env=makeEnv();return {v:1,station:'weigh',name:'',email:'',env,started:new Date().toISOString(),pre:null,
+ bal:{zero:-env.z0,load:''},
+ w:{ph:'E',zeroed:false,paper:'',ptared:false,zn:0,io:0,znIn:0,ioIn:0,spill:0,spilled:false,cleaned:false,tareFlask:0,unzeroed:0,fast:false},
+ rec:{},desc:{zn:'',io:'',zi:'',all:''},
+ rx:{meoh:false,foil:false,hood:false,heat:'off',t:0,U:0,R:0,lost:0,swirlT:-99,swirls:0,boil:0,done:false,warn:false,noFoilHeat:0,highMin:0},
+ zn:{ph:'B',foilOff:false,decants:0,washes:0,liq:25,mixed:true,settled:false,fines:0,resid:0,residI:0,fast:0,unsettled:0,wet:0,heat:'off',t:0,T:22,coolT:0,
+  rinsesExtra:0,swirlT:-99,offWet:null,warmRead:null,disposed:false,sawResidue:false,beakerI:0,beakerZI:0},
+ zi:{ph:'evap',heat:'off',t:0,V:0,s:0,dryAt:null,dryHeat:0,swirlT:-99,spat:0,decomp:0,smoke:0,T:22,coolT:0,moist:0,off:false,warmRead:null,hiMin:0,disposed:false},
+ calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},
+ ans:['','','','',''],ansAssist:[0,0,0,0,0],detective:false,sent:null,tours:{}}};
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+if(qs.has('reset'))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+/* ---------- stations ---------- */
+const recOK=r=>!!(S.rec[r]&&S.rec[r].ok);
+const descOK=k=>wordCount(S.desc[k])>=2;
+const wDone=()=>preDone()&&recOK('E')&&recOK('FZ')&&recOK('FZI')&&descOK('zn')&&descOK('io');
+const rxDone=()=>!!S.rx.done;
+const znDone=()=>recOK('B')&&recOK('FU')&&S.zn.disposed;
+const ziDone=()=>recOK('BZ')&&descOK('zi')&&descOK('all')&&S.zi.disposed;
+const cdone=k=>!!S.calc.ok[k];
+const CALC_KEYS=['znA','znU','znR','nZn','iA','nI','fZn','fI','eqn','theo','mZI','pExp','pTh','pErr','mR','mP','cErr'];
+const calcDone=()=>CALC_KEYS.every(cdone);
+const discDone=()=>S.ans.every(a=>a.trim().length>=15);
+const STATIONS=[
+ {id:'weigh',icon:'⚖️',title:'1. Pre-lab & weigh',short:'Flask, zinc, iodine',mb:'#fff7df',ma:'#e0ad3a',done:wDone,open:()=>true},
+ {id:'react',icon:'🔥',title:'2. The reaction',short:'Methanol, foil, hot plate',mb:'#fff1ea',ma:'#e0897a',done:rxDone,open:wDone},
+ {id:'wash',icon:'🫗',title:'3. Unreacted zinc',short:'Decant, wash, dry, weigh',mb:'#e9f6ff',ma:'#4a9fd6',done:znDone,open:rxDone},
+ {id:'iso',icon:'🧂',title:'4. Zinc iodide',short:'Evaporate, cool, weigh',mb:'#eafaf1',ma:'#3aa76d',done:ziDone,open:znDone},
+ {id:'calc',icon:'🧮',title:'5. Calculations',short:'Moles, formula, % Zn',mb:'#eef3ff',ma:'#6b7fd6',done:calcDone,open:ziDone},
+ {id:'disc',icon:'💬',title:'6. Discussion',short:'What your results mean',mb:'#eefaf4',ma:'#43a98a',done:discDone,open:calcDone},
+ {id:'report',icon:'📄',title:'7. MyOpenMath & PDFs',short:'What to type, two PDFs',mb:'#f3eefc',ma:'#9a7bd0',done:()=>!!S.sent,open:()=>calcDone()&&discDone()}];
+function buildModes(){
+ $('modes').innerHTML=STATIONS.map(m=>{const open=m.open(),done=m.done();
+  return `<button type="button" class="mode ${m.id===S.station?'on':''}" ${open?'':'disabled'} aria-pressed="${m.id===S.station}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">
+  <span class="ic">${open?m.icon:'🔒'}</span><b>${m.title}</b><small>${done?'<span class="done">✓ Done</span><span class="sep"> · </span>':''}<span class="desc">${m.short}</span></small></button>`}).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
+ const n=STATIONS.slice(0,6).filter(m=>m.done()).length;$('progBar').style.width=(n/6*100)+'%';$('prog').setAttribute('aria-valuenow',n);
+}
+function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='weigh';buildModes();({weigh:renderWeigh,react:renderReact,wash:renderWash,iso:renderIso,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
+function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
+function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+const fb=(html,kind='info')=>`<div class="fb ${kind}">${html}</div>`;
+let OBS={msg:'',cls:''};
+function say(msg,cls){OBS={msg,cls:cls||''};const o=$('obs');if(o){o.className='obs'+(cls?' '+cls:'');o.innerHTML=msg}}
+function act(){save();render()}
+const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}">${l}</li>`).join('')}</ol>`};
+const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
+const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+const mmss=t=>{const m=Math.floor(t+1e-9);return m+' min'};
+
+/* =========================================================
+   PHYSICS: what is really on the pan and in each container
+   ========================================================= */
+/* the reaction: Zn(s) + I₂ → ZnI₂, 1 : 1. R = grams of I₂ reacted, U = grams of I₂ still dissolved, lost = I₂ that escaped as vapour */
+const znReactedTrue=()=>S.rx.R/I2_T*ZN_T;
+const zniTrue=()=>S.rx.R/I2_T*(ZN_T+I2_T);
+const warmOff=T=>T>23?-(0.00045*(T-22)+0.0002*Math.sin(T*1.7)):0;  /* a warm object makes the air rise in the balance chamber: low, unsteady */
+function flaskTrue(){const w=S.w,z=S.zn;let m=S.env.flask+w.znIn+w.ioIn;
+ if(S.rx.done&&z.ph!=='B'){m=S.env.flask+w.znIn-znReactedTrue()-z.fines+z.resid+z.residI+z.wet}
+ return m}
+function beakerSolid(){const z=S.zi;return S.zn.beakerZI+S.zn.fines+(z.Ib!=null?z.Ib:S.zn.beakerI)-z.spat-z.decomp}
+function beakerTrue(){const z=S.zi;return S.env.beaker+(z.off?beakerSolid()+z.s+z.moist:0)}
+function panMass(){const L=S.bal.load,w=S.w;let m=w.spill;
+ if(L==='flask')m+=flaskTrue();else if(L==='paper')m+=S.env.paper+(w.paper==='zn'?w.zn:w.paper==='io'?w.io:0);else if(L==='beaker')m+=beakerTrue();return m}
+function balRead(){let r=panMass()-S.bal.zero;const L=S.bal.load;
+ if(L==='flask'&&S.station==='wash')r+=warmOff(S.zn.T);if(L==='beaker'&&S.station==='iso')r+=warmOff(S.zi.T);return r4(r)}
+const fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
+const readoutHTML=()=>`<div class="readout" id="balRead" aria-live="polite" aria-label="Balance reading">${fmtBal(balRead())} g</div>`;
+
+/* =========================================================
+   PICTURES (shared art kit)
+   ========================================================= */
+const ZN_C='#9aa5b1',I_C='#2e1065',MEOH='#f2f6fa';
+function rxTint(){const rx=S.rx,f=rx.U/Math.max(0.001,S.w.ioIn);if(!rx.meoh)return null;
+ if(f>0.5)return '#5a2a12';if(f>0.25)return '#8a3d12';if(f>0.1)return '#c46a1a';if(f>0.04)return '#e3a83a';if(f>0.012)return '#f2d77a';if(f>0.004)return '#f7ecb8';return '#f4f6f2'}
+function colorWord(){const f=S.rx.U/Math.max(0.001,S.w.ioIn);return f>0.5?'very dark brown (you cannot see through it)':f>0.25?'dark reddish brown':f>0.1?'orange-brown':f>0.04?'golden yellow':f>0.012?'pale yellow':f>0.004?'very pale yellow, almost colorless':'colorless'}
+function granules(cx,yb,w,g,c,seed=1,flat=1){/* a little heap of zinc granules (g grams) on a floor y = yb */
+ const n=Math.round(clamp(g*22,0,60));let s='';for(let i=0;i<n;i++){const a=((i*73+seed*31)%100)/100,b=((i*41+seed*17)%100)/100;const x=cx+(a-.5)*w*(1-b*.5),y=yb-2-b*Math.min(16,g*5)*flat;
+  s+=`<path d="M${(x-3).toFixed(1)} ${y.toFixed(1)} l2 -2.6 3 .4 1.6 2.4 -1.4 2.4 -3.2 .3z" fill="${c}" stroke="#4b5563" stroke-width=".5"/><circle cx="${(x+.6).toFixed(1)}" cy="${(y-.8).toFixed(1)}" r=".8" fill="#fff" opacity=".7"/>`}return s}
+function crystals(cx,yb,w,g,seed=3){const n=Math.round(clamp(g*16,0,40));let s='';for(let i=0;i<n;i++){const a=((i*59+seed*13)%100)/100,b=((i*37+seed*7)%100)/100;const x=cx+(a-.5)*w,y=yb-2-b*Math.min(14,g*5);
+  s+=`<path d="M${(x-3.5).toFixed(1)} ${y.toFixed(1)} l3 -2 4 1 -2 2.4z" fill="${I_C}" stroke="#a78bfa" stroke-width=".5"/>`}return s}
+function flaskArt(k,cx,yb,h,o={}){/* the 125-mL Erlenmeyer with whatever is in it */
+ const w=S.w,z=S.zn,bw=h*.3;let inner='',ly=null,tint=null;
+ const znG=S.rx.done&&z.ph!=='B'?Math.max(0,w.znIn-znReactedTrue()-z.fines):w.znIn;
+ inner+=granules(cx,yb,bw*1.5,znG,o.wet?'#7d8792':ZN_C,1,o.clump?1.4:1);
+ if(!S.rx.meoh&&w.ioIn>0)inner+=crystals(cx,yb-3,bw*1.3,w.ioIn);
+ if(o.residue)inner+=`<path d="M${cx-bw*.6} ${yb-3} q${bw*.6} -5 ${bw*1.2} 0" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/>`;
+ if(o.liq!=null&&o.liq>0){ly=yb-4-Math.min(h*.45,o.liq*1.25);tint=o.tint||MEOH}
+ let s=k.erlenmeyer(cx,yb,h,{ly,tint,op:.72,inner,marks:false});
+ if(o.name)s+=`<rect x="${cx+bw*.15}" y="${yb-h*.36}" width="${bw*.62}" height="9" rx="2" fill="#fff" opacity=".85"/><text x="${cx+bw*.46}" y="${yb-h*.36+7}" font-size="6.5" text-anchor="middle" fill="#1f2937" font-family="Inter,system-ui,sans-serif">${esc(o.name)}</text>`;
+ if(o.foil){const m=yb-h,nw=h*.095;s+=`<path d="M${cx-nw-5} ${m+11} L${cx-nw-4} ${m-2} Q${cx} ${m-8} ${cx+nw+4} ${m-2} L${cx+nw+5} ${m+11} Z" fill="${k.metal()}" stroke="#6b7682" stroke-width=".8"/><path d="M${cx-nw-4} ${m+3} h${2*nw+8}" stroke="#fff" stroke-opacity=".6"/>`}
+ return s}
+function beakerArt(k,cx,yb,o={}){const P=`M${cx-38} ${yb-92} L${cx-35} ${yb-88} V${yb-4} Q${cx-35} ${yb} ${cx-31} ${yb} H${cx+31} Q${cx+35} ${yb} ${cx+35} ${yb-4} V${yb-88} L${cx+38} ${yb-92}`;
+ let s=k.shadow(cx,yb,40,3);const cl=k.clip(P+'Z');
+ if(o.V>0)s+=k.liquid({xL:cx-40,xR:cx+40,y:yb-3-Math.min(84,o.V*0.33),yb:yb+2,c:o.tint||MEOH,op:.7,d:1.2,clip:cl});
+ if(o.solid>0.05){const c=o.brown?'#e9d9b0':'#fbfbf8';s+=`<g clip-path="${cl}"><path d="M${cx-35} ${yb-6} Q${cx-18} ${yb-12} ${cx} ${yb-9} Q${cx+18} ${yb-13} ${cx+35} ${yb-6} V${yb+2} H${cx-35} Z" fill="${c}" stroke="#94a3b8" stroke-width=".8"/><path d="M${cx-24} ${yb-8} l4 -2 3 2 M${cx+6} ${yb-9} l4 -2 3 2" stroke="#cbd5e1" fill="none"/>${o.V<=0?`<path d="M${cx-34} ${yb-10} q4 3 0 6 M${cx+34} ${yb-12} q-4 3 0 6" stroke="${c}" stroke-width="2.4" fill="none"/>`:''}</g>`}
+ s+=k.glass(P,{sw:1.5})+k.rim(cx-38,cx+38,yb-92)+k.ticks(cx-28,[yb-30,yb-46,yb-62],8)+k.hl(cx-30,yb-82,yb-14,2.6,.6);
+ return s}
+/* rising bubbles (the shared kit's bubbles() shadows its own n() helper, so it is drawn here) */
+function bubbles(x,y,w,h,cnt){let s='';for(let i=0;i<cnt;i++){const bx=x+((i*37)%100)/100*w,r=1.6*(.6+((i*53)%10)/14),dur=1.6*(.75+((i*29)%10)/20),del=-((i*0.37)%dur);
+ s+=`<circle class="fx-bub" cx="${bx.toFixed(1)}" cy="${(y+h).toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" fill-opacity=".55" stroke="#9fb2c2" stroke-width=".5" style="--rise:${(-h+r).toFixed(1)}px;animation-duration:${dur.toFixed(2)}s;animation-delay:${del.toFixed(2)}s"/>`}return `<g class="fx" aria-hidden="true">${s}</g>`}
+function hotplate(k,cx,yb,heat){const hot=heat&&heat!=='off';
+ return k.shadow(cx,yb+34,74,4)+`<rect x="${cx-72}" y="${yb+4}" width="144" height="30" rx="5" fill="${k.enamel()}" stroke="#94a3b1"/><rect x="${cx-66}" y="${yb-2}" width="132" height="7" rx="2" fill="${hot?'#e8d3c8':'#eef1f4'}" stroke="#94a3b1"/>
+ ${hot?`<rect x="${cx-62}" y="${yb-1}" width="124" height="3" fill="#ef4444" opacity="${({low:.2,ml:.35,med:.5,high:.8})[heat]||0}"/>`:''}
+ <circle cx="${cx-46}" cy="${yb+19}" r="8" fill="${k.metalV()}" stroke="#6b7682"/><path d="M${cx-46} ${yb+19} l${({off:-6,low:-3,ml:0,med:3,high:6})[heat]||-6} -5" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="${cx+50}" cy="${yb+19}" r="3.2" fill="${hot?'#ef4444':'#7f1d1d'}"/><text x="${cx}" y="${yb+23}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155" font-family="Inter,system-ui,sans-serif">${hot?HEAT[heat].toUpperCase():'OFF'}</text>`}
+function balanceScene(obj,label){const k=Art.kit(),rd=balRead();let o=k.room(400,300,262);
+ o+=k.balance({x:70,y:224,w:260,h:38,shield:{x:84,y:84,w:232,h:134},pan:{cx:200,y:214,w:150},lcd:{x:92,y:233,w:132,h:21,fs:14},text:fmtBal(rd)+' g'});
+ o+=`<rect x="236" y="233" width="80" height="21" rx="4" fill="#a9b6c6"/><text x="276" y="248" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif">TARE</text>`;
+ if(S.w.spill>0)o+=[[150,212],[236,213],[176,213],[252,211],[205,212]].slice(0,Math.max(1,Math.ceil(S.w.spill/0.006))).map(([x,y])=>`<path d="M${x} ${y} l3 -2 4 1 -2 2z" fill="${I_C}"/>`).join('');
+ if(obj==='flask')o+=flaskArt(k,200,214,118,{name:S.name?S.name.split(' ')[0]:'my flask',foil:S.rx.foil&&!S.zn.foilOff&&S.rx.done===false,wet:S.zn.wet>0.02,residue:S.zn.resid>0.008&&S.zn.wet<0.02&&S.zn.decants>0});
+ if(obj==='paper'){const g=S.w.paper==='zn'?S.w.zn:S.w.paper==='io'?S.w.io:0;o+=`<path d="M136 212 L200 204 L264 212 L200 218 Z" fill="#fff" stroke="#cbd5e1"/>`+(S.w.paper==='zn'?granules(200,212,60,g,ZN_C,2):crystals(200,212,56,g))}
+ if(obj==='beaker')o+=beakerArt(k,200,214,{solid:S.zi.off?beakerSolid():0,V:0,brown:(S.zi.Ib||0)>0.004});
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Analytical balance reading ${fmtBal(rd)} grams${label?', '+label:''}">${k.defs()}${o}</svg>`}
+function hoodScene(what){const k=Art.kit();let o=k.room(400,300,262)+k.fumeHood(22,8,356,250,{sash:64});
+ const heat=what==='rx'?S.rx.heat:what==='dry'?S.zn.heat:S.zi.heat;o+=hotplate(k,200,222,S.station==='react'&&!S.rx.hood?'off':heat);
+ if(what==='rx'){const rx=S.rx;o+=flaskArt(k,200,220,118,{liq:rx.meoh?25:0,tint:rxTint(),foil:rx.foil,name:S.name?S.name.split(' ')[0]:'my flask'});
+  if(rx.hood&&heat!=='off'&&rx.meoh){if(heat==='high'||heat==='med')o+=bubbles(186,160,28,52,heat==='high'?10:5);if(!rx.foil||heat==='high')o+=k.wisp(200,96,{kind:rx.U>0.05?'fume':'steam',h:50})}}
+ if(what==='dry'){const z=S.zn;o+=flaskArt(k,200,220,118,{wet:z.wet>0.02,clump:z.wet>0.12,residue:z.resid>0.008&&z.wet<0.02});if(z.heat!=='off'&&z.wet>0.01)o+=k.wisp(200,96,{kind:'steam',h:40})}
+ if(what==='iso'){const z=S.zi,solid=beakerSolid();o+=beakerArt(k,200,220,{V:z.V,solid:z.V<20?solid:0,tint:S.zn.beakerI>0.02&&z.V>0?'#f5e7a8':MEOH,brown:(z.Ib||0)>0.004});
+  if(z.heat!=='off'){if(z.V>0)o+=k.wisp(200,120,{kind:'steam',h:60});if(z.smoke)o+=k.wisp(200,120,{kind:'smoke',h:70,w:12});if(z.V>0&&(z.heat==='high'||z.heat==='med'))o+=bubbles(178,190,44,26,6)}}
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Hot plate in the fume hood">${k.defs()}${o}</svg>`}
+function benchScene(what){const k=Art.kit();let o=k.room(400,300,262);const z=S.zn;
+ if(what==='rxBench'){const rx=S.rx;o+=flaskArt(k,200,262,122,{liq:rx.meoh?25:0,tint:rxTint(),foil:rx.foil,name:S.name?S.name.split(' ')[0]:'my flask'})}
+ if(what==='decant'){o+=flaskArt(k,130,262,122,{liq:z.liq,tint:z.decants?MEOH:rxTint(),foil:!z.foilOff,name:S.name?S.name.split(' ')[0]:'my flask'});
+  o+=beakerArt(k,282,262,{V:Math.min(200,25+5*Math.max(0,z.decants-1))*(z.decants?1:0),tint:S.zn.beakerI>0.02?'#f5e7a8':MEOH});
+  o+=`<path d="M246 120 L300 255" stroke="#cfe0ec" stroke-width="4" stroke-linecap="round"/><path d="M246 120 L300 255" stroke="#5b7184" stroke-width="1" stroke-linecap="round" opacity=".6"/>`;
+  if(z.pour)o+=k.stream('M152 142 Q200 120 250 128','#e5eef6',3)}
+ if(what==='cool'){o+=flaskArt(k,200,262,122,{wet:z.wet>0.02,residue:z.resid>0.008&&z.wet<0.02});if(z.T>45)o+=k.wisp(200,140,{kind:'steam',h:30,w:6})}
+ if(what==='coolB'){o+=beakerArt(k,200,262,{V:0,solid:beakerSolid(),brown:(S.zi.Ib||0)>0.004})}
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Lab bench">${k.defs()}${o}</svg>`}
+function closeup(kind){/* a hand-lens view of each substance, no words, so the student writes her own description */
+ const k=Art.kit();let o=`<rect width="200" height="120" rx="12" fill="#f8fafc"/>`;
+ if(kind==='zn')o+=granules(100,104,160,3,ZN_C,5,2.4);
+ if(kind==='io'){for(let i=0;i<26;i++){const x=20+((i*53)%160),y=20+((i*29)%84),r=(i*17)%40;o+=`<path d="M${x} ${y} l9 -5 11 3 -6 7 -10 1z" transform="rotate(${r} ${x} ${y})" fill="${I_C}" stroke="#c4b5fd" stroke-width=".8"/><path d="M${x+3} ${y-2} l6 -2" stroke="#ddd6fe" stroke-width="1"/>`}}
+ if(kind==='zi'){const brown=(S.zi.Ib||0)>0.004;for(let i=0;i<40;i++){const x=12+((i*47)%176),y=14+((i*31)%92);o+=`<path d="M${x} ${y} l6 -3 6 3 -6 4z" fill="${brown?'#efe2bd':'#ffffff'}" stroke="#cbd5e1" stroke-width=".8"/>`}}
+ return `<svg class="closeup" viewBox="0 0 200 120" role="img" aria-label="Close-up view through a hand lens">${k.defs()}${o}</svg>`}
+function benchHTML(scene,steps,ctl,obsDefault,bar){return `<div class="benchgrid"><div class="scene">${bar?`<div class="scenebar">${bar}</div>`:''}${scene}</div><div class="ctl">${steps}${ctl}
+ <div class="obs ${OBS.cls}" id="obs" role="status">${OBS.msg||obsDefault}</div><div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>`}
+
+/* =========================================================
+   PRE-LAB (the five MOM "Pre-Lab Quiz - EXP 3a" questions, numbers randomized)
+   ========================================================= */
+const PUR1=['determine the empirical formula of zinc iodide','learn how to decant','prove the law of conservation of mass','use the fume hood','work with several hazardous chemicals','make zinc iodide'];
+const PUR1_WHY={1:'Decanting is a technique you use along the way, not the goal.',2:'You will check conservation of mass, but it is not the main number you determine.',3:'The fume hood keeps you safe; it is not the goal.',4:'Safety matters, but it is not why the lab is done.',5:'You make zinc iodide, but only so you can find something about it.'};
+const PUR2=['measuring the masses of zinc and iodine that react to form zinc iodide','using the molar masses of zinc and iodine','reacting zinc and iodine to form zinc iodide','carefully pouring off the liquid while leaving behind any solid','dissolving iodine in methanol and heating'];
+const PUR2_WHY={1:'Molar masses turn grams into moles, but you need measured masses first.',2:'The reaction happens, but the formula comes from what you measure.',3:'That is decanting, a technique you use.',4:'Methanol is just the solvent: that is how the reaction is run, not how the formula is found.'};
+const HAZ=[['corrosive','a concentrated acid','a concentrated base','flammable'],['cause severe burns','corrode the balance pans and burn skin','cause severe burns and is especially hazardous to eyes','flammable'],['clean up spills immediately','avoid open flames','stir the solution'],['a concentrated acid','a concentrated base','flammable','corrosive'],['use PPE','avoid open flames','stir the solution']];
+const HAZ_ANS=[0,1,0,2,1];
+const PRE=[{id:'pur',t:'Purpose'},{id:'haz',t:'Hazards'},{id:'mi',t:'Mass of iodine used',sf:5,unit:'g'},{id:'mz',t:'Mass of zinc that reacted',sf:4,unit:'g'},{id:'cons',t:'Conservation of mass',sf:5,unit:'g'}];
+const sh=n=>[...Array(n).keys()].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const NAMES=['Maya','Jordan','Luis','Priya','Sam','Ana','Kai','Tran'];
+const ps=(x,n)=>+Number(x).toPrecision(n);
+function preInit(){if(S.pre&&S.pre.v)return;
+ const emp=+rnd(70,74).toFixed(4),mz1=+rnd(1.9,2.1).toFixed(4),mi1=+rnd(1.9,2.1).toFixed(4);
+ const Zn=ps(rnd(1.9,2.1),5),I=ps(rnd(1.9,2.1),5),used=I/(126.90*2)*65.38,left=ps(Zn-used,5),zi=ps((used+I)*rnd(0.9,0.98),5);
+ const Zn2=ps(rnd(1.9,2.1),5),I2=ps(rnd(1.9,2.1),5),used2=I2/(126.90*2)*65.38,left2=ps(Zn2-used2,5),zi2=ps((used2+I2)*rnd(0.9,0.98),5);
+ S.pre={v:{n1:NAMES[Math.floor(Math.random()*8)],n2:NAMES[Math.floor(Math.random()*8)],n3:NAMES[Math.floor(Math.random()*8)],emp:ps(emp,6),fz:ps(emp+mz1,6),fzi:ps(emp+mz1+mi1,6),Zn,I,left,zi,Zn2,I2,left2,zi2},
+  a:{},ok:{},tries:{},as:{},fb:{},ord:{p1:sh(6),p2:sh(5)},purpose:''};save()}
+const preWant={mi:v=>v.fzi-v.fz,mz:v=>v.Zn-v.left,cr:v=>v.Zn2+v.I2,cp:v=>v.left2+v.zi2};
+function preNumOK(key,raw,sf){const r=readNum(raw);if(isNaN(r.v))return {typed:false};const w=preWant[key](S.pre.v);const val=Math.abs(r.v-w)<=Math.max(halfUnit(w,sf)*1.0001,Math.abs(w)*0.0005);return {typed:true,val,sfok:sigFigs(r)===sf,v:r.v}}
+const purposeOK=()=>{const p=S.pre&&S.pre.purpose||'';return wordCount(p)>=12&&/empirical|formula/i.test(p)&&/mass|weigh|mole/i.test(p)};
+const preDone=()=>!!(S.pre&&PRE.every(q=>S.pre.ok[q.id])&&purposeOK());
+const sel=(id,opts,val,dis)=>`<select id="${id}" ${dis?'disabled':''} aria-label="Choose"><option value="">choose…</option>${opts.map(([v,t])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id];
+ if(q.id==='pur')return `<p>In Exp 3a, students will ${sel('pre_p1',P.ord.p1.map(k=>[k,PUR1[k]]),P.a.p1,ok)}. This will be done by ${sel('pre_p2',P.ord.p2.map(k=>[k,PUR2[k]]),P.a.p2,ok)}.</p>
+  <p><label for="prePur"><b>Now write the purpose of Exp 3a in your own words, in complete sentences: what you will determine and how. You can start with “The purpose of Exp 3a is…”</b></label><textarea id="prePur">${esc(P.purpose)}</textarea></p><p class="tip" id="purNote">${purposeOK()?'✅ Purpose written.':'Write at least 12 words that say what you will determine (an empirical formula) and how (measured masses that react).'}</p>`;
+ if(q.id==='haz')return `<p>Select the type of hazard and the needed precaution for each.</p><p><b>Iodine (I₂)</b> is ${sel('pre_h0',HAZ[0].map((t,i)=>[i,t]),(P.a.h||[])[0],ok)} and can ${sel('pre_h1',HAZ[1].map((t,i)=>[i,t]),(P.a.h||[])[1],ok)} so ${sel('pre_h2',HAZ[2].map((t,i)=>[i,t]),(P.a.h||[])[2],ok)}.</p><p><b>Methanol</b> is ${sel('pre_h3',HAZ[3].map((t,i)=>[i,t]),(P.a.h||[])[3],ok)} so ${sel('pre_h4',HAZ[4].map((t,i)=>[i,t]),(P.a.h||[])[4],ok)}.</p>`;
+ const box=(id,lab)=>`<div><label for="pre_${id}" style="font-weight:800;font-size:14px">${lab}</label><input class="num ${ok?'ok':''}" id="pre_${id}" inputmode="decimal" autocomplete="off" value="${esc(P.a[id]||'')}" ${ok?'readonly':''}></div>`;
+ if(q.id==='mi')return `<p>When ${v.n1} carried out the experiment, they collected these data. What mass of iodine was added to the flask?</p><div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="sheet"><tr><th>Item</th><th>Mass (g)</th></tr><tr><td>Empty flask</td><td>${v.emp.toFixed(4)}</td></tr><tr><td>Flask with zinc</td><td>${v.fz.toFixed(4)}</td></tr><tr><td>Flask with zinc and iodine</td><td>${v.fzi.toFixed(4)}</td></tr></table></div>${box('mi','Mass of iodine (g), 5 significant figures')}`;
+ if(q.id==='mz')return `<p>${v.n2} added <b>${v.Zn} g</b> zinc and <b>${v.I} g</b> iodine to a flask. After the experiment, they recovered <b>${v.zi} g</b> of zinc iodide and <b>${v.left} g</b> of unreacted zinc. What mass of zinc reacted?</p>${box('mz','Mass of zinc reacted (g), 4 significant figures')}`;
+ return `<p>${v.n3} added <b>${v.Zn2} g</b> zinc and <b>${v.I2} g</b> iodine to a flask. After the experiment, they recovered <b>${v.zi2} g</b> of zinc iodide and <b>${v.left2} g</b> of unreacted zinc.</p><div class="two">${box('cr','Total mass of reactants used (g), 5 sig figs')}${box('cp','Total mass of products collected (g), 5 sig figs')}</div>`}
+function preQ(q){const P=S.pre,ok=P.ok[q.id];
+ return `<div class="qbox" id="preq_${q.id}"><h3 style="margin:0 0 6px">${ok?'✅ ':''}${q.t}${P.as[q.id]?' <i>(SA)</i>':''}</h3>${preBody(q)}
+ ${ok?'':`<div class="btnrow"><button class="btn check" data-pc="${q.id}">Check</button><button class="btn hint" data-ph="${q.id}">💡 Hint</button>${(P.tries[q.id]||0)>=SHOW_AFTER?`<button class="btn show" data-ps="${q.id}">👀 Show answer</button>`:''}</div>`}<div>${P.fb[q.id]||''}</div></div>`}
+const PRE_HINT={pur:'The purpose names what you calculate at the end (a formula) and the measurements that get you there.',haz:'Read the warnings in the Exp 3a procedure: one is about spills at the balance, one is about open flames.',
+ mi:'The flask was weighed before and after the iodine went in. The difference is the iodine.',mz:'Zinc is the excess reactant. Some was added, some was left over. Zinc is not created or destroyed: it either reacted or it did not.',cons:'Reactants: everything you put in (all the zinc and all the iodine). Products: everything you got back out.'};
+function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
+ if(id==='pur'){P.a.p1=$('pre_p1').value;P.a.p2=$('pre_p2').value;typed=P.a.p1!==''&&P.a.p2!=='';ok=typed&&+P.a.p1===0&&+P.a.p2===0;
+  if(typed&&!ok)msg=(+P.a.p1!==0?PUR1_WHY[P.a.p1]+' ':'')+(+P.a.p2!==0?PUR2_WHY[P.a.p2]:'')+' Re-read the Introduction of Exp 3a.'}
+ else if(id==='haz'){P.a.h=[0,1,2,3,4].map(i=>$('pre_h'+i).value);typed=P.a.h.every(x=>x!=='');ok=typed&&P.a.h.every((x,i)=>+x===HAZ_ANS[i]);
+  if(typed&&!ok){const bad=P.a.h.map((x,i)=>+x!==HAZ_ANS[i]?i:-1).filter(i=>i>=0);msg=bad.some(i=>i<3)?'Iodine: it is not an acid, a base or flammable. The Lab Manual warns what it does to the balance pans and to your skin, and what to do right away if you spill it. ':'';
+   if(bad.some(i=>i>=3))msg+='Methanol: it is an organic liquid. The manual says not to use it near an open flame, and to heat it on a hot plate in the hood.'}}
+ else if(id==='cons'){const a=preNumOK('cr',$('pre_cr').value,5),b=preNumOK('cp',$('pre_cp').value,5);P.a.cr=$('pre_cr').value;P.a.cp=$('pre_cp').value;typed=a.typed&&b.typed;ok=typed&&a.val&&b.val&&a.sfok&&b.sfok;
+  if(typed&&!ok){const v=P.v;if(b.typed&&close(b.v,v.zi2,0.0005))msg='Zinc iodide is the product you wanted, but something else was also recovered. Add it in. ';else if(b.typed&&!b.val)msg='Products: add up everything recovered at the end. ';
+   if(a.typed&&close(a.v,v.Zn2-v.left2+v.I2,0.0005))msg+='Reactants: use all of the zinc that went in, not just the part that reacted. ';else if(a.typed&&!a.val)msg+='Reactants: add the masses of everything you put in. ';
+   if(a.val&&b.val)msg='Right values: give exactly <b>5 significant figures</b> in each box.'}}
+ else{const e=$('pre_'+id);P.a[id]=e.value;const q=PRE.find(x=>x.id===id),r=preNumOK(id,e.value,q.sf);typed=r.typed;ok=typed&&r.val&&r.sfok;
+  if(typed&&r.val&&!r.sfok)msg=`Right value: give exactly <b>${q.sf} significant figures</b>.`;
+  else if(typed&&!ok){const v=P.v;if(id==='mz'&&close(r.v,v.zi-v.I,0.002))msg='The mass of zinc iodide minus the mass of iodine would give the zinc that reacted only if you recovered 100 % of the product, which is unrealistic. Think of another way.';
+   else if(id==='mz'&&close(r.v,v.left,0.002))msg='That is the zinc left over. You want the part that reacted.';else if(id==='mi'&&close(r.v,v.fzi-v.emp,0.0005))msg='That includes the zinc too. Subtract the flask <b>with zinc</b>.';
+   else msg=id==='mz'?'Zinc cannot be created or destroyed in a chemical reaction. The zinc either reacted or it didn’t.':'Tap 💡 for the setup.'}}
+ if(!typed)P.fb[id]=fb('Answer every part first.','bad');
+ else if(ok){P.ok[id]=true;P.fb[id]=fb(id==='pur'?'✅ Correct! You know what this experiment is for.':id==='haz'?'✅ Correct! Iodine: corrosive, clean spills right away. Methanol: flammable, no open flames.':id==='mz'?'✅ Correct! The amount left over is subtracted from the amount added.':'✅ Correct.','good')}
+ else{P.tries[id]=(P.tries[id]||0)+1;P.fb[id]=fb('<b>Not quite.</b> '+msg+(P.tries[id]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''),'bad')}
+ save();renderWeigh();buildModes()}
+function preShow(id){const P=S.pre;if(id==='pur'){P.a.p1='0';P.a.p2='0'}else if(id==='haz')P.a.h=HAZ_ANS.map(String);else if(id==='cons'){P.a.cr=sfmt(preWant.cr(P.v),5);P.a.cp=sfmt(preWant.cp(P.v),5)}else{const q=PRE.find(x=>x.id===id);P.a[id]=sfmt(preWant[id](P.v),q.sf)}
+ P.ok[id]=true;P.as[id]=true;P.fb[id]=fb('👀 Answer shown (marked in your report).','info');save();renderWeigh();buildModes()}
+function renderPrelab(st){
+ st.innerHTML=`<div class="toprow"><h2>📝 Pre-lab check</h2><span class="pill">${PRE.filter(q=>S.pre.ok[q.id]).length}/5</span></div>
+ <p class="tip">Before you touch the chemicals: the same five questions as the MyOpenMath pre-lab quiz for Exp 3a (with your own numbers). Read Exp 3a in your Lab Manual first. The bench opens when all five are done.</p>
+ <div class="prelab">${PRE.map(preQ).join('')}</div>`;
+ st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id]});
+ const pu=$('prePur');if(pu){pu.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words that say what you will determine (an empirical formula) and how (measured masses that react).';if(preDone()){renderWeigh();buildModes()}}}}
+
+/* =========================================================
+   NOTEBOOK (Table 1 + descriptions, MOM questions 2 and 3)
+   ========================================================= */
+const DESC=[['zn','Zinc:'],['io','Iodine:'],['zi','Zinc iodide:'],['all','What did you observe that indicated that all of the iodine reacted?']];
+const descOpen=k=>k==='zn'?S.w.znIn>0:k==='io'?S.w.ioIn>0:k==='zi'?recOK('BZ'):S.rx.done;
+function notebookHTML(){const cell=r=>recOK(r)?esc(S.rec[r].rec):'';
+ return `<div class="panel"><h3>📓 Table 1. Data</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="nb"><tr><th></th><th>Mass (g)</th></tr>
+ ${ROWS.map(r=>`<tr><td>${ROWLAB[r]}</td><td>${cell(r)}</td></tr>`).join('')}</table></div>
+ <div class="desc"><p class="tip" style="margin:8px 0 0"><b>Describe the appearance of each substance</b> (color, form, shine) as you see it. Look at the close-up.</p>
+ ${DESC.filter(([k])=>descOpen(k)).map(([k,l])=>`<label for="d_${k}">${l}</label><textarea id="d_${k}" data-desc="${k}">${esc(S.desc[k])}</textarea>`).join('')}</div>
+ <p class="tip" style="margin-bottom:0">Copy each value into your Lab Manual in ink as you record it.</p></div>`}
+function wireNotebook(){document.querySelectorAll('[data-desc]').forEach(t=>{t.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Describe what you see.')};
+ t.oninput=()=>{const was=STATIONS.map(m=>m.open()).join();S.desc[t.dataset.desc]=t.value;save();if(STATIONS.map(m=>m.open()).join()!==was||STATIONS.find(m=>m.id===S.station).done()){buildModes();const nx=$('stNext');if(nx)nx.innerHTML=stationNext()}}})}
+function recBox(row,ok){const R=S.rec[row]||{};if(recOK(row))return `<p class="tip">✅ Recorded: <b>${esc(R.rec)} g</b></p>`;if(!ok)return '';
+ return `<div class="inline" style="margin:4px 0 8px"><div><label for="nRec" style="font-weight:800;font-size:14px">📝 ${ROWLAB[row]} (g)</label><input class="num" id="nRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(R.rec||'')}"></div><button class="btn check" id="nRecB">Record</button></div>`}
+/* record a balance reading: must match the display, 4 decimals, and sit in MyOpenMath's range */
+function record(row,rangeFn){const R=S.rec[row]=S.rec[row]||{};R.rec=$('nRec').value.trim();const r=readNum(R.rec),rd=balRead(),d=(R.rec.split('.')[1]||'').length;
+ if(isNaN(r.v)){say(r.msg,'bad');save();return false}
+ if(d!==4||Math.abs(r.v-rd)>0.00005){say(d!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');save();return false}
+ if(Math.abs(S.bal.zero-S.w.spillAtZero)>0.05){say(`The balance was tared with something on the pan, so this is not the real mass. Take it off, zero the <b>empty</b> balance, and weigh again.`,'bad');save();return false}
+ const bad=rangeFn?rangeFn(r.v):'';if(bad){say(bad,'bad');save();return false}
+ R.ok=true;R.read=rd;R.true=r4(panMass());R.at=S.station;return true}
+
+/* =========================================================
+   STATION 1: pre-lab, then weigh the flask, the zinc and the iodine
+   ========================================================= */
+function stationNext(){const s=S.station;
+ if(s==='weigh')return wDone()?fb('✅ Flask, zinc and iodine are weighed and described. Next: the reaction.','good')+nextBtn('react','Go to station 2: the reaction'):'';
+ if(s==='iso')return ziDone()?fb('✅ Zinc iodide weighed and described. Every mass in Table 1 is recorded.','good')+nextBtn('calc','Go to the calculations'):'';return ''}
+function renderWeigh(){const st=$('station');preInit();if(!preDone()){renderPrelab(st);return}
+ const w=S.w,b=S.bal,ph=w.ph;let L,ctl='',scene,obsD='';
+ const balRow=`<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='flask'?B('bOff','Take the flask off'):b.load==='paper'?B('pOff','Take the weighing paper off'):`${B('bOn','Place your flask on the balance')}${(ph==='zn'&&!w.znIn||ph==='io'&&!w.ioIn)?B('pOn','Place a weighing paper on the balance'):''}`}${B('bTare','0 Tare (zero)')}</div>`;
+ const spillRow=w.spill>0?`<div class="grp">⚠️ Iodine on the balance pan</div><div class="btnrow">${B('wClean','Clean up the spilled iodine now',b.load==='flask')}</div>`:'';
+ if(ph==='E'){L=[[w.zeroed,'Zero the empty balance'],[b.load==='flask','Place the clean, dry 125-mL flask (your name on it) on the balance'],[recOK('E'),'Record its precise mass']];
+  ctl=readoutHTML()+recBox('E',b.load==='flask')+balRow;obsD=w.zeroed?'Place your flask on the balance.':`With nothing on it, the balance reads ${fmtBal(balRead())} g. The last person did not zero it.`}
+ else if(ph==='zn'||ph==='io'){const sub=ph==='zn'?'zinc':'iodine',amt=w[ph],inF=ph==='zn'?w.znIn:w.ioIn,rk=ph==='zn'?'FZ':'FZI';
+  L=[[w.paper===ph&&w.ptared||inF>0,'Put a weighing paper on the balance and tare it'],[inF>0||amt>=1.5&&amt<=2.5,`Scoop about 2 g of ${sub} (1.5–2.5 g)`],[inF>0,`Transfer the ${sub} into your flask`],[recOK(rk),`Re-weigh the flask with the ${sub}`]];
+  if(ph==='io')L.splice(3,0,[!w.spill,'Clean up any iodine spill right away']);
+  const scoop=inF>0?'':`<div class="grp">${ph==='zn'?'Granular zinc (20 mesh)':'Iodine crystals'} and a scoopula</div><div class="btnrow">${B('sBig','🥄 Scoop (≈0.5 g)')}${B('sSmall','Small scoop (≈0.1 g)')}</div><div class="btnrow">${B('sTap','Tap the scoopula (≈0.02 g)')}${B('sLess','Take a little out')}</div>
+   <div class="grp">Transfer</div><div class="btnrow">${ph==='zn'?B('tIn','Pour the zinc from the paper into the flask'):B('tSlow','Tip it into the flask slowly, tapping the paper')+B('tFast','Dump it into the flask quickly')}</div>`;
+  ctl=readoutHTML()+(inF>0?recBox(rk,b.load==='flask'):'')+balRow+spillRow+scoop+(inF>0&&!recOK(rk)?'':'')+(inF>0?`${closeup(ph)}`:'');
+  obsD=inF>0?`The ${sub} is in the flask. Weigh the flask again.`:w.paper===ph?(w.ptared?`Scoop ${sub} onto the paper.`:'Tare the balance with the empty paper on it.'):'Put a fresh weighing paper on the balance.'}
+ else{L=[[true,'Flask, zinc and iodine weighed']];ctl=fb('✅ All three masses are recorded. Describe the zinc and the iodine in the notebook below if you have not yet.','good')+closeup('zn')+closeup('io')}
+ scene=balanceScene(b.load,'');
+ st.innerHTML=`<div class="toprow"><h2>⚖️ Part I: weigh the reactants</h2><span class="pill">${['E','FZ','FZI'].filter(recOK).length}/3 recorded</span></div>
+ <p class="tip">${ph==='E'?'A clean, dry 125-mL Erlenmeyer flask with your name on it.':ph==='zn'?'Zinc: any mass between 1.5 g and 2.5 g is good.':ph==='io'?'Iodine: any mass between 1.5 g and 2.5 g is good. <b>Clean up any iodine spill immediately</b>: it corrodes the balance pans and burns skin.':'Part I weighing is done.'}</p>
+ ${benchHTML(scene,stepList(L),ctl,obsD)}${notebookHTML()}<div id="stNext">${stationNext()}</div>`;
+ wireWeigh();wireNotebook();wire()}
+function wireWeigh(){const w=S.w,b=S.bal,ph=w.ph;
+ w.spillAtZero=w.spillAtZero||0;
+ on('bOn',()=>{if(b.load==='paper'){say('Take the weighing paper off first.','warn');return}b.load='flask';
+  if(Math.abs(b.zero-w.spillAtZero)>0.05)say(`On the pan. The display reads ${fmtBal(balRead())} g, but the balance was last tared with the weighing paper on it.`,'warn');
+  else{if(!w.zeroed&&ph==='E')w.unzeroed=1;say(`The balance reads ${fmtBal(balRead())} g.${w.spill>0?' There are purple-black iodine crystals on the pan under the flask.':''}`,w.spill>0?'warn':'')}act()});
+ on('bOff',()=>{b.load='';say('Flask off the balance.','');act()});
+ on('pOn',()=>{b.load='paper';w.paper=ph;w.ptared=false;say(`A fresh weighing paper is on the pan: ${fmtBal(balRead())} g. Tare it so the balance shows only the ${ph==='zn'?'zinc':'iodine'}.`,'');act()});
+ on('pOff',()=>{const amt=w[ph];if(amt>0&&!(ph==='zn'?w.znIn:w.ioIn)){say('There is still '+(ph==='zn'?'zinc':'iodine')+' on the paper. Transfer it into the flask first.','warn');return}b.load='';w.paper='';say(`Paper off. With the pan empty the display reads ${fmtBal(balRead())} g.${Math.abs(b.zero-w.spillAtZero)>0.05?' It still remembers the paper you tared: zero the empty balance before the flask goes back on.':''}`,Math.abs(b.zero-w.spillAtZero)>0.05?'warn':'');act()});
+ on('bTare',()=>{b.zero=r4(panMass());w.spillAtZero=w.spill;
+  if(b.load==='flask'){w.tareFlask++;say('Tared with the flask on the pan, so it now reads 0.0000 g. The display no longer shows the mass of the flask.','warn')}
+  else if(b.load==='paper'){if(w[ph]>0){say('Taring now hides the '+(ph==='zn'?'zinc':'iodine')+' that is already on the paper. Your scoop still counts: it went into the flask either way.','warn');w.ptared=true}else{w.ptared=true;say('Tared: 0.0000 g with the empty paper on the pan.','ok')}}
+  else{w.zeroed=true;say('Zeroed: 0.0000 g with nothing on the pan.','ok')}act()});
+ const add=g=>{if(b.load!=='paper'||w.paper!==ph){say('Put a weighing paper on the balance first.','warn');return}if(!w.ptared){say('Tare the empty paper first, so the display shows only what you add.','warn');return}
+  w[ph]=Math.max(0,r4(w[ph]+g*(0.7+Math.random()*0.6)));OBS={msg:'',cls:''};act()};
+ on('sBig',()=>add(0.5));on('sSmall',()=>add(0.1));on('sTap',()=>add(0.02));on('sLess',()=>{if(!w[ph]){say('The paper is empty.','warn');return}add(-Math.min(w[ph],0.25))});
+ const transfer=fast=>{const amt=w[ph];if(b.load!=='paper'||!amt){say('Weigh the '+(ph==='zn'?'zinc':'iodine')+' on the paper first.','warn');return}
+  if(amt<1.5||amt>2.5){say(`The manual says about 2 g: any mass between 1.5 g and 2.5 g. You have ${fmtBal(balRead())} g. ${amt<1.5?'Add':'Take out'} a little first.`,'warn');return}
+  const stick=r4(amt*rnd(0.001,0.004));let spill=0;if(fast&&ph==='io'){spill=r4(rnd(0.008,0.024));w.spill=r4(w.spill+spill);w.spilled=true;w.fast=true}
+  const inF=r4(amt-stick-spill);if(ph==='zn')w.znIn=inF;else w.ioIn=inF;w[ph]=0;b.load='paper';
+  say(fast?'You dumped it in. A few purple-black crystals bounced off the paper <b>onto the balance pan</b>. Iodine corrodes the pan.':`The ${ph==='zn'?'zinc':'iodine'} slid into the flask. A few specks stay stuck to the paper. That is fine: you weigh the flask itself next.`,fast?'bad':'');act()};
+ on('tIn',()=>transfer(false));on('tSlow',()=>transfer(false));on('tFast',()=>transfer(true));
+ on('wClean',()=>{if(b.load){say('Take everything off the pan first, then wipe it.','warn');return}w.cleaned=true;w.spill=0;say('You wiped the iodine off the pan with a damp paper towel and threw it in the trash. The display changed when the crystals came off, so zero the empty balance again.','ok');act()});
+ on('nRecB',()=>{const row=ph==='E'?'E':ph==='zn'?'FZ':'FZI';
+  const range=v=>{if(row==='E'&&(v<40||v>120))return v<1?'MyOpenMath expects 40 to 120 g for the empty flask. Did you tare with the flask on the pan? Take it off, zero the empty balance, and weigh again.':'MyOpenMath expects 40 to 120 g for the empty flask. Zero the empty balance and weigh again.';
+   if(row==='FZ'){const d=v-+S.rec.E.rec;if(d<1.5||d>2.5)return 'MyOpenMath expects the flask with zinc to weigh 1.5 to 2.5 g more than the empty flask. Is the balance zeroed with the pan empty?'}
+   if(row==='FZI'){const d=v-+S.rec.FZ.rec;if(d<1.5||d>2.5)return 'MyOpenMath expects the iodine to add 1.5 to 2.5 g. Is the balance zeroed with the pan empty?'}return ''};
+  if(!record(row,range))return;
+  if(row==='FZI'&&w.spill>0){S.rec.FZI.spillIn=w.spill}
+  if(row==='E'){w.ph='zn';b.load='';say('Recorded. Next: about 2 g of zinc on a weighing paper.','ok')}
+  else if(row==='FZ'){w.ph='io';b.load='';say('Recorded. Describe the zinc in the notebook. Next: about 2 g of iodine.','ok')}
+  else{w.ph='done';b.load='';say('Recorded. Describe the iodine in the notebook.','ok')}act()});
+ on('tHint',()=>say(hintW(),'warn'))}
+function hintW(){const w=S.w,b=S.bal,ph=w.ph;
+ if(Math.abs(b.zero-w.spillAtZero)>0.05&&b.load!=='paper')return 'The balance still remembers the weighing paper. With the pan empty, tap Tare so it reads 0.0000 g, then weigh the flask.';
+ if(ph==='E')return !w.zeroed?'With nothing on the pan, tap Tare so the empty balance reads 0.0000 g.':b.load!=='flask'?'Place your flask on the balance.':'Copy the display with all 4 decimals. Do not tare with the flask on the pan.';
+ if(ph==='zn'||ph==='io'){const inF=ph==='zn'?w.znIn:w.ioIn,sub=ph==='zn'?'zinc':'iodine';
+  if(w.spill>0&&!b.load)return 'Iodine on the pan: clean it up now, before it corrodes the pan or gets weighed with your flask.';
+  if(inF>0)return b.load==='paper'?'Take the empty paper off.':w.spill>0?'Clean up the spilled iodine before the flask goes back on.':b.load!=='flask'?'Put the flask back on the balance.':'Copy the display, all 4 decimals.';
+  if(b.load!=='paper')return `Put a fresh weighing paper on the balance for the ${sub}.`;if(!w.ptared)return 'Tare the empty paper.';
+  if(w[ph]<1.5)return 'Scoop more. Use the smaller scoops as you get close to 2 g.';if(w[ph]>2.5)return 'That is over 2.5 g. Take a little out.';return ph==='io'?'Transfer it gently: a fast dump scatters crystals.':'Pour it into the flask.'}
+ return 'Describe the zinc and the iodine in the notebook (a few words each), then go to station 2.'}
+
+/* =========================================================
+   STATION 2: the reaction (fume hood, hot plate on low)
+   ========================================================= */
+const KRX={off:0,low:0.24,ml:0.3,med:0.33,high:0.36};       /* per minute, with swirling; ~15–20 min on low */
+const LOSS_FOIL={off:0,low:0.0006,ml:0.002,med:0.004,high:0.012},LOSS_OPEN={off:0.001,low:0.006,ml:0.011,med:0.016,high:0.03}; /* fraction of the dissolved I₂ that escapes per minute */
+function rxInit(){const rx=S.rx;if(!rx.U&&!rx.R&&S.w.ioIn)rx.U=S.w.ioIn}
+function rxTick(min){const rx=S.rx;rxInit();const steps=Math.round(min*4);
+ for(let i=0;i<steps;i++){const dt=0.25;rx.t+=dt;if(!rx.hood||!rx.meoh)continue;
+  const sw=rx.t-rx.swirlT<=3?1:0.45,k=KRX[rx.heat]*sw*(rx.heat==='off'?0:1)+(rx.heat==='off'?0.03:0),L=(rx.foil?LOSS_FOIL:LOSS_OPEN)[rx.heat];
+  const dR=rx.U*k*dt,dL=rx.U*L*dt;rx.R+=dR;rx.lost+=dL;rx.U=Math.max(0,rx.U-dR-dL);
+  if(rx.heat==='high')rx.highMin+=dt;if(!rx.foil&&rx.heat!=='off')rx.noFoilHeat+=dt}
+ rx.U=+rx.U.toFixed(6);rx.R=+rx.R.toFixed(6);rx.lost=+rx.lost.toFixed(6)}
+function renderReact(){const st=$('station'),rx=S.rx;rxInit();
+ const L=[[rx.meoh,'Add about 25 mL of methanol'],[rx.foil,'Cover the flask with aluminum foil and crimp the edges'],[rx.hood,'Carry it to the hot plate in the fume hood'],[rx.hood&&rx.heat==='low','Set the hot plate to low (less than 75 °C)'],[rx.swirls>=3,'Swirl now and then while it reacts'],[rx.done,'Take it off when the iodine color is gone']];
+ let ctl;
+ if(rx.done)ctl=fb(`✅ The reaction is over (${mmss(rx.t)} on the hot plate). The liquid is ${colorWord()}.`,'good');
+ else ctl=`${!rx.hood?`<div class="grp">At your bench</div><div class="btnrow">${B('rMeoh','Add ~25 mL of methanol (graduated cylinder)',rx.meoh)}${B('rFoil','Cover with foil and crimp the edges',rx.foil)}</div><div class="btnrow">${B('rHood','Carry it to the hot plate in the fume hood',!rx.meoh)}</div>`
+  :`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','med','high'].map(h=>`<button type="button" class="chip ${rx.heat===h?'on':''}" data-heat="${h}" aria-pressed="${rx.heat===h}">${HEAT[h]}</button>`).join('')}</div>
+   ${rx.foil?'':`<div class="btnrow">${B('rFoil','Cover with foil and crimp the edges')}</div>`}
+   <div class="grp">While it reacts</div><div class="btnrow">${B('rSwirl','Swirl the flask (hold it by the top)')}</div><div class="btnrow">${B('rW1','⏱ Wait 1 min')}${B('rW5','⏱ Wait 5 min')}</div>
+   <div class="grp">When you decide it is done</div><div class="btnrow">${B('rOff',rx.warn?'Yes, take it off now':'Take the flask off the hot plate')}</div>`}`;
+ const bar=`<span class="clock">⏱ ${mmss(rx.hood?rx.t:0)}</span><span class="speed">${rx.hood?'Hot plate: '+HEAT[rx.heat]:'At your bench'}</span>`;
+ st.innerHTML=`<div class="toprow"><h2>🔥 Part I: the reaction</h2></div>
+ <p class="tip">Methanol is only the solvent. <b>Methanol is flammable</b>: no open flames, hot plate in the fume hood. The reaction is complete when the dark brown iodine color is gone and the methanol is pale yellow or colorless (about 15–20 minutes).</p>
+ ${benchHTML(rx.hood?hoodScene('rx'):benchScene('rxBench'),stepList(L),ctl,!rx.meoh?'Your flask holds the zinc and iodine.':!rx.hood?'Get it ready at your bench.':rx.heat==='off'?'The hot plate is off.':`The liquid is ${colorWord()}.`,bar)}${pmPanel()}
+ ${rx.done?fb('Next: decant the solution and wash the zinc that is left.','info')+nextBtn('wash','Go to station 3: unreacted zinc'):''}${notebookHTML()}`;
+ wireReact();wireNotebook();wire();pmHook()}
+function wireReact(){const rx=S.rx;
+ on('rMeoh',()=>{rx.meoh=true;say('You poured about 25 mL of methanol in. The iodine starts to dissolve: the liquid turns dark brown right away.','');act()});
+ on('rFoil',()=>{rx.foil=true;say('Foil on, edges crimped down tight around the neck.','ok');act()});
+ on('rHood',()=>{rx.hood=true;rx.t=0;say('The flask is on the hot plate in the fume hood. Choose a setting.','');act()});
+ $('station').querySelectorAll('[data-heat]').forEach(b=>b.onclick=()=>{rx.heat=b.dataset.heat;rx.warn=false;
+  say(rx.heat==='high'?'High: the methanol (it boils at 65 °C) is soon boiling hard. The foil puffs up and wisps of vapor escape.':rx.heat==='med'?'Medium: the methanol bubbles at the edges.':rx.heat==='low'?'Low: the liquid gets warm but does not boil.':'Hot plate off.',rx.heat==='high'?'warn':'');act()});
+ on('rSwirl',()=>{rx.swirlT=rx.t;rx.swirls++;rx.t+=0.1;say(`You swirled. The zinc tumbles and fresh metal meets the iodine. The liquid is ${colorWord()}.`,'');act()});
+ const wait=m=>{rxTick(m);rx.warn=false;const msg=`${m} min later. The liquid is <b>${colorWord()}</b>.`+(rx.heat==='off'?' (The hot plate is off, so it barely changes.)':'')+(rx.heat==='high'?' It is boiling hard and some vapor escapes.':'')+(!rx.foil&&rx.heat!=='off'?' With no foil, purple-brown vapor drifts up out of the open flask.':'')+(rx.t-rx.swirlT>3&&rx.heat!=='off'?' It has not been swirled for a while.':'');say(msg,'');act()};
+ on('rW1',()=>wait(1));on('rW5',()=>wait(5));
+ on('rOff',()=>{const f=rx.U/S.w.ioIn;if(f>0.02&&!rx.warn){rx.warn=true;say(`Look first: the liquid is still ${colorWord()}. Is all of the iodine used up? Tap again if you are sure.`,'warn');act();return}
+  rx.done=true;rx.heat='off';rx.fAtOff=+f.toFixed(4);S.zn.liq=25;S.zn.beakerI=0;say(f>0.02?`Off the hot plate. The liquid is still ${colorWord()}: some iodine never reacted.`:'Off the hot plate and back to your bench. The zinc that is left sits on the bottom.',f>0.02?'warn':'ok');act()});
+ on('tHint',()=>say(!rx.meoh?'Add about 25 mL of methanol first. It does not react: it only dissolves the iodine so it can reach the zinc.':!rx.foil?'Cover it with foil and crimp the edges, so methanol and iodine vapor stay in.':!rx.hood?'Carry it to the hot plate in the fume hood.':rx.heat!=='low'?'The manual says low (less than 75 °C). Methanol boils at 65 °C.':rx.t-rx.swirlT>3?'Swirl it now and then: the iodine has to reach the zinc surface.':'Wait, swirl, and watch the color. Take it off when the brown is gone and the liquid is pale yellow or colorless.','warn'))}
+
+/* =========================================================
+   PARTICLE VIEW (reaction and evaporation)
+   ========================================================= */
+const PM={W:480,H:240,pts:[],raf:0,last:0,key:''};
+function pmCtx(){if(S.station==='react'){const rx=S.rx;if(!rx.meoh)return {i2:Math.round(10),ions:0,zn:1,dry:true,txt:'Solid iodine is I₂ molecules (two I atoms each). Solid zinc is a metal: Zn atoms packed together.'};
+  const f=rx.U/Math.max(0.001,S.w.ioIn);return {i2:Math.round(f*14),ions:Math.round((1-f)*8),zn:1,txt:f>0.012?'I₂ molecules (purple pairs) hit the zinc surface. Each Zn atom gives up 2 electrons and leaves as Zn²⁺, and each I₂ becomes two I⁻ ions. The brown color is I₂: it fades as it is used up.':'All of the I₂ has reacted. The solution holds Zn²⁺ and I⁻ ions (zinc iodide, ZnI₂, colorless). Extra zinc is left over, because zinc was the excess reactant.'}}
+ if(S.station==='iso'){const z=S.zi;return {i2:0,ions:8,zn:0,lattice:z.V<=0,txt:z.V>0?'Zn²⁺ and I⁻ ions in methanol. As the methanol evaporates, the ions get closer together.':'The methanol is gone: Zn²⁺ and I⁻ pack into a white ionic solid, one Zn²⁺ for every two I⁻.'}}return null}
+function pmPanel(){return `<details class="panel pv" id="pmBox" ${S.pmClosed?'':'open'}><summary><b>🔬 Particle view: what the atoms and ions are doing</b></summary><canvas id="pmcv" width="960" height="480" aria-label="Animated particle view" role="img"></canvas>
+ <div class="pvleg"><span><i style="background:#94a3b8"></i>Zn (metal)</span><span><i style="background:#64748b;outline:2px solid #0ea5e9"></i>Zn²⁺</span><span><i style="background:#7c3aed"></i>I (in I₂ or I⁻)</span></div><p class="tip" id="pmCap" style="margin:4px 0 0"></p></details>`}
+function pmHook(){const d=$('pmBox');if(!d)return;d.ontoggle=()=>{S.pmClosed=!d.open;save();if(d.open)pmStart()};pmStart()}
+function pmStart(){if(!PM.raf){PM.last=0;PM.raf=requestAnimationFrame(pmLoop)}}
+function pmSync(x){const W=PM.W,H=PM.H;PM.pts=[];
+ for(let i=0;i<x.i2;i++)PM.pts.push({k:'I2',x:rnd(20,W-20),y:rnd(20,H-70),vx:rnd(-30,30),vy:rnd(-30,30),a:rnd(0,6)});
+ for(let i=0;i<x.ions;i++){if(x.lattice){const c=i%4,r=Math.floor(i/4);PM.pts.push({k:'Zn2',x:W/2-60+c*40,y:H-30-r*36,lat:true});PM.pts.push({k:'I',x:W/2-60+c*40+20,y:H-30-r*36,lat:true},{k:'I',x:W/2-60+c*40,y:H-48-r*36,lat:true})}
+  else{PM.pts.push({k:'Zn2',x:rnd(20,W-20),y:rnd(20,H-70),vx:rnd(-30,30),vy:rnd(-30,30)});PM.pts.push({k:'I',x:rnd(20,W-20),y:rnd(20,H-70),vx:rnd(-30,30),vy:rnd(-30,30)},{k:'I',x:rnd(20,W-20),y:rnd(20,H-70),vx:rnd(-30,30),vy:rnd(-30,30)})}}}
+function pmLoop(ts){const cv=$('pmcv'),d=$('pmBox');if(!cv||!d||!d.open){PM.raf=0;return}
+ const dt=PM.last?Math.min(0.05,(ts-PM.last)/1000):0;PM.last=ts;const x=pmCtx();if(!x){PM.raf=requestAnimationFrame(pmLoop);return}
+ const key=[x.i2,x.ions,!!x.lattice,!!x.dry].join();if(key!==PM.key){PM.key=key;pmSync(x)}
+ const c=cv.getContext('2d'),W=PM.W,H=PM.H;c.setTransform(cv.width/W,0,0,cv.width/W,0,0);c.fillStyle=x.dry?'#f8fafc':x.lattice?'#f1f5f9':'#fefce8';c.fillRect(0,0,W,H);
+ if(x.zn){for(let i=0;i<24;i++){const r=Math.floor(i/12),cc=i%12;c.fillStyle='#94a3b8';c.beginPath();c.arc(20+cc*40+(r%2)*20,H-14-r*18,9,0,7);c.fill()}}
+ const lim=x.zn?H-50:H-10;
+ PM.pts.forEach(q=>{if(!q.lat){q.vx+=rnd(-50,50)*dt;q.vy+=rnd(-50,50)*dt;q.vx=clamp(q.vx,-40,40);q.vy=clamp(q.vy,-40,40);q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<10||q.x>W-10)q.vx*=-1;if(q.y<10||q.y>lim)q.vy*=-1;q.x=clamp(q.x,10,W-10);q.y=clamp(q.y,10,lim)}
+  if(q.k==='I2'){q.a=(q.a||0)+dt;const dx=Math.cos(q.a)*7,dy=Math.sin(q.a)*7;c.fillStyle='#7c3aed';[[1,1],[-1,-1]].forEach(([s])=>{c.beginPath();c.arc(q.x+s*dx,q.y+s*dy,7,0,7);c.fill()})}
+  else if(q.k==='Zn2'){c.fillStyle='#64748b';c.beginPath();c.arc(q.x,q.y,7,0,7);c.fill();c.strokeStyle='#0ea5e9';c.lineWidth=2;c.stroke()}
+  else{c.fillStyle='#a78bfa';c.beginPath();c.arc(q.x,q.y,9,0,7);c.fill()}});
+ const cap=$('pmCap');if(cap&&cap.textContent!==x.txt)cap.textContent=x.txt;PM.raf=requestAnimationFrame(pmLoop)}
+
+/* =========================================================
+   STATION 3: weigh the beaker, decant, wash, dry and weigh the unreacted zinc
+   ========================================================= */
+function znInit(){const z=S.zn;if(z.solZI==null){z.solZI=zniTrue();z.solI=S.rx.U}}
+function decant(fast){const z=S.zn;znInit();const first=z.decants===0;
+ const ret=first?(fast?0.08:0.05):(fast?0.2:0.12);
+ const fine=!fast&&z.settled?rnd(0.0012,0.0035):!fast?rnd(0.008,0.02):z.settled?rnd(0.006,0.015):rnd(0.02,0.05);
+ const mZ=z.solZI*(1-ret),mI=z.solI*(1-ret);z.beakerZI+=mZ;z.beakerI+=mI;z.solZI-=mZ;z.solI-=mI;z.fines=r4(z.fines+fine);
+ if(fast)z.fast++;if(!z.settled)z.unsettled++;z.decants++;if(!first)z.washes++;z.liq=0;z.settled=false;z.pour=true;
+ z.resid=z.solZI;z.residI=z.solI}
+function renderWash(){const st=$('station'),z=S.zn,b=S.bal;znInit();let L,ctl='',scene,obsD='',bar='';
+ if(z.ph==='B'){L=[[Math.abs(b.zero-S.w.spillAtZero)<0.05&&!S.w.tareFlask||b.load==='beaker','Make sure the empty balance reads 0.0000 g'],[b.load==='beaker','Place a clean, dry 250-mL beaker on the balance'],[recOK('B'),'Record its precise mass']];
+  scene=balanceScene(b.load,'');ctl=readoutHTML()+recBox('B',b.load==='beaker')+`<div class="grp">Analytical balance</div><div class="btnrow">${b.load==='beaker'?B('bOffB','Take the beaker off'):B('bOnB','Place the clean, dry 250-mL beaker on the balance')}${B('bTare','0 Tare (zero)')}</div>`;
+  obsD=`The empty balance reads ${fmtBal(r4(S.w.spill-b.zero))} g.`}
+ else if(z.ph==='dec'){L=[[z.foilOff,'Remove the aluminum foil'],[z.decants>=1,'Decant the solution into your weighed beaker'],[z.washes>=3,`Wash the zinc 3 times (${Math.min(3,z.washes)}/3): 5 mL methanol, swirl, settle, decant`],[false,'Dry the zinc on the hot plate']];
+  scene=benchScene('decant');z.pour=false;
+  ctl=!z.foilOff?`<div class="btnrow">${B('dFoil','Take off the aluminum foil')}</div>`:z.liq>0?`<div class="grp">${z.decants?'Wash '+(z.washes+1):'The reaction solution'}</div><div class="btnrow">${B('dSettle','Let the zinc settle (30 s)',z.settled)}</div><div class="btnrow">${B('dRod','Decant down a glass stirring rod')}${B('dFast','Pour it off quickly')}</div>`
+   :`<div class="grp">Wash the zinc</div><div class="btnrow">${B('dAdd','Add 5 mL methanol and swirl ~15 s')}</div><div class="grp">When the zinc is washed</div><div class="btnrow">${B('dDone','Dry the zinc on the hot plate (medium)')}</div>`;
+  obsD=!z.foilOff?'Foil still on.':z.liq>0?(z.settled?'The zinc has settled on the bottom. The liquid above it is clear.':'Zinc grains are still swirling in the liquid.'):`The zinc is wet with a thin film of liquid.`}
+ else if(z.ph==='dry'){L=[[z.heat==='med','Hot plate on medium, in the hood'],[z.wet<=0.002,'Heat until the zinc is dry: it moves freely, like dry sand'],[false,'Take it off and let it cool to room temperature']];
+  scene=hoodScene('dry');bar=`<span class="clock">⏱ ${mmss(z.t)}</span><span class="speed">Hot plate: ${HEAT[z.heat]}</span>`;
+  ctl=`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','med','high'].map(h=>`<button type="button" class="chip ${z.heat===h?'on':''}" data-zheat="${h}" aria-pressed="${z.heat===h}">${HEAT[h]}</button>`).join('')}</div>
+   <div class="btnrow">${B('zSwirl','Swirl the flask')}${B('zW1','⏱ Heat 1 min')}</div>${z.wet<0.02&&z.resid>0.008?`<div class="btnrow">${B('zRinse','Rinse with more methanol (add it to the beaker)')}</div>`:''}<div class="btnrow">${B('zOff','Take it off the hot plate to cool')}</div>`;
+  obsD=zincLook()}
+ else if(z.ph==='cool'){const onB=b.load==='flask';L=[[z.T<26||recOK('FU'),'Let it cool to room temperature (about 10 min)'],[onB||recOK('FU'),'Place it on the balance'],[recOK('FU'),'Record the precise mass'],[z.disposed,'Dispose of the zinc in the solid waste']];
+  scene=onB?balanceScene('flask',''):benchScene('cool');bar=`<span class="clock">⏱ cooling ${mmss(z.coolT)}</span>`;
+  ctl=recOK('FU')?(z.disposed?fb('✅ The zinc is in the solid waste container.','good'):`<div class="btnrow">${B('zDisp','Dispose of the zinc in the solid waste container',b.load==='flask')}</div>${onB?`<div class="btnrow">${B('bOffF','Take the flask off')}</div>`:''}`)
+   :`${onB?readoutHTML()+recBox('FU',true):''}<div class="btnrow">${B('zFeel','Touch the bottom of the flask')}${B('zC2','⏱ Wait 2 min')}</div><div class="btnrow">${onB?B('bOffF','Take the flask off'):B('bOnF','Place the flask on the balance')}</div>`;
+  obsD=onB?balanceNote(z.T):'The flask is cooling on a heat-resistant pad.'}
+ const head=`<div class="toprow"><h2>🫗 Part I: the zinc that did not react</h2><span class="pill">${['B','FU'].filter(recOK).length}/2 recorded</span></div>
+ <p class="tip">${z.ph==='B'?'Weigh a clean, dry 250-mL beaker first: the zinc iodide will end up in it.':z.ph==='dec'?'<b>Decant</b>: let the solid settle, then pour the liquid off down a stirring rod, leaving the solid behind. Every rinse goes into the same beaker: it carries the zinc iodide for Part II.':z.ph==='dry'?'Dry it in the hood (methanol is flammable). Swirl now and then.':'A flask warmer than the room makes air currents in the balance chamber: the reading comes out slightly low and unstable.'}</p>`;
+ st.innerHTML=head+benchHTML(scene,stepList(L),ctl,obsD,bar)+(z.ph==='dec'||z.ph==='dry'?closeup('zn'):'')+notebookHTML()+(znDone()?fb('✅ Unreacted zinc weighed. Next: the zinc iodide in your beaker.','good')+nextBtn('iso','Go to station 4: zinc iodide'):'');
+ wireWash();wireNotebook();wire()}
+function zincLook(){const z=S.zn;return (z.wet>0.12?'The zinc is wet: clumps stick to the glass.':z.wet>0.02?'Damp: the zinc clumps, then slides as you swirl.':z.wet>0.002?'Almost dry: a few grains still stick together.':'The zinc moves freely, like dry sand.')+(z.wet<0.02&&z.resid>0.008?' <b>Some granules have a white crust on them.</b>':'')}
+function balanceNote(T){return T>30?`The display reads ${fmtBal(balRead())} g, and the last digits keep changing: the flask is still warm.`:`The display reads ${fmtBal(balRead())} g and is steady.`}
+const feel=T=>T>60?'Too hot to touch: use tongs.':T>40?'Hot.':T>28?'Warm.':T>24?'Barely warmer than your hand… almost room temperature.':'Room temperature.';
+function coolTick(o,min,key){const steps=Math.round(min*4);for(let i=0;i<steps;i++){const dt=0.25;o.coolT+=dt;o.T=22+(o.T-22)*Math.exp(-dt/3.5);
+  if(key==='zn'){o.wet=Math.max(0,o.wet-dt*(o.T>40?0.02:0.006));if(o.wet<0.01)o.residI=0}else if(o.T<50)o.moist+=S.env.moist*dt}o.T=+o.T.toFixed(2)}
+function wireWash(){const z=S.zn,b=S.bal;
+ on('bOnB',()=>{b.load='beaker';say(Math.abs(b.zero-S.w.spillAtZero)>0.05?`The display reads ${fmtBal(balRead())} g, but the balance was last tared with something on the pan.`:`The balance reads ${fmtBal(balRead())} g.`,Math.abs(b.zero-S.w.spillAtZero)>0.05?'warn':'');act()});
+ on('bOffB',()=>{b.load='';say('Beaker off.','');act()});
+ on('bTare',()=>{b.zero=r4(panMass());S.w.spillAtZero=S.w.spill;if(b.load){S.w.tareFlask++;say('Tared with the beaker on the pan: it reads 0.0000 g, so the display no longer shows its mass.','warn')}else say('Zeroed: 0.0000 g with nothing on the pan.','ok');act()});
+ on('nRecB',()=>{if(z.ph==='B'){if(!record('B',v=>v<80||v>150?(v<1?'MyOpenMath expects 80 to 150 g for the empty 250-mL beaker. Did you tare with the beaker on the pan? Take it off, zero the empty balance, and weigh again.':'MyOpenMath expects 80 to 150 g for the empty beaker. Zero the empty balance and weigh again.'):''))return;
+   z.ph='dec';b.load='';say('Recorded. Next: decant the solution into this beaker.','ok');act();return}
+  if(!record('FU',v=>v<=+S.rec.E.rec||v>=+S.rec.FZ.rec?'MyOpenMath expects this mass to be more than the empty flask and less than the flask with zinc. Zero the empty balance and weigh again.':''))return;
+  z.recT=z.T;z.recWet=z.wet;say('Recorded.'+(z.T>30?' (The digits were still drifting.)':''),'ok');act()});
+ on('dFoil',()=>{z.foilOff=true;say('Foil off. Keep the stirring rod handy.','');act()});
+ on('dSettle',()=>{z.settled=true;say('You set the flask down for 30 s. The zinc grains sank to the bottom.','');act()});
+ const dec=fast=>{decant(fast);say(fast?'You poured it off fast. Some fine zinc grains washed over into the beaker.':z.unsettledLast?'':'You poured the liquid down the stirring rod into the beaker. The zinc stayed in the flask.'+(z.decants===1?' This liquid holds your zinc iodide: keep it for Part II.':''),fast?'warn':'');act()};
+ on('dRod',()=>{const was=z.settled;dec(false);if(!was)say('You poured it down the rod, but the zinc had not settled: some fine grains went over into the beaker.','warn')});
+ on('dFast',()=>dec(true));
+ on('dAdd',()=>{z.liq=5;z.settled=false;say('5 mL of methanol in, swirled for about 15 s. The zinc is stirred up in the liquid.','');act()});
+ on('dDone',()=>{if(!z.decants){say('Decant the reaction solution first.','warn');return}z.ph='dry';z.wet=S.env.wet0;z.heat='off';z.t=0;
+  say(z.washes<3?`You washed it ${z.washes} time${z.washes===1?'':'s'}. The manual says three washes.`:'Washed three times. Into the hood: dry it on medium.',z.washes<3?'warn':'');act()});
+ $('station').querySelectorAll('[data-zheat]').forEach(x=>x.onclick=()=>{z.heat=x.dataset.zheat;say(z.heat==='high'?'High: the flask gets very hot (it will take longer to cool).':`Hot plate: ${HEAT[z.heat]}.`,'');act()});
+ on('zSwirl',()=>{z.swirlT=z.t;say('Swirled. '+zincLook(),'');act()});
+ on('zW1',()=>{if(z.heat==='off'){say('The hot plate is off. Turn it on first.','warn');return}const r={low:0.04,med:0.1,high:0.16}[z.heat]*(z.t-z.swirlT<=2?1.3:1);
+  for(let i=0;i<4;i++){z.t+=0.25;z.wet=Math.max(0,z.wet-r/4)}if(z.wet<0.01)z.residI=0;z.wet=+z.wet.toFixed(4);if(z.wet<0.02&&z.resid>0.008)z.sawResidue=true;say('1 min later. '+zincLook(),'');act()});
+ on('zRinse',()=>{const m=z.resid*0.88;z.beakerZI+=m;z.resid-=m;z.fines=r4(z.fines+rnd(0.001,0.003));z.rinsesExtra++;z.wet=S.env.wet0*0.8;say('You let it cool a little, rinsed the zinc with 5 mL methanol, swirled, let it settle and decanted the rinse into your beaker. Now dry it again.','');act()});
+ on('zOff',()=>{z.ph='cool';z.T=z.heat==='off'?Math.max(30,z.T):{low:62,med:105,high:150}[z.heat];z.offWet=z.wet;z.heat='off';z.coolT=0;
+  say(z.offWet>0.01?'Off the hot plate. The zinc is still damp.':'Off the hot plate. Let it cool to room temperature before you weigh it.',z.offWet>0.01?'warn':'');act()});
+ on('zFeel',()=>say(feel(z.T),''));
+ on('zC2',()=>{coolTick(z,2,'zn');say(`2 min later. ${feel(z.T)}`+(b.load==='flask'?' '+balanceNote(z.T):''),'');act()});
+ on('bOnF',()=>{if(Math.abs(b.zero-S.w.spillAtZero)>0.05){b.load='flask';say('The balance was last tared with something on the pan. Take the flask off and zero the empty balance first.','warn');act();return}b.load='flask';say(balanceNote(z.T),'');act()});
+ on('bOffF',()=>{b.load='';say('Flask off the balance.','');act()});
+ on('zDisp',()=>{z.disposed=true;b.load='';say('The zinc went into the solid waste container.','ok');act()});
+ on('tHint',()=>say(z.ph==='B'?'Zero the empty balance, then weigh the clean, dry 250-mL beaker and record all 4 decimals.':z.ph==='dec'?(!z.foilOff?'Take the foil off.':z.liq>0?'Let the zinc settle first, then pour the liquid down a stirring rod so the solid stays behind.':z.washes<3?'Wash the zinc: 5 mL methanol, swirl, settle, decant. Three washes in all. Every rinse goes into the beaker.':'Three washes done. Dry the zinc.'):
+  z.ph==='dry'?(z.heat!=='med'?'The manual says medium.':z.wet>0.002?'Keep heating and swirling until it moves freely, like dry sand.':z.resid>0.008?'White residue means zinc iodide is still on the zinc. Rinse it a few more times and dry it again.':'Dry. Take it off and let it cool.'):
+  b.load!=='flask'?'Cool it to room temperature first (about 10 min). Touch it to check. Then weigh it.':'Copy the display, all 4 decimals, once it is steady.','warn'))}
+
+/* =========================================================
+   STATION 4: evaporate the methanol, dry, cool and weigh the zinc iodide
+   ========================================================= */
+const EVAP={off:0.02,low:0.5,ml:1.6,med:2.3,high:3.4},TAU_S={off:20,low:4,ml:1.4,med:1.0,high:0.7};
+function ziInit(){const z=S.zi;if(z.V0==null){z.V0=25+5*Math.max(0,S.zn.decants-1)+5*S.zn.rinsesExtra;z.V=z.V0;z.Ib=S.zn.beakerI;z.Ib0=S.zn.beakerI}}
+function ziTick(min){const z=S.zi;ziInit();const steps=Math.round(min*4),ZI=S.zn.beakerZI;
+ for(let i=0;i<steps;i++){const dt=0.25;z.t+=dt;const h=z.heat,sw=z.t-z.swirlT<=3;
+  if(z.V>0){z.V=Math.max(0,z.V-EVAP[h]*dt);z.Ib=z.Ib0*(S.env.keepI+(1-S.env.keepI)*z.V/z.V0);
+   if(z.V<8){const f={off:0,low:0,ml:sw?0:0.002,med:sw?0.003:0.012,high:sw?0.01:0.025}[h];z.spat+=ZI*f*dt}
+   if(z.V===0){z.dryAt=+z.t.toFixed(2);z.s=0.06}}
+  else{z.dryHeat+=h==='off'?0:dt;z.s*=Math.exp(-dt/TAU_S[h]);if(h!=='off'&&h!=='low')z.Ib*=Math.exp(-0.3*dt);
+   z.smoke=h==='high'||h==='med'&&z.dryHeat>4;if(h==='high'){z.decomp+=ZI*0.004*dt;z.hiMin+=dt}else if(z.smoke)z.decomp+=ZI*0.001*dt}
+  if(h==='high'&&z.V>0)z.hiMin+=dt}
+ if(z.V>0)z.smoke=false}
+function renderIso(){const st=$('station'),z=S.zi,b=S.bal;ziInit();let L,ctl,scene,obsD,bar='';
+ if(z.ph==='evap'){L=[[z.heat==='ml','Beaker on the hot plate in the hood, set to medium-low'],[z.swirls>=2,'Swirl now and then to prevent splattering'],[z.V<=0,'Evaporate all of the methanol (about 25 min)'],[z.dryHeat>=2,'Keep heating 2 more minutes'],[false,'Take it off and let it cool ~10 min']];
+  scene=hoodScene('iso');bar=`<span class="clock">⏱ ${mmss(z.t)}</span><span class="speed">Hot plate: ${HEAT[z.heat]}</span>`;
+  ctl=`<div class="grp">Hot plate</div><div class="chips heat" role="group" aria-label="Hot plate setting">${['off','low','ml','med','high'].map(h=>`<button type="button" class="chip ${z.heat===h?'on':''}" data-iheat="${h}" aria-pressed="${z.heat===h}">${HEAT[h]}</button>`).join('')}</div>
+   <div class="btnrow">${B('iSwirl','Swirl the beaker (tongs)')}</div><div class="btnrow">${B('iW1','⏱ Wait 1 min')}${B('iW5','⏱ Wait 5 min')}</div><div class="btnrow">${B('iOff','Take the beaker off the hot plate')}</div>`;
+  obsD=isoLook()}
+ else{const onB=b.load==='beaker';L=[[z.T<26||recOK('BZ'),'Let it cool (about 10 min)'],[recOK('BZ'),'Weigh it as soon as it is cool: zinc iodide absorbs water from the air'],[descOK('zi'),'Describe the zinc iodide'],[z.disposed,'Dissolve it in a little water and pour it into the aqueous waste']];
+  scene=onB?balanceScene('beaker',''):benchScene('coolB');bar=`<span class="clock">⏱ cooling ${mmss(z.coolT)}</span>`;
+  ctl=recOK('BZ')?`${closeup('zi')}${z.disposed?fb('✅ Dissolved in water and poured into the aqueous waste container.','good'):`<div class="btnrow">${B('iDisp','Dissolve it in a little water → aqueous waste',onB)}</div>`}${onB?`<div class="btnrow">${B('bOffZ','Take the beaker off')}</div>`:''}`
+   :`${onB?readoutHTML()+recBox('BZ',true):''}<div class="btnrow">${B('iFeel','Touch the beaker')}${B('iC1','⏱ Wait 1 min')}${B('iC5','⏱ Wait 5 min')}</div><div class="btnrow">${onB?B('bOffZ','Take the beaker off'):B('bOnZ','Place the beaker on the balance')}</div>`;
+  obsD=onB?balanceNote(z.T)+(z.coolT>20?' The last digit creeps <b>up</b> slowly.':''):'The beaker is cooling on a heat-resistant pad.'}
+ st.innerHTML=`<div class="toprow"><h2>🧂 Part II: isolate the zinc iodide</h2><span class="pill">${recOK('BZ')?'1/1':'0/1'} recorded</span></div>
+ <p class="tip">${z.ph==='evap'?'Evaporate the methanol in the hood on medium-low. <b>Turn the heat down a bit if you see “smoke.”</b> Swirl now and then to prevent splattering. When all the methanol is gone, heat 2 more minutes.':'Mass the beaker as soon as it is cool: zinc iodide absorbs moisture from the air.'}</p>
+ ${benchHTML(scene,stepList(L),ctl,obsD,bar)}${z.ph==='evap'?pmPanel():''}${notebookHTML()}<div id="stNext">${stationNext()}</div>`;
+ wireIso();wireNotebook();wire();if(z.ph==='evap')pmHook()}
+function isoLook(){const z=S.zi;if(z.V>0)return `About ${Math.max(1,Math.round(z.V))} mL of methanol left${z.V<8?' and white solid is forming around the edge':''}.`+(z.heat==='off'?' The hot plate is off.':'');
+ return `All of the methanol is gone: a white crust coats the bottom${S.zi.Ib>0.004?' (a little yellow-brown in spots)':''}. It went dry at ${mmss(z.dryAt)} on the clock.`+(z.smoke?' <b>Wisps of “smoke” rise from the solid.</b>':'')}
+function wireIso(){const z=S.zi,b=S.bal;
+ $('station').querySelectorAll('[data-iheat]').forEach(x=>x.onclick=()=>{z.heat=x.dataset.iheat;say(`Hot plate: ${HEAT[z.heat]}.`+(z.heat==='high'?' The methanol boils hard.':''),'');act()});
+ on('iSwirl',()=>{z.swirlT=z.t;z.swirls=(z.swirls||0)+1;say('Swirled. '+isoLook(),'');act()});
+ const wait=m=>{const wasV=z.V,sp=z.spat;ziTick(m);let msg=`${m} min later. `+isoLook();if(z.spat-sp>0.002)msg+=' <b>It pops and spatters</b>: specks of solid fly up the sides and out.';if(wasV>0&&z.V===0)msg+=' Note the time.';say(msg,z.spat-sp>0.002||z.smoke?'warn':'');act()};
+ on('iW1',()=>wait(1));on('iW5',()=>wait(5));
+ on('iOff',()=>{if(z.V>0){say('There is still methanol in the beaker. Keep heating until all of it is gone.','warn');return}
+  z.ph='cool';z.off=true;z.offDry=z.dryHeat;z.T={off:30,low:70,ml:110,med:140,high:180}[z.heat];z.heat='off';z.coolT=0;z.smoke=false;say(z.offDry<2?'Off the hot plate. It was dry for less than 2 minutes of heating.':'Off the hot plate. Let it cool.',z.offDry<2?'warn':'');act()});
+ on('iFeel',()=>say(feel(z.T),''));
+ const cw=m=>{coolTick(z,m,'zi');say(`${m} min later. ${feel(z.T)}`+(b.load==='beaker'?' '+balanceNote(z.T):''),'');act()};on('iC1',()=>cw(1));on('iC5',()=>cw(5));
+ on('bOnZ',()=>{b.load='beaker';say(Math.abs(b.zero-S.w.spillAtZero)>0.05?'The balance was last tared with something on the pan. Take the beaker off and zero the empty balance first.':balanceNote(z.T),Math.abs(b.zero-S.w.spillAtZero)>0.05?'warn':'');act()});
+ on('bOffZ',()=>{b.load='';say('Beaker off the balance.','');act()});
+ on('nRecB',()=>{const lo=+S.rec.B.rec,hi=lo+(+S.rec.FZI.rec)-(+S.rec.E.rec);if(!record('BZ',v=>v<=lo||v>=hi?'MyOpenMath expects this mass to be more than the empty beaker and less than the beaker plus all of the zinc and iodine. Zero the empty balance and weigh again.':''))return;
+  z.recT=z.T;z.recCool=z.coolT;say('Recorded. Now describe the zinc iodide in the notebook.','ok');act()});
+ on('iDisp',()=>{z.disposed=true;b.load='';say('Done: the zinc iodide is in the aqueous waste container.','ok');act()});
+ on('tHint',()=>say(z.ph==='evap'?(z.heat!=='ml'?'The manual says medium-low. Higher heat spatters, and “smoke” means the solid itself is being lost.':z.V>0?'Wait, and swirl now and then. Watch the volume.':z.dryHeat<2?'All the methanol is gone. Heat 2 more minutes to drive off the last of it, then take it off.':'Take it off and let it cool.'):
+  !recOK('BZ')?(z.T>27?'Let it cool to room temperature (touch it). Then weigh it right away: it picks up water from the air.':'It is cool. Weigh it now and copy the display.'):!descOK('zi')?'Describe the zinc iodide: color, form. Look at the close-up.':'Answer the last notebook question: what told you all of the iodine reacted? Then dispose of the solid.','warn'))}
+
+/* =========================================================
+   STATION 5: calculations (MOM Results page: Tables 2 and 3, and the balanced equation)
+   ========================================================= */
+const typedV=k=>{const r=readNum(S.calc.v[k]);return isNaN(r.v)?null:r.v};
+const recV=r=>+((S.rec[r]||{}).rec);
+const uV=(k,w)=>cdone(k)&&typedV(k)!=null?typedV(k):w;
+const W={znA:()=>recV('FZ')-recV('E'),znU:()=>recV('FU')-recV('E'),iA:()=>recV('FZI')-recV('FZ'),mZI:()=>recV('BZ')-recV('B')};
+W.znR=()=>W.znA()-W.znU();W.nZn=()=>W.znR()/ZN;W.nI=()=>W.iA()/I2M*2;W.small=()=>Math.min(W.nZn(),W.nI());
+W.pExp=()=>W.znR()/W.mZI()*100;W.mR=()=>W.znA()+W.iA();W.mP=()=>W.mZI()+W.znU();
+const normEq=s=>String(s||'').replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/→|⟶|-+>|=+>|=/g,'->').replace(/₂/g,'2').replace(/_/g,'').replace(/\{|\}/g,'');
+const normF=s=>normEq(s).replace(/1(?=[A-Z]|$)/g,'');
+const CALC={
+ znA:{lab:'Mass of zinc added (g)',want:W.znA,dec:4,hints:()=>['Zinc added = (flask with zinc) − (empty flask).',`${S.rec.FZ.rec} g − ${S.rec.E.rec} g = …`],wrong:v=>close(v,recV('FZ'),0.001)?'That still includes the flask. Subtract the empty flask.':close(v,recV('FZI')-recV('E'),0.001)?'That includes the iodine too. Use the flask <b>with zinc</b> only.':null},
+ znU:{lab:'Mass of unreacted zinc (g)',want:W.znU,dec:4,hints:()=>['Unreacted zinc = (flask with dry unreacted zinc) − (empty flask).'],wrong:v=>close(v,recV('FU'),0.001)?'That still includes the flask. Subtract the empty flask.':close(v,W.znA()-W.znU(),0.002)?'That is the zinc that reacted. This box is the zinc left over.':null},
+ znR:{lab:'Mass of reacted zinc (g)',want:W.znR,dec:4,hints:()=>['Zinc is the excess reactant. Compare how much was added to how much was left over.','Reacted = added − unreacted.'],wrong:v=>close(v,W.znU(),0.002)?'That is the zinc left over. You want the part that reacted.':close(v,W.mZI()-W.iA(),0.003)?'Zinc iodide minus iodine works only if you recovered 100 % of the product. Use added − unreacted instead.':close(v,W.znA()+W.znU(),0.002)?'Subtract the unreacted zinc, don’t add it.':null},
+ nZn:{lab:'Moles of reacted zinc (mol)',want:W.nZn,sf:6,tol:0.001,sci:true,hints:()=>['moles = grams ÷ molar mass.','Use the zinc that <b>reacted</b>, and Zn = 65.38 g/mol (📋 References).','6 significant figures (the last sig fig plus 2 extra digits).'],wrong:v=>close(v,W.znA()/ZN,0.003)?'Use the zinc that reacted, not all of the zinc added.':close(v,W.znR()*ZN,0.01)?'Divide by the molar mass (g ÷ g/mol), don’t multiply.':null},
+ iA:{lab:'Mass of iodine added (g)',want:W.iA,dec:4,hints:()=>['Iodine = (flask with zinc & iodine) − (flask with zinc).'],wrong:v=>close(v,recV('FZI')-recV('E'),0.001)?'That includes the zinc. Subtract the flask <b>with zinc</b>.':close(v,recV('FZI'),0.001)?'That includes the flask. Subtract the flask with zinc.':null},
+ nI:{lab:'Moles of reacted iodine, I (mol)',want:W.nI,sf:6,tol:0.001,sci:true,hints:()=>['Iodine is the limiting reactant: all of the iodine added reacted.','The formula counts iodine <b>atoms</b>. Each I₂ molecule holds 2 I atoms: mol I = g ÷ 253.80 g/mol × 2 (the same as g ÷ 126.90).','6 significant figures.'],
+  wrong:v=>close(v,W.iA()/I2M,0.003)?'That is moles of I₂ molecules. The formula counts I atoms: each I₂ has 2, so multiply by 2.':close(v,W.iA()/I2M*4,0.003)?'Multiply by 2 only once.':close(v,W.iA()*I1,0.01)?'Divide by the molar mass, don’t multiply.':null},
+ fZn:{lab:'Zn subscript (mole ratio)',want:()=>W.nZn()/W.small(),dec:4,rel:0.001,hints:()=>['Divide <b>both</b> mole amounts by the smaller one.','Type the calculator result with 4 decimals. Don’t round to a whole number here: that comes in the discussion.'],wrong:v=>close(v,W.nI()/W.small(),0.003)?'That is the iodine ratio. This box is zinc.':close(v,W.nZn(),0.01)?'Divide by the smaller number of moles.':null},
+ fI:{lab:'I subscript (mole ratio)',want:()=>W.nI()/W.small(),dec:4,rel:0.001,hints:()=>['Divide the moles of I by the smaller of the two mole amounts.','Keep 4 decimals. Your own data will not give exactly 2.'],wrong:v=>Math.abs(v-Math.round(v))<1e-9&&Math.abs(v-W.nI()/W.small())>0.002?'Type the ratio from your data with 4 decimals, not the rounded whole number.':close(v,W.nZn()/W.small(),0.003)?'That is the zinc ratio. This box is iodine.':close(v,W.nI(),0.01)?'Divide by the smaller number of moles.':close(v,W.iA()/I2M/W.small(),0.003)?'Use moles of I <b>atoms</b> (×2), as in your moles box.':null},
+ eqn:{lab:'Balanced chemical equation, with states',text:true,want:()=>'Zn(s) + I2(s) → ZnI2(s)',hints:()=>['Zinc metal + iodine → zinc iodide. Which element is diatomic?','Zinc forms Zn²⁺ and iodine forms I⁻: what is the formula of the compound?','States: think of what state everything was in when you weighed it.'],
+  check:s=>{const n=normEq(s);const sides=n.split('->');if(sides.length!==2)return 'Use an arrow: type -> between the reactants and the product.';
+   const st=/\((s|l|g|aq)\)/;if(!st.test(n))return 'Add the state symbols: (s), (l), (g) or (aq) after each formula.';
+   const L=sides[0].split('+').sort(),R=sides[1];if(/^2?Zn\(\w+\)$/.test(L[1])&&/^I\(/.test(L[0])||/(^|\+)I\(/.test(sides[0]))return 'Iodine is diatomic: I₂.';
+   if(/ZnI\(|ZnI1/.test(R))return 'Zinc ion is Zn²⁺ and iodide is I⁻, so it takes two iodides: ZnI₂.';if(/^\d/.test(sides[0].split('+')[0])||/\+\d/.test(sides[0])||/^\d/.test(R))return 'It is already balanced with no coefficients (all 1).';
+   if(/\(aq\)/.test(n))return 'MyOpenMath wants the state of each substance as you weighed it: the zinc, the iodine and the dry zinc iodide are all solids.';
+   const ok=L.join('+')==='I2(s)+Zn(s)'&&R==='ZnI2(s)';return ok?'':'Check each formula and state: zinc metal, iodine (I₂) and zinc iodide, all as solids.'}},
+ theo:{lab:'Theoretical empirical formula',text:true,want:()=>'ZnI2',hints:()=>['Use the common ion charges: zinc forms Zn²⁺, iodine forms I⁻.','Charges must add up to zero.'],check:s=>{const n=normF(s);return n==='ZnI2'?'':n==='ZnI'?'Zn²⁺ needs two I⁻ to balance its charge.':/Zn2I/.test(n)?'The 2 belongs to iodine: one Zn²⁺, two I⁻.':!n?'Type a formula.':'Zinc forms Zn²⁺ and iodide is I⁻. Type the formula (subscripts as plain numbers, like ZnI2).'}},
+ mZI:{lab:'Mass of zinc iodide produced (g)',want:W.mZI,dec:4,hints:()=>['Zinc iodide = (beaker with dry zinc iodide) − (empty beaker).'],wrong:v=>close(v,recV('BZ'),0.001)?'That still includes the beaker.':null},
+ pExp:{lab:'Experimental mass % zinc (%)',want:W.pExp,sf:4,tol:0.001,hints:()=>['mass % Zn = mass of zinc that reacted ÷ mass of zinc iodide × 100.','Use the zinc that <b>reacted</b> (it is the zinc in the zinc iodide).','4 significant figures.'],wrong:v=>close(v,W.znA()/W.mZI()*100,0.003)?'Use the zinc that reacted, not all the zinc added.':close(v,W.mZI()/W.znR()*100,0.01)?'Flipped: zinc ÷ zinc iodide.':close(v,W.znR()/W.mZI(),0.003)?'Multiply by 100 for percent.':null},
+ pTh:{lab:'Theoretical mass % zinc in ZnI₂ (%)',want:()=>PCT_TH,sf:4,tol:0.001,hints:()=>['Use the formula ZnI₂: mass % Zn = M(Zn) ÷ M(ZnI₂) × 100.','M(ZnI₂) = 65.38 + 2 × 126.90 g/mol.'],wrong:v=>close(v,ZN/(ZN+I1)*100,0.003)?'ZnI₂ has <b>two</b> iodine atoms.':close(v,100-PCT_TH,0.003)?'That is the iodine percent.':null},
+ pErr:{lab:'Percent error in mass % zinc (%)',want:()=>(uV('pExp',W.pExp())-uV('pTh',PCT_TH))/uV('pTh',PCT_TH)*100,sf:2,tol:0.05,hints:()=>['% error = (experimental − theoretical) ÷ theoretical × 100. Keep the sign.','Use the two percents you typed above.'],wrong:v=>{const w=CALC.pErr.want();return close(-v,w,0.06)&&Math.abs(w)>0.05?'Check the sign: (experimental − theoretical). Negative means your value was low.':close(v,(uV('pExp',W.pExp())-uV('pTh',PCT_TH))/uV('pExp',W.pExp())*100,0.06)?'Divide by the theoretical value.':null}},
+ mR:{lab:'Total mass of reactants (g)',want:W.mR,dec:4,hints:()=>['Reactants = all of the zinc added + all of the iodine added.'],wrong:v=>close(v,W.znR()+W.iA(),0.002)?'Use all of the zinc you put in, not just the part that reacted.':null},
+ mP:{lab:'Total mass of products (g)',want:W.mP,dec:4,hints:()=>['Products = everything you got back: zinc iodide + unreacted zinc.'],wrong:v=>close(v,W.mZI(),0.002)?'Zinc iodide is the intended product, but something else was also recovered.':close(v,W.mZI()+W.znR(),0.002)?'Add the zinc that was left over (unreacted), not the zinc that reacted.':null},
+ cErr:{lab:'% error, law of conservation of mass (%)',want:()=>(W.mP()-W.mR())/W.mR()*100,sf:2,tol:0.05,hints:()=>['Use your mass of reactants as the accepted value: (products − reactants) ÷ reactants × 100.','Keep the sign.'],wrong:v=>{const w=CALC.cErr.want();return close(-v,w,0.06)&&Math.abs(w)>0.02?'Check the sign: (products − reactants). Negative means you got back less mass.':close(v,(W.mP()-W.mR())/W.mP()*100,0.06)?'Divide by the mass of reactants (the accepted value).':null}}};
+const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
+function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? 👀 Show answer is open now (your report will note it).</small>':''}
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+ if(def.text){if(!c.v[k]){c.fb[k]=fb('Type your answer first.','bad');return}const m=def.check(c.v[k]);c.ok[k]=!m;c.fb[k]=m?fb(m+tryNote(k,true),'bad'):fb('✅ Correct.','good');return}
+ const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
+ const w=def.want();let ok=false,msg='';
+ if(def.dec!=null){ok=Math.abs(r.v-w)<=Math.max(0.0001,(def.rel||0)*Math.abs(w))+1e-9;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: write it with <b>${def.dec} decimal places</b>${k[0]==='f'?'':', like your balance readings'}.`}}
+ else{const n=sigFigs(r),want=sfOf(def);const mt=(r.mant||'').replace(/^[-+]/,''),nMax=!mt.includes('.')&&/0$/.test(mt)?mt.replace(/^0+/,'').length:n;const valOK=Math.abs(r.v-w)<=Math.max(def.tol*Math.abs(w),halfUnit(w,Math.max(n,want))*1.0001);
+  ok=valOK&&n<=want&&want<=nMax;if(valOK&&!ok)msg=`Right value: MyOpenMath wants exactly <b>${want} significant figures</b> in this box (yours has ${n}).`}
+ if(!ok&&!msg)msg=(def.wrong&&def.wrong(r.v))||'Not quite. Tap 💡 for the next step.';
+ c.ok[k]=ok;c.fb[k]=ok?fb(k==='fI'?`✅ Correct. Your experimental formula: Zn<sub>${esc(c.v.fZn||'1.0000')}</sub>I<sub>${esc(c.v.fI)}</sub>.`:'✅ Correct.','good'):fb(msg+tryNote(k,true),'bad')}
+function answerFor(k){const def=CALC[k],w=def.want();if(def.text)return w;if(def.dec!=null)return w.toFixed(def.dec);return sfmt(w,sfOf(def))}
+function cInput(k){const c=S.calc,def=CALC[k],ok=c.ok[k];
+ return `<div class="crow"><div><label for="c_${k}">${def.lab}${c.as[k]?' <i>(SA)</i>':''}</label>${def.sci&&!ok?sciTools('c_'+k):''}<input class="num ${ok?'ok':c.tried[k]?'no':''} ${def.text?'eq':''}" id="c_${k}" ${def.sci?'data-sci="1"':''} inputmode="${def.text||k.endsWith('Err')?'text':'decimal'}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.v[k]||'')}" ${ok?'readonly':''}></div>
+ ${ok?'<span class="ok-dot" style="grid-column:span 2">✓</span>':`<button class="btn check" data-ck="${k}" aria-label="Check ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint for ${esc(def.lab)}">💡</button>`}
+ <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
+const allOk=ks=>ks.every(cdone);
+const SECS=[['Zinc (Table 2)',['znA','znU','znR','nZn']],['Iodine (Table 2)',['iA','nI']],['Experimental empirical formula: Zn<sub>x</sub>I<sub>y</sub>',['fZn','fI']],['Balanced equation',['eqn']],['Table 3: values for the discussion',['theo','mZI','pExp','pTh','pErr']],['Law of conservation of mass',['mR','mP','cErr']]];
+function calcPhase(){return SECS.map(([,ks])=>allOk(ks)).join()+CALC_KEYS.filter(cdone).length}
+function renderCalc(){const st=$('station');const n=CALC_KEYS.filter(cdone).length;
+ let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS.length}</span></div>
+ <p class="tip">Same boxes and rounding as the MyOpenMath Results page: masses with <b>4 decimals</b>, moles with <b>6 significant figures</b>, mole ratios with 4 decimals, percents with 4 sig figs, percent errors with 2. Every value comes from <b>your</b> notebook.</p>
+ <div class="panel"><h3>📓 Your data</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="nb">${ROWS.map(r=>`<tr><td>${ROWLAB[r]}</td><td>${esc(S.rec[r].rec)} g</td></tr>`).join('')}</table></div></div>`;
+ for(let i=0;i<SECS.length;i++){const [t,ks]=SECS[i];if(i>0&&!allOk(SECS[i-1][1]))break;
+  h+=`<div class="calcsec"><h3>${t}</h3><div class="${ks.some(k=>CALC[k].text)?'':'cgrid'}">${ks.map(cInput).join('')}</div>${ks.includes('fI')&&allOk(['fZn','fI'])?`<p class="tip">Your experimental formula: <b>Zn<sub>${esc(S.calc.v.fZn)}</sub>I<sub>${esc(S.calc.v.fI)}</sub></b>. In the discussion you round it to whole numbers.</p>`:''}${ks.includes('eqn')?'<p class="tip">Type arrows as -> and subscripts as plain numbers, like I2.</p>':''}</div>`}
+ if(calcDone())h+=fb('✅ Tables 2 and 3 are complete.','good')+nextBtn('disc','Go to the discussion');
+ st.innerHTML=h;wireCalc(st,renderCalc);wireSci(st);wire()}
+function wireCalc(root,rerender){
+ root.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ck,'check',false,rerender));
+ root.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>calcAct(b.dataset.ch,'hint',false,rerender));
+ root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>calcAct(b.dataset.cs,'show',false,rerender));
+ root.querySelectorAll('input.num').forEach(el=>{if(!el.id.startsWith('c_'))return;el.addEventListener('input',()=>{S.calc.v[el.id.slice(2)]=el.value;save()});
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();calcAct(el.id.slice(2),'check',true,rerender)}}})}
+function calcAct(k,what,fromKey,rerender){const c=S.calc,ph=calcPhase();const el=$('c_'+k);if(el)c.v[k]=el.value;
+ if(what==='check')checkKey(k);
+ else if(what==='hint'){c.h[k]=(c.h[k]||0)+1;const H=CALC[k].hints();c.fb[k]=`<div class="hintbox">${H.slice(0,c.h[k]).join('<br>')}${c.h[k]<H.length?'<br><small>Tap 💡 again for the next step.</small>':''}</div>`}
+ else{c.v[k]=answerFor(k);c.ok[k]=true;c.as[k]=true;c.fb[k]=fb(`👀 ${esc(c.v[k])} (marked as Show Answer in your report).`,'info')}
+ save();buildModes();
+ if(calcPhase()!==ph&&(what!=='hint')){const y=scrollY;rerender();scrollTo(0,y);if(fromKey&&c.ok[k]){const nx=$('station').querySelector('input.num:not([readonly])');if(nx)nx.focus({preventScroll:true})}return}
+ const row=$('c_'+k).closest('.crow');const tmp=document.createElement('div');tmp.innerHTML=cInput(k);const nr=tmp.firstElementChild;row.replaceWith(nr);wireCalc(nr,rerender);wireSci(nr);
+ if(fromKey){const me=$('c_'+k);if(me&&!c.ok[k])me.focus()}}
+
+/* =========================================================
+   STATION 6: discussion and conclusion (MOM 958497, 958499 ×2, 1320108, 757592)
+   ========================================================= */
+function QUESTIONS(){const v=S.calc.v,fI=+v.fI,fZn=+v.fZn,whole=fZn<=fI?`ZnI${Math.round(fI/fZn)===1?'':Math.round(fI/fZn)}`:`Zn${Math.round(fZn/fI)}I`,match=whole==='ZnI2';
+ const pe=+v.pErr,ce=+v.cErr,d=S.desc;const num=x=>new RegExp(String(x||'zzz').replace(/^-/,'-?').replace('.','\\.'));
+ return [
+ {t:'Comparison of empirical formulas',q:'What empirical formula did you determine? (Report the formula with whole-number subscripts.) Is it consistent with the known formula for zinc iodide? If not, write a thoughtful hypothesis explaining why that might have happened.',
+  hint:`Your mole ratio was Zn<sub>${esc(v.fZn)}</sub>I<sub>${esc(v.fI)}</sub>. Round to whole numbers · compare with ZnI₂ · if the ratio is off from 1 : 2, which mass could have caused it? (Look at the notebook notes.)`,
+  ideas:[['Gives your formula with whole-number subscripts',/Zn\s*[₀-₉0-9]*\s*I\s*[₀-₉0-9]*|zinc iodide/i],['Gives your mole ratio from the data',/\d\.\d{2,}|ratio/i],['Says whether it matches the known formula, ZnI₂',/consistent|agree|match|same|known|expected|correct|differ/i]],
+  sample:`My mole ratio was 1 zinc to ${v.fI} iodine, which rounds to ${whole}. ${match?'That is consistent with the known formula of zinc iodide, ZnI₂, which matches the charges of Zn²⁺ and I⁻.':'That is not consistent with the known formula, ZnI₂. A possible reason is that zinc was lost when I decanted, or the zinc was not completely dry when I weighed it, which changes the mass of zinc that reacted.'}`},
+ {t:'Experimental and theoretical mass percent zinc',q:'What is the experimental mass percent zinc and the theoretical mass percent zinc?',
+  hint:`Both numbers, with units: experimental ${esc(v.pExp)} % (from your masses) and theoretical ${esc(v.pTh)} % (from the formula ZnI₂).`,
+  ideas:[['Your experimental mass % zinc',num(v.pExp)],['The theoretical mass % zinc',num(v.pTh)],['Says which one comes from your data and which from the formula',/experiment|measured|my data|theoretical|formula/i]],
+  sample:`My experimental mass percent zinc was ${v.pExp} %, calculated from the mass of zinc that reacted and the mass of zinc iodide I collected. The theoretical mass percent zinc in ZnI₂ is ${v.pTh} %, calculated from the molar masses in the formula.`},
+ {t:'Percent error in mass percent zinc',q:'What is the percent error between your experimental mass percent zinc and the theoretical mass percent zinc?',
+  hint:`Your percent error (${esc(v.pErr)} %) · is that small or large? · ${pe>0?'a positive error: the zinc iodide weighed less than it should, or more zinc seemed to react':'a negative error: the zinc iodide weighed more than it should, or less zinc seemed to react'}. Which step could cause that?`,
+  ideas:[['Gives your percent error',num(v.pErr)],['Says whether that is small or large',/small|close|good|within|high|low|large|big|accurate/i],['A possible cause from your own lab',/because|cause|might|could|lost|loss|spatter|moist|water|wet|residue|decant|warm|iodine|zinc/i]],
+  sample:`My percent error was ${v.pErr} %. ${Math.abs(pe)<=2?'That is small, so my result is close to the theoretical value.':'That is larger than I would like.'} ${pe>0?'My experimental percent was high, which could happen if some zinc iodide was lost by spattering, or if some fine zinc was carried into the beaker when I decanted, which makes it look like more zinc reacted.':'My experimental percent was low, which could happen if the zinc iodide picked up water from the air before I weighed it, or if some zinc was left damp so it seemed less zinc reacted.'}`},
+ {t:'Law of conservation of mass',q:'Does your data support the law of conservation of mass? Use the total mass of reactants, total mass of products, and the percent error, to support your statement. (Keep in mind that all measurements have some uncertainty, so 0 % error is not expected. For chemistry students, 1 % or less would be very good.)',
+  hint:`Reactants ${esc(v.mR)} g · products ${esc(v.mP)} g · % error ${esc(v.cErr)} % · is it within about 1 %?`,
+  ideas:[['Total mass of reactants',num(v.mR)],['Total mass of products',num(v.mP)],['Your percent error',num(v.cErr)],['Says whether it supports the law',/support|conserv|agree|consistent|does not|doesn.t/i]],
+  sample:`The total mass of my reactants was ${v.mR} g and the total mass of my products was ${v.mP} g, a percent error of ${v.cErr} %. ${Math.abs(ce)<=1?'Because that is within 1 %, my data support the law of conservation of mass: mass was not created or destroyed.':'That is more than 1 %, so my data only partly support the law. Some mass was '+(ce<0?'lost, for example iodine vapor escaping or spattered zinc iodide':'gained, for example water absorbed by the zinc iodide or methanol left in the zinc')+'.'}`},
+ {t:'Properties of compounds vs. elements',q:'When elements form compounds, they lose their individual properties and the compound has new properties. Did you find this to be true? Be specific; use the descriptions you recorded in the Data section to support your statement.',
+  hint:`Use your own notebook words: zinc (“${esc(d.zn)}”), iodine (“${esc(d.io)}”), zinc iodide (“${esc(d.zi)}”). Is the product like either element?`,
+  ideas:[['Describes the zinc',/gr[ae]y|silver|metal|shin|granul|grain|sand/i],['Describes the iodine',/purple|violet|black|dark|crystal|flak/i],['Describes the zinc iodide',/white|powder|crust|solid|crystal/i],['Says whether the compound has new properties',/true|new|different|lost|changed|not like|unlike/i]],
+  sample:`Yes, this was true. The zinc was ${d.zn.trim()||'a gray metal'} and the iodine was ${d.io.trim()||'dark purple crystals'}, but the zinc iodide was ${d.zi.trim()||'a white solid'}. It did not look like either element, so the compound has new properties.`}]}
+const SAMPLE_WORDS=25;
+const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
+const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}">👀 Sample</button>`:'';
+const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
+function nearSample(i){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
+ const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
+ const A=tri(w(S.ans[i])),B=tri(w(QUESTIONS()[i].sample));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/A.size>=0.5}
+function allNotes(){const w=S.w,rx=S.rx,z=S.zn,i=S.zi,o=[];
+ o.push(`<li><b>Weighing:</b> ${w.unzeroed?'the balance was not zeroed before the empty flask. ':''}${w.spilled?(w.cleaned&&!(S.rec.FZI||{}).spillIn?'iodine spilled on the pan and was cleaned up. ':'iodine spilled on the pan'+((S.rec.FZI||{}).spillIn?' and was still there when the flask with iodine was weighed. ':'. ')):''}${!w.unzeroed&&!w.spilled?'nothing unusual.':''}</li>`);
+ o.push(`<li><b>Reaction:</b> ${mmss(rx.t)} on the hot plate${rx.highMin>0?', part of it on high (boiling)':''}${rx.noFoilHeat>0?', heated without foil for '+mmss(rx.noFoilHeat):''}; the liquid was ${colorWordAt(rx.fAtOff)} when it came off${rx.swirls<3?'; swirled only '+rx.swirls+' time(s)':''}.</li>`);
+ o.push(`<li><b>Decanting:</b> ${z.decants} decant(s), ${z.washes} wash(es)${z.rinsesExtra?' + '+z.rinsesExtra+' extra rinse(s)':''}${z.fast?'; poured quickly '+z.fast+' time(s)':''}${z.unsettled?'; the zinc had not settled '+z.unsettled+' time(s)':''}${z.sawResidue&&z.resid>0.008?'; white crust left on the dried zinc':''}.</li>`);
+ o.push(`<li><b>Unreacted zinc:</b> ${z.recWet>0.002?'still damp when weighed':'dry when weighed'}${z.recT>30?', still warm ('+feel(z.recT).replace(/[.…].*/,'').toLowerCase()+')':''}.</li>`);
+ o.push(`<li><b>Zinc iodide:</b> evaporated on ${i.hiMin>0?'high part of the time':'a lower setting'}${i.spat>0.005?', it spattered':''}${i.decomp>0.003?', it gave off “smoke”':''}; heated ${i.offDry.toFixed?i.offDry.toFixed(1):i.offDry} min after the methanol was gone${i.recT>30?'; still warm when weighed':''}${i.recCool>20?'; sat '+mmss(i.recCool)+' before weighing (it absorbs water)':''}.</li>`);
+ return o.join('')}
+const colorWordAt=f=>f>0.5?'very dark brown':f>0.25?'dark reddish brown':f>0.1?'orange-brown':f>0.04?'golden yellow':f>0.012?'pale yellow':f>0.004?'very pale yellow':'colorless';
+function detectiveHTML(){const z=S.zn,i=S.zi,rx=S.rx,w=S.w;const row=(l,a,b)=>`<tr><td>${l}</td><td>${a}</td><td>${b}</td></tr>`;const g=x=>x.toFixed(4)+' g';
+ const zr=znReactedTrue(),zrY=W.znR(),ziT=zniTrue(),ziY=W.mZI();
+ return `<p class="tip">Now that your calculations are done, here is what really happened in your flask and beaker.</p>
+ <div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="detect"><tr><th></th><th>Really</th><th>From your masses</th></tr>
+ ${row('Iodine that reacted',g(rx.R),g(W.iA()))}${row('Zinc that reacted',g(zr),g(zrY))}${row('Zinc iodide made',g(ziT),g(ziY))}${row('Mole ratio I : Zn','2.0000 (ZnI₂)',esc((W.nI()/W.nZn()).toFixed(4)))}</table></div>
+ <ul class="tip">${rx.U+rx.lost>0.002?`<li>${g(rx.lost)} of iodine escaped as vapor and ${g(rx.U)} never reacted: your iodine mass counts it as if it had.</li>`:''}
+ <li>Fine zinc carried into the beaker when you decanted: ${g(z.fines)} (it made the unreacted zinc light and the zinc iodide heavy).</li>
+ ${z.resid>0.002?`<li>Zinc iodide left on the zinc (not washed off): ${g(z.resid)}.</li>`:''}${(z.recWet||0)>0.002?`<li>Methanol still on the zinc when weighed: ${g(z.recWet)}.</li>`:''}
+ ${i.spat+i.decomp>0.002?`<li>Zinc iodide lost by spattering or “smoke”: ${g(i.spat+i.decomp)}.</li>`:''}<li>Methanol left in the solid: ${g(i.s)}; water picked up from the air before weighing: ${g(i.moist)}.</li>
+ ${(z.recT||0)>26||(i.recT||0)>26?'<li>A warm container reads low on an analytical balance (air rising in the chamber).</li>':''}</ul>`}
+function renderDisc(){const st=$('station');const Q=QUESTIONS();
+ const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
+  return `<div class="qbox"><label for="ans${i}"><b>${i+1}. ${q.t}.</b> ${q.q}</label><textarea id="ans${i}">${esc(a)}</textarea>
+  <ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
+ const v=S.calc.v;
+ st.innerHTML=`<div class="toprow"><h2>💬 Discussion & conclusion</h2></div>
+ <div class="panel"><h3>📓 Notebook notes</h3><ul style="margin:0;padding-left:20px">${allNotes()}</ul>
+ <p>Formula from your data: <b>Zn<sub>${esc(v.fZn)}</sub>I<sub>${esc(v.fI)}</sub></b> · % Zn: <b>${esc(v.pExp)} %</b> (theory ${esc(v.pTh)} %), <b>${esc(v.pErr)} %</b> error · reactants ${esc(v.mR)} g, products ${esc(v.mP)} g, <b>${esc(v.cErr)} %</b></p></div>
+ ${Q.map((_,i)=>qBlock(i)).join('')}
+ <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: what really happened?</b></summary>${detectiveHTML()}</details>
+ <div id="discNext">${discDone()?fb('✅ All five answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
+ Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
+  ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
+   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
+   $('discNext').innerHTML=discDone()?fb('✅ All five answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`});
+ function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false" oncontextmenu="return false">'+fb('<b>Sample answer</b> (read it, then write your own version; your report notes that you viewed this, and flags answers that match it):<br>'+esc(Q[i].sample),'info')+'</div>'})}
+ wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
+
+/* =========================================================
+   STATION 7: MyOpenMath sheet, PDFs, copy to Dr. Dan
+   ========================================================= */
+function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length}
+function techniqueList(){const w=S.w,rx=S.rx,z=S.zn,i=S.zi,L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);
+ chk(!w.unzeroed,'Balance zeroed with an empty pan before weighing','Weighed the empty flask without zeroing the balance');
+ chk(!w.tareFlask,'Never tared with a container on the pan',`Tared with a container on the pan ${w.tareFlask} time(s)`);
+ chk(!w.spilled||w.cleaned&&!(S.rec.FZI||{}).spillIn,w.spilled?'Iodine spill cleaned up right away':'No iodine spilled at the balance',w.cleaned?'Iodine spill cleaned only after the flask was weighed on it':'Iodine spilled on the balance pan and was never cleaned up');
+ chk(rx.noFoilHeat===0,'Flask covered with crimped foil while heating','Heated without the foil cover (iodine and methanol vapor escaped)');
+ chk(rx.highMin===0,'Reaction heated on low, below boiling','Reaction boiled on high (vapor escaped)');
+ chk(rx.swirls>=3,'Swirled during the reaction',`Swirled only ${rx.swirls} time(s) during the reaction`);
+ chk((rx.fAtOff??1)<=0.02,'Reaction ran until the iodine color was gone','Taken off the hot plate while iodine color remained');
+ chk(!z.unsettled,'Let the zinc settle before every decant',`Decanted before the zinc settled ${z.unsettled} time(s)`);
+ chk(!z.fast,'Decanted down a stirring rod',`Poured off quickly ${z.fast} time(s)`);
+ chk(z.washes>=3,'Zinc washed 3 times with methanol',`Zinc washed only ${z.washes} time(s)`);
+ chk(!(z.resid>0.008),'No zinc iodide left on the zinc','White zinc iodide residue left on the zinc');
+ chk(!((z.recWet||0)>0.002),'Zinc completely dry before weighing','Zinc still damp with methanol when weighed');
+ chk(!((z.recT||0)>27),'Flask cooled to room temperature before weighing','Flask weighed while still warm');
+ chk(!i.hiMin&&!(i.decomp>0.003),'Methanol evaporated on medium-low, no “smoke”','Evaporation too hot (boiling or “smoke”)');
+ chk(!(i.spat>0.005),'No spattering (swirled while evaporating)','Zinc iodide spattered while evaporating');
+ chk((i.offDry||0)>=2,'Heated 2 more minutes after the methanol was gone','Taken off less than 2 minutes after the methanol was gone');
+ chk(!((i.recT||0)>27),'Beaker cooled before weighing','Beaker weighed while still warm');
+ chk(!((i.recCool||0)>20),'Zinc iodide weighed as soon as it was cool','Zinc iodide sat out and absorbed water before weighing');
+ return L}
+const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
+function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show Answer':''}.</small></p></section>`}
+function helpNote(){const n=helpCount();return 'Help used: '+(n?n+' Show Answer / sample-answer view(s), marked “(SA)”.':'none.')}
+const SA=k=>S.calc.as[k]?' <i>(SA)</i>':'';
+const cv=k=>esc(S.calc.v[k]||'');
+const cvs=k=>prettyNum(S.calc.v[k]||'');
+function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<section><h1>Exp 3a – Determination of a Chemical Formula: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
+ <small>Completed with the Zinc Iodide Formula Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
+const recS=r=>esc((S.rec[r]||{}).rec||'');
+function descHTML(){return `<p>Zinc: ${esc(S.desc.zn)||'—'}<br>Iodine: ${esc(S.desc.io)||'—'}<br>Zinc iodide: ${esc(S.desc.zi)||'—'}<br>What did you observe that indicated that all of the iodine reacted? ${esc(S.desc.all)||'—'}</p>`}
+function dataRecordHTML(){return header('Data Record')+`<section><h2>DATA</h2><table><tr><th>Table 1. Data</th><th>Mass (g)</th></tr>${ROWS.map(r=>`<tr><td>${ROWLAB[r]}</td><td>${recS(r)}</td></tr>`).join('')}</table>
+ <h2>Describe the appearance of each substance</h2>${descHTML()}<p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section><section><h2>Notebook observations</h2><ul>${allNotes()}</ul></section>`}
+function calcResultsHTML(){return header('Calculations & Results')+techniqueHTML()+`<section><h2>CALCULATIONS</h2><p>
+ Mass of zinc added: ${recS('FZ')} g − ${recS('E')} g = <b>${cv('znA')} g</b>${SA('znA')}<br>
+ Mass of unreacted zinc: ${recS('FU')} g − ${recS('E')} g = <b>${cv('znU')} g</b>${SA('znU')}<br>
+ Mass of zinc that reacted: ${cv('znA')} g − ${cv('znU')} g = <b>${cv('znR')} g</b>${SA('znR')}<br>
+ Moles of reacted zinc: ${cv('znR')} g × (1 mol / 65.38 g) = <b>${cvs('nZn')} mol</b>${SA('nZn')}<br>
+ Mass of iodine that reacted (= mass added): ${recS('FZI')} g − ${recS('FZ')} g = <b>${cv('iA')} g</b>${SA('iA')}<br>
+ Moles of iodine atoms that reacted: ${cv('iA')} g I₂ × (1 mol I₂ / 253.80 g) × (2 mol I / 1 mol I₂) = <b>${cvs('nI')} mol</b>${SA('nI')}<br>
+ Mole ratios (÷ the smaller): Zn ${cv('fZn')}${SA('fZn')} : I ${cv('fI')}${SA('fI')}<br>
+ Mass of zinc iodide produced: ${recS('BZ')} g − ${recS('B')} g = <b>${cv('mZI')} g</b>${SA('mZI')}<br>
+ Experimental mass % zinc: ${cv('znR')} g ÷ ${cv('mZI')} g × 100 = <b>${cv('pExp')} %</b>${SA('pExp')}<br>
+ Theoretical mass % zinc in ZnI₂: 65.38 ÷ (65.38 + 2 × 126.90) × 100 = <b>${cv('pTh')} %</b>${SA('pTh')}<br>
+ Percent error in mass % zinc: (${cv('pExp')} − ${cv('pTh')}) ÷ ${cv('pTh')} × 100 = <b>${cv('pErr')} %</b>${SA('pErr')}<br>
+ Total mass of reactants: ${cv('znA')} g + ${cv('iA')} g = <b>${cv('mR')} g</b>${SA('mR')}<br>
+ Total mass of products: ${cv('mZI')} g + ${cv('znU')} g = <b>${cv('mP')} g</b>${SA('mP')}<br>
+ Percent error for the law of conservation of mass: (${cv('mP')} − ${cv('mR')}) ÷ ${cv('mR')} × 100 = <b>${cv('cErr')} %</b>${SA('cErr')}</p></section>
+ <section><h2>RESULTS</h2><table><tr><th>Table 2. Results</th><th></th></tr>
+ <tr><td>Mass of zinc added (g)</td><td>${cv('znA')}</td></tr><tr><td>Mass of unreacted zinc (g)</td><td>${cv('znU')}</td></tr><tr><td>Mass of reacted zinc (g)</td><td>${cv('znR')}</td></tr><tr><td>Moles of reacted zinc</td><td>${cvs('nZn')}</td></tr>
+ <tr><td>Mass of iodine added (g)</td><td>${cv('iA')}</td></tr><tr><td>Moles of reacted iodine</td><td>${cvs('nI')}</td></tr><tr><td>Experimental empirical formula</td><td>Zn<sub>${cv('fZn')}</sub>I<sub>${cv('fI')}</sub></td></tr></table>
+ <p>Balanced chemical equation: <b>${cv('eqn')}</b>${SA('eqn')}</p>
+ <table><tr><th>Table 3. Values for discussion of results</th><th></th></tr><tr><td>Theoretical empirical formula</td><td>${cv('theo')}${SA('theo')}</td></tr><tr><td>Mass of zinc iodide produced (g)</td><td>${cv('mZI')}</td></tr>
+ <tr><td>Experimental mass percent zinc (%)</td><td>${cv('pExp')}</td></tr><tr><td>Theoretical mass percent zinc (%)</td><td>${cv('pTh')}</td></tr><tr><td>Percent error in mass % zinc</td><td>${cv('pErr')}</td></tr>
+ <tr><td>Total mass of reactants (g)</td><td>${cv('mR')}</td></tr><tr><td>Total mass of products (g)</td><td>${cv('mP')}</td></tr><tr><td>Percent error for law of conservation of mass</td><td>${cv('cErr')}</td></tr></table></section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;
+ const eqMom=esc(String(S.calc.v.eqn||'').replace(/→|⟶/g,'->').replace(/I2/g,'I_2').replace(/₂/g,'_2'));
+ return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
+ <h3 style="margin:14px 0 6px">Question 2: Data</h3>${T(ROWS.map(r=>row(ROWLAB[r],recS(r))).join(''))}
+ <h3 style="margin:14px 0 6px">Question 3: Descriptions</h3>${T(row('Zinc',esc(S.desc.zn))+row('Iodine',esc(S.desc.io))+row('Zinc iodide',esc(S.desc.zi))+row('All of the iodine reacted because…',esc(S.desc.all)))}
+ <h3 style="margin:14px 0 6px">Question 4: Results (Tables 2 and 3)</h3>${T(row('Mass of zinc added (g)',cv('znA'))+row('Mass of unreacted zinc (g)',cv('znU'))+row('Mass of reacted zinc (g)',cv('znR'))+row('Moles of reacted zinc',momNum(S.calc.v.nZn))+row('Mass of iodine added (g)',cv('iA'))+row('Moles of reacted iodine',momNum(S.calc.v.nI))+row('Experimental empirical formula: Zn',cv('fZn'))+row('… I',cv('fI')))}
+ ${T(row('Theoretical empirical formula',cv('theo')+' <small>(type ZnI_2)</small>')+row('Mass of zinc iodide produced (g)',cv('mZI'))+row('Experimental mass percent of zinc (%)',cv('pExp'))+row('Theoretical mass percent of zinc (%)',cv('pTh'))+row('Percent error in mass % zinc (%)',cv('pErr'))+row('Total mass of reactants (g)',cv('mR'))+row('Total mass of products (g)',cv('mP'))+row('Percent error, conservation of mass (%)',cv('cErr')))}
+ <h3 style="margin:14px 0 6px">Question 5: Balanced chemical reaction</h3>${T(row('Type it like this',eqMom))}<p class="tip">MyOpenMath uses -> for the arrow and _2 for a subscript 2.</p>
+ <h3 style="margin:14px 0 6px">Question 6: upload PDF 2 (Calculations & Results)</h3>
+ <h3 style="margin:14px 0 6px">Questions 7–10: Discussion</h3><p class="tip">Copy your answers from Station 6: 7 = formulas, 8 = the two mass-percent answers (two boxes), 9 = conservation of mass, 10 = compounds vs. elements.</p>`}
+function renderReport(){const st=$('station');
+ st.innerHTML=`<div class="toprow"><h2>📄 MyOpenMath & PDFs</h2></div>
+ <div class="qbox"><div class="two"><div><label for="nm">Your name</label><input class="num" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+  <div><label for="em">Your school email</label><input class="num" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(S.email)}"></div></div>
+  <p class="tip">Your name goes on both PDFs.</p>
+  <div class="btnrow"><button class="btn check" id="pData">🖨️ PDF 1: Data Record</button><button class="btn check" id="pCalc">🖨️ PDF 2: Calculations & Results</button></div>
+  <p class="tip">In the print window choose <b>Save as PDF</b>. On an iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>
+  <div id="sendBox" ${REPORT_URL?'':'class="hidden"'}><div class="btnrow"><button class="btn dark" id="send">📨 Send a copy to Dr. Dan</button></div><div id="sendFb">${S.sent?fb(`✅ Copy sent ${new Date(S.sent).toLocaleString()}.`,'good'):''}</div></div></div>
+ <h3 style="margin:16px 0 4px">What to type into MyOpenMath</h3><p class="tip">Open “Exp 3a - Determination of Chemical Formula” and fill it in from this list, top to bottom.</p>
+ ${momSheet()}
+ <details class="qbox"><summary><b>Preview my report</b></summary><div style="overflow-x:auto">${dataRecordHTML()+calcResultsHTML()+answersHTML()}</div></details>
+ <div class="btnrow"><button class="btn lab" id="reset">↺ Start the whole lab over</button></div>`;
+ $('nm').oninput=()=>{S.name=$('nm').value;save()};$('em').oninput=()=>{S.email=$('em').value.trim();save()};
+ const pr=html=>{$('report').innerHTML=html;window.print()};
+ $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
+ if(REPORT_URL)$('send').onclick=sendCopy;
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over with new numbers?')){localStorage.removeItem(KEY);S=fresh();OBS={msg:'',cls:''};render()}}}
+async function sendCopy(){const f=$('sendFb');
+ if(!S.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){f.innerHTML=fb('Type your name and school email first.','bad');return}
+ const b=$('send');b.disabled=true;f.innerHTML=fb('Sending…','info');
+ const v=S.calc.v;const payload={kind:'vlab-report',lab:'Exp 3a Determination of a Chemical Formula',name:S.name.trim(),email:S.email,help:helpCount(),technique:techScore(),
+  summary:`Technique ${techScore()}; Zn${v.fZn}I${v.fI}; % Zn ${v.pExp} (${v.pErr} % error); conservation ${v.cErr} %`,
+  data:{env:S.env,rec:S.rec,desc:S.desc,w:S.w,rx:S.rx,zn:S.zn,zi:S.zi,pre:S.pre,technique:techniqueList(),calc:v,as:S.calc.as,ans:S.ans,ansAssist:S.ansAssist,started:S.started},
+  html:dataRecordHTML()+calcResultsHTML()+answersHTML()};
+ try{const r=await fetch(REPORT_URL,{method:'POST',body:JSON.stringify(payload)});let ok=r.ok;try{const j=await r.json();ok=!!j.ok}catch(e){}
+  if(!ok)throw new Error('not ok');S.sent=new Date().toISOString();save();buildModes();f.innerHTML=fb('✅ Sent! Still upload your two PDFs and type your answers into MyOpenMath.','good')}
+ catch(e){f.innerHTML=fb('It didn’t go through. Check your internet and try again. Your two PDFs still work.','bad')}
+ b.disabled=false}
+window.addEventListener('beforeprint',()=>{if(!$('report').innerHTML)$('report').innerHTML=recOK('BZ')?dataRecordHTML():'<p>Finish the lab to print a report.</p>'});
+window.addEventListener('afterprint',()=>{$('report').innerHTML=''});
+
+/* ---------- side panels ---------- */
+$('refBody').innerHTML=`<div class="refcard"><b>Reaction</b><br>Zinc + iodine → zinc iodide (+ unreacted zinc)<br>Zinc is in excess; iodine is the limiting reactant: all of it reacts.</div>
+ <div class="refcard"><b>Molar masses (MyOpenMath)</b><br>Zn 65.38 g/mol · I 126.90 g/mol · I₂ 253.80 g/mol</div>
+ <div class="refcard"><b>Equations</b><br>moles = grams ÷ molar mass<br>mol I atoms = g I₂ ÷ 253.80 × 2<br>mole ratio: divide each by the smaller<br>mass % Zn = g Zn ÷ g zinc iodide × 100<br>% error = (exp − accepted) ÷ accepted × 100</div>
+ <div class="refcard"><b>Rounding (MyOpenMath)</b><br>Masses: 4 decimals · moles: 6 sig figs · mole ratios: 4 decimals · mass %: 4 sig figs · % errors: 2 sig figs</div>
+ <div class="refcard"><b>Safety</b><br>Iodine is corrosive: clean spills immediately. Methanol is flammable: hot plate in the fume hood, no flames.</div>`;
+$('srcBody').innerHTML=`<div class="refcard"><b>Procedure, tables, constants:</b> FCC CHEM 1A Lab Manual (Fall 2026), Exp 3a, and the MyOpenMath report “Exp 3a - Determination of Chemical Formula” and its pre-lab quiz (same boxes, ranges and rounding).</div>
+ <div class="refcard"><b>Physics behind the numbers:</b> the iodine reacts 1 : 1 with zinc at a rate set by the heat and your swirling; vapor escapes without foil or when boiling. Decanting carries a little fine zinc over, washing removes zinc iodide from the zinc, damp zinc and warm glass change the balance reading, and dry zinc iodide picks up water from the air. Calibrated to 25 FCC CHEM 1A Fall 2026 class reports (median ratio I : Zn 1.96, % Zn 20.56).</div>`;
+const VIDEO={list:[
+  {id:'r5ciwMWV8Ns',t:0,lab:'Dr. Dan',title:'Finding the empirical and molecular formula',for:['weigh','calc']},
+  {id:'mvdjSfWFdaU',t:0,lab:'Dr. Dan',title:'How to calculate molar mass',for:['react','wash']},
+  {id:'ZtWHJci1vgc',t:22,lab:'Dr. Dan',title:'Find Percent Composition by Mass in 3 Simple Steps',for:['iso','disc','report']}],
+ cur:null,
+ pickFor(st){const v=this.list.find(x=>x.for.includes(st))||this.list[0];if(this.cur!==v.id){this.cur=v.id;this.render(false)}},
+ render(play){const v=this.list.find(x=>x.id===this.cur);$('vidBody').innerHTML=`<div class="vwrap">${play?`<iframe src="https://www.youtube-nocookie.com/embed/${this.cur}?start=${v.t}&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+  :`<button class="btn dark" id="vplay" style="position:absolute;inset:0;margin:auto;width:70%;height:56px">▶ Play: ${esc(v.title)}</button>`}</div>`+
+  this.list.map(x=>`<button class="vidbtn ${x.id===this.cur?'on':''}" data-v="${x.id}"><small>${x.lab}</small>${esc(x.title)}</button>`).join('');
+  const p=$('vplay');if(p)p.onclick=()=>this.render(true);
+  $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
+
+/* ---------- self check (run selfTest() in the console) ---------- */
+window.selfTest=function(){const out=[];
+ if(Math.abs(PCT_TH-20.48)>0.005)out.push('theoretical % Zn '+PCT_TH);
+ if(Math.abs(2*I1-I2M)>0.001)out.push('I2 molar mass');
+ [['0.00607525',6],['1.9151',5],['20.74',4],['-0.37',2],['1.0000',5]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});
+ ['Zn(s) + I2(s) -> ZnI2(s)','Zn(s)+I_2(s)→ZnI_2(s)','I2(s) + Zn(s) => ZnI2(s)'].forEach(e=>{if(CALC.eqn.check(e))out.push('eqn '+e)});
+ ['Zn(s) + I(s) -> ZnI(s)','Zn + I2 -> ZnI2','Zn(s) + I2(aq) -> ZnI2(aq)'].forEach(e=>{if(!CALC.eqn.check(e))out.push('eqn accepted '+e)});
+ if(CALC.theo.check('ZnI2')||CALC.theo.check('Zn I_2')||!CALC.theo.check('ZnI'))out.push('theo');
+ /* the pre-lab's ideal data give exactly 1 : 2 */
+ const g=2,used=g/(126.90*2)*65.38;if(Math.abs((g/I2M*2)/(used/ZN)-2)>0.001)out.push('ideal ratio');
+ /* the reaction runs to completion on low in 15–20 min with swirling */
+ const k=KRX.low,t=Math.log(1/0.012)/k;if(t<14||t>21)out.push('reaction time '+t.toFixed(1));
+ return out.length?out:'OK'};
+/* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
+   Treat a second tap within 700 ms as a plain click on whatever button is under it. */
+let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+ const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
+ if(tg.closest&&tg.closest('input,textarea,select'))return;
+ const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
+ e.preventDefault();if(b)b.click()},{passive:false});
+window.Exp3a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,W,rxTick,ziTick,coolTick,znReactedTrue,zniTrue,techniqueList};
+
+function tourKey(){const s=S.station;if(s==='weigh')return preDone()?'weigh':'prelab';return s}
+const TOURS={
+ prelab:[['#station','First, the pre-lab check: the same questions as the MyOpenMath pre-lab quiz. Finish it to open the bench.']],
+ weigh:[['#scene','The bench. It shows the analytical balance and what is on its pan.'],['#station .steps','Your steps. The highlighted one is next.'],['#balRead','The balance display. Copy all 4 decimals into the notebook box.'],['#obs','What you see, and what just happened, shows up here.'],['#tHint','Stuck? 💡 Hint gives a tip for the step you are on.'],['#station .desc','Describe each substance in your own words as you see it.']],
+ react:[['#scene','Your flask. Watch the color of the liquid: it tells you how much iodine is left.'],['#station .steps','The steps from the Lab Manual.'],['#pmBox','🔬 Particle view: what the zinc and iodine are doing.']],
+ wash:[['#station .steps','Weigh a beaker, then decant and wash the zinc. Every rinse goes into the beaker.'],['#obs','Watch what happens to the zinc.']],
+ iso:[['#scene','The beaker with your zinc iodide solution on the hot plate. The ⏱ clock shows how long it has been heating.'],['#station .steps','Evaporate, keep heating 2 more minutes, cool, then weigh it right away.']],
+ calc:[['#station .calcsec','The same boxes and rounding as the MyOpenMath Results page. Every value comes from your notebook.']],
+ disc:[['#station .qbox','Answer each question in your own words (pasting is off). The checklist under each box shows the key ideas you covered.'],['#det','🔍 Lab detective: see what really happened.']],
+ report:[['#nm','Type your name and email. They go on your PDFs.'],['#pData','Make your two PDFs here, then upload both to MyOpenMath.'],['#send','Last step: send a copy to Dr. Dan.']]};
+const TOUR_INTRO=[['#modes','These are the stations. Do them in order: each one unlocks the next, and ✓ Done marks the ones you have finished. Your work saves on this device as you go.'],
+ ['.howto','“How to use this lab” has the rules: what you turn in and how the checks work.']];
+const TOUR_SIDE=[['#videoPanel','🎬 Short videos from Dr. Dan for the station you are on.'],['#refPanel','📋 References: constants, equations, and tables from the Lab Manual.'],
+ ['#srcPanel','📚 Where the numbers in this lab come from.']];
+const TOUR_END=['.tourbtn','Tap <b>🧭 Tour</b> any time to see this again. Each station gives its own short tour the first time you open it.'];
+let tourI=-1,tourL=[],tourK='';
+function tourSteps(k,first){return (first?TOUR_INTRO:[]).concat(TOURS[k]||[]).concat(first?TOUR_SIDE:[]).concat([TOUR_END])}
+function startTour(first){const k=tourKey();tourK=k;tourL=tourSteps(k,first);tourI=0;showTour(true)}
+function endTour(){tourI=-1;document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));const p=$('tourpop');if(p)p.remove();S.tours=S.tours||{};S.tours[tourK]=1;save()}
+function showTour(scroll){document.querySelectorAll('.tourhi').forEach(x=>x.classList.remove('tourhi'));
+ let p=$('tourpop');if(!p){p=document.createElement('div');p.id='tourpop';p.className='tourpop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Tour');document.body.append(p)}
+ const [sel,txt]=tourL[tourI]||[],el=sel&&document.querySelector(sel);
+ if(!el||el.offsetParent===null){if(++tourI<tourL.length)return showTour(scroll);return endTour()}
+ el.classList.add('tourhi');const last=tourI===tourL.length-1;
+ p.innerHTML=`<div class="n">${tourI+1} of ${tourL.length}</div><div>${txt}</div><div class="row"><button type="button" class="tbtn" id="tourSkip">${last?'Close':'Skip tour'}</button>${last?'':'<button type="button" class="tbtn go" id="tourNext">Next →</button>'}</div>`;
+ const r=el.getBoundingClientRect(),w=Math.min(340,innerWidth*0.92),tall=r.height>innerHeight*0.55;
+ p.style.top=(scrollY+(tall?r.top+12:r.bottom+10))+'px';p.style.left=Math.max(8,Math.min(scrollX+r.left+(tall?12:0),scrollX+innerWidth-w-8))+'px';
+ $('tourSkip').onclick=endTour;const n=$('tourNext');if(n){n.onclick=()=>{tourI++;showTour(true)};n.focus({preventScroll:true})}else $('tourSkip').focus({preventScroll:true});
+ if(scroll&&window.parent===window){const pr=p.getBoundingClientRect();if(r.top<0||pr.bottom>innerHeight||pr.top<0){let y=scrollY+r.top-90;if(pr.bottom-(r.top-90)>innerHeight)y=scrollY+pr.bottom-innerHeight+20;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0)endTour()});
+addEventListener('resize',()=>{if(tourI>=0)showTour(false)});
+/* after every station redraw: put the 🧭 Tour button in the title row, keep the highlight, and offer a station's tour once */
+let tourT=0;
+function tourHook(){const tr=document.querySelector('#station .toprow');if(tr&&!tr.querySelector('.tourbtn')){const b=document.createElement('button');b.type='button';b.className='tourbtn';b.textContent='🧭 Tour';b.title='A short tour of this station';b.onclick=()=>startTour(!(S.tours&&Object.keys(S.tours).length));tr.append(b)}
+ if(tourI>=0){if(tourK!==tourKey())endTour();else showTour(false);return}
+ clearTimeout(tourT);tourT=setTimeout(()=>{if(tourI>=0||document.querySelector('dialog[open]'))return;const k=tourKey();S.tours=S.tours||{};if(!S.tours[k]&&TOURS[k])startTour(!Object.keys(S.tours).length)},600)}
+new MutationObserver(tourHook).observe($('station'),{childList:true});
+render();VIDEO.pickFor(S.station);
+</script>
+<script id="canvasAutoResize">/* keeps the Canvas iframe the right height — keep as is */
+(function(){if(window.parent===window)return;const c=document.querySelector('.app');if(!c)return;let last=0,p=false;
+ const sync=()=>{p=false;const h=Math.ceil(c.getBoundingClientRect().height+40);if(Math.abs(h-last)<2)return;last=h;window.parent.postMessage({subject:'lti.frameResize',height:h},'*')};
+ const s=()=>{if(!p){p=true;requestAnimationFrame(sync)}};new ResizeObserver(s).observe(c);new MutationObserver(s).observe(c,{childList:true,subtree:true,attributes:true});addEventListener('resize',s);c.addEventListener('toggle',s,true);s()})();
+</script>
+</body></html>
