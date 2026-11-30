@@ -229,6 +229,16 @@ function a11yChecks(page,fail){
   await set("S.P.poff=0.0005");if(!/touching the line/.test(await lab('svg.pipzoom')))fail('pipet on the line should say "touching the line"');
   await set("S.P.poff=0.1");await A.sceneAfterTap('#pLot');await A.reflow('pipet bench');
   await set("S.P.ps='set';S.P.poff=0.05");if(/filled to the line|on the line/.test(await lab('#scene')))fail('pipet scene gives a verdict after "The meniscus is on the line": "'+(await lab('#scene'))+'"');
+  /* Batch 5: on a phone the sticky picture must not cover the bench buttons when a bench opens (it used to cover the stopcock,
+     Hold and Read on 375 × 667). Open each bench from the station buttons, the way a student does. */
+  {const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});
+   for(const [name,src,st,ids] of [['buret drops',"S.B.st='drop';S.B.R=1.2;S.B.bubble=0;S.B.flushed=true;S.B.under='erl';S.B.drops=0",'buret','#valve,#hold,#bD1'],
+     ['dispensing',"S.B.st='done';S.D.ph='disp';S.D.trials=[{n:1,ti:'1.20',Ri:1.2,tf:'',cy:'',par:[],flags:[]}];S.B.R=1.2;S.B.under='cyl';S.D.cyl={v:0,wet:false,under:true};S.B.funnel=false",'disp','#valve,#hold,#dDrop,#dRead'],
+     ['level',"S.D.ph='level';S.D.trials=[];S.B.R=0.3;S.B.under='waste'",'disp','#dAdd,#valve,#dRead']]){
+    await set(src+";S.station='pip'");await js(()=>window.scrollTo(0,0));await js(st=>document.querySelector(`[data-m="${st}"]`).click(),st);await page.waitForTimeout(120);
+    const cov=await js(ids=>{const sc=document.querySelector('.scenecol').getBoundingClientRect();return [...document.querySelectorAll(ids)].filter(e=>{const r=e.getBoundingClientRect();return r.height&&(r.bottom>sc.top+1||r.top<0)}).map(e=>e.id)},ids);
+    if(cov.length)fail(`phone 375 × 667, ${name}: the sticky picture covers (or the page hides) `+cov.join(', '))}
+   await page.setViewportSize(vp)}
   /* tour: Esc gives focus back to the 🧭 Tour button */
   await js(()=>document.querySelector('.tourbtn').focus());await page.keyboard.press('Enter');await page.waitForTimeout(80);
   const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);

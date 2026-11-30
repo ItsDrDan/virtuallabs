@@ -15,7 +15,7 @@ let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 /* runs inside the page: one whole lab, careful (good technique) or sloppy */
 async function robot(page,mode){return page.evaluate(async mode=>{
- const L=window.Exp1a,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0)),q=s=>document.querySelector(s);
+ const L=window.Exp1a,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,0)),q=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
  const S=()=>L.S,careful=mode==='careful',V=()=>S().vol;
  const click=async id=>{const e=typeof id==='string'?$(id):id;if(!e)throw new Error('no button '+id+' at '+S().station+' '+V().phase+' '+V().di+'/'+V().t+': '+(($('obs')||{}).textContent||''));e.click();await tick()};
  const read=()=>$('balRead').textContent.replace(' g','').replace('−','-');
@@ -41,9 +41,17 @@ async function robot(page,mode){return page.evaluate(async mode=>{
    await click('pSet');await click(careful?'pDrain':'pBlow')}
   if(d==='B'){const b=()=>V().bur;if(!b().filled)await click('uFill');if($('uRefill'))await click('uRefill');
    if(careful&&b().bubble)await click('uBubble');while(b().lvl<0)await click('uWaste');await eyeUp();
-   await type('uRd',b().lvl.toFixed(2),'uRdB');if(dv().step!=='deliver')throw new Error('buret initial not taken: '+$('obs').textContent);
-   const target=dv().init+10;while(b().lvl<target-1.3)await click('uMl');while(b().lvl<target-0.03&&guard++<80)await click('uDrop');
-   if(careful&&b().hang>0)await click('uTouch');await eyeUp();await type('uRd',b().lvl.toFixed(2),'uRdB');if(V().phase!=='weigh')throw new Error('buret final not taken: '+$('obs').textContent)}
+   /* careful: eye level, true reading; sloppy: eye above, types the parallax reading it sees (kept and flagged, Batch 5 A4) */
+   const rdg=()=>(V().eye==='high'?L.burApp():b().lvl).toFixed(2);
+   await type('uRd',rdg(),'uRdB');if(dv().step!=='deliver')throw new Error('buret initial not taken: '+$('obs').textContent);
+   /* Batch 5 (B10): hold the stopcock open for real (0.6 s), then fast-forward the same stream, then single drops and ½ drops */
+   const target=dv().init+10,h=$('uHold');if(!h)throw new Error('no hold button');
+   h.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,button:0}));await wait(600);h.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,button:0}));await tick();
+   if(!(b().lvl>dv().init+0.15))throw new Error('holding the stopcock open let nothing out');
+   while(b().lvl<target-0.35)L.burStream(0.1);L.render();await tick();
+   if(careful){while(target-b().lvl>0.03&&guard++<80)await click(target-b().lvl>L.bDrop()*0.8?'uDrop':'uHalf');if(b().hang>0)await click('uTouch')}
+   else{while(b().lvl<target-0.06&&guard++<80)await click('uDrop');await click('uHalf');if(b().hang>0&&!$('uTouch'))throw new Error('no Touch button')}   /* leaves part of a drop hanging */
+   await eyeUp();await type('uRd',rdg(),'uRdB');if(V().phase!=='weigh')throw new Error('buret final not taken: '+$('obs').textContent)}
   if(d==='K'){const m=S().env.mark10;while(dv().V<m-3)await click('kPour');
    if(careful){while(Math.abs(dv().V-m)>0.35&&guard++<60)await click(dv().V<m?'kSq':'kOut')}else while(dv().V<m-0.8)await click('kSq');
    await click('kDone')}
@@ -172,11 +180,45 @@ function a11yChecks(page,fail){
   await set("S.vol.dev.poff=0.05");await A.sceneAfterTap('#pLot');await A.reflow('pipet bench');
   /* buret: zoom words with and without parallax, record box */
   await set("S.vol.di=2;S.vol.bur={filled:true,lvl:6.347,bubble:false,loss:0,hang:0};S.vol.dev={lvl:null,ps:'empty',poff:0,pset:0,V:0,step:'deliver',iRec:'0.40',fRec:'',init:0.4};S.vol.eye='high'");
-  let bz=await js(()=>document.querySelector('svg.zoom').getAttribute('aria-label'));scaleOK(bz,6.347-0.04,0.1,'buret zoom, eye above');
+  let bz=await lab('#scene');scaleOK(bz,6.347-0.04,0.1,'buret zoom, eye above');if(!/eye is above the liquid/.test(bz))fail('buret zoom (in the picture) does not say where the eye is: "'+bz+'"');
   if(!/between the 6 and 7 mL lines/.test(await lab('#scene')))fail('buret picture does not say where the level is: "'+(await lab('#scene'))+'"');
-  await A.keyFocus('#eyeB',{same:true});bz=await js(()=>document.querySelector('svg.zoom').getAttribute('aria-label'));scaleOK(bz,6.347,0.1,'buret zoom, eye level');
+  await A.keyFocus('#eyeB',{same:true});bz=await lab('#scene');scaleOK(bz,6.347,0.1,'buret zoom, eye level');
   await A.keyFocus('#uDrop',{same:true});if(!/drop out\..*meniscus/.test(await srNow()))fail('Let out 1 drop did not announce the meniscus words');
-  await A.keyFocus('#uMl',{same:true});await A.sceneAfterTap('#uDrop');await A.reflow('buret bench');
+  await A.keyFocus('#uHalf',{same:true});await A.sceneAfterTap('#uDrop');await A.sceneAfterTap('#uHalf');await A.reflow('buret bench');
+  /* Batch 5 (B10): the 0a stopcock. Space held on the hold button, arrow keys on the slider, drag the stopcock in the picture, ½ drop + touch */
+  {const bs=()=>js(()=>({lvl:Exp1a.S.vol.bur.lvl,hang:Exp1a.S.vol.bur.hang,valve:Exp1a.VALVE,id:document.activeElement.id,pr:(document.getElementById('uHold')||{}).getAttribute?document.getElementById('uHold').getAttribute('aria-pressed'):'',scene:document.getElementById('scene').getAttribute('aria-label')}));
+   await set("S.vol.bur={filled:true,lvl:3.2,bubble:false,loss:0,hang:0};S.vol.dev.init=3.2;S.vol.dev.iRec='3.20';S.vol.eye='level'");
+   let b0=await bs();await js(()=>document.getElementById('uHold').focus());await page.keyboard.down('Space');await page.waitForTimeout(150);
+   const mid=await bs();await page.waitForTimeout(500);await page.keyboard.up('Space');await page.waitForTimeout(150);let b1=await bs();
+   if(mid.pr!=='true')fail('hold button is not aria-pressed while Space is held');if(!(b1.lvl-b0.lvl>0.2&&b1.lvl-b0.lvl<0.7))fail(`Space held on the hold button for 0.65 s let out ${(b1.lvl-b0.lvl).toFixed(3)} mL (expected about 0.4)`);
+   if(b1.pr!=='false'||b1.id!=='uHold')fail(`after the Space hold: aria-pressed ${b1.pr}, focus on ${b1.id}`);if(!/Stopcock closed/.test(await srNow()))fail('closing the stopcock (hold released) was not announced');
+   /* a plain click (VoiceOver / Switch Control) opens it for about a second */
+   await page.waitForTimeout(700);b0=await bs();await js(()=>document.getElementById('uHold').click());await page.waitForTimeout(100);b1=await bs();if(!(b1.lvl-b0.lvl>0.4&&b1.lvl-b0.lvl<0.8))fail(`a plain click on the hold button let out ${(b1.lvl-b0.lvl).toFixed(3)} mL (expected about 0.6)`);
+   /* slider with the keyboard: open to a stream, water runs, close it again */
+   b0=await bs();await js(()=>document.getElementById('valve').focus());for(let i=0;i<70;i++)await page.keyboard.press('ArrowRight');await page.waitForTimeout(600);
+   const vo=await bs();if(!(vo.valve>=60&&vo.lvl>b0.lvl+0.1))fail(`slider: arrow keys did not open the stopcock (valve ${vo.valve}, ${(vo.lvl-b0.lvl).toFixed(3)} mL out)`);if(!/water runs out/.test(vo.scene))fail('the picture does not say water runs while the stopcock is open: "'+vo.scene+'"');
+   for(let i=0;i<70;i++)await page.keyboard.press('ArrowLeft');await page.waitForTimeout(150);b1=await bs();
+   if(b1.valve!==0||b1.id!=='valve')fail(`slider: closing with the keyboard (valve ${b1.valve}, focus ${b1.id})`);if(!/Stopcock closed/.test(await srNow()))fail('closing the stopcock with the slider was not announced');
+   /* drag the stopcock in the picture: sideways opens it, back closes it */
+   const hz=await js(()=>{const e=document.querySelector('.scock');if(!e)return null;const r=e.getBoundingClientRect();e.scrollIntoView({block:'center'});const r2=e.getBoundingClientRect();return {x:r2.left+r2.width/2,y:r2.top+r2.height/2}});
+   if(!hz)fail('no drag target on the stopcock in the picture');else{await page.mouse.move(hz.x,hz.y);await page.mouse.down();await page.mouse.move(hz.x+30,hz.y,{steps:5});await page.waitForTimeout(400);
+    const dg=await bs();await page.mouse.move(hz.x-40,hz.y,{steps:5});await page.mouse.up();await page.waitForTimeout(150);const dc=await bs();
+    if(!(dg.valve>10))fail('dragging the stopcock in the picture did not open it (valve '+dg.valve+')');if(dc.valve!==0)fail('dragging the stopcock back did not close it (valve '+dc.valve+')')}
+   /* ½ drop: hangs on the tip (the picture says so), Touch puts it in */
+   await set("S.vol.bur.hang=0");await js(()=>document.getElementById('uHalf').click());b1=await bs();
+   if(!(b1.hang>0)||!/drop hangs/.test(b1.scene))fail('½ drop: no drop hanging on the tip ('+b1.hang+', "'+b1.scene+'")');
+   await js(()=>document.getElementById('uTouch').click());b1=await bs();if(b1.hang!==0)fail('Touch the tip did not take the hanging drop off');
+   /* A4: a parallax reading is kept (not refused) and flagged in the technique summary */
+   await set("S.vol.eye='high';S.vol.fl.bEye=0;S.vol.bur.lvl=13.237;S.vol.bur.hang=0");
+   const par=await js(()=>{const L=Exp1a,$=id=>document.getElementById(id);$('uRd').value=L.burApp().toFixed(2);$('uRdB').click();return {ph:L.S.vol.phase,f:L.S.vol.fl.bEye,rec:L.S.vol.dev.fRec,obs:$('obs')?$('obs').textContent:'',app:L.burApp()}});
+   if(par.ph!=='weigh'||par.f!==1)fail('a parallax buret reading was refused or not flagged: '+JSON.stringify(par));if(/parallax|eye|bend/i.test(par.obs))fail('the parallax reading got an instant verdict: "'+par.obs+'"');
+   console.log('stopcock gestures (Space hold, click, slider, drag, ½ drop, touch) and parallax kept: checked')}
+  /* Batch 5: phone, the sticky picture must not cover the bench buttons when a bench opens */
+  {const vp=page.viewportSize();await page.setViewportSize({width:375,height:667});
+   await set("S.vol.phase='measure';S.vol.di=2;S.vol.bur={filled:true,lvl:3.2,bubble:false,loss:0,hang:0};S.vol.dev={lvl:null,ps:'empty',poff:0,pset:0,V:0,step:'deliver',iRec:'3.20',fRec:'',init:3.2};S.vol.eye='level'");
+   const cov=await js(()=>{window.scrollTo(0,0);const h=document.querySelector('#station h2');window.scrollBy(0,h.getBoundingClientRect().top-10);Exp1a.render();const sc=document.querySelector('.scenecol').getBoundingClientRect();
+    return [...document.querySelectorAll('#valve,#uHold,#uDrop,#uHalf,#uTouch')].filter(e=>{const r=e.getBoundingClientRect();return r.height&&r.bottom>sc.top+1&&r.top<sc.bottom}).map(e=>e.id||e.textContent)});
+   if(cov.length)fail('phone 375 × 667: when the buret bench opens, the sticky picture covers the stopcock controls: '+cov.join(', '));await page.setViewportSize(vp)}
   /* 50-mL beaker */
   await set("S.vol.di=3;S.vol.dev={lvl:null,ps:'empty',poff:0,pset:0,V:9.2,step:'init',iRec:'',fRec:'',init:null}");
   neutral(await lab('svg.zoom'),'beaker close-up');await A.keyFocus('#kSq',{same:true});if(!/squirted.*meniscus/.test(await srNow()))fail('a squirt into the beaker was not announced');

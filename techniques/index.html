@@ -232,7 +232,8 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .cylv{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
 .mapprint{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;border:2px solid #333;padding:4px;max-width:520px}.mapprint div{border:1px solid #999;min-height:34px;font-size:10px;text-align:center;padding:2px}
 .benchgrid .scene svg.wide{height:auto;width:100%}
-@media(max-width:900px){.benchgrid .scene svg.wide{height:30vh;width:auto;max-height:none}}/* a11y kit v1: the pipet bench is sticky on phones too, so it gets the same 30vh picture */
+@media(max-width:900px){.benchgrid .scene svg.wide{height:30vh;width:auto;max-height:none}}
+@media(max-width:900px) and (max-height:740px){.benchgrid .scenecol .scene svg{height:25vh}}/* Batch 5: short phones (iPhone SE/8): a smaller sticky picture, so the dispensing buttons fit above it *//* a11y kit v1: the pipet bench is sticky on phones too, so it gets the same 30vh picture */
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
 .sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
@@ -448,7 +449,9 @@ function readNum(raw){
 function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
 const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
 const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol+1e-9;
-const sfmt=(v,n)=>{if(!isFinite(v))return '—';if(v===0)return '0';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';if(v===0)return '0';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();
+ /* Batch 5 bug fix: 9.97 to 2 significant figures is "10.", not "10" (which has 1). The trailing point keeps the count right. */
+ if(!s.includes('.')&&/0$/.test(s)&&s.replace(/^-/,'').replace(/0+$/,'').length+(s.replace(/^-/,'').match(/0+$/)||[''])[0].length===n)s+='.';return s};
 const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);
 const wordCount=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
 const f2=v=>(Math.round(v*100)/100).toFixed(2);
@@ -481,7 +484,7 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,6).filter(m=>m.done()).length;$('progBar').style.width=(n/6*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;OBS={msg:'',cls:''};stopFlow();save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10)}
+function go(id){S.station=id;OBS={msg:'',cls:''};stopFlow();save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);clearSticky()}
 function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='start';buildModes();({start:renderStart,buret:renderBuret,disp:renderDisp,pip:renderPip,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]();tourBtn()}
 /* the 🧭 Tour button goes in during the redraw (not after it), so the page does not grow a moment later and move the buttons */
 function tourBtn(){const tr=document.querySelector('#station .toprow');if(tr&&!tr.querySelector('.tourbtn')){const b=document.createElement('button');b.type='button';b.className='tourbtn';b.textContent='🧭 Tour';b.title='A short tour of this station';b.onclick=()=>startTour(!(S.tours&&Object.keys(S.tours).length));tr.append(b)}}
@@ -497,7 +500,11 @@ function say(msg,cls){msg=mark(msg,cls);OBS={msg,cls:cls||''};const o=$('obs');i
 /* redraw the station and keep the button you just tapped (or the station card) at the same spot on screen: iOS Safari otherwise jumps */
 let lastTapId='';document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button[id]');lastTapId=b?b.id:''},true);
 function act(){save();const y0=scrollY,ref=()=>(lastTapId&&$(lastTapId))||$('station'),r0=ref(),t0=r0.getBoundingClientRect().top,same=r0.id;render();
- const r1=ref();if(r1&&r1.id===same)window.scrollBy(0,r1.getBoundingClientRect().top-t0);else scrollTo(0,y0)}
+ const r1=ref();if(r1&&r1.id===same)window.scrollBy(0,r1.getBoundingClientRect().top-t0);else scrollTo(0,y0);clearSticky()}
+/* Batch 5: on phones the picture and status line stick to the bottom of the screen. When they cover the bench buttons (a new
+   step, a new station), scroll just enough to show the buttons above the picture, never past the top of the controls. */
+function clearSticky(n=0){if(!matchMedia('(max-width:900px)').matches)return;const sc=document.querySelector('#station .benchgrid .scenecol'),c=document.querySelector('#station .benchgrid .ctl');if(!sc||!c)return;
+ const s=sc.getBoundingClientRect(),k=c.getBoundingClientRect(),over=k.bottom-s.top+6;if(over<=1)return;const room=k.top-8;if(room<=0)return;window.scrollBy(0,Math.min(over,room));if(n<2)clearSticky(n+1)}   /* again: once scrolled, the picture sticks to the bottom instead of the top of the bench */
 const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}"${i===nowI?' aria-current="step"':''}>${ok?'<span class="sr">Done: </span>':''}${l}</li>`).join('')}</ol>`};
 const B=(id,label,dis,cls)=>`<button type="button" class="btn lab ${cls||''}" id="${id}" ${dis?'disabled':''}>${label}</button>`;
 const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
@@ -1220,11 +1227,14 @@ window.selfTest=function(){const out=[];
 function answerForTest(w){const t=Math.round(w*1000)/1000;return Math.abs(t*100-Math.round(t*100))<1e-6?t.toFixed(2):t.toFixed(3)}
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it. Press-and-hold buttons and sliders handle their own touches. */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
+   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
  if(tg.closest&&tg.closest('input,textarea,select,.hold,.scock'))return;
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
+ e.preventDefault();if(b)b.click()}
 window.Exp0a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,answerFor,outflow,tipGrow,tipIn,cylTrue,openReader,closeDlg,apparent,stopFlow,
  get eye(){return eye},set eye(v){eye=v}};
 

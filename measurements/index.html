@@ -220,6 +220,11 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .res td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
 .readrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}.readrow .zoom{margin:0;max-width:100%!important;width:100%}
 .hero>div:first-child{min-width:0}.hero h1{overflow-wrap:anywhere}/* a11y kit v1: 320 px + text spacing, the long title wraps instead of pushing the logo off screen */
+/* Batch 5 (B10): the buret stopcock from Exp 0a (slider, drag the stopcock in the picture, hold button) */
+.valve{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:4px 0 2px}.valve small{font-weight:700;color:var(--muted);font-size:12.5px}
+.valve input{width:100%;height:44px;accent-color:#1f6fa8}.vtx{font-weight:800;margin:0 0 4px}
+.scene{position:relative}.scock{position:absolute;cursor:ew-resize;touch-action:none;border-radius:10px}.scock:hover,.scock.on{outline:2px solid #1f6fa8;background:#1f6fa812}
+.hold[aria-pressed="true"]{background:#1f6fa8;color:#fff;border-color:#1f6fa8}
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): CSS. Keep this block last in <style>; same block in every CHEM 1A lab. ==== */
 .sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .skip{position:absolute;left:8px;top:-80px;z-index:100;background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none}.skip:focus{top:8px}
@@ -368,7 +373,7 @@ function makePile(){const yr=new Set(),P=[];const pick=(a,b)=>{let y;do{y=a+Math
  return P.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 const makeEnv=()=>({beaker:+rnd(46,58).toFixed(4),zero0:+(-rnd(0.0008,0.0035)).toFixed(4),T:+rnd(20.3,23.7).toFixed(2),toff:+rnd(-0.2,0.2).toFixed(2),
  gcCal:+clamp(gauss()*0.03,-0.08,0.08).toFixed(3),gcCling:+rnd(0.03,0.07).toFixed(3),Vp:+(10+clamp(gauss()*0.007,-0.02,0.02)).toFixed(4),
- bCal:+(1+clamp(gauss()*0.0012,-0.003,0.003)).toFixed(5),mark10:+(10+clamp(gauss()*0.25,-0.5,0.5)).toFixed(2),pile:makePile()});
+ bCal:+(1+clamp(gauss()*0.0012,-0.003,0.003)).toFixed(5),mark10:+(10+clamp(gauss()*0.25,-0.5,0.5)).toFixed(2),pile:makePile(),bDrop:+rnd(0.042,0.054).toFixed(3)});
 const freshDev=()=>({lvl:null,ps:'empty',poff:0,pset:0,V:0,step:'init',iRec:'',fRec:'',init:null});
 const fresh=()=>({v:1,station:'pre',name:'',email:'',env:makeEnv(),started:new Date().toISOString(),pre:null,
  bal:{zero:0,load:'',noise:0},
@@ -397,7 +402,9 @@ function readNum(raw){
 function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
 const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};
 const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
-const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};
+const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();
+ /* Batch 5 bug fix: 9.97 to 2 significant figures is "10.", not "10" (which has 1). The trailing point keeps the count right. */
+ if(!s.includes('.')&&/0$/.test(s)&&s.replace(/^-/,'').replace(/0+$/,'').length+(s.replace(/^-/,'').match(/0+$/)||[''])[0].length===n)s+='.';return s};
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const stdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
 const popsd=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
@@ -530,19 +537,86 @@ function pipetSVG(){const d=S.vol.dev,full=d.ps==='above'||d.ps==='set';
  <path d="M198 236 L200 250 L202 236" fill="${d.ps==='delivered'?'#a9d4ff':'none'}" stroke="#e8f1fa" stroke-width="1.5"/>
  ${T_(232,160,'10.00 mL','font-size="12" fill="#cfe0ef"')}${T_(232,176,'TD ± 0.02','font-size="11" fill="#cfe0ef"')}
  ${beakerShape(200,268,70,28,d.ps==='delivered'?0.35:0)}</svg>`}
-function buretZoom(){const b=S.vol.bur,app=b.lvl-(S.vol.eye==='high'?PAR_B:0),c=Math.round(clamp(app,0.5,24.5)*2)/2;
- return zoomBox(scaleZoom({lo:c-0.75,hi:c+0.75,minor:0.1,major:0.5,label:1,level:app,up:false,title:'🔍 Zoom on the meniscus'}),'Zoomed view of the buret scale at the meniscus. '+(S.vol.eye==='high'?'Your eye is above the liquid. ':'Your eye is level with the liquid. ')+scaleWords(app))}
+/* Batch 5: the meniscus zoom is drawn inside the buret picture, so on phones it stays on screen (sticky) while the water runs */
+const burZoomWords=()=>'Zoom on the meniscus: '+(S.vol.eye==='high'?'your eye is above the liquid. ':'your eye is level with the liquid. ')+scaleWords(burApp());
+function burZoomInset(){const app=burApp(),c=Math.round(clamp(app,0.6,24.4)*2)/2;
+ return `<rect x="238" y="38" width="162" height="194" rx="12" fill="#fff"/>`+scaleZoom({cx:319,cy:118,r:74,lo:c-0.6,hi:c+0.6,minor:0.1,major:0.5,label:1,level:app,up:false,title:'🔍 Meniscus zoom'})}
 function buretSVG(){const b=S.vol.bur,y=v=>36+v*7.4,ly=b.filled?y(Math.max(-1.6,b.lvl)):y(26);let t='';
  for(let v=0;v<=25;v++)t+=`<line x1="190" x2="${v%5?196:200}" y1="${y(v)}" y2="${y(v)}" stroke="#e8f1fa" stroke-width="${v%5?1:1.6}"/>${v%5?'':T_(204,y(v)+4,v,'font-size="10" fill="#e8f1fa"')}`;
- return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="25-mL buret on a ring stand${b.filled?'. '+wholeWords(b.lvl,25):', empty.'}${b.bubble&&b.filled?' An air bubble is in the tip.':''}${b.hang>0?' A drop hangs from the tip.':''}">${BENCHTOP}
+ return `<svg id="scene" viewBox="0 0 400 300" role="img" aria-label="25-mL buret on a ring stand${b.filled?'. '+wholeWords(b.lvl,25)+' '+burZoomWords():', empty.'}${VALVE||HOLD?' The stopcock is open'+(flowKind()==='stream'?' and water runs out of the tip.':', and drops form on the tip.'):''}${b.bubble&&b.filled?' An air bubble is in the tip.':''}${b.hang>0?' A drop hangs from the tip.':''}">${BENCHTOP}
  <rect x="96" y="20" width="6" height="252" fill="#9aa7b8"/><rect x="70" y="262" width="80" height="10" rx="3" fill="#6b7785"/><rect x="100" y="120" width="88" height="6" fill="#9aa7b8"/>
  ${b.filled?`<rect x="190" y="${ly}" width="20" height="${y(25.6)-ly}" fill="#a9d4ff" opacity=".8"/>`:''}
  <rect x="190" y="14" width="20" height="${y(25.6)-14}" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2"/>${t}
- <rect x="194" y="${y(25.6)}" width="12" height="14" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2"/><rect x="182" y="${y(25.6)+4}" width="36" height="7" rx="3" fill="#f59e0b"/>
+ <rect x="194" y="${y(25.6)}" width="12" height="14" fill="#ffffff14" stroke="#e8f1fa" stroke-width="2"/><g transform="rotate(${(-88*(HOLD?100:VALVE)/100).toFixed(1)} 200 ${(y(25.6)+7.5).toFixed(1)})"><rect x="182" y="${y(25.6)+4}" width="36" height="7" rx="3" fill="#f59e0b"/></g>
  <path d="M197 ${y(25.6)+14} L199 ${y(25.6)+30} L201 ${y(25.6)+30} L203 ${y(25.6)+14}" fill="${b.filled?'#a9d4ff':'none'}" stroke="#e8f1fa" stroke-width="1.5"/>
- ${b.bubble&&b.filled?`<circle cx="200" cy="${y(25.6)+20}" r="3" fill="#fff" stroke="#1e3a5f"/>`:''}${b.hang>0?`<ellipse cx="200" cy="${y(25.6)+34}" rx="3" ry="4" fill="#a9d4ff"/>`:''}
- ${S.vol.eye==='high'?T_(300,40,'👁','font-size="18" fill="#ffd36b"'):T_(300,ly+5,'👁','font-size="18" fill="#ffd36b"')}
+ ${b.bubble&&b.filled?`<circle cx="200" cy="${y(25.6)+20}" r="3" fill="#fff" stroke="#1e3a5f"/>`:''}${b.hang>0?(()=>{const f=clamp(b.hang/bDrop(),0.15,1),r=1.6+2.6*Math.sqrt(f);return `<ellipse cx="200" cy="${y(25.6)+30+r}" rx="${r.toFixed(2)}" ry="${(r*1.2).toFixed(2)}" fill="#a9d4ff"/>`})():''}${flowKind()==='stream'?`<path d="M200 ${y(25.6)+30} L200 284" stroke="#a9d4ff" stroke-width="2.6" opacity=".9"/>`:''}
+ ${S.vol.eye==='high'?T_(216,24,'👁','font-size="18" fill="#ffd36b"'):T_(216,ly+5,'👁','font-size="18" fill="#ffd36b"')}${b.filled?burZoomInset():''}
  ${beakerShape(200,298,64,24,(S.vol.di===2&&S.vol.dev.step!=='init'?Math.min(1,(b.lvl-(S.vol.dev.init||0))/12):0))}</svg>`}
+/* =========================================================
+   Batch 5 (B10): the buret stopcock, copied from Exp 0a (techniques/index.html: valveHTML, wireValve, wireHold).
+   Drag the slider or the stopcock in the picture, hold to stream, 1 drop, ½ drop. Keyboard: arrow keys on the slider,
+   Space/Enter held down on the hold button. A plain click (VoiceOver, Switch Control) on the hold button opens it for 1 second.
+   bu.lvl = true reading at the bottom of the meniscus (mL). bu.hang = water that has left the buret but still hangs on the tip:
+   it is not in the weighing beaker until it falls or is touched off.
+   ========================================================= */
+let VALVE=0,VLOOP=0,HOLD=null,holdEnd=0;
+const bDrop=()=>S.env.bDrop||0.048;     /* this student's drop size (mL); older saves have none */
+const STREAM=0.6;                         /* mL per second while the hold button is down */
+const vRate=v=>{const p=v/100;if(p<0.06)return {k:'closed'};if(p<0.5)return {k:'drops',per:0.4+(p-0.06)/0.44*4.6};return {k:'stream',mL:0.8*(0.15+0.85*(p-0.5)/0.5)}};
+const vText=v=>{const R=vRate(v);return R.k==='closed'?'Closed':R.k==='drops'?`Dripping: about ${R.per<1?'one drop every '+(1/R.per).toFixed(1)+' s':(Math.round(R.per)===1?'one drop':Math.round(R.per)+' drops')+' each second'}`:R.mL>0.55?'Wide open: a fast stream':'Open: a steady stream'};
+const flowKind=()=>HOLD?'stream':vRate(VALVE).k;
+const valveHTML=()=>`<div class="grp">Stopcock: turn it (drag the slider, or drag the stopcock in the picture)</div>
+ <div class="valve"><small>Closed</small><input type="range" id="valve" min="0" max="100" step="1" value="${VALVE}" aria-label="Stopcock: how far it is turned open" aria-valuetext="${esc(vText(VALVE))}"><small>Wide open</small></div><p class="vtx" id="vtx">${esc(vText(VALVE))}</p>`;
+/* live redraw while water runs: only the picture and the zoom, so the buttons and the slider keep focus */
+function redrawBur(){const sv=$('scene');if(sv&&S.station==='vol'&&S.vol.phase==='measure'&&curD()==='B')sv.outerHTML=buretSVG();}
+/* the first flow pushes out an air bubble left in the tip */
+function burBubble(){const bu=S.vol.bur;if(!bu.bubble)return false;bu.bubble=false;bu.loss=+rnd(0.04,0.12).toFixed(3);S.vol.fl.bBubble++;say('The air bubble shot out of the tip as you opened it. The reading counts that space as water you delivered.','warn');return true}
+const BUR_END=25.4;
+function burStream(dv){const bu=S.vol.bur;burBubble();bu.hang=0;bu.lvl=Math.min(BUR_END,bu.lvl+dv)}
+/* slow flow: the drop on the tip grows; it falls into the beaker when it reaches full size (returns true then) */
+function burDrip(dv){const bu=S.vol.bur;burBubble();bu.lvl=Math.min(BUR_END,bu.lvl+dv);bu.hang+=dv;if(bu.hang>=bDrop()){bu.hang=0;return true}bu.hang=+bu.hang.toFixed(4);return false}
+const burLow=()=>S.vol.bur.lvl>=BUR_END-1e-9;
+/* the stopcock is closed again: after a stream a drop is often left hanging on the tip */
+function burClosed(fromStream){const bu=S.vol.bur;if(fromStream&&Math.random()<0.5)bu.hang=+(bDrop()*rnd(0.3,0.7)).toFixed(3);
+ if(!/bubble/.test(OBS.msg))OBS=bu.hang>0?{msg:'A drop is hanging from the tip.',cls:''}:{msg:'',cls:''};
+ if(burLow())OBS={msg:'⚠️ The water is down to the bottom of the scale. Below 25 mL the buret has no marks.',cls:'warn'};
+ A11Y.say('Stopcock closed. '+(bu.hang>0?'A drop is hanging from the tip. ':'')+scaleWords(burApp()));act()}
+function wireValve(){const vi=$('valve');if(!vi)return;
+ const set=v=>{const was=VALVE,wk=flowKind();VALVE=clamp(Math.round(v),0,100);if(+vi.value!==VALVE)vi.value=VALVE;const vx=vText(VALVE);vi.setAttribute('aria-valuetext',vx);const vt=$('vtx');if(vt&&vt.textContent!==vx)vt.textContent=vx;
+  if(VALVE&&!VLOOP)loop();if(was&&!VALVE){burClosed(wk==='stream');return}redrawBur()};
+ const loop=()=>{let last=performance.now();
+  VLOOP=setInterval(()=>{const now=performance.now(),dt=Math.min(0.2,(now-last)/1000);last=now;const R=vRate(VALVE);
+   if(!$('valve')||R.k==='closed'){clearInterval(VLOOP);VLOOP=0;if(!$('valve'))VALVE=0;return}
+   if(burLow()){VALVE=0;clearInterval(VLOOP);VLOOP=0;burClosed(false);return}
+   if(R.k==='drops')burDrip(bDrop()*R.per*dt);else burStream(R.mL*dt*rnd(0.95,1.05));
+   redrawBur()},50)};
+ vi.oninput=()=>set(+vi.value);
+ /* drag the stopcock in the picture (sideways), as in Exp 0a */
+ const sv=$('scene'),sc=sv&&sv.parentElement;if(!sc)return;let hz=sc.querySelector('.scock');if(!hz){hz=document.createElement('div');hz.className='scock';hz.setAttribute('aria-hidden','true');hz.title='Drag sideways to turn the stopcock';sc.appendChild(hz)}
+ const placeHz=()=>{const s1=$('scene');if(!s1)return;const R0=s1.getBoundingClientRect(),E=sc.getBoundingClientRect(),kk=Math.min(R0.width/400,R0.height/300),ox=R0.left-E.left+(R0.width-400*kk)/2,oy=R0.top-E.top+(R0.height-300*kk)/2;
+  Object.assign(hz.style,{left:(ox+200*kk-Math.max(44,44*kk)/2)+'px',top:(oy+233*kk-Math.max(44,32*kk)/2)+'px',width:Math.max(44,44*kk)+'px',height:Math.max(44,32*kk)+'px'})};
+ placeHz();requestAnimationFrame(placeHz);
+ let d0=null;hz.onpointerdown=ev=>{ev.preventDefault();try{hz.setPointerCapture(ev.pointerId)}catch(_){}d0={x:ev.clientX,v:VALVE};hz.classList.add('on')};
+ hz.onpointermove=ev=>{if(d0)set(d0.v+(ev.clientX-d0.x)*0.8)};
+ hz.onpointerup=hz.onpointercancel=()=>{d0=null;hz.classList.remove('on')};
+ hz.addEventListener('touchstart',ev=>{if(ev.cancelable)ev.preventDefault()},{passive:false})}
+/* press-and-hold button (same as Exp 0a and the CHEM 3A labs). touchstart preventDefault stops iOS's long-press menu from eating the next tap. */
+function stopHold(){if(!HOLD)return;const H0=HOLD;HOLD=null;clearInterval(H0.id);holdEnd=performance.now();H0.btn.setAttribute('aria-pressed','false');H0.h.stop()}
+function wireHold(btn,h){if(!btn)return;
+ const start=()=>{if(HOLD)return;btn.setAttribute('aria-pressed','true');if(h.start)h.start();const H0=HOLD={btn,h,last:performance.now(),id:0};
+  H0.id=setInterval(()=>{const t=performance.now(),dt=Math.min(0.2,(t-H0.last)/1000);H0.last=t;h.tick(dt)},50)};
+ btn.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ btn.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}start()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,stopHold));
+ btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)start()}});
+ btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();stopHold()}});
+ btn.addEventListener('blur',stopHold);btn.addEventListener('contextmenu',e=>e.preventDefault());
+ btn.onclick=e=>{e.preventDefault();if(HOLD||performance.now()-holdEnd<600)return;if(h.burst)h.burst()}}
+window.addEventListener('blur',stopHold);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopHold();if(VLOOP){clearInterval(VLOOP);VLOOP=0;VALVE=0}}});
+/* Batch 5: on phones the picture sticks to the bottom of the screen. If it covers the bench buttons, scroll just enough to show
+   them above it (never past the top of the controls). */
+function clearSticky(n=0){if(!matchMedia('(max-width:900px)').matches)return;const sc=document.querySelector('#station .benchgrid .scenecol'),c=document.querySelector('#station .benchgrid .ctl');if(!sc||!c)return;
+ const s=sc.getBoundingClientRect(),k=c.getBoundingClientRect(),over=k.bottom-s.top+6;if(over<=1)return;const room=k.top-8;if(room<=0)return;window.scrollBy(0,Math.min(over,room));if(n<2)clearSticky(n+1)}   /* again: once scrolled, the picture sticks to the bottom instead of the top of the bench */
 function beakerZoom(){const d=S.vol.dev,m=S.env.mark10,off=d.V-m;
  const cy=100,yl=clamp(cy-off*13,6,214);
  return `<svg class="zoom" style="max-width:220px" viewBox="0 0 200 222" role="img" aria-label="Close-up of the 50-mL beaker near its 10 mL mark. ${beakWords()}"><rect x="0" y="0" width="200" height="222" rx="12" fill="#fff"/>
@@ -654,7 +728,7 @@ function renderVol(){const st=$('station'),V=S.vol,b=S.bal;let L,ctl,scene,obs,t
    scene=balanceSVG(b.load==='beaker'?'beaker':'');ctl=`<div class="grp">Empty and dry the weighing beaker</div><div class="btnrow">${B('cEmpty','Empty it into the sink',V.emptied)}${B('cDry','Dry the inside with a paper towel',!V.emptied||V.dried)}</div><div class="btnrow">${B('cNext',nextLabel(),!V.emptied)}</div>`;
    obs=V.emptied?(V.dried?'Empty and dry.':'Emptied. A few drops of water still cling to the inside.'):'Recorded. Now empty the weighing beaker.'}}
  st.innerHTML=head(title)+'<p class="tip" style="margin:0 0 8px">🥽 Splash goggles and a lab coat on, at all times in the lab.'+(V.phase==='empty'?' All the water in this lab is DI (deionized, very pure) water.':'')+'</p>'+benchHTML(scene,stepList(L),ctl,obs)+notebookHTML();
- wireVol();wire();stepScroll(V.phase+V.di+V.t+(V.dev.step||''))}
+ wireVol();wire();stepScroll(V.phase+V.di+V.t+(V.dev.step||''));clearSticky()}
 /* phones: when the step changes, bring the new controls back into view (they sit above the picture) */
 let lastStep='';function stepScroll(k){if(k===lastStep)return;const first=!lastStep;lastStep=k;if(first)return;const c=document.querySelector('#station .ctl');if(!c)return;const t=c.getBoundingClientRect().top;if(t<0||t>innerHeight*0.75)window.scrollBy(0,t-80)}
 function nextLabel(){const V=S.vol;if(V.t<2)return `Next: ${DSHORT[curD()]} trial ${V.t+2} →`;if(V.di<3)return `Next: ${DNAME[DEV[V.di+1]]} →`;return 'Next: water temperature →'}
@@ -674,12 +748,12 @@ function measureUI(d){const V=S.vol,dv=V.dev,R={};
   R.obs=dv.ps==='empty'?'Pipet exactly 10.00 mL into the weighing beaker.':dv.ps==='above'?'Lower it slowly. Use the tiny steps near the line.':'Hold the tip against the inside of the weighing beaker and let it drain.';return R}
  if(d==='B'){const b=V.bur,need=b.lvl>14.5;
   R.L=[[b.filled,'Fill the buret with DI water'],[!!dv.iRec,'Read the initial volume'],[!!dv.fRec||(dv.step!=='init'&&b.lvl-(dv.init||0)>=9.8),'Let out 10 mL into the weighing beaker'],[!!dv.fRec,'Read the final volume']];R.scene=buretSVG();
-  const rdBox=(lab,mid='')=>`${eyeTag()}<div class="btnrow">${B('eyeB',V.eye==='high'?'👁 Bend down':'Stand back up')}</div><div class="readrow">${buretZoom()}<div><label for="uRd" style="font-weight:800;font-size:14px">📝 ${lab} (mL)</label><input class="num" id="uRd" inputmode="decimal" autocomplete="off" placeholder="2 decimals"><button class="btn check" id="uRdB" style="width:100%;margin-top:6px">Record</button></div></div>${mid}`;
+  const rdBox=(lab,mid='')=>`${mid}${eyeTag()}<div class="btnrow">${B('eyeB',V.eye==='high'?'👁 Bend down':'Stand back up')}</div><div class="inline"><div><label for="uRd" style="font-weight:800;font-size:14px">📝 ${lab} (mL)</label><input class="num" id="uRd" inputmode="decimal" autocomplete="off" placeholder="2 decimals"></div><button class="btn check" id="uRdB">Record</button></div>`;
   if(!b.filled)R.ctl=`<div class="btnrow">${B('uFill','Fill the buret with DI water (funnel), a little above 0')}</div>`;
   else if(dv.step==='init')R.ctl=need?`<p class="tip">Only ${(25-b.lvl).toFixed(1)} mL is left above the 25 mL line: not enough for 10 mL.</p><div class="btnrow">${B('uRefill','Refill the buret to a little above 0')}</div>`
    :b.lvl<0?`<p class="tip">The level is above the 0.00 line, where there is no scale.</p><div class="btnrow">${B('uBubble','Open the stopcock all the way for a second (waste beaker)')}${B('uWaste','Let a little out into the waste beaker')}</div>`
    :`${b.bubble?`<div class="btnrow">${B('uBubble','Open the stopcock all the way for a second (waste beaker)')}</div>`:''}${rdBox(`Initial buret reading, trial ${V.t+1}`)}`;
-  else R.ctl=`<p class="tip">Initial reading: <b>${esc(dv.iRec)} mL</b>. Let out 10 mL into the weighing beaker.</p>${rdBox('Final buret reading',`<div class="grp">Stopcock</div><div class="btnrow">${B('uMl','Open it: about 1 mL')}${B('uDrop','Let out 1 drop')}</div><div class="btnrow">${B('uTouch','Touch the tip to the beaker wall')}</div>`)}`;
+  else R.ctl=`<p class="tip">Initial reading: <b>${esc(dv.iRec)} mL</b>. Let out 10 mL into the weighing beaker.</p>${rdBox('Final buret reading',`${valveHTML()}<div class="btnrow"><button type="button" class="btn lab hold" id="uHold" aria-pressed="false">Hold: stopcock open</button>${B('uDrop','Let out 1 drop')}</div><div class="btnrow">${B('uHalf','Let out ½ drop')}${B('uTouch','Touch the tip to the beaker wall')}</div>`)}`;
   R.obs=!b.filled?'Fill the buret, clear the tip, then read it.':dv.step==='init'?(b.lvl<0?'Let out a little so the meniscus is on the scale.':'Read the meniscus at eye level: estimate to 0.01 mL.'):b.hang>0?'A drop is hanging from the tip.':'Watch the zoom. Stop when you have let out 10.00 mL.';return R}
  R.L=[[dv.V>0,'Pour DI water into the 50-mL beaker'],[false,'Adjust until it is at the 10 mL mark'],[false,'Pour it into the weighing beaker']];R.scene=beakerSVG();
  R.ctl=`${dv.V>0?beakerZoom():''}<div class="btnrow">${B('kPour','Pour in from the DI water beaker')}${B('kSq','Squirt a little from the wash bottle')}</div><div class="btnrow">${B('kOut','Pour a little out')}${B('kDone','Pour it into the weighing beaker',dv.V<=0)}</div>`;
@@ -729,14 +803,21 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
  on('uRefill',()=>{bu.lvl=-rnd(0.2,0.6);say('Refilled through the funnel, a little above 0. Let some out, then read it.','');act()});
  on('uBubble',()=>{const was=bu.bubble;bu.bubble=false;bu.lvl+=rnd(0.4,0.9);say(was?'A quick rush of water pushed the air bubble out of the tip into the waste beaker.':'A quick rush of water went into the waste beaker.','');act()});
  on('uWaste',()=>{bu.lvl+=rnd(0.3,0.7);say('A little went into the waste beaker.','');act()});
- const out=x=>{if(bu.bubble){bu.bubble=false;bu.loss=+rnd(0.04,0.12).toFixed(3);V.fl.bBubble++;say('The air bubble shot out of the tip as you opened it. The reading counts that space as water you delivered.','warn')}else OBS={msg:'',cls:''};bu.lvl=Math.min(25.4,bu.lvl+x)};
- on('uMl',()=>{out(rnd(0.8,1.2));if(Math.random()<0.6)bu.hang=+rnd(0.015,0.035).toFixed(3);if(bu.hang>0&&!OBS.msg)OBS={msg:'A drop is hanging from the tip.',cls:''};A11Y.say((OBS.msg?OBS.msg+' ':'About 1 mL out. ')+scaleWords(burApp()));act()});
- on('uDrop',()=>{out(rnd(0.04,0.055));A11Y.say((OBS.msg?OBS.msg+' ':'1 drop out. ')+scaleWords(burApp()));act()});
+ on('uDrop',()=>{const had=burBubble();if(!had)OBS={msg:'',cls:''};const add=Math.max(0.004,bDrop()*rnd(0.92,1.08)-bu.hang);bu.lvl=Math.min(BUR_END,bu.lvl+add);bu.hang=0;
+  A11Y.say((OBS.msg?OBS.msg+' ':'1 drop out. ')+scaleWords(burApp()));act()});
+ on('uHalf',()=>{const had=burBubble();if(!had)OBS={msg:'',cls:''};const fell=burDrip(bDrop()*rnd(0.4,0.6));
+  if(!had)OBS=fell?{msg:'The drop on the tip grew to full size and fell into the beaker.',cls:''}:{msg:'A drop is hanging from the tip.',cls:''};
+  A11Y.say(OBS.msg+' '+scaleWords(burApp()));act()});
+ wireValve();
+ wireHold($('uHold'),{tick:dt=>{if(burLow()){stopHold();return}burStream(STREAM*dt*rnd(0.95,1.05));redrawBur()},stop:()=>burClosed(true),
+  burst:()=>{burStream(STREAM*rnd(0.9,1.1));if(!burLow())burClosed(true);else burClosed(false)}});
  on('uTouch',()=>{say(bu.hang>0?'You touched the tip to the wall: the hanging drop went into the beaker.':'No drop was hanging. The tip touched the wall.','');bu.hang=0;act()});
  on('uRdB',()=>{const raw=$('uRd').value.trim(),r=readNum(raw),bad=()=>A11Y.invalid($('uRd'),true,'obs');if(isNaN(r.v)){say(r.msg,'bad');bad();return}
   if(decs(r)!==2){say('Read a buret to <b>2 decimal places</b>: the lines are 0.1 mL apart, so estimate the hundredths.','bad');bad();return}
-  const app=bu.lvl-(V.eye==='high'?PAR_B:0);
-  if(Math.abs(r.v-bu.lvl)>0.02){say(V.eye==='high'&&Math.abs(r.v-app)<=0.02?'Your eye is above the meniscus, so it lines up with the wrong mark (parallax). Bend down to eye level and read again.':'Not quite. Find the last number above the meniscus, count the 0.1 lines down to the bottom of the meniscus, then estimate the hundredths.','bad');bad();return}
+  /* Batch 5 (A4): read what you see. With the eye above the meniscus the zoom shows a parallax reading; it is kept as typed and
+     flagged in the technique summary, never refused. Tolerance ± 0.02 mL around the true or the parallax reading. */
+  const app=burApp();
+  if(Math.abs(r.v-bu.lvl)>0.02&&!(V.eye==='high'&&Math.abs(r.v-app)<=0.02)){say('Not quite. Find the last number above the meniscus, count the 0.1 lines down to the bottom of the meniscus, then estimate the hundredths.','bad');bad();return}
   if(V.eye==='high')V.fl.bEye++;
   if(dv.step==='init'){dv.iRec=raw;dv.init=bu.lvl;dv.step='deliver';say(`Initial reading ${esc(raw)} mL recorded. Now let 10 mL out into the weighing beaker: stop when the reading is 10.00 mL more.`,'ok');act();return}
   if(bu.lvl-dv.init<5){say('Let out about 10 mL first.','warn');return}
@@ -766,7 +847,7 @@ function hintVol(){const V=S.vol,b=S.bal,d=curD(),dv=V.dev;
  if(V.phase==='temp')return !V.temp.ok?'Find the numbered lines just below and above the top of the red column, then estimate tenths.':!V.rho.ok?'Row = the whole degrees of your temperature, column = the tenths digit.':'Give the book’s title and edition, as printed above the table.';
  if(d==='G')return dv.lvl==null?'Pour water in first.':V.eye==='high'?'Get your eye level with the meniscus: bend down so you read it straight on, not from above.':'Add one drop at a time near the line, and read the bottom of the meniscus.';
  if(d==='P')return dv.ps==='empty'?'Use the bulb to draw water above the line.':dv.ps==='above'?'Let it down slowly. Use tiny steps near the line. Stop when the bottom of the meniscus touches it.':'Let it drain on its own and touch the tip to the wall. Do not blow out a volumetric pipet.';
- if(d==='B'){const bu=V.bur;return !bu.filled?'Fill the buret first.':bu.bubble?'Look at the tip. Air in the tip would leave the buret during your trial. Open the stopcock fully for a moment to push it out.':V.dev.step==='init'?'Get your eye level with the meniscus and read to 2 decimals. Numbers grow downward on a buret.':bu.hang>0?'Touch the tip to the beaker wall so the hanging drop goes in.':'Let it out until the reading is your initial reading + 10.00 mL. Use single drops near the end.'}
+ if(d==='B'){const bu=V.bur;return !bu.filled?'Fill the buret first.':bu.bubble?'Look at the tip. Air in the tip would leave the buret during your trial. Open the stopcock fully for a moment to push it out.':V.dev.step==='init'?'Get your eye level with the meniscus and read to 2 decimals. Numbers grow downward on a buret.':bu.hang>0?'Touch the tip to the beaker wall so the hanging drop goes in.':'Let it out until the reading is your initial reading + 10.00 mL. Hold the stopcock open at first. Near the end, use single drops, then ½ drops.'}
  return 'A beaker only has rough marks. Get the bottom of the meniscus on the 10 mL mark. The wash bottle adds small amounts.'}
 
 /* =========================================================
@@ -1027,7 +1108,7 @@ function techniqueList(){const F=S.vol.fl,L=[],chk=(ok,good,bad)=>L.push([!!ok,o
  chk(!F.pOff,'Pipet meniscus set on the line',`Pipet meniscus off the line ${F.pOff} time(s)`);
  chk(!F.pBlow,'Pipet drained, not blown out',`Pipet blown out ${F.pBlow} time(s)`);
  chk(!F.bBubble,'Air bubble cleared from the buret tip','Air bubble left in the buret tip');
- chk(!F.bEye,'Buret read at eye level',`Buret read from above ${F.bEye} time(s)`);
+ chk(!F.bEye,'Buret read at eye level',`Buret read from above ${F.bEye} time(s): parallax made those readings too low`);
  chk(!F.bHang,'Hanging drops touched off the buret tip',`Hanging drop left on the buret tip ${F.bHang} time(s)`);
  chk(!S.pen.notZero,'Balance zeroed before weighing the pennies','Pennies weighed on a balance that was not zeroed');
  return L}
@@ -1146,12 +1227,15 @@ window.selfTest=function(){const out=[];
  return out.length?out:'OK'};
 /* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
    Treat a second tap within 700 ms as a plain click on whatever button is under it. */
-let lastTE=0;document.addEventListener('touchend',e=>{const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
+/* The listener is bound to the touched element at touchstart: the live buret redraws the buttons while a finger is down,
+   and a touchend on a removed button never bubbles to document, so a document-level guard would miss it and iOS would zoom. */
+let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
+function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
  const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
- if(tg.closest&&tg.closest('input,textarea,select'))return;
+ if(tg.closest&&tg.closest('input,textarea,select,.hold,.scock'))return;
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()},{passive:false});
-window.Exp1a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,answerFor,PICK_DEF,GLASS_DEF,jarMinW,jarMaxW,tableRho,rhoTrue,mList,thW};
+ e.preventDefault();if(b)b.click()}
+window.Exp1a={get S(){return S},set S(v){S=v},render,save,fresh,CALC,CALC_KEYS,answerFor,PICK_DEF,GLASS_DEF,jarMinW,jarMaxW,tableRho,rhoTrue,mList,thW,burStream,bDrop,burApp,stopHold,get VALVE(){return VALVE}};
 
 function tourKey(){const s=S.station;if(s==='vol')return S.vol.phase==='empty'?'volE':S.vol.phase==='done'?'':'vol';if(s==='pen')return S.pen.picked?'penW':'pen';return s}
 const TOURS={
