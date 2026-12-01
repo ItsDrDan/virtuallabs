@@ -217,6 +217,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
+<script src="../shared/lab1a.js?v=1"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts. Paste the /exec URL of the Virtual Lab Reports Apps Script here.
@@ -225,60 +226,8 @@ const REPORT_URL='https://script.google.com/macros/s/AKfycbwoDqAdeWJbg_MGQmUyacO
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
-   Needs in the page: <div id="sr" class="sr" aria-live="polite" aria-atomic="true"> outside #station; #station with no aria-live;
-   #obs with tabindex="-1" (no role="status"); the lab's say() calls A11Y.say(msg).
-   A11Y.say(html)    one short sentence for screen readers. The only thing that writes to a live region. Timers must not call it.
-   focus keep        after any redraw of #station or #modes, if keyboard focus was in there, focus goes back to the control with the
-                     same id (or the same first data-* attribute). If that control is gone or disabled: the first control in the
-                     nearest parent that has an id (give question boxes / calc rows an id), else #obs, else the station heading.
-                     A new station heading always gets focus. Mouse/touch users are not moved (iOS taps do not focus buttons).
-   fallback          after a tap/key press that did not call say(), reads the new #obs line once, or the new #scene description
-                     (#obs or [data-obs]; #scene or [data-scene]; both need tabindex="-1" / role="img" + aria-label).
-   A11Y.meniscus(d,what,edge)  neutral words for where the bottom of a meniscus is: d = drawn px above (+) or below (−) the line
-                     in the close-up drawing; what = 'line' / 'mark'; edge = px where it leaves the close-up. No digits, no verdict.
-   A11Y.invalid(el,on,fbId)   aria-invalid + aria-describedby on a field after a wrong / right answer.
-   A11Y.reduced      true when the device asks for reduced motion (particle views start paused).
-   A11Y.tourOpen() / A11Y.tourClose()   call in startTour() / at the end of endTour(): focus goes back where it was.
-   A11Y.goMark       append inside a .btn.go label: visually hidden "(suggested)" (the visible › comes from the kit CSS). */
-const A11Y=(()=>{const g=id=>document.getElementById(id),sr=g('sr'),st=g('station');
- let fk=null,said=false,pend='',t=0,actT=0,lastObs='',lastScene='',lastHead='',back=null;
- const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h??'');return d.textContent.replace(/\s+/g,' ').trim()};
- function say(h){const s=plain(h);said=true;if(!sr||!s)return;pend=s;clearTimeout(t);sr.textContent='';t=setTimeout(()=>{sr.textContent=s;pend=''},90)}
- const zoneOf=el=>el&&el.closest?el.closest('#station,#modes'):null;
- function keyOf(el){if(!el||el.nodeType!==1)return null;if(el.id)return '#'+CSS.escape(el.id);
-  for(const a of el.attributes)if(a.name.startsWith('data-'))return '['+a.name+'="'+CSS.escape(a.value)+'"]';return null}
- const usable=el=>!!(el&&!el.disabled&&el.getClientRects().length);
- const heading=()=>{const h=st&&st.querySelector('h2');if(h&&!h.hasAttribute('tabindex'))h.tabIndex=-1;return h};
- const put=el=>{if(el)el.focus({preventScroll:true})};
- const obsEl=()=>st&&st.querySelector('#obs,[data-obs]');   /* the status line: #obs, or any element marked data-obs (Fire Salt #flameFb) */
- const FOC='button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],summary';
- document.addEventListener('focusin',e=>{const z=zoneOf(e.target),p=z&&e.target.parentElement&&e.target.parentElement.closest('[id]');
-  fk=z?{z:z.id,k:keyOf(e.target),n:p&&p!==z&&z.contains(p)?'#'+CSS.escape(p.id):null}:null});
- /* Chrome fires focusout while a redrawn button is still in the page, so decide a moment later: forget the spot only if the
-    student really left (the old element is still there and focus is on <body>, e.g. a click on empty page). */
- document.addEventListener('focusout',e=>{if(e.relatedTarget)return;const t0=e.target;setTimeout(()=>{if(t0.isConnected&&document.activeElement===document.body&&document.hasFocus())fk=null},0)});
- ['pointerdown','keydown','change'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='keydown'&&(e.key==='Tab'||e.key==='Shift'))return;actT=performance.now();said=false},true));
- function after(){const ae=document.activeElement,h=heading(),ht=h?h.textContent:'';
-  if(fk&&(!ae||ae===document.body||!ae.isConnected)){const z=g(fk.z),same=fk.k&&z&&z.querySelector(fk.k),o=obsEl();
-   let near=fk.n&&z&&z.querySelector(fk.n);if(near){const c=[...near.querySelectorAll(FOC)].find(usable);if(c)near=c;else if(usable(near)&&!near.hasAttribute('tabindex'))near.tabIndex=-1}
-   const el=ht!==lastHead&&h?h:usable(same)?same:usable(near)?near:usable(o)?o:h;put(el);
-   if(el&&el===o&&pend&&plain(o.innerHTML)===pend){clearTimeout(t);pend=''}}   /* focus on #obs reads it: skip the copy in #sr */
-  const o=obsEl(),ot=o?o.textContent.trim():'',sc=st&&st.querySelector('#scene,[data-scene]'),sl=sc?sc.getAttribute('aria-label')||'':'';
-  if(!said&&actT&&performance.now()-actT<1500){if(ot&&ot!==lastObs)say(ot);else if(sl&&sl!==lastScene)say(sl);said=true}
-  lastObs=ot;lastScene=sl;lastHead=ht}
- if(st)new MutationObserver(after).observe(st,{childList:true,subtree:true});
- const md=g('modes');if(md)new MutationObserver(after).observe(md,{childList:true});
- function meniscus(d,what='line',edge=Infinity){const a=Math.abs(d),w=d>0?'above':'below';
-  if(a>edge)return `The bottom of the meniscus is far ${w} the ${what}, outside the close-up.`;
-  if(a<1.5)return `The bottom of the meniscus is touching the ${what}.`;
-  return `The bottom of the meniscus is ${a<5?'just '+w+' the '+what+', with a very thin gap':a<14?'a little '+w+' the '+what:a<35?w+' the '+what+', with a clear gap':'far '+w+' the '+what}.`}
- function invalid(el,on,fbId){if(!el)return;if(on){el.setAttribute('aria-invalid','true');if(fbId)el.setAttribute('aria-describedby',fbId)}else el.removeAttribute('aria-invalid')}
- function tourOpen(){const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('#tourpop'))back={el:ae,z:(zoneOf(ae)||{}).id,k:keyOf(ae)}}
- function tourClose(){const ae=document.activeElement,b=back;back=null;if(ae&&ae!==document.body&&ae.isConnected&&!ae.closest('#tourpop'))return;
-  let el=b&&(b.el.isConnected?b.el:b.k&&document.querySelector((b.z?'#'+b.z+' ':'')+b.k));put(usable(el)?el:heading())}
- return {say,plain,meniscus,invalid,tourOpen,tourClose,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,goMark:'<span class="sr"> (suggested)</span>'}})();
-/* ==== end a11y kit v1 JS ==== */
+/* a11y kit v1 (Batch 2): A11Y.say, focus keep, A11Y.meniscus, A11Y.invalid, tour focus. Now in ../shared/lab1a.js (notes there). */
+const A11Y=Lab1A.a11yKit();
 
 /* ---------- constants (MOM / lab manual values) ---------- */
 const H=6.626e-34, C=2.998e8, NA=6.022e23;
@@ -351,7 +300,7 @@ function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{
  root.querySelectorAll('input[data-sci]').forEach(el=>el.addEventListener('input',()=>{const sp=$('sp_'+el.id);if(sp)sp.innerHTML=sciPreview(el.value)}))}
 const prettyNum=raw=>{const p=sciParts(raw);return p&&p.e?`${esc(p.m)} × 10<sup>${esc(supE(p.e))}</sup>`:esc(raw||'')};
 const momNum=raw=>{const p=sciParts(raw);return p&&p.e?esc(p.m+'E'+p.e.replace(/^\+/,'')):esc(raw||'')};
-function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}
+const {sigFigs}=Lab1A.fmt;   /* ../shared/lab1a.js */
 const sci=(v,sf=3)=>{const e=Math.floor(Math.log10(Math.abs(v)));const m=v/10**e;return m.toFixed(sf-1)+'×10<sup>'+e+'</sup>'};
 const eform=(v,sf=3)=>v.toExponential(sf-1).replace('e+','E').replace('e','E');
 const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
@@ -384,8 +333,7 @@ function buildModes(){
 function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);clearSticky()}
 /* Batch 6 (copied from Exp 0a/1a techniques): on phones the picture sticks to the bottom of the screen. When it covers the bench
    buttons (a new station, a redo), scroll just enough to show them above the picture, never past the top of the controls. */
-function clearSticky(n=0){if(!matchMedia('(max-width:900px)').matches)return;const sc=document.querySelector('#station .benchgrid .scenecol'),c=document.querySelector('#station .benchgrid .ctl');if(!sc||!c)return;
- const s=sc.getBoundingClientRect(),k=c.getBoundingClientRect(),over=k.bottom-s.top+6;if(over<=1)return;const room=k.top-8;if(room<=0)return;window.scrollBy(0,Math.min(over,room));if(n<2)clearSticky(n+1)}
+var clearSticky=Lab1A.clearSticky({sc:'#station .benchgrid .scenecol',ctl:'#station .benchgrid .ctl'});   /* ../shared/lab1a.js; var so the checks can switch it off */
 function render(){buildModes();({prep:renderPrep,flame:renderFlame,calc:renderCalc,graph:renderGraph,report:renderReport})[S.station]()}
 function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
 function wireGo(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -468,12 +416,7 @@ function stopHold(){if(!HOLD)return;const H0=HOLD,{btn,h,id}=H0;HOLD=null;clearI
 function wireHold(btn,h){if(!btn)return;let lastPtr=-1e9;
  const start=()=>{if(HOLD||(h.can&&!h.can()))return;btn.setAttribute('aria-pressed','true');if(h.start)h.start();const H0=HOLD={btn,h,t0:performance.now(),last:performance.now(),id:0};
   H0.id=setInterval(()=>{const t=performance.now(),dt=Math.min(0.2,(t-H0.last)/1000);H0.last=t;h.tick(dt)},50)};
- btn.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
- btn.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();lastPtr=performance.now();try{btn.setPointerCapture(e.pointerId)}catch(_){}start()});
- ['pointerup','pointercancel','lostpointercapture'].forEach(t=>btn.addEventListener(t,()=>{lastPtr=performance.now();stopHold()}));
- btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();lastPtr=performance.now();if(!e.repeat)start()}});
- btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();lastPtr=performance.now();stopHold()}});
- btn.addEventListener('blur',stopHold);btn.addEventListener('contextmenu',e=>e.preventDefault());
+ Lab1A.holdEvents(btn,{start,stop:()=>stopHold(),mark:k=>{if(k!=='keyStart')lastPtr=performance.now()}});   /* ../shared/lab1a.js: pointer, key, blur and long-press listeners */
  btn.onclick=e=>{e.preventDefault();if(HOLD||performance.now()-lastPtr<800)return;if(h.tap&&!(h.can&&!h.can()))h.tap()}}
 window.addEventListener('blur',stopHold);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHold()});
 const rndIn=([a,b])=>a+Math.random()*(b-a);
@@ -1256,17 +1199,9 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
-/* ---------- hook for the robot check (tools/check-firesalt.js) ---------- */
-/* iOS Safari: a second quick tap can zoom the page even with touch-action:manipulation, because each tap redraws the station.
-   Treat a second tap within 700 ms as a plain click on whatever button is under it. */
-/* Bound to the touched element at touchstart: a redraw can remove the button while the finger is down,
-   and a touchend on a removed button never bubbles to document, so iOS would zoom on a quick second tap. */
-let lastTE=0;document.addEventListener('touchstart',e=>{const t0=e.target;if(t0&&t0.addEventListener)t0.addEventListener('touchend',quickTap,{passive:false,once:true})},{passive:true,capture:true});
-function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)return;
- const pt=e.changedTouches&&e.changedTouches[0],under=pt?document.elementFromPoint(pt.clientX,pt.clientY):null,tg=(under&&under.closest)?under:e.target;
- if(tg.closest&&tg.closest('input,textarea,select,.hold'))return;   /* press-and-hold buttons handle their own touches */
- const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
- e.preventDefault();if(b)b.click()}
+/* iOS Safari: a second tap within 700 ms is a plain click on the button under the finger, so a quick second tap never zooms.
+   Bound at touchstart (a redraw can remove the button while the finger is down). Now in ../shared/lab1a.js. Skipped here: press-and-hold buttons handle their own touches  */
+Lab1A.quickTap({skip:'input,textarea,select,.hold'});
 window.FireSalt={get S(){return S},get BAL(){return BAL},newBal(){BAL=newBal();return BAL},render,go,want,eform,QUESTIONS,FILL_TOL,levelWords,resOf,flameAround,techNotes,RES_SEEN,get BUSY(){return BUSY}};
 /* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
    track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
@@ -1286,22 +1221,10 @@ function statBoxes(){const B=[],g=(o,k)=>(o||{})[k];
  const q=S.dq4||{};B.push({k:'dq4',t:'Discussion',ok:!!q.ok,as:!!q.as,n:q.tries||0});return B}
 /* Fire Salt has no ✅/⚠️ technique summary (its Technique notes list only problems), so no technique rows are sent */
 function statTech(){return []}
-function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
-function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
-function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
-function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
- B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
-  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
-  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
- if(n||base)statPut(L)}
-function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
- R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
- if(n)statPut(L)}
+const VLS=Lab1A.stats(STAT,STAT_SEEN,()=>statBoxes(),()=>statTech(),()=>S.station==='report'),statScan=VLS.scan,statTechSend=VLS.techSend;   /* ../shared/lab1a.js */
 {const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
-function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
- s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
 window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
-statScan();loadTrack();
+statScan();VLS.loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  const mm={NaCl:58.44,KCl:74.55,LiCl:42.39,CaCl2:110.98,SrCl2:158.52,CuCl2:134.45,BaCl2:208.23};
