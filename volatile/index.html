@@ -327,7 +327,7 @@ const fresh=()=>{const env=makeEnv();const u=(qs.get('u')||'').toUpperCase();ret
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{}},ans:['',''],ansAssist:[0,0],detective:false,sent:null}};
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset')){S=fresh()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- number reading ---------- */
@@ -1195,6 +1195,42 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'volatile',code:'Exp 6a',key:'vlabStats.volatile.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))}
+/* the technique summary rows (techSummary in the Data Record), one id each; the depth row is ✅ only when every trial was clamped deep.
+   The tongs row is left out: it shows only when something went wrong. */
+function statTech(){const R=[],d=(S.trials||[]).map(t=>t.depth).filter(Boolean),F=(S.water||{}).fill;
+ if(S.therm)R.push({k:'therm',n:'Thermometer tip in the water, not touching the glass',ok:S.therm!=='bottom'});
+ if(S.stir)R.push({k:'stir',n:'Stir bar spinning',ok:S.stir!=='off'});
+ if(S.foil)R.push({k:'foil',n:'A small foil cap',ok:S.foil!=='skirt'});
+ if(d.length)R.push({k:'depth',n:'Flask clamped deep in the bath',ok:d.every(x=>x==='good')});
+ if(F)R.push({k:'fill',n:'Flask filled with water to the top',ok:F==='brim'});
+ return R}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  if(Math.abs(29.88*25.4/760-0.998621)>2e-6)out.push('atm');

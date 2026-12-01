@@ -441,7 +441,7 @@ if(qs.has('reset'))S=fresh();
 /* saves from before the per-student level: keep 5.22 if it was already checked, otherwise give this student a level */
 if(!S.env||typeof S.env.cls!=='number'){S.env=S.env||makeEnv();S.env.cls=S.cls&&S.cls.ok?5.22:newClassLevel()}
 const classLevel=()=>S.env.cls;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- number reading ---------- */
@@ -1115,19 +1115,19 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    STATION 7: MyOpenMath sheet, PDFs, copy to Dr. Dan
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length}
-function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]),b=S.B,D=S.D,P=S.P,T=T4();
- chk(!S.cls.par&&S.cls.tries<=1,'Classroom buret read at eye level, first try',`Classroom buret: ${S.cls.tries} tries before the instructor check passed`);
- chk(!b.spill,'Stopcock closed before filling the buret','Filled the buret with the stopcock open');
- chk(!b.funnelLeft,'Funnel taken off before reading the buret','Funnel left on top of the buret');
- chk(b.flushed!==false,'Air bubble flushed out of the buret tip','Air bubble left in the buret tip');
- chk(!b.streamed,'Added single drops without a stream',`A stream instead of drops ${b.streamed} time(s)`);
- const np=T.reduce((a,t)=>a+t.par.length,0);chk(!np,'Every buret and cylinder reading at eye level',`${np} reading(s) taken with the eye not level (parallax)`);
- const nh=T.filter(t=>t.tipLeft).length;chk(!nh,'Hanging drop touched off into the cylinder every trial',`Drop left hanging on the buret tip in ${nh} trial(s)`);
- chk(!D.trials.some(t=>t.bad),'Every trial within ± 0.2 mL of its target, first try',`${D.trials.filter(t=>t.bad).length} trial(s) redone`);
- chk(!D.addTried,'No water added to the buret between trials','Tried to add water between trials');
- const pb=P.att.filter(a=>!a.ok).length;chk(!pb,'Pipetted mass in range on the first weighing',`${pb} pipetted mass(es) outside 9.9300–10.0000 g`);
- chk(!(P.prac.some(p=>p.blown)||(P.last&&P.last.blown)),'Volumetric pipet drained, not blown out','Blew out the volumetric pipet');
- chk(P.demoTries<=1,'Pipet practice passed the instructor check first try',`Pipet practice took ${P.demoTries} tries`);
+function techniqueList(){const L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)},b=S.B,D=S.D,P=S.P,T=T4();
+ chk(!S.cls.par&&S.cls.tries<=1,'Classroom buret read at eye level, first try',`Classroom buret: ${S.cls.tries} tries before the instructor check passed`,'classEye');
+ chk(!b.spill,'Stopcock closed before filling the buret','Filled the buret with the stopcock open','stopcock');
+ chk(!b.funnelLeft,'Funnel taken off before reading the buret','Funnel left on top of the buret','funnel');
+ chk(b.flushed!==false,'Air bubble flushed out of the buret tip','Air bubble left in the buret tip','bubble');
+ chk(!b.streamed,'Added single drops without a stream',`A stream instead of drops ${b.streamed} time(s)`,'drops');
+ const np=T.reduce((a,t)=>a+t.par.length,0);chk(!np,'Every buret and cylinder reading at eye level',`${np} reading(s) taken with the eye not level (parallax)`,'eyeLevel');
+ const nh=T.filter(t=>t.tipLeft).length;chk(!nh,'Hanging drop touched off into the cylinder every trial',`Drop left hanging on the buret tip in ${nh} trial(s)`,'hangDrop');
+ chk(!D.trials.some(t=>t.bad),'Every trial within ± 0.2 mL of its target, first try',`${D.trials.filter(t=>t.bad).length} trial(s) redone`,'target');
+ chk(!D.addTried,'No water added to the buret between trials','Tried to add water between trials','noRefill');
+ const pb=P.att.filter(a=>!a.ok).length;chk(!pb,'Pipetted mass in range on the first weighing',`${pb} pipetted mass(es) outside 9.9300–10.0000 g`,'pipMass');
+ chk(!(P.prac.some(p=>p.blown)||(P.last&&P.last.blown)),'Volumetric pipet drained, not blown out','Blew out the volumetric pipet','pipDrain');
+ chk(P.demoTries<=1,'Pipet practice passed the instructor check first try',`Pipet practice took ${P.demoTries} tries`,'pipCheck');
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show answer':''}.</small></p></section>`}
@@ -1216,6 +1216,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'techniques',code:'Exp 0a',key:'vlabStats.techniques.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  [['2.04',3],['0.05',1],['10.00',4],['-1.4',2],['9.9650',5]].forEach(([s,n])=>{if(sigFigs(readNum(s))!==n)out.push('sf '+s)});

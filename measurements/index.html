@@ -391,7 +391,7 @@ const fresh=()=>({v:1,station:'pre',name:'',email:'',env:makeEnv(),started:new D
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
 if(S.bal&&S.bal.zero===0&&!S.vol.emptyOK&&S.vol.phase==='empty'&&!S.vol.zeroedFirst)S.bal.zero=S.env.zero0;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- number reading ---------- */
@@ -1104,18 +1104,18 @@ function detectiveHTML(){const R=S.vol.rows,row=(l,a)=>`<tr><td>${l}</td>${a.map
    STATION 6: MyOpenMath sheet, PDFs, copy to Dr. Dan
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+Object.keys(S.dsc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length}
-function techniqueList(){const F=S.vol.fl,L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);
- chk(S.vol.zeroedFirst,'Balance zeroed before weighing the empty beaker','Empty beaker weighed without zeroing the balance first');
- chk(!F.tareOn,'Never tared with the beaker on the pan',`Tared with the beaker on the pan ${F.tareOn} time(s)`);
- chk(!F.notDry,'Weighing beaker dried between trials',`Weighing beaker not dried ${F.notDry} time(s)`);
- chk(!F.gEye,'Graduated cylinder read at eye level',`Graduated cylinder read from above ${F.gEye} time(s)`);
- chk(!F.gOff,'Graduated cylinder filled to the 10.0 mL line',`Graduated cylinder not on the line ${F.gOff} time(s)`);
- chk(!F.pOff,'Pipet meniscus set on the line',`Pipet meniscus off the line ${F.pOff} time(s)`);
- chk(!F.pBlow,'Pipet drained, not blown out',`Pipet blown out ${F.pBlow} time(s)`);
- chk(!F.bBubble,'Air bubble cleared from the buret tip','Air bubble left in the buret tip');
- chk(!F.bEye,'Buret read at eye level',`Buret read from above ${F.bEye} time(s): parallax made those readings too low`);
- chk(!F.bHang,'Hanging drops touched off the buret tip',`Hanging drop left on the buret tip ${F.bHang} time(s)`);
- chk(!S.pen.notZero,'Balance zeroed before weighing the pennies','Pennies weighed on a balance that was not zeroed');
+function techniqueList(){const F=S.vol.fl,L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)};
+ chk(S.vol.zeroedFirst,'Balance zeroed before weighing the empty beaker','Empty beaker weighed without zeroing the balance first','zeroFirst');
+ chk(!F.tareOn,'Never tared with the beaker on the pan',`Tared with the beaker on the pan ${F.tareOn} time(s)`,'noTare');
+ chk(!F.notDry,'Weighing beaker dried between trials',`Weighing beaker not dried ${F.notDry} time(s)`,'dryBeaker');
+ chk(!F.gEye,'Graduated cylinder read at eye level',`Graduated cylinder read from above ${F.gEye} time(s)`,'gradEye');
+ chk(!F.gOff,'Graduated cylinder filled to the 10.0 mL line',`Graduated cylinder not on the line ${F.gOff} time(s)`,'gradLine');
+ chk(!F.pOff,'Pipet meniscus set on the line',`Pipet meniscus off the line ${F.pOff} time(s)`,'pipLine');
+ chk(!F.pBlow,'Pipet drained, not blown out',`Pipet blown out ${F.pBlow} time(s)`,'pipDrain');
+ chk(!F.bBubble,'Air bubble cleared from the buret tip','Air bubble left in the buret tip','buretBubble');
+ chk(!F.bEye,'Buret read at eye level',`Buret read from above ${F.bEye} time(s): parallax made those readings too low`,'buretEye');
+ chk(!F.bHang,'Hanging drops touched off the buret tip',`Hanging drop left on the buret tip ${F.bHang} time(s)`,'hangDrop');
+ chk(!S.pen.notZero,'Balance zeroed before weighing the pennies','Pennies weighed on a balance that was not zeroed','pennyZero');
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show answer':''}.</small></p></section>`}
@@ -1216,6 +1216,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'measurements',code:'Exp 1a',key:'vlabStats.measurements.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  if(DW.length!==180)out.push('DW length');

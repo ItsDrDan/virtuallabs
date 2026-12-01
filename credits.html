@@ -67,11 +67,14 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;ov
 <h2>Accessibility</h2>
 <p>The labs are built and tested for WCAG 2.1 AA: keyboard use, screen-reader announcements, readings described in words, no color-only meaning, and phones down to 320 px wide. Each lab has a robot check (axe-core and a phone-width test) in <code>tools/</code>. If something does not work for you, message Dr. Dan in Canvas.</p>
 
+<p>Full details: <a href="accessibility.html">Accessibility statement</a>.</p>
+
 <h2>Your data and privacy</h2>
-<p>Your work saves only in your own browser, on your own device. On a shared computer, use the lab's start-over option when you are done. "Send a copy to Dr. Dan" sends your name, email and lab record to Dr. Dan so he can check your make-up.</p>
+<p>Your work saves only in your own browser, on your own device. On a shared computer, use the lab's start-over option when you are done. "Send a copy to Dr. Dan" sends your name, email and lab record to Dr. Dan so he can check your make-up. The labs also send anonymous practice stats (which answers were right on the first try, and which technique checks passed) so Dr. Dan can see what students find hard. These stats carry no name, email or typed answers, are sent only from itsdrdan.github.io, and are not sent if your browser asks sites not to track you.</p>
 
 <h2>For instructors who want to reuse or remix</h2>
 <ul>
+<li><a href="handouts/">Instructor handouts</a>: one editable page per lab (purpose, stations, skills, data ranges, answer methods, how to use it as a make-up).</li>
 <li>The site is static HTML with no build step. Copy the repository from <a href="https://github.com/ItsDrDan/virtuallabs">github.com/ItsDrDan/virtuallabs</a> and host it anywhere.</li>
 <li>Remove the FCC name, logo and colors (<code>shared/fcc.css</code>, <code>img/brand/ram.png</code>, the strip at the top of each page).</li>
 <li>Set <code>REPORT_URL</code> to <code>''</code> in each lab to hide "Send a copy", or point it to your own receiver (<code>tools/virtual-lab-reports-apps-script.gs</code>).</li>

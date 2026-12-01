@@ -385,7 +385,7 @@ if(qs.has('reset'))S=fresh();
 (()=>{const mk=S.mk||{},A=mk.A,f=S.dn&&S.dn.f;if(A){if(A.off!=null)A.water=100+A.off;if(A.eye==null)A.eye=0}
  ['B','C','D'].forEach(k=>{const o=mk[k];if(!o)return;if(o.wv==null)o.wv=o.off!=null?PLAN[k].fl+o.off:o.vdel||0;if(o.eye==null)o.eye=0});
  if(f){if(f.v==null){f.v=f.off!=null?10+f.off:0;f.poured=f.off!=null}if(f.eye==null)f.eye=0}})();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 /* ---------- number reading ---------- */
 function readNum(raw){
@@ -1151,21 +1151,21 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    STATION 6: MyOpenMath sheet, PDFs, copy to Dr. Dan
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length}
-function techniqueList(){const A=S.mk.A,L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);const D=['B','C','D'].map(k=>S.mk[k]);const rows=ROWS.slice(1).map(r=>S.dn.rows[r]||{});
- chk(A.rinses>=2,'Beaker rinsed into the flask (quantitative transfer)',`Beaker rinsed into the flask only ${A.rinses} time(s)`);
- chk(!A.early||A.shrunk&&Math.abs(A.off)<=TOLF[100],'NaCl dissolved before filling to the mark','Filled to the mark before the NaCl dissolved');
- chk(Math.abs(A.off)<=TOLF[100],'Solution A filled to the mark','Solution A not filled exactly to the mark');
- const ni=[A,...D].filter(o=>o.inv<10).length;chk(!ni,'Every standard inverted at least 10 times',`${ni} standard(s) inverted fewer than 10 times`);
- const nc=D.filter(o=>o.cond<1).length;chk(!nc,'Pipets rinsed with solution A before use',`${nc} pipet(s) not rinsed with solution A`);
- const np=D.filter(o=>Math.abs(o.pset)>TOLP[PLAN[o.id].pip]).length;chk(!np,'Pipet meniscus set on the line',`Pipet meniscus off the line ${np} time(s)`);
- const nb=D.filter(o=>o.blown).length;chk(!nb,'Pipets drained, not blown out',`${nb} pipet(s) blown out`);
- const nf=D.filter(o=>Math.abs(o.off)>TOLF[PLAN[o.id].fl]).length;chk(!nf,'Dilution flasks filled to the mark',`${nf} dilution flask(s) off the mark`);
- const nr=rows.filter(R=>(R.rinse||0)<3).length;chk(!nr,'10-mL flask rinsed 3 times before each liquid',`Fewer than 3 rinses ${nr} time(s)`);
- const nl=rows.filter(R=>Math.abs(R.off||0)>TOLF[10]).length;chk(!nl,'10-mL flask filled to the line every time',`10-mL flask off the line ${nl} time(s)`);
- const nw=rows.filter(R=>R.flagWet).length;chk(!nw,'Outside of the flask dry for every weighing',`Wet flask on the balance ${nw} time(s)`);
- const ne=[A,...D].filter(o=>o.eyeAt).length+rows.filter(R=>R.eye).length;chk(!ne,'Eye level with the mark for every fill (no parallax)',`Eye above or below the mark for ${ne} fill(s): parallax`);
- chk(!A.tareSalt,'Beaker tared empty, before any NaCl went in','Tared with NaCl already in the beaker, so the recorded mass left some out');
- const nt=ROWS.filter(r=>(S.dn.rows[r]||{}).tared).length;chk(!nt,'Balance zeroed with an empty pan',`Tared with the flask on the pan ${nt} time(s)`);
+function techniqueList(){const A=S.mk.A,L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)};const D=['B','C','D'].map(k=>S.mk[k]);const rows=ROWS.slice(1).map(r=>S.dn.rows[r]||{});
+ chk(A.rinses>=2,'Beaker rinsed into the flask (quantitative transfer)',`Beaker rinsed into the flask only ${A.rinses} time(s)`,'rinseA');
+ chk(!A.early||A.shrunk&&Math.abs(A.off)<=TOLF[100],'NaCl dissolved before filling to the mark','Filled to the mark before the NaCl dissolved','dissolveA');
+ chk(Math.abs(A.off)<=TOLF[100],'Solution A filled to the mark','Solution A not filled exactly to the mark','fillA');
+ const ni=[A,...D].filter(o=>o.inv<10).length;chk(!ni,'Every standard inverted at least 10 times',`${ni} standard(s) inverted fewer than 10 times`,'invert');
+ const nc=D.filter(o=>o.cond<1).length;chk(!nc,'Pipets rinsed with solution A before use',`${nc} pipet(s) not rinsed with solution A`,'pipRinse');
+ const np=D.filter(o=>Math.abs(o.pset)>TOLP[PLAN[o.id].pip]).length;chk(!np,'Pipet meniscus set on the line',`Pipet meniscus off the line ${np} time(s)`,'pipLine');
+ const nb=D.filter(o=>o.blown).length;chk(!nb,'Pipets drained, not blown out',`${nb} pipet(s) blown out`,'pipDrain');
+ const nf=D.filter(o=>Math.abs(o.off)>TOLF[PLAN[o.id].fl]).length;chk(!nf,'Dilution flasks filled to the mark',`${nf} dilution flask(s) off the mark`,'fillDil');
+ const nr=rows.filter(R=>(R.rinse||0)<3).length;chk(!nr,'10-mL flask rinsed 3 times before each liquid',`Fewer than 3 rinses ${nr} time(s)`,'rinse10');
+ const nl=rows.filter(R=>Math.abs(R.off||0)>TOLF[10]).length;chk(!nl,'10-mL flask filled to the line every time',`10-mL flask off the line ${nl} time(s)`,'fill10');
+ const nw=rows.filter(R=>R.flagWet).length;chk(!nw,'Outside of the flask dry for every weighing',`Wet flask on the balance ${nw} time(s)`,'dryOut');
+ const ne=[A,...D].filter(o=>o.eyeAt).length+rows.filter(R=>R.eye).length;chk(!ne,'Eye level with the mark for every fill (no parallax)',`Eye above or below the mark for ${ne} fill(s): parallax`,'eyeLevel');
+ chk(!A.tareSalt,'Beaker tared empty, before any NaCl went in','Tared with NaCl already in the beaker, so the recorded mass left some out','tareEmpty');
+ const nt=ROWS.filter(r=>(S.dn.rows[r]||{}).tared).length;chk(!nt,'Balance zeroed with an empty pan',`Tared with the flask on the pan ${nt} time(s)`,'zeroPan');
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show answer':''}.</small></p></section>`}
@@ -1253,6 +1253,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'densities',code:'Exp 5b',key:'vlabStats.densities.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  if(Math.abs(22.990+35.453-MM_TRUE)>0.0005)out.push('MM NaCl');

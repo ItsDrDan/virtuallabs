@@ -380,7 +380,7 @@ const fresh=()=>({v:1,station:'mix',name:'',email:'',env:makeEnv(),started:new D
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
 if(!S.bag)S.bag=newBag(S.env);if(S.th.Tr==null)S.th.Tr=S.env.room;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- number reading ---------- */
@@ -979,19 +979,19 @@ function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,
 /* Batch 5 (B12): an old save without amounts counts as the exact recipe */
 const mixOK=()=>{const M=S.mix;return (M.sCup==null||(M.sCup==='¼ cup'&&M.sScoop==='level'))&&(M.vSp==null||M.vSp==='½ tsp')&&Math.abs(milkML(M)-237)<=12};
 const mixDesc=()=>{const M=S.mix;return `${M.sCup?M.sCup+(M.sScoop==='heap'?' heaping':' level'):'¼ cup'} sugar, ${M.vSp||'½ tsp'} vanilla, about ${Math.round(milkML(M)/5)*5} mL milk`};
-function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]),I=S.ice,Sa=S.salt;
- chk(mixOK(),'Measured the mix with level cups and spoons (¼ cup sugar, ½ tsp vanilla, 1 cup milk)','Mix: '+mixDesc()+' (the Procedure says a level ¼ cup sugar, ½ tsp vanilla, 1 cup milk)');
- chk(S.mix.seal==='secure','Quart bag sealed along the whole zipper','Quart bag zipped without checking the seal');
- chk(I.W>=25,'Waited until some ice had melted before reading the ice water','Read the ice water before much ice had melted');
- chk(I.pos==='liquid','Thermometer in the ice water, not among the cubes','Thermometer among the cubes for the ice water');
- chk(I.steady,'Waited for a steady ice-water reading','Read the ice water while the thermometer was still changing');
- chk(Sa.cup===125&&Sa.scoop==='level','Measured a level 125 mL of salt',`Salt: ${Sa.cup}-mL cup, ${Sa.scoop==='level'?'leveled':'heaping'} (the Procedure says 125 mL)`);
- chk(!Sa.handS,'Held the bag by the top seal','Held the cold part of the bag (skin risk, and it warms the bath)');
- chk(Sa.rockS>=600||(Sa.fMeas||0)>=SETF,'Rocked until the mix was ice cream (or 10+ min)',`Rocked only ${clock(Sa.rockS)} before measuring`);
- chk(Sa.pos==='liquid','Thermometer in the salt water, not among the cubes','Thermometer among the cubes for the ice/salt water');
- chk(Sa.steady,'Waited for a steady ice/salt reading','Read the ice/salt water while the thermometer was still changing');
- chk(Sa.opened==='wipe','Dried the seal before opening the quart bag','Opened the quart bag without drying the seal');
- chk(!S.bag.leak,'No salt water got into the mix','Salt water leaked into the mix while rocking');
+function techniqueList(){const L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)},I=S.ice,Sa=S.salt;
+ chk(mixOK(),'Measured the mix with level cups and spoons (¼ cup sugar, ½ tsp vanilla, 1 cup milk)','Mix: '+mixDesc()+' (the Procedure says a level ¼ cup sugar, ½ tsp vanilla, 1 cup milk)','mix');
+ chk(S.mix.seal==='secure','Quart bag sealed along the whole zipper','Quart bag zipped without checking the seal','seal');
+ chk(I.W>=25,'Waited until some ice had melted before reading the ice water','Read the ice water before much ice had melted','iceMelt');
+ chk(I.pos==='liquid','Thermometer in the ice water, not among the cubes','Thermometer among the cubes for the ice water','iceTherm');
+ chk(I.steady,'Waited for a steady ice-water reading','Read the ice water while the thermometer was still changing','iceSteady');
+ chk(Sa.cup===125&&Sa.scoop==='level','Measured a level 125 mL of salt',`Salt: ${Sa.cup}-mL cup, ${Sa.scoop==='level'?'leveled':'heaping'} (the Procedure says 125 mL)`,'salt');
+ chk(!Sa.handS,'Held the bag by the top seal','Held the cold part of the bag (skin risk, and it warms the bath)','holdTop');
+ chk(Sa.rockS>=600||(Sa.fMeas||0)>=SETF,'Rocked until the mix was ice cream (or 10+ min)',`Rocked only ${clock(Sa.rockS)} before measuring`,'rock');
+ chk(Sa.pos==='liquid','Thermometer in the salt water, not among the cubes','Thermometer among the cubes for the ice/salt water','saltTherm');
+ chk(Sa.steady,'Waited for a steady ice/salt reading','Read the ice/salt water while the thermometer was still changing','saltSteady');
+ chk(Sa.opened==='wipe','Dried the seal before opening the quart bag','Opened the quart bag without drying the seal','drySeal');
+ chk(!S.bag.leak,'No salt water got into the mix','Salt water leaked into the mix while rocking','noLeak');
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show answer':''}. Salt test bench: ${benchN()} run(s).</small></p></section>`}
@@ -1074,6 +1074,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'icecream',code:'Exp 14b',key:'vlabStats.icecream.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  if(liq(0)!==0||Math.abs(liq(EUT_W)-EUT_T)>1e-9)out.push('freezing curve ends');

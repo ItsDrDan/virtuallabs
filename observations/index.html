@@ -385,7 +385,7 @@ const fresh=()=>{const env=makeEnv();return {v:1,station:'bench',cur:1,name:'',e
  q:{},tx:{},txAs:{},calc:{v:{},ok:{},as:{},tries:{},fb:{}},detective:false,sent:null,tours:{},dw:false,dwRx:{}}};
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- numbers ---------- */
@@ -1162,38 +1162,38 @@ function renderDisc(){const st=$('station');
 /* =========================================================
    STATION 4: MyOpenMath sheet, PDFs, copy to Dr. Dan
    ========================================================= */
-function techniqueList(){const f=S.flags,r1=S.r1,r2=S.r2,r3=S.r3,r4=S.r4,r5=S.r5,L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);
- chk(!f.wireDirty,'Wire cleaned with steel wool before weighing','Wire weighed without cleaning it with steel wool');
- chk(!f.wireWet&&!f.wireNoRinse,'Wire rinsed and dried before weighing',f.wireWet?'Wire weighed while still wet':'Steel wool bits not rinsed off before weighing');
- chk(!f.taredLoaded,'Balance zeroed with nothing on the pan','Balance tared with something on the pan');
- chk(!f.noGog,'Goggles on before pouring concentrated acid or base','Started to pour a concentrated acid or base without goggles');
- chk(!f.acidOut,'Concentrated acid handled only in the fume hood','Tried to measure 16 M HNO₃ outside the fume hood');
- {const v=r1.acidV1!=null?r1.acidV1:r1.acidV;if(v!=null)chk(Math.abs(v-4.0)<=0.25,`Measured 4.0 mL of 16 M HNO₃ in the cylinder (${v.toFixed(1)} mL)`,`Measured ${v.toFixed(1)} mL of 16 M HNO₃ (the manual says 4.0 mL)`)}
- chk(!r1.spill,'No splashes while swirling (Reaction 1)','Solution splashed out during a hard swirl');
- {const mk=r2.mk!=null?r2.mk:r2.added;chk(!r2.added||Math.abs(mk-15)<=2.5,`Measured about 15 mL of 6 M NaOH by the beaker’s marks (about ${Math.round(+mk||0)} mL)`,`Added about ${Math.round(+mk||0)} mL of 6 M NaOH by the beaker’s marks (the manual says 15 mL)`)}
- chk(!r2.dump,'NaOH added slowly while stirring','NaOH poured in all at once');
- chk(r2frac()>=0.995,'Enough NaOH: the supernatant was colorless','Not enough NaOH: copper stayed dissolved');
- chk(!r3.nostir,'Stirred the whole time while heating','Heated without stirring'+(r3.bumps?' (it bumped)':''));
- chk(r3.conv>=0.97,'Heated until all of the solid was black','Took it off the heat before all of the solid turned black');
- chk(!r3.dryPour,'Filter paper wetted before pouring','Poured onto dry filter paper');
- chk(!r3.fast,'Poured slowly into the center of the paper','Poured quickly: solid ran past the paper');
- chk(!r3.torn,'Vacuum off before lifting the paper','Lifted the paper with the vacuum still on (it tore)');
- chk(r4.und<0.01,'All of the black CuO dissolved in the H₂SO₄','Lifted the paper before all of the CuO dissolved');
- chk(!r4.trashBlue,'Filter paper rinsed until white before it was thrown away',`Filter paper thrown away while still blue (rinsed ${r4.rinses} time(s))`);
- chk(!f.znNoTare,'Weighing paper tared before the zinc went on','Zinc scooped onto a weighing paper that was not tared (the display included the paper)');
- if(r5.znW1!=null)chk(Math.abs(r5.znW1-1.0)<=0.1,`Weighed out about 1.0 g of zinc (${r5.znW1.toFixed(2)} g)`,`Weighed out ${r5.znW1.toFixed(2)} g of zinc (the manual says 1.0 g)`);
- chk(!r5.everLumps,'Zinc added slowly with stirring (no lumps)','Zinc dumped in at once (lumps formed)');
- chk(r5.decBlue<0.01,'Blue color gone before decanting','Decanted while the solution was still blue');
- chk(!r5.decBubbles,'Bubbling stopped before decanting','Decanted while still bubbling (unreacted zinc)');
- chk(!r5.hcl,'No leftover zinc to dissolve','Needed 6 M HCl to dissolve leftover zinc');
- chk((r5.transLeft!=null?r5.transLeft:Math.pow(0.25,r5.trans))<0.03,'Copper rinsed completely into the massed beaker','Some copper was left behind in the first beaker');
- chk(r5.di>=3,'Washed 3 times with DI water',`Only ${r5.di} DI water wash(es)`);
- chk(r5.ac>=3,'Washed 3 times with acetone',`Only ${r5.ac} acetone wash(es)`);
- chk(!r5.diFast&&!r5.acFast,'Every decant done slowly down a stir rod',`Poured off fast ${r5.diFast+r5.acFast} time(s): fine copper lost`);
- chk(!f.finWet,'Copper dry (like dry sand) before weighing','Copper weighed before it was dry');
- chk(!f.finOut,'Outside of the beaker dried before weighing','Weighed with water on the outside of the beaker');
- chk(!f.finHot,'Beaker cooled before weighing','Weighed the beaker while it was still warm');
- Object.keys(WASTE_ITEMS).forEach(k=>{const w=S.waste&&S.waste[k],it=WASTE_ITEMS[k],nm=it[2][0].toUpperCase()+it[2].slice(1);if(w)chk(w===it[1],`${nm} went in the ${wasteName(it[1])}`,`${nm} went in the ${wasteName(w)} (it belongs in the ${wasteName(it[1])})`)});
+function techniqueList(){const f=S.flags,r1=S.r1,r2=S.r2,r3=S.r3,r4=S.r4,r5=S.r5,L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)};
+ chk(!f.wireDirty,'Wire cleaned with steel wool before weighing','Wire weighed without cleaning it with steel wool','wireClean');
+ chk(!f.wireWet&&!f.wireNoRinse,'Wire rinsed and dried before weighing',f.wireWet?'Wire weighed while still wet':'Steel wool bits not rinsed off before weighing','wireDry');
+ chk(!f.taredLoaded,'Balance zeroed with nothing on the pan','Balance tared with something on the pan','zeroPan');
+ chk(!f.noGog,'Goggles on before pouring concentrated acid or base','Started to pour a concentrated acid or base without goggles','goggles');
+ chk(!f.acidOut,'Concentrated acid handled only in the fume hood','Tried to measure 16 M HNO₃ outside the fume hood','hood');
+ {const v=r1.acidV1!=null?r1.acidV1:r1.acidV;if(v!=null)chk(Math.abs(v-4.0)<=0.25,`Measured 4.0 mL of 16 M HNO₃ in the cylinder (${v.toFixed(1)} mL)`,`Measured ${v.toFixed(1)} mL of 16 M HNO₃ (the manual says 4.0 mL)`,'hno3','Measured 4.0 mL of 16 M HNO₃ in the cylinder')}
+ chk(!r1.spill,'No splashes while swirling (Reaction 1)','Solution splashed out during a hard swirl','noSplash');
+ {const mk=r2.mk!=null?r2.mk:r2.added;chk(!r2.added||Math.abs(mk-15)<=2.5,`Measured about 15 mL of 6 M NaOH by the beaker’s marks (about ${Math.round(+mk||0)} mL)`,`Added about ${Math.round(+mk||0)} mL of 6 M NaOH by the beaker’s marks (the manual says 15 mL)`,'naohVol','Measured about 15 mL of 6 M NaOH by the beaker’s marks')}
+ chk(!r2.dump,'NaOH added slowly while stirring','NaOH poured in all at once','naohSlow');
+ chk(r2frac()>=0.995,'Enough NaOH: the supernatant was colorless','Not enough NaOH: copper stayed dissolved','naohEnough');
+ chk(!r3.nostir,'Stirred the whole time while heating','Heated without stirring'+(r3.bumps?' (it bumped)':''),'stirHeat');
+ chk(r3.conv>=0.97,'Heated until all of the solid was black','Took it off the heat before all of the solid turned black','allBlack');
+ chk(!r3.dryPour,'Filter paper wetted before pouring','Poured onto dry filter paper','wetPaper');
+ chk(!r3.fast,'Poured slowly into the center of the paper','Poured quickly: solid ran past the paper','pourSlow');
+ chk(!r3.torn,'Vacuum off before lifting the paper','Lifted the paper with the vacuum still on (it tore)','vacuumOff');
+ chk(r4.und<0.01,'All of the black CuO dissolved in the H₂SO₄','Lifted the paper before all of the CuO dissolved','cuoDissolved');
+ chk(!r4.trashBlue,'Filter paper rinsed until white before it was thrown away',`Filter paper thrown away while still blue (rinsed ${r4.rinses} time(s))`,'paperWhite');
+ chk(!f.znNoTare,'Weighing paper tared before the zinc went on','Zinc scooped onto a weighing paper that was not tared (the display included the paper)','znTare');
+ if(r5.znW1!=null)chk(Math.abs(r5.znW1-1.0)<=0.1,`Weighed out about 1.0 g of zinc (${r5.znW1.toFixed(2)} g)`,`Weighed out ${r5.znW1.toFixed(2)} g of zinc (the manual says 1.0 g)`,'znMass','Weighed out about 1.0 g of zinc');
+ chk(!r5.everLumps,'Zinc added slowly with stirring (no lumps)','Zinc dumped in at once (lumps formed)','znSlow');
+ chk(r5.decBlue<0.01,'Blue color gone before decanting','Decanted while the solution was still blue','blueGone');
+ chk(!r5.decBubbles,'Bubbling stopped before decanting','Decanted while still bubbling (unreacted zinc)','bubblesDone');
+ chk(!r5.hcl,'No leftover zinc to dissolve','Needed 6 M HCl to dissolve leftover zinc','noHCl');
+ chk((r5.transLeft!=null?r5.transLeft:Math.pow(0.25,r5.trans))<0.03,'Copper rinsed completely into the massed beaker','Some copper was left behind in the first beaker','cuTransfer');
+ chk(r5.di>=3,'Washed 3 times with DI water',`Only ${r5.di} DI water wash(es)`,'di3');
+ chk(r5.ac>=3,'Washed 3 times with acetone',`Only ${r5.ac} acetone wash(es)`,'acetone3');
+ chk(!r5.diFast&&!r5.acFast,'Every decant done slowly down a stir rod',`Poured off fast ${r5.diFast+r5.acFast} time(s): fine copper lost`,'decantSlow');
+ chk(!f.finWet,'Copper dry (like dry sand) before weighing','Copper weighed before it was dry','cuDry');
+ chk(!f.finOut,'Outside of the beaker dried before weighing','Weighed with water on the outside of the beaker','outsideDry');
+ chk(!f.finHot,'Beaker cooled before weighing','Weighed the beaker while it was still warm','cool');
+ Object.keys(WASTE_ITEMS).forEach(k=>{const w=S.waste&&S.waste[k],it=WASTE_ITEMS[k],nm=it[2][0].toUpperCase()+it[2].slice(1);if(w)chk(w===it[1],`${nm} went in the ${wasteName(it[1])}`,`${nm} went in the ${wasteName(w)} (it belongs in the ${wasteName(it[1])})`,'w'+k)});
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,t])=>`<li>${ok?'✅':'⚠️'} ${esc(t)}</li>`).join('')}</ul></section>`}
@@ -1288,6 +1288,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'observations',code:'Exp 2a',key:'vlabStats.observations.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];const near=(a,b,t)=>Math.abs(a-b)<=t;
  if(!near(CU+15.999,CUO,0.01))out.push('CuO molar mass');

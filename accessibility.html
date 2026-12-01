@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accessibility · CHEM 1A Make-up Experiments</title>
+<meta name="author" content="Daniel Kwasniewski">
+<meta name="description" content="Accessibility statement for the CHEM 1A Make-up Experiments: the WCAG 2.1 AA target, the tests that are run, what works, and the known limits.">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/lab.css?v=18"><link rel="stylesheet" href="shared/fcc.css?v=2">
+<script src="shared/badges.js?v=1"></script>
+<style>
+.doc{max-width:900px;margin:0 auto;padding:24px 18px 40px}
+.doc h1{font-size:clamp(28px,4vw,40px);margin:6px 0 8px;letter-spacing:-.02em}
+.doc h2{font-size:22px;margin:28px 0 8px}
+.doc p,.doc li{font-size:16px;line-height:1.55;color:#2c3a46}
+.doc li{margin:3px 0}
+.doc .card{background:#fff;border:1px solid var(--line);border-left:6px solid var(--red);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);margin:12px 0}
+.doc code{font-size:14px;background:#f1f5f8;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.doc .ids{overflow-wrap:anywhere}
+.doc .date{color:var(--muted);font-size:15px}
+a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;overflow:visible;z-index:1000;background:#fff;color:#0b3a6a;padding:10px 16px;border-radius:10px;border:3px solid #0b3a6a;font-weight:800;text-decoration:none}
+</style></head><body>
+<a class="sr" href="#main">Skip to the accessibility statement</a>
+<header><div class="fccstrip"><div class="in"><span>Fresno City College · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry Department</a></span><a href="https://www.fresnocitycollege.edu/">fresnocitycollege.edu</a></div></div>
+<div class="topbar"><div class="in"><a class="brand" href="./"><span class="mk" aria-hidden="true" id="hubLogo"></span><span>CHEM 1A Make-up Experiments<small>Fresno City College · Chemistry</small></span></a>
+ <nav aria-label="Make-up experiments"><a href="./#labs">Experiments</a><a href="handouts/">Instructor handouts</a><a href="accessibility.html" aria-current="page">Accessibility</a><a href="credits.html">Credits &amp; license</a></nav></div></div></header>
+<main class="doc" id="main">
+<h1>Accessibility statement</h1>
+<p class="date">Last updated December 1, 2026.</p>
+<p>The 12 CHEM 1A Make-up Experiments are built to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA, the standard California community colleges follow. This page says what has been tested, what works, and what has not been tested yet. It does not claim more than those tests show.</p>
+
+<h2>How the labs are checked</h2>
+<ul>
+<li><b>Automated scan in every robot check.</b> Each lab has a robot check (<code>tools/check-&lt;lab&gt;.js</code>) that plays the lab like a careful student and like a sloppy one. On every station and on the main bench screens it runs axe-core for WCAG 2.1 A and AA, and it fails if axe finds a problem or if the page logs an error.</li>
+<li><b>Keyboard-only runs.</b> The robot checks press bench buttons, hold buttons and sliders with the keyboard (Enter, Space, the arrow keys) and fail if keyboard focus is lost. A keyboard audit on November 29, 2026 tried about 100 key presses across all 12 labs.</li>
+<li><b>320 px reflow.</b> Each check loads the stations 320 px wide, with and without WCAG text spacing, and fails if the page scrolls sideways. It also checks the 375 px phone layout.</li>
+<li><b>iPhone taps.</b> The labs are tap-tested during development on an iPhone in the simulator (Safari): quick taps, press-and-hold buttons and drags.</li>
+<li><b>Screen-reader behavior, by script.</b> The checks confirm that there is one live region, outside the lab station, and that it stays quiet while the student does nothing. In several labs they also check that a picture's words name what it shows, with no verdict.</li>
+</ul>
+<p>Automated tools cannot judge everything. See "Known limits" below.</p>
+
+<h2>What works</h2>
+<ul>
+<li><b>Keyboard.</b> Every control is a real button, field or slider. Press-and-hold buttons (stopcock, wash bottle, pours, the cold tap) work by holding Space or Enter, and a plain click does one small step. After each action, focus goes back to the control you used (or the next one), so you do not have to tab back from the top. Each lab has a skip link and a main landmark.</li>
+<li><b>Screen-reader announcements.</b> Each lab has one live region. After an action it reads one short sentence: what you did, and what the picture now shows. Timers and particle views never talk.</li>
+<li><b>Readings in words.</b> Buret, graduated-cylinder and thermometer close-ups say which two marks the reading sits between and about how far, so the student still estimates the last digit. Pipet lines and flask marks say where the meniscus is (touching, just above, a little below). The spectroscope hairline says where it sits on the scale.</li>
+<li><b>🗣 Describe it in words.</b> Where the task is to look at something, a button describes it the way a sighted student would see it: the solids in Exp 2a and Exp 3a, and the flame in the Fire Salt Activity. Its use is noted on the report, like 👀 Show answer. In Exp 0a, the shelf items and the lab-room map are named by what they look like.</li>
+<li><b>No color-only meaning.</b> The current step is marked ▶ and is announced as the current step. Suggested buttons carry a › mark. Warnings start with ⚠️ and good news with ✅. Endpoint colors and flame colors are given in words to screen readers.</li>
+<li><b>Motion and time.</b> No lab has a time limit. Where a lab runs a clock, it has ⏸ Pause. Particle views start paused when the device asks for reduced motion, and each has a pause button.</li>
+<li><b>Phones.</b> Buttons are at least 44 px tall. On a phone the picture and the status line stay on screen while you tap the buttons above them.</li>
+<li><b>Reading tools.</b> Sample answers can be selected, so select-to-speak tools work (copying them is still blocked).</li>
+</ul>
+
+<h2>Known limits</h2>
+<ul>
+<li><b>Not yet tested with a real screen reader.</b> No one has yet done a full lab with VoiceOver or NVDA. The announcements and descriptions were checked by script, not by listening. A VoiceOver pass on one titration lab is the next planned check.</li>
+<li><b>Drags always have another path.</b> Every drag has a button, slider or key path that does the same thing: the buret stopcock (slider and hold buttons), the spectroscope hairline (◀ / ▶ buttons and arrow keys) and the eye rail in Exp 5b (arrow keys). Whether VoiceOver swipes move the Exp 5b eye rail on an iPhone has not been tested.</li>
+<li><b>Hold buttons and VoiceOver.</b> A VoiceOver double-tap on a hold button does one short step (for example, about 1 second of an open stopcock). Double-tap-and-hold should work as a real hold, but this has not been confirmed on a real phone.</li>
+<li><b>Video captions: to be confirmed.</b> The labs embed 28 YouTube videos (privacy-enhanced mode, play only on a click): 26 by ItsDrDan and 2 by others (the FCC Chemistry lab-safety video and the MEL Science flame video). Their caption status has not been checked yet and is <b>to be confirmed</b>. The two ItsDrDan videos known to lack uploaded captions (<span class="ids"><code>ckrRl0L3sr4</code> and <code>xMjXa2mliZA</code></span>) are not used in these labs. No video has a transcript yet. The flame-color class demo is mostly visual. Every lab can be finished without the videos.</li>
+<li><b>Small text inside pictures.</b> The automated scan does not check text drawn inside pictures, such as small scale numbers. Readings that matter have a zoom view and a description in words.</li>
+<li><b>Not tested:</b> Safari and Firefox keyboard focus on a desktop, 400 % browser zoom on a desktop (a 320 px window was the stand-in), the labs inside a Canvas frame with a screen reader, and the accessibility of the PDFs the labs make.</li>
+<li><b>Hands-on skills.</b> Some lab skills (reading a scale by eye, judging a color) are the point of the lab. The labs keep those tasks and give the words a sighted student would use, without giving away the answer.</li>
+</ul>
+
+<h2>Your data</h2>
+<p>Work saves only in your own browser, on your own device. "Send a copy to Dr. Dan" sends your name, email and lab record to Dr. Dan. Nothing is shared with anyone else.</p>
+
+<h2>If you find a barrier</h2>
+<div class="card">
+<p>If a control does not work with your keyboard or screen reader, a reading or picture has no words, a video has no accurate captions, or anything else gets in your way, <b>message Dr. Dan in Canvas</b>. Say which experiment and which station you are on. He will fix it in the lab, or give you another way to finish the make-up.</p>
+<p>Students who need materials in another format can also contact Fresno City College's Disabled Students Programs and Services (DSPS).</p>
+</div>
+<p>See also: <a href="credits.html">Credits and license</a> · <a href="handouts/">Instructor handouts</a></p>
+</main>
+<footer class="site">FCC CHEM 1A Make-up Experiments · Created by Dr. Dan Kwasniewski (ItsDrDan), Fresno City College · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (code: MIT)<br><span class="tm">The Fresno City College name and logos belong to Fresno City College and are not covered by this license.</span></footer>
+<script>document.getElementById('hubLogo').innerHTML = Badges.logo('1A');</script>
+<script src="shared/frame.js?v=1"></script>
+</body></html>

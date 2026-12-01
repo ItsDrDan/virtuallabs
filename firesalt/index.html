@@ -322,7 +322,7 @@ const fresh=()=>({station:'prep',name:'',email:'',mine:null,sol:{},loop:{residue
  ans:['','','','','',''],ansAssist:[0,0,0,0,0,0],dq4:{lam:DQ_LAMS[Math.floor(Math.random()*DQ_LAMS.length)],v:'',ok:false,as:false},
  started:new Date().toISOString(),flameNow:null,flameMix:null,sent:null});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
 
 /* ---------- number reading ---------- */
@@ -1268,6 +1268,40 @@ function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)re
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
  e.preventDefault();if(b)b.click()}
 window.FireSalt={get S(){return S},get BAL(){return BAL},newBal(){BAL=newBal();return BAL},render,go,want,eform,QUESTIONS,FILL_TOL,levelWords,resOf,flameAround,techNotes,RES_SEEN,get BUSY(){return BUSY}};
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'firesalt',code:'Fire Salt',key:'vlabStats.firesalt.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+/* Fire Salt answer boxes: Table 3 molar mass and grams, the ν / E / kJ/mol row for each salt, and Discussion question 4.
+   A row shares one try count, so a box counts as a miss only if the row had a wrong check before the one that solved it. */
+function statBoxes(){const B=[],g=(o,k)=>(o||{})[k];
+ SALTS.forEach(s=>{const o=S.sol[s.id]||{},c=S.calc[s.id]||{};
+  B.push({k:'mm.'+s.id,t:'Solution prep',ok:!!o.mmOK,as:!!o.mmAs,n:o.tries||0},{k:'g.'+s.id,t:'Solution prep',ok:!!o.gOK,as:!!o.gAs,n:o.tries||0});
+  ['nu','J','E'].forEach(x=>B.push({k:x+'.'+s.id,t:'Calculations',ok:!!g(c.ok,x),as:!!g(c.as,x),n:c.tries||0}))});
+ const q=S.dq4||{};B.push({k:'dq4',t:'Discussion',ok:!!q.ok,as:!!q.as,n:q.tries||0});return B}
+/* Fire Salt has no ✅/⚠️ technique summary (its Technique notes list only problems), so no technique rows are sent */
+function statTech(){return []}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  const mm={NaCl:58.44,KCl:74.55,LiCl:42.39,CaCl2:110.98,SrCl2:158.52,CuCl2:134.45,BaCl2:208.23};

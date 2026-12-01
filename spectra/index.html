@@ -452,7 +452,7 @@ const fresh=()=>{const rq=qs.get('rev');const nf=pick([1,3,4]);return {v:1,stati
  detective:false,sent:null,tours:{},notes:[]}};
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 const E=()=>S.env;
 const lamp=id=>S.lamps[id];
 const gnote=m=>{if(!S.notes.includes(m))S.notes.push(m)};
@@ -1123,17 +1123,17 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
    STATION 7: MyOpenMath sheet, PDFs, copy to Dr. Dan
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length+Object.keys(S.known.as).length+['N','air'].filter(id=>lamp(id).obsA).length}
-function techniqueList(){const L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);const ids=['Hg',...LAMP_IDS],ls=ids.map(lamp);
- const t=ids.filter(id=>lamp(id).touch);chk(!t.length,'Hands off the glowing lamp tubes','Reached for a glowing tube ('+t.map(lname).join(', ')+')');
- const lit=ids.filter(id=>{const l=lamp(id);return l.lt==='on'||Object.values(l.rec).some(r=>r.lit)});chk(!lit.length,'Room lights off for every lamp',`Room lights on while looking at ${lit.length} lamp(s)`);
- const oa=ids.filter(id=>lamp(id).offAim);chk(!oa.length,'Slit aimed at the brightest part of every lamp','Read with the slit off the brightest part of the tube ('+oa.map(lname).join(', ')+')');
- const mv=ls.reduce((a,l)=>a+l.moved,0);chk(!mv,'Held the spectroscope still and moved only the head',`Turned the spectroscope after aiming ${mv} time(s)`);
- const mi=ls.reduce((a,l)=>a+l.mir,0);chk(!mi,'Read the numbers on the scale the right way'+(E().rev?' (reversed scale)':''),`Read the reversed scale backward ${mi} time(s)`);
- const off=ls.reduce((a,l)=>a+Object.values(l.rec).filter(r=>r.d>1.5).length,0);chk(!off,'Hairline centered on every line',`Hairline off the middle of ${off} line(s)`);
- const nl=ls.reduce((a,l)=>a+l.miss,0);chk(nl<=2,'Recorded only lines that were under the hairline',`Tried to record with no line under the hairline ${nl} time(s)`);
- chk(!lamp('H').h410,'Chose hydrogen’s n = 5 → 2 line as “violet”','Tried the faint n = 6 → 2 line as hydrogen’s violet line');
- chk(!S.gr.flip,'Calibration graph: known on x, measured on y','Put the axes the wrong way round first');
- chk(!S.gr.badType,'Calibration graph: XY scatter plot','Tried a chart type other than XY scatter');
+function techniqueList(){const L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)};const ids=['Hg',...LAMP_IDS],ls=ids.map(lamp);
+ const t=ids.filter(id=>lamp(id).touch);chk(!t.length,'Hands off the glowing lamp tubes','Reached for a glowing tube ('+t.map(lname).join(', ')+')','handsOff');
+ const lit=ids.filter(id=>{const l=lamp(id);return l.lt==='on'||Object.values(l.rec).some(r=>r.lit)});chk(!lit.length,'Room lights off for every lamp',`Room lights on while looking at ${lit.length} lamp(s)`,'lightsOff');
+ const oa=ids.filter(id=>lamp(id).offAim);chk(!oa.length,'Slit aimed at the brightest part of every lamp','Read with the slit off the brightest part of the tube ('+oa.map(lname).join(', ')+')','aim');
+ const mv=ls.reduce((a,l)=>a+l.moved,0);chk(!mv,'Held the spectroscope still and moved only the head',`Turned the spectroscope after aiming ${mv} time(s)`,'still');
+ const mi=ls.reduce((a,l)=>a+l.mir,0);chk(!mi,'Read the numbers on the scale the right way'+(E().rev?' (reversed scale)':''),`Read the reversed scale backward ${mi} time(s)`,'scale','Read the numbers on the scale the right way');
+ const off=ls.reduce((a,l)=>a+Object.values(l.rec).filter(r=>r.d>1.5).length,0);chk(!off,'Hairline centered on every line',`Hairline off the middle of ${off} line(s)`,'hairline');
+ const nl=ls.reduce((a,l)=>a+l.miss,0);chk(nl<=2,'Recorded only lines that were under the hairline',`Tried to record with no line under the hairline ${nl} time(s)`,'onHairline');
+ chk(!lamp('H').h410,'Chose hydrogen’s n = 5 → 2 line as “violet”','Tried the faint n = 6 → 2 line as hydrogen’s violet line','hViolet');
+ chk(!S.gr.flip,'Calibration graph: known on x, measured on y','Put the axes the wrong way round first','axes');
+ chk(!S.gr.badType,'Calibration graph: XY scatter plot','Tried a chart type other than XY scatter','scatter');
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre&&S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with Show answer':''}.</small></p></section>`}
@@ -1234,6 +1234,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'spectra',code:'Exp 8a',key:'vlabStats.spectra.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  [[5,434.0],[4,486.1],[3,656.3]].forEach(([n,x])=>{if(Math.abs(lamNm(n)-x)>0.3)out.push('Rydberg n='+n+' '+lamNm(n).toFixed(2))});

@@ -337,7 +337,7 @@ const fresh=()=>{return {v:1,station:'setup',name:'',email:'',
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},ans:['',''],ansAssist:[0,0],dsel:{a:{},ok:false,tries:0,as:false,fb:''},detective:false,sent:null}};
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- number reading ---------- */
@@ -1308,24 +1308,24 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();const D=S.dsel;
    STATION 6: MyOpenMath sheet, PDFs, copy to Dr. Dan
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length+(S.dsel&&S.dsel.as?1:0)}
-function techniqueList(){const a1=kept(1),a2=kept(2),all=[...a1,...a2],L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);const n=f=>all.filter(f).length;
- chk(S.setup.di>=3,'Buret rinsed 3 times with DI water',`Buret rinsed with DI water only ${S.setup.di} of 3 times`);
- chk(S.setup.cond>=3,'Buret conditioned 3 times with NaOH',`Buret conditioned with NaOH only ${S.setup.cond} of 3 times`);
- const px=n(t=>t.flags.some(f=>/parallax/.test(f)));chk(!px,'Every buret reading taken at eye level',`Eye not level with the liquid in ${px} kept trial(s)`);
- const bb=n(t=>t.flags.some(f=>/bubble/.test(f)));chk(!bb,'No air bubble in the tip during trials',`Air bubble in the tip in ${bb} kept trial(s)`);
- const pr=a1.filter(t=>!t.fl.rinsed&&!t.w.back).length;chk(!pr,'Weigh paper rinsed into the flask, or weighed again (by difference)',`Weigh paper not rinsed in ${pr} trial(s)`);
+function techniqueList(){const a1=kept(1),a2=kept(2),all=[...a1,...a2],L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)};const n=f=>all.filter(f).length;
+ chk(S.setup.di>=3,'Buret rinsed 3 times with DI water',`Buret rinsed with DI water only ${S.setup.di} of 3 times`,'diRinse');
+ chk(S.setup.cond>=3,'Buret conditioned 3 times with NaOH',`Buret conditioned with NaOH only ${S.setup.cond} of 3 times`,'naohCond');
+ const px=n(t=>t.flags.some(f=>/parallax/.test(f)));chk(!px,'Every buret reading taken at eye level',`Eye not level with the liquid in ${px} kept trial(s)`,'eyeLevel');
+ const bb=n(t=>t.flags.some(f=>/bubble/.test(f)));chk(!bb,'No air bubble in the tip during trials',`Air bubble in the tip in ${bb} kept trial(s)`,'noBubble');
+ const pr=a1.filter(t=>!t.fl.rinsed&&!t.w.back).length;chk(!pr,'Weigh paper rinsed into the flask, or weighed again (by difference)',`Weigh paper not rinsed in ${pr} trial(s)`,'paperRinse');
  const bd=a1.filter(t=>t.w.back===2&&(t.w.reTare||t.fl.rinsed)).length;if(bd)chk(false,'',`Weighing by difference went wrong in ${bd} trial(s): the balance was tared again, or the paper was also rinsed (see 📓 Your data notes)`);
- if(all.some(t=>t.halves)){const wl=n(t=>(t.wallEnd||0)>0.001);chk(!wl,'Partial drops rinsed down into the flask',`Part of a drop left on the flask wall in ${wl} kept trial(s)`)}
- const sw=a1.filter(t=>!t.fl.swirled).length;chk(!sw,'Oxalic acid dissolved before titrating',`Titrated with crystals undissolved in ${sw} trial(s)`);
- const wt=a2.filter(t=>t.pip.dil<1).length;chk(!wt,'Pipet rinsed with soda before use',`Wet pipet diluted the soda in ${wt} trial(s)`);
- const fz=a2.filter(t=>t.pip.co2).length;chk(!fz,'Used flat (de-carbonated) soda',`Fizzy soda from a fresh can in ${fz} trial(s)`);
- const pl=a2.filter(t=>t.pip.level>0.01).length;chk(!pl,'Pipet meniscus set on the line',`Pipet meniscus set above the line in ${pl} trial(s)`);
- const bl=a2.filter(t=>t.pip.blown).length;chk(!bl,'Pipet allowed to drain (not blown out)',`Pipet blown out in ${bl} trial(s)`);
- const fp=n(t=>t.end==='faint pink');chk(fp===all.length,`All ${all.length} endpoints faint pink`,`${fp} of ${all.length} endpoints faint pink (others: ${all.filter(t=>t.end!=='faint pink').map(t=>t.end).join(', ')})`);
- const wa=n(t=>t.watched);chk(wa===all.length,'Waited 15 s for the color at every endpoint',`Waited 15 s at ${wa} of ${all.length} endpoints`);
- const ind=n(t=>t.fl.ind<2||t.fl.ind>3);chk(!ind,'Used 2 or 3 drops of indicator',`Indicator amount off in ${ind} trial(s)`);
+ if(all.some(t=>t.halves)){const wl=n(t=>(t.wallEnd||0)>0.001);chk(!wl,'Partial drops rinsed down into the flask',`Part of a drop left on the flask wall in ${wl} kept trial(s)`,'wallDrops')}
+ const sw=a1.filter(t=>!t.fl.swirled).length;chk(!sw,'Oxalic acid dissolved before titrating',`Titrated with crystals undissolved in ${sw} trial(s)`,'dissolved');
+ const wt=a2.filter(t=>t.pip.dil<1).length;chk(!wt,'Pipet rinsed with soda before use',`Wet pipet diluted the soda in ${wt} trial(s)`,'pipRinse');
+ const fz=a2.filter(t=>t.pip.co2).length;chk(!fz,'Used flat (de-carbonated) soda',`Fizzy soda from a fresh can in ${fz} trial(s)`,'flatSoda');
+ const pl=a2.filter(t=>t.pip.level>0.01).length;chk(!pl,'Pipet meniscus set on the line',`Pipet meniscus set above the line in ${pl} trial(s)`,'pipLine');
+ const bl=a2.filter(t=>t.pip.blown).length;chk(!bl,'Pipet allowed to drain (not blown out)',`Pipet blown out in ${bl} trial(s)`,'pipDrain');
+ const fp=n(t=>t.end==='faint pink');chk(fp===all.length,`All ${all.length} endpoints faint pink`,`${fp} of ${all.length} endpoints faint pink (others: ${all.filter(t=>t.end!=='faint pink').map(t=>t.end).join(', ')})`,'pink','All endpoints faint pink');
+ const wa=n(t=>t.watched);chk(wa===all.length,'Waited 15 s for the color at every endpoint',`Waited 15 s at ${wa} of ${all.length} endpoints`,'wait15s');
+ const ind=n(t=>t.fl.ind<2||t.fl.ind>3);chk(!ind,'Used 2 or 3 drops of indicator',`Indicator amount off in ${ind} trial(s)`,'indicator');
  /* Batch 7: the clean-up step (Lab Manual, end of Part II) is a habit too */
- if(p2Done())chk(S.p2.waste===3,'Waste neutralized with citric acid, then poured down the sink',S.p2.waste?'Waste not finished: neutralize it with citric acid until colorless, then pour it down the sink':'Waste not cleaned up: the leftover NaOH and titrated flasks were not neutralized and poured out');
+ if(p2Done())chk(S.p2.waste===3,'Waste neutralized with citric acid, then poured down the sink',S.p2.waste?'Waste not finished: neutralize it with citric acid until colorless, then pour it down the sink':'Waste not cleaned up: the leftover NaOH and titrated flasks were not neutralized and poured out','waste');
  /* Batch 7: where each kept trial stopped on the curve (after Keep or Discard), shown but not scored */
  if(all.length)L.push([null,`Where you stopped on the curve: ${[1,2].map(p=>kept(p).map((t,i)=>`Part ${p} trial ${i+1}, ${stopWhere(t)} the equivalence point`).join('; ')).filter(Boolean).join('; ')}`]);
  /* Batch 7: the student's own "Is this your endpoint?" answers, shown but not scored (ok = null: 📝, left out of the n/m count) */
@@ -1444,6 +1444,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'citric',code:'Exp 5l',key:'vlabStats.citric.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  if(Math.abs(2*1.008*3+12.011*2+15.999*6-MM_OA)>0.002)out.push('MM oxalic');

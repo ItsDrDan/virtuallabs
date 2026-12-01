@@ -420,7 +420,7 @@ const fresh=()=>{const env=makeEnv();return {v:1,station:'weigh',name:'',email:'
  ans:['','','','',''],ansAssist:[0,0,0,0,0],detective:false,sent:null,tours:{},lensW:{}}};
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 if(qs.has('reset'))S=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
 
 /* ---------- stations ---------- */
@@ -1211,29 +1211,29 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
    STATION 7: MyOpenMath sheet, PDFs, copy to Dr. Dan
    ========================================================= */
 function helpCount(){return Object.keys(S.calc.as).length+S.ansAssist.reduce((a,b)=>a+b,0)+Object.keys((S.pre&&S.pre.as)||{}).length}
-function techniqueList(){const w=S.w,rx=S.rx,z=S.zn,i=S.zi,L=[],chk=(ok,good,bad)=>L.push([!!ok,ok?good:bad]);
- chk(!w.unzeroed,'Balance zeroed with an empty pan before weighing','Weighed the empty flask without zeroing the balance');
- chk(!w.tareFlask,'Never tared with a container on the pan',`Tared with a container on the pan ${w.tareFlask} time(s)`);
- chk(!w.spilled||w.cleaned&&!(S.rec.FZI||{}).spillIn,w.spilled?'Iodine spill cleaned up right away':'No iodine spilled at the balance',w.cleaned?'Iodine spill cleaned only after the flask was weighed on it':'Iodine spilled on the balance pan and was never cleaned up');
- chk(!w.znBounce,'Zinc tipped into the flask slowly (no granules lost)','Zinc tipped in too steeply: granules bounced onto the bench');
- chk(rx.noFoilHeat===0,'Flask covered with crimped foil while heating','Heated without the foil cover (iodine and methanol vapor escaped)');
- chk(rx.highMin===0,'Reaction heated on low, below boiling','Reaction boiled on high (vapor escaped)');
- chk(rx.swirls>=3,'Swirled during the reaction',`Swirled only ${rx.swirls} time(s) during the reaction`);
- chk((rx.fAtOff??1)<=0.02,'Reaction ran until the iodine color was gone','Taken off the hot plate while iodine color remained');
- chk(!z.unsettled,'Let the zinc settle before every decant',`Decanted before the zinc settled ${z.unsettled} time(s)`);
- chk(!z.fast,'Set the flask down when only drips ran (decanted down a stirring rod)',`Kept tilting after the liquid was out ${z.fast} time(s): zinc grains slid into the beaker`);
- chk(z.washes>=3,'Zinc washed 3 times with methanol',`Zinc washed only ${z.washes} time(s)`);
- chk(!(z.resid>0.008),'No zinc iodide left on the zinc','White zinc iodide residue left on the zinc');
- chk(!((z.recWet||0)>0.002),'Zinc completely dry before weighing','Zinc still damp with methanol when weighed');
- chk(!((z.recT||0)>27),'Flask cooled to room temperature before weighing','Flask weighed while still warm');
- chk(!i.hiMin&&!(i.decomp>0.003),'Methanol evaporated on medium-low, no “smoke”','Evaporation too hot (boiling or “smoke”)');
- chk(!(i.spat>0.005),'No spattering (swirled while evaporating)','Zinc iodide spattered while evaporating');
- chk((i.offDry||0)>=2,'Heated 2 more minutes after the methanol was gone','Taken off less than 2 minutes after the methanol was gone');
- chk(!((i.recT||0)>27),'Beaker cooled before weighing','Beaker weighed while still warm');
- chk(!((i.recCool||0)>20),'Zinc iodide weighed as soon as it was cool','Zinc iodide sat out and absorbed water before weighing');
- chk(!z.burn&&!i.burn,'Hot glassware lifted with tongs','Grabbed hot glassware by hand '+((z.burn||0)+(i.burn||0))+' time(s)');
- chk(!z.waste||z.waste==='sol','Unreacted zinc put in the solid waste',`Unreacted zinc put in the ${wasteName(z.waste)} (a solid goes in the solid waste)`);
- chk(!i.waste||i.waste==='aq','Zinc iodide dissolved in water and poured into the aqueous waste',`Zinc iodide put in the ${wasteName(i.waste)} (dissolved salts in water go in the aqueous waste)`);
+function techniqueList(){const w=S.w,rx=S.rx,z=S.zn,i=S.zi,L=[],chk=(ok,good,bad,k,n)=>{const r=[!!ok,ok?good:bad];if(k){r.k=k;r.n=n||good}L.push(r)};
+ chk(!w.unzeroed,'Balance zeroed with an empty pan before weighing','Weighed the empty flask without zeroing the balance','zeroPan');
+ chk(!w.tareFlask,'Never tared with a container on the pan',`Tared with a container on the pan ${w.tareFlask} time(s)`,'noTare');
+ chk(!w.spilled||w.cleaned&&!(S.rec.FZI||{}).spillIn,w.spilled?'Iodine spill cleaned up right away':'No iodine spilled at the balance',w.cleaned?'Iodine spill cleaned only after the flask was weighed on it':'Iodine spilled on the balance pan and was never cleaned up','spill','No iodine left on the balance (none spilled, or cleaned up right away)');
+ chk(!w.znBounce,'Zinc tipped into the flask slowly (no granules lost)','Zinc tipped in too steeply: granules bounced onto the bench','znSlow');
+ chk(rx.noFoilHeat===0,'Flask covered with crimped foil while heating','Heated without the foil cover (iodine and methanol vapor escaped)','foil');
+ chk(rx.highMin===0,'Reaction heated on low, below boiling','Reaction boiled on high (vapor escaped)','lowHeat');
+ chk(rx.swirls>=3,'Swirled during the reaction',`Swirled only ${rx.swirls} time(s) during the reaction`,'swirl');
+ chk((rx.fAtOff??1)<=0.02,'Reaction ran until the iodine color was gone','Taken off the hot plate while iodine color remained','iodineGone');
+ chk(!z.unsettled,'Let the zinc settle before every decant',`Decanted before the zinc settled ${z.unsettled} time(s)`,'settle');
+ chk(!z.fast,'Set the flask down when only drips ran (decanted down a stirring rod)',`Kept tilting after the liquid was out ${z.fast} time(s): zinc grains slid into the beaker`,'decant');
+ chk(z.washes>=3,'Zinc washed 3 times with methanol',`Zinc washed only ${z.washes} time(s)`,'wash3');
+ chk(!(z.resid>0.008),'No zinc iodide left on the zinc','White zinc iodide residue left on the zinc','noResidue');
+ chk(!((z.recWet||0)>0.002),'Zinc completely dry before weighing','Zinc still damp with methanol when weighed','znDry');
+ chk(!((z.recT||0)>27),'Flask cooled to room temperature before weighing','Flask weighed while still warm','znCool');
+ chk(!i.hiMin&&!(i.decomp>0.003),'Methanol evaporated on medium-low, no “smoke”','Evaporation too hot (boiling or “smoke”)','evapHeat');
+ chk(!(i.spat>0.005),'No spattering (swirled while evaporating)','Zinc iodide spattered while evaporating','noSpatter');
+ chk((i.offDry||0)>=2,'Heated 2 more minutes after the methanol was gone','Taken off less than 2 minutes after the methanol was gone','heat2min');
+ chk(!((i.recT||0)>27),'Beaker cooled before weighing','Beaker weighed while still warm','beakerCool');
+ chk(!((i.recCool||0)>20),'Zinc iodide weighed as soon as it was cool','Zinc iodide sat out and absorbed water before weighing','weighSoon');
+ chk(!z.burn&&!i.burn,'Hot glassware lifted with tongs','Grabbed hot glassware by hand '+((z.burn||0)+(i.burn||0))+' time(s)','tongs');
+ chk(!z.waste||z.waste==='sol','Unreacted zinc put in the solid waste',`Unreacted zinc put in the ${wasteName(z.waste)} (a solid goes in the solid waste)`,'wasteZn');
+ chk(!i.waste||i.waste==='aq','Zinc iodide dissolved in water and poured into the aqueous waste',`Zinc iodide put in the ${wasteName(i.waste)} (dissolved salts in water go in the aqueous waste)`,'wasteZnI2');
  return L}
 const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList();return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' answer(s) shown':''}.</small></p></section>`}
@@ -1335,6 +1335,35 @@ const VIDEO={list:[
   const p=$('vplay');if(p)p.onclick=()=>this.render(true);
   $('vidBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{this.cur=b.dataset.v;this.render(true)})}};
 
+/* ---------- anonymous practice stats for Dr. Dan's Professor Hub (../shared/track.js, MIT) ----------
+   track.js sends only from itsdrdan.github.io and honors Do Not Track / Global Privacy Control (anywhere else it sends nothing).
+   One record per answer box, the first time it resolves on this device (ver 'out1': pick 0 = right on the first try,
+   1 = right after a miss, 3 = answer shown), and one per technique-summary row the first time the report station shows it.
+   Sent: game, course, lab, box or row id, topic, right/wrong. Never names, emails or typed answers.
+   What was sent is remembered in localStorage (STAT.key), so 🔄 Start over never sends a box again; boxes finished before
+   this code existed are marked sent without sending. */
+const STAT={lab:'formula',code:'Exp 3a',key:'vlabStats.formula.v1',report:false};
+const STAT_SEEN={};   /* tries on each open box at the last save, so a box solved together with a wrong one in its row still counts as first try */
+function statBoxes(){const P=S.pre||{},c=S.calc||{},g=(o,k)=>(o||{})[k];
+ return [...PRE.map(q=>({k:'pre.'+q.id,t:'Pre-lab',ok:!!g(P.ok,q.id),as:!!g(P.as,q.id),n:g(P.tries,q.id)||0})),
+  ...Object.keys(CALC).map(k=>({k,t:'Calculations',ok:!!g(c.ok,k),as:!!g(c.as,k),n:g(c.tries,k)||0}))]}
+function statTech(){return techniqueList().filter(r=>r.k&&r[0]!==null).map(r=>({k:r.k,n:r.n,ok:!!r[0]}))}
+function statLog(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
+function statPut(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
+function statSend(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+function statScan(){let B;try{B=statBoxes()}catch(e){return}let L=statLog(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ B.forEach(b=>{if(!b.ok){STAT_SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
+  const miss=((b.k in STAT_SEEN)?STAT_SEEN[b.k]:b.n||0)>0;
+  statSend({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+ if(n||base)statPut(L)}
+function statTechSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=statTech()}catch(e){return}const L=statLog()||{};let n=0;
+ R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;statSend({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
+ if(n)statPut(L)}
+{const rr=renderReport;renderReport=function(){const out=rr.apply(this,arguments);STAT.report=true;statTechSend();return out}}
+function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ s.onload=()=>{statScan();if(STAT.report&&S.station==='report')statTechSend()};document.head.appendChild(s)}
+window.VLStats={key:STAT.key,scan:statScan,boxes:()=>statBoxes(),tech:()=>statTech(),techSend:statTechSend};
+statScan();loadTrack();
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  if(Math.abs(PCT_TH-20.48)>0.005)out.push('theoretical % Zn '+PCT_TH);
