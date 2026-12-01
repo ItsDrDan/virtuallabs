@@ -393,7 +393,13 @@ function wireGo(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclic
 /* =========================================================
    STATION 1: make the 1 M solutions (MOM Table 3)
    ========================================================= */
-let BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};
+/* Batch 7: the weigh boat has mass (about 1.3–1.7 g). The balance reads boat + salt − whatever was zeroed at the last Tare.
+   Adding salt before taring is allowed (don't block mistakes): the reading then includes the boat, the student weighs to that
+   number, and less salt goes into the flask than the recorded mass says. Taring with salt already in the boat zeroes that salt
+   out, so more salt goes in. Both are noted after stoppering, in the Data Record and in the technique notes. */
+const newBal=()=>{const b={tared:false,late:false,boat:Math.round((1.3+Math.random()*0.4)*1e4)/1e4,zero:0,added:0,water:0,step:'weigh'};b.reading=b.boat;return b};
+const balRead=()=>Math.round((BAL.boat+BAL.added-BAL.zero)*1e4)/1e4;
+let BAL=newBal();
 const SAFETY=`<div class="safety" role="note"><b>🥽 Safety (Lab Manual)</b><ul><li>Tie long hair and sleeves back, away from the open flame.</li><li>Wear goggles the whole time.</li><li>Most of these chemicals are irritants. Wash your hands when you finish.</li><li>Waste: when your table is done, all solutions go in the <b>aqueous waste</b>.</li></ul></div>`;
 function renderPrep(){
  const st=$('station');
@@ -484,12 +490,13 @@ function renderWeigh(){
  if(o.M){
   const allMath=SALTS.every(x=>S.sol[x.id]?.mmOK&&S.sol[x.id]?.gOK);const short=o.vol!=null&&o.vol<100-FILL_TOL;
   area.innerHTML=`${BAL.step==='fill'&&BAL.stoppered?`<div class="scene" style="max-width:420px;margin:0 auto 10px">${flaskSVG(s)}</div>`:''}<div class="qbox"><b>✅ Your flask is stoppered, mixed and labeled.</b> You weighed <b>${o.mass.toFixed(4)} g</b> of ${s.f}: ${o.mass.toFixed(4)} g ÷ ${s.mm.toFixed(2)} g/mol ÷ 0.10000 L = <b>${o.M.toFixed(3)} M</b>.</div>
+  ${o.tare?`<div class="fb bad">⚠️ ${tareWords(o,s)} Your report will note it. You can remake the flask.</div>`:''}
   ${short?`<div class="fb bad">⚠️ You stoppered it with the meniscus <b>below the mark</b>, about ${(100-o.vol).toFixed(1)} mL short. The real volume is less than 100.00 mL. So the solution is more concentrated than your number says. Your report will note it. You can remake the flask.</div>`:''}
   ${allMath?`<div class="fb good">Your table mates finished their flasks too. Time for flame tests!</div>${nextBtn('flame','Go to flame tests')}`:`<div class="fb info">Finish the other calculations above to complete this station.</div>`}
   <div class="btnrow"><button class="btn lab" id="redo">↺ Remake my flask</button></div>`;
-  $('redo').onclick=()=>{delete o.M;delete o.mass;delete o.vol;BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};save();render();clearSticky()};wireGo();return;
+  $('redo').onclick=()=>{delete o.M;delete o.mass;delete o.vol;delete o.salt;delete o.tare;delete o.boat;BAL=newBal();save();render();clearSticky()};wireGo();return;
  }
- const target=myGrams(s);const inRange=Math.abs(BAL.added-target)<=0.05;
+ const target=myGrams(s);const inRange=Math.abs(BAL.reading-target)<=0.05;
  const steps=[['Put a weigh boat on the balance',true],['Tare the balance',BAL.tared],[`Add ${s.f} until you are within 0.05 g of ${target.toFixed(2)} g`,BAL.step!=='weigh'],
   ['Transfer to the 100 mL volumetric flask',BAL.step==='fill'],['Fill the flask to the mark',false],['Stopper it and mix',false]];
  const nowIdx=steps.findIndex(x=>!x[1]);
@@ -501,8 +508,8 @@ function renderWeigh(){
    <div class="btnrow"><button class="btn lab" id="tare">Tare (zero)</button></div>
    <div class="btnrow"><button class="btn lab" data-add="1">🥄 Scoop (about 1 g)</button><button class="btn lab" data-add="0.1">Small scoop (about 0.1 g)</button></div>
    <div class="btnrow"><button class="btn lab" data-add="0.01">Tap spatula (about 0.01 g)</button><button class="btn lab" data-add="-0.2">↩ Remove a little</button></div>
-   <div class="btnrow"><button class="btn dark" id="transfer" ${inRange&&BAL.tared?'':'disabled'}>Transfer to flask →</button></div>
-   <p class="tip" data-obs tabindex="-1">${!BAL.tared?'The empty weigh boat has mass. Tap Tare (zero) first, so the reading is only your salt.':inRange?'In range. Transfer it!':BAL.added<target?'Keep adding until the reading is close to your number. Smaller scoops as you get near.':'That is past your number. Remove a little.'}</p>`
+   <div class="btnrow"><button class="btn dark" id="transfer" ${inRange?'':'disabled'}>Transfer to flask →</button></div>
+   <p class="tip" data-obs tabindex="-1">${inRange?'In range. Transfer it!':BAL.reading<target?'Keep adding until the reading is close to your number. Smaller scoops as you get near.':'That is past your number. Remove a little.'}</p>`
   :`<div class="btnrow"><button class="btn lab" id="pour">🚰 Pour water</button><button type="button" class="btn lab hold" id="squeeze" aria-pressed="false">🧴 Wash bottle: hold to squeeze</button></div>
    <div class="btnrow"><button class="btn lab" id="drop">💧 One drop</button><button class="btn lab" id="stopper">Stopper it and mix</button></div>
    <div class="btnrow"><button class="btn hint" id="fillHint">💡 Hint</button></div>
@@ -510,14 +517,13 @@ function renderWeigh(){
    <p class="tip" id="fillTip">The longer you squeeze the wash bottle, the faster it flows. A quick tap gives a small squirt (keyboard: hold Space). Swirl to dissolve as you go. Water you add cannot be taken back out.</p><div id="fillFb" data-obs tabindex="-1"></div>`}
  </div><div class="scenecol"><div class="scene" id="scene">${BAL.step==='weigh'?balanceSVG(s):flaskSVG(s)}</div></div></div>`;
  if(BAL.step==='weigh'){
-  $('tare').onclick=()=>{BAL.tared=true;BAL.reading=0;BAL.added=0;renderWeigh();A11Y.say('Tared. The balance reads 0.0000 g.')};
-  area.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
-   if(!BAL.tared){toast('Tap Tare (zero) first.');return}
+  $('tare').onclick=()=>{if(BAL.added>0)BAL.late=true;BAL.tared=true;BAL.zero=BAL.boat+BAL.added;BAL.reading=balRead();renderWeigh();A11Y.say('Tared. The balance reads 0.0000 g.')};
+  area.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{   /* Batch 7: no "Tare first" stop: salt can go in before taring */
    const a=+b.dataset.add;let d=a*(0.75+Math.random()*0.5);if(a<0)d=Math.max(-BAL.added,d);
-   BAL.added=Math.max(0,BAL.added+d);BAL.reading=BAL.added;renderWeigh();A11Y.say(`The balance reads ${BAL.reading.toFixed(4)} g.`)});
-  $('transfer').onclick=()=>{BAL.step='fill';BAL.water=0;BAL.hint=0;renderWeigh();clearSticky();A11Y.say('Transferred to the 100 mL volumetric flask. Now add water.')};
+   BAL.added=Math.max(0,BAL.added+d);BAL.reading=balRead();renderWeigh();A11Y.say(`The balance reads ${BAL.reading.toFixed(4)} g.`)});
+  $('transfer').onclick=()=>{BAL.rec=BAL.reading;BAL.step='fill';BAL.water=0;BAL.hint=0;renderWeigh();clearSticky();A11Y.say('Transferred to the 100 mL volumetric flask. Now add water.')};
  }else{
-  const ruin=msg=>{S.ruined=(S.ruined||0)+1;save();BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};renderWeigh();
+  const ruin=msg=>{S.ruined=(S.ruined||0)+1;save();BAL=newBal();renderWeigh();
    const f=$('weighArea').querySelector('.qbox');if(f)f.insertAdjacentHTML('afterend',`<div class="fb bad">${msg}</div>`);A11Y.say(msg)};
   const fill=(add,what)=>{BAL.water=Math.round((BAL.water+add)*1000)/1000;BAL.dropped=add<1;
    if(BAL.water>104){toast('The flask overflowed.');ruin('⚠️ The flask overflowed. This solution is ruined: dump it in the aqueous waste and make it again, starting from the weighing.');return}
@@ -540,7 +546,9 @@ function renderWeigh(){
    $('fillFb').innerHTML=`<div class="hintbox">${h.slice(0,Math.min(BAL.hint,3)).join('<br>')}${BAL.hint<3?'<br><small>Tap 💡 Hint for the next step.</small>':''}</div>`;A11Y.say($('fillFb').innerHTML)};
   $('stopper').onclick=()=>{const off=BAL.water-100;
    if(off>FILL_TOL){ruin('⚠️ You stopper the flask and look again. The bottom of the meniscus is <b>above the mark</b>. There is too much water, so the solution is too dilute and is ruined. Dump it in the aqueous waste and make it again, starting from the weighing.');return}
-   const o2=S.sol[s.id];o2.mass=Math.round(BAL.added*1e4)/1e4;o2.vol=Math.round(BAL.water*100)/100;o2.M=o2.mass/s.mm/0.1;BAL.stoppered=true;save();
+   const o2=S.sol[s.id];o2.mass=Math.round((BAL.rec??BAL.reading)*1e4)/1e4;o2.vol=Math.round(BAL.water*100)/100;o2.M=o2.mass/s.mm/0.1;
+   /* Batch 7: what really went in. mass = the reading the student wrote down; salt = the salt in the flask */
+   o2.salt=Math.round(BAL.added*1e4)/1e4;o2.tare=!BAL.tared?'none':BAL.late?'late':'';o2.boat=BAL.boat;if(!o2.tare){delete o2.tare;delete o2.boat}BAL.stoppered=true;save();
    toast('Stoppered. Invert to mix, then label it.');buildModes();renderWeigh();A11Y.say('Stoppered, mixed and labeled.')};
  }
 }
@@ -582,7 +590,7 @@ function flaskSVG(s){const f=Math.min(1.045,BAL.water/100);const tint=s.id==='Cu
  <text x="200" y="228" text-anchor="middle" fill="#ffffff" opacity=".55" font-size="12" font-family="Inter,system-ui,sans-serif">100 mL ± 0.08</text>
  <path d="M150 196 C140 210 138 222 140 232" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
  ${BAL.water>=NECK_AT?meniscusZoom(tint):`<text x="330" y="160" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.id}</text>
- <text x="330" y="180" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${BAL.added.toFixed(4)} g</text>`}</svg>`}
+ <text x="330" y="180" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${(BAL.rec??BAL.reading).toFixed(4)} g</text>`}</svg>`}
 /* the small copy of the zoom beside the buttons on phones */
 const zoomI=s=>`<svg class="zoomi" viewBox="22 0 156 150" aria-hidden="true" focusable="false"><rect x="22" y="0" width="156" height="150" rx="12" fill="#22303d"/>${meniscusZoom(s.id==='CuCl2'?'#5fc2d6':'#a9d4ff',true)}</svg>`;
 function meniscusZoom(tint,inline){
@@ -1135,6 +1143,11 @@ function header(title){const date=new Date().toLocaleDateString(undefined,{year:
  return `<section><h1>Mini Experiment: Fire Salt Activity: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
  <small>Completed with the Fire Salt Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person activity. ${helpNote()}</small></p></section>`}
 function helpCount(){return SALTS.reduce((a,s)=>{const o=S.sol[s.id]||{},c=S.calc[s.id]||{};return a+(o.mmAs?1:0)+(o.gAs?1:0)+Object.keys(c.as||{}).length+((S.plot[s.id]||{}).assist?1:0)},0)+S.ansAssist.reduce((a,b)=>a+b,0)+(S.dq4.as?1:0)+Object.keys(S.colorShown||{}).length}
+/* Batch 7: the tare mistake in words (bench note after stoppering, technique notes). Real salt in the flask vs the recorded mass. */
+function tareWords(o,s){const real=o.salt/s.mm/((o.vol||100)/1000);
+ return (o.tare==='none'?`The balance was not tared with the empty weigh boat on it, so the ${o.mass.toFixed(4)} g reading included the boat (about ${(o.boat||0).toFixed(2)} g). Only about ${o.salt.toFixed(2)} g of ${s.f} went into the flask.`
+  :`The balance was tared after ${s.f} was already in the weigh boat, so that salt was zeroed out. About ${o.salt.toFixed(2)} g of ${s.f} went into the flask, not ${o.mass.toFixed(4)} g.`)
+  +` The flask is really about ${real.toFixed(2)} M, not ${o.M.toFixed(3)} M.`}
 function helpNote(){const n=helpCount(),w=Object.values(S.wordsUsed||{}).reduce((a,b)=>a+b,0);return 'Help used: '+(n?n+' time(s): 👀 Show answer (marked “(shown)” below) or a sample answer.':'none.')+(w?` Flame described in words: ${w} time(s), marked “(W)” in Table 1.`:'')}
 const W=id=>wordsN(id)?' <i>(W)</i>':'';
 const SA=b=>b?' <i>(shown)</i>':'';
@@ -1142,10 +1155,11 @@ function dataRecordHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};
  return header('Data Record')+`<section><h2>Table 1. Flame Test Observations</h2><table><tr><th>Metal ion</th><th>Salt solution (1 M)</th><th>Observed flame color</th><th>Estimated wavelength (nm)</th></tr>
  ${SALTS.map(s=>{const o=S.obs[s.id]||{};return `<tr><td>${s.ion}</td><td>${s.f}</td><td>${o.color||''}${o.words?' ('+esc(o.words)+')':''}${W(s.id)}${SA((S.colorShown||{})[s.id])}</td><td>${o.lam||''}</td></tr>`}).join('')}</table>
  <p><b>Unknown:</b> flame color ${S.unknown.color||'—'}${W('UNK')}; identified as <b>${S.unknown.guess?saltBy(S.unknown.guess).ion:'—'}</b>.</p></section>
- <section><h2>Solution I prepared</h2><p>${mine.f}: weighed ${ms.mass?ms.mass.toFixed(4):'—'} g on the analytical balance (tared weigh boat), transferred to a 100-mL volumetric flask, ${ms.vol!=null&&ms.vol<100-FILL_TOL?`stoppered with the meniscus <b>below the mark</b> (about ${(100-ms.vol).toFixed(1)} mL short of 100.00 mL)`:'diluted to the mark (100.00 mL)'}.${S.ruined?` Overfilled past the mark and remade: ${S.ruined} time(s).`:''}</p></section>
+ <section><h2>Solution I prepared</h2><p>${mine.f}: weighed ${ms.mass?ms.mass.toFixed(4):'—'} g on the analytical balance (${ms.tare==='none'?'weigh boat <b>not tared</b>':ms.tare==='late'?'<b>tared after salt was already in the weigh boat</b>':'tared weigh boat'}), transferred to a 100-mL volumetric flask, ${ms.vol!=null&&ms.vol<100-FILL_TOL?`stoppered with the meniscus <b>below the mark</b> (about ${(100-ms.vol).toFixed(1)} mL short of 100.00 mL)`:'diluted to the mark (100.00 mL)'}.${S.ruined?` Overfilled past the mark and remade: ${S.ruined} time(s).`:''}</p></section>
  <section><h2>Technique notes</h2><ul>${(n=>n.length?n.map(x=>`<li>${x}</li>`).join(''):'<li>Nothing unusual.</li>')(techNotes())}</ul></section>`}
 /* Batch 5 (B6): what the flame bench did, said after the fact in the report (never as a verdict on the bench) */
 function techNotes(){const T=S.tech||{},n=[];
+ {const ms=S.sol[S.mine]||{};if(ms.M&&ms.tare)n.push(tareWords(ms,saltBy(S.mine)))}
  SALTS.forEach(s=>{const o=S.obs[s.id];if(o&&o.trace)n.push(`${s.f} was tested with a trace of ${nameOf(o.trace)} still on the loop. The loop came out of the flame before the flame around it burned plain, so that color may be mixed.`)});
  if(T.mixed)n.push(`Two colors showed at once ${T.mixed} time(s), because salt from the test before was still on the loop. Those tests were done again.`);
  if(T.hotDip)n.push(`A hot loop was dipped ${T.hotDip} time(s). The drop boiled away (a hot loop can also splatter).`);
@@ -1196,7 +1210,7 @@ function renderReport(){
  const pr=html=>{$('report').innerHTML=html+LICLINE;window.print()};
  $('pData').onclick=()=>pr(dataRecordHTML());$('pCalc').onclick=()=>pr(calcResultsHTML()+answersHTML());
  if(REPORT_URL)$('send').onclick=sendCopy;
- $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over?')){localStorage.removeItem(KEY);S=fresh();BAL={tared:false,reading:0,added:0,water:0,step:'weigh'};render()}};
+ $('reset').onclick=()=>{if(confirm('Erase all of your lab data on this device and start over?')){localStorage.removeItem(KEY);S=fresh();BAL=newBal();render()}};
 }
 async function sendCopy(){
  const f=$('sendFb');
@@ -1253,7 +1267,7 @@ function quickTap(e){const t=Date.now(),quick=t-lastTE<700;lastTE=t;if(!quick)re
  if(tg.closest&&tg.closest('input,textarea,select,.hold'))return;   /* press-and-hold buttons handle their own touches */
  const b=tg.closest&&tg.closest('button,.chip,summary,label');if(b&&b.disabled){e.preventDefault();return}
  e.preventDefault();if(b)b.click()}
-window.FireSalt={get S(){return S},get BAL(){return BAL},render,go,want,eform,QUESTIONS,FILL_TOL,levelWords,resOf,flameAround,techNotes,RES_SEEN,get BUSY(){return BUSY}};
+window.FireSalt={get S(){return S},get BAL(){return BAL},newBal(){BAL=newBal();return BAL},render,go,want,eform,QUESTIONS,FILL_TOL,levelWords,resOf,flameAround,techNotes,RES_SEEN,get BUSY(){return BUSY}};
 /* ---------- self check (run selfTest() in the console) ---------- */
 window.selfTest=function(){const out=[];
  const mm={NaCl:58.44,KCl:74.55,LiCl:42.39,CaCl2:110.98,SrCl2:158.52,CuCl2:134.45,BaCl2:208.23};

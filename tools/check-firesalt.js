@@ -14,6 +14,8 @@
      and is marked "(shown)" in the report); the wavelength scale marks no window and is the same for every color; wrong λ reasons give no
      band numbers; the privacy line sits by "Send a copy to Dr. Dan"; at 375 × 667 the sticky picture does not cover the first bench
      buttons after a station opens.
+   - Batch 7: adding salt before Tare is allowed (not blocked). The balance first reads the weigh boat; an untared or late-tared weighing
+     puts a different amount of salt in the flask than the recorded mass, and the flask screen, Data Record and technique notes say so.
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
    (or from this repo: NODE_PATH=../node_modules node tools/check-firesalt.js [careful runs]) */
 const path=require('path');
@@ -45,14 +47,16 @@ async function prepMath(page){return page.evaluate(async()=>{const {$,click,F}=w
  for(const s of SALTS){$('mm_'+s.id).value=s.mm.toFixed(2);$('g_'+s.id).value=s.grams.toFixed(2);await click(document.querySelector(`[data-chk="${s.id}"]`));
   if(!(F.S.sol[s.id].mmOK&&F.S.sol[s.id].gOK))throw new Error('Step A math refused for '+s.id)}})}
 
-/* weigh the salt carefully, then fill the flask. how = 'careful' | 'over' | 'under' */
-async function weighFill(page,how){return page.evaluate(async how=>{const {$,click,hold,until,goBtns,F}=window.__R;const out={go:[],readout:[]};
+/* weigh the salt carefully, then fill the flask. how = 'careful' | 'over' | 'under'
+   tare (Batch 7) = 'first' (tare the empty boat) | 'none' (never tare) | 'late' (one scoop in, then tare): the robot always weighs to the reading */
+async function weighFill(page,how,tare='first'){return page.evaluate(async([how,tare])=>{const {$,click,hold,until,goBtns,F}=window.__R;const out={go:[],readout:[]};
  const s=saltBy(F.S.mine),target=s.grams;
- out.go.push(...goBtns());
- await click('tare');out.go.push(...goBtns());
- for(let k=0;k<200;k++){const a=F.BAL.added;if(a>target+0.05)await click(document.querySelector('[data-add="-0.2"]'));else if(a<target-1.3)await click(document.querySelector('[data-add="1"]'));
+ out.go.push(...goBtns());out.read0=F.BAL.reading;out.boat=F.BAL.boat;
+ if(tare==='late'){await click(document.querySelector('[data-add="1"]'));out.before=F.BAL.added}
+ if(tare!=='none')await click('tare');out.go.push(...goBtns());out.toast=($('toast')||{}).textContent||'';
+ for(let k=0;k<200;k++){const a=F.BAL.reading;if(a>target+0.05)await click(document.querySelector('[data-add="-0.2"]'));else if(a<target-1.3)await click(document.querySelector('[data-add="1"]'));
   else if(a<target-0.15)await click(document.querySelector('[data-add="0.1"]'));else if(a<target-0.04)await click(document.querySelector('[data-add="0.01"]'));else break}
- if(Math.abs(F.BAL.added-target)>0.05)throw new Error('could not weigh to within 0.05 g: '+F.BAL.added);
+ if(Math.abs(F.BAL.reading-target)>0.05)throw new Error('could not weigh to within 0.05 g: '+F.BAL.reading);out.salt=F.BAL.added;
  await click('transfer');window.__taps=0;
  const look=()=>{const t=$('weighArea').textContent.replace(/100(\.00)? mL/g,'');const m=t.match(/.{0,30}(≈|\d+(\.\d+)?\s*mL|On the line).{0,20}/);if(m)out.readout.push(m[0]);out.go.push(...goBtns())};
  look();
@@ -68,8 +72,8 @@ async function weighFill(page,how){return page.evaluate(async how=>{const {$,cli
  out.water=W();out.hasZoom=/Zoom on the mark/.test($('weighArea').innerHTML);
  await click('stopper');
  const o=F.S.sol[F.S.mine];out.M=o.M||null;out.vol=o.vol??null;out.mass=o.mass||null;out.ruined=F.S.ruined||0;out.step=F.BAL.step;out.target=target;
- out.msg=$('weighArea').textContent.slice(0,400);
- return out},how)}
+ out.msg=$('weighArea').textContent.slice(0,600);out.o=JSON.parse(JSON.stringify(o));
+ return out},[how,tare])}
 
 async function flameTest(page,id,clean=true){return page.evaluate(async([id,clean])=>{const {$,click,hold,sceneName,idle,F}=window.__R;
  await idle();if(clean==='early'){await hold('bClean',()=>/faint tint/.test(sceneName()),12000);await idle()}
@@ -298,7 +302,8 @@ function a11yChecks(page,fail){
   if(!f.M||Math.abs(f.vol-100)>0.08)fail(`run ${i}: careful fill not accepted at the mark (vol ${f.vol}): ${f.msg}`);
   if(Math.abs(f.mass-f.target)>0.05)fail(`run ${i}: mass off target`);
   if(!r.done.stations.every(Boolean))fail(`run ${i}: stations 1-4 not all done: ${r.done.stations}`);
-  if(/below the mark/.test(r.done.report))fail(`run ${i}: careful report says the flask was below the mark`)});
+  if(/below the mark/.test(r.done.report))fail(`run ${i}: careful report says the flask was below the mark`);
+  if(/not tared|tared after salt/.test(r.done.report)||f.o.tare||Math.abs(f.o.salt-f.mass)>1e-4)fail(`run ${i}: careful (tared) run has a tare note or salt ≠ recorded mass`)});
  console.log('careful fills (mL):',runs.map(r=>r.fill.vol).join(', '),'| M:',runs.map(r=>r.fill.M.toFixed(3)).join(', '),'| fill taps after transfer:',runs.map(r=>r.fill.fillTaps).join(', '));
  runs.forEach((r,i)=>{if(/trace of|Two colors/.test(r.done.report))fail(`run ${i}: careful run has a loop-trace note in the report`)});
  const g=r0.graph;
@@ -330,7 +335,7 @@ function a11yChecks(page,fail){
   const tb=document.getElementById('transfer');window.scrollBy(0,tb.getBoundingClientRect().top-430);await click('transfer')});   /* tapped where a thumb would be, low on the screen */await page.waitForTimeout(60);
  stick.push(await covered('#pour','Transfer (the fill bench)'));
  await page.setViewportSize({width:375,height:812});
- await page.evaluate(()=>{window.FireSalt.BAL.tared=false;window.FireSalt.BAL.added=0;window.FireSalt.BAL.water=0;window.FireSalt.BAL.step='weigh';window.FireSalt.render()});
+ await page.evaluate(()=>{window.FireSalt.newBal();window.FireSalt.render()});
  console.log('phone 375 × 667, first bench buttons above the sticky picture:',stick.join(', '));
  const over=await weighFill(page,'over');
  if(over.M||over.step!=='weigh'||over.ruined!==1)fail(`overfilled flask was not ruined (M ${over.M}, step ${over.step}, ruined ${over.ruined}, water ${over.water})`);
@@ -342,6 +347,26 @@ function a11yChecks(page,fail){
  if(!/below the mark/.test(under.msg))fail('no below-the-mark note after stoppering low');
  const rep=await page.evaluate(()=>dataRecordHTML());
  if(!/below the mark/.test(rep)||!/remade: 1/.test(rep))fail('report does not note the low fill and the remade flask');
+ /* Batch 7 (his decision 2026-12-01: "don't block mistakes"): salt can go in before Tare. Never taring: the reading includes the weigh boat,
+    so less salt goes in than the recorded mass. Taring with salt already in the boat: that salt is zeroed out, so more goes in.
+    Nothing stops the student; the flask screen, the Data Record and the technique notes say what happened. */
+ const t7={};
+ for(const mode of ['none','late']){await page.evaluate(()=>{document.getElementById('redo').click()});
+  const r=await weighFill(page,'careful',mode);t7[mode]=r;
+  r.rep=await page.evaluate(()=>dataRecordHTML());r.notes=await page.evaluate(()=>window.FireSalt.techNotes().join(' '))}
+ {const f0=fails,n=t7.none,l=t7.late;
+  if(!(n.read0>1.2&&n.read0<1.8&&Math.abs(n.read0-n.boat)<1e-6))fail('before Tare the balance should read the weigh boat (about 1.3–1.7 g), read '+n.read0);
+  if(/Tare/.test(n.toast))fail('adding salt before Tare is still blocked: '+n.toast);
+  if(!n.M||Math.abs(n.mass-n.target)>0.05)fail(`untared: the recorded mass should be the reading (${n.mass} vs ${n.target})`);
+  if(Math.abs(n.o.salt-(n.mass-n.boat))>0.002)fail(`untared: salt in the flask should be the reading minus the boat (${n.o.salt} vs ${n.mass}-${n.boat})`);
+  if(n.o.tare!=='none')fail('untared flask not marked tare:none '+JSON.stringify(n.o));
+  if(!/not tared/.test(n.msg)||!/really about/.test(n.msg))fail('untared: no note on the flask screen after stoppering: '+n.msg);
+  if(!/weigh boat <b>not tared<\/b>/.test(n.rep))fail('untared: the Data Record does not say the boat was not tared');
+  if(!/was not tared with the empty weigh boat on it/.test(n.notes)||!/really about [01]\.\d\d M/.test(n.notes))fail('untared: technique notes do not explain it: '+n.notes);
+  if(!l.M||Math.abs(l.mass-l.target)>0.05)fail(`late tare: the recorded mass should be the reading (${l.mass})`);
+  if(Math.abs(l.o.salt-(l.mass+l.before))>0.002)fail(`late tare: salt in the flask should be the reading plus the zeroed scoop (${l.o.salt} vs ${l.mass}+${l.before})`);
+  if(l.o.tare!=='late'||!/tared after salt was already in the weigh boat/.test(l.rep)||!/was tared after .{0,40} was already in the weigh boat/.test(l.notes))fail('late tare not noted: '+l.notes);
+  console.log(`Batch 7 tare mistakes allowed: untared reading ${n.mass.toFixed(4)} g = boat ${n.boat.toFixed(4)} + salt ${n.o.salt.toFixed(4)}; late tare ${l.mass.toFixed(4)} g recorded, ${l.o.salt.toFixed(4)} g in the flask${fails===f0?' OK':': see FAIL lines'}`)}
  /* sloppy robot 3: skips cleaning the loop between salts -> two colors, nothing recorded */
  await page.evaluate(async()=>{const {click}=window.__R;for(const s of SALTS)if(s.id!=='NaCl'){const o=window.FireSalt.S.sol[s.id];o.mmOK=o.gOK=true}window.FireSalt.go('flame')});
  const t1=await flameTest(page,'NaCl');await recordAll(page);

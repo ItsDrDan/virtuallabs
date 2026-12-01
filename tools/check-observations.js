@@ -45,7 +45,11 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  await type('o1','The shiny copper wire dissolved in 4.0 mL of 16 M nitric acid. A brown gas formed and the solution turned green, then blue when water was added.');
  await click('nextRx');
  /* Reaction 2 */
- await fill('naoh',14.75,15.35,careful?14.4:8.5);await click(careful?'n2Slow':'n2Dump');
+ /* Batch 7: the NaOH is measured roughly in a clean 50-mL beaker by its marks. The careful robot reads the marks (Exp2a.bkMarks = what
+    the marks say), stops near 15 and evens it out with short pours or by pouring a little into the waste; the sloppy one stops at 8.5 */
+ {const mk=()=>L.bkMarks(S().r2.cyl||0);await holdUntil('naohPour',()=>mk()>=(careful?13.5:8.5),10);
+  if(careful){let n=0;while((mk()<14.2||mk()>15.8)&&n++<30)await click(mk()>15.8?'naohOut':'naohPour')}}
+ await click(careful?'n2Slow':'n2Dump');
  await click('n2Settle');
  await pick('r2c',0);await pick('r2k',L.SEL.r2k.want());
  await type('o2','15 mL of 6 M NaOH was added slowly with stirring. A light blue gelatinous precipitate formed and the supernatant was colorless.');
@@ -229,7 +233,7 @@ function a11yChecks(page,fail){
    K.forEach(k=>{if(Exp2a.TX[k])S.tx[k]='The solution was observed closely and the color was recorded after each step.';else S.q[k]={ok:true,v:0,pick:[],tries:0,as:false,fb:''}});Exp2a.save()},n);
   await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);let n=0;while(S.r1.cyl<3.9&&++n<40)$('acidDrop').click();$('w1Acid').click();$('w1Curl').click();n=0;while(S.r1.dis<1&&++n<40)$('w1Swirl').click();$('w1Water').click()});
   await itemsDone(1);
-  await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.cur=2;Exp2a.render();Exp2a.holdUntil('naohPour',()=>S.r2.cyl>=15,10);$('n2Slow').click();$('n2Settle').click()});
+  await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.cur=2;Exp2a.render();Exp2a.holdUntil('naohPour',()=>Exp2a.bkMarks(S.r2.cyl)>=15,10);$('n2Slow').click();$('n2Settle').click()});
   await itemsDone(2);await js(()=>{const S=Exp2a.S;S.cur=3;S.clk=1;Exp2a.render();document.getElementById('h3On').click()});
   await ax('hot plate and clock (Reaction 3)');
   await js(()=>document.getElementById('h3Stir').focus());await page.keyboard.down('Space');await page.waitForTimeout(500);
@@ -258,6 +262,37 @@ function a11yChecks(page,fail){
   const zb=await js(()=>({lab:document.getElementById('scene').getAttribute('aria-label'),f:Exp2a.S.flags.znNoTare,t:Exp2a.S.flags.taredLoaded}));
   if(!/weighing paper is on the pan with gray zinc/.test(zb.lab)||zb.f||zb.t)fail('zinc on a tared paper: picture words or flags wrong '+JSON.stringify(zb));
   await ax('zinc balance');await A.reflow('zinc balance');await A.keyFocus('#zSs',{same:true});
+  /* Batch 7: NaOH in a clean beaker (Lab Manual), not a cylinder: no dropper, beaker words with no verdict, marks are rough */
+  {const f1=fails;await fresh();
+   await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.tours={prelab:1,bench:1,calc:1,disc:1,report:1};['pur','haz','bump','floc','prc'].forEach(k=>S.pre.ok[k]=true);S.station='bench';Exp2a.render();
+    ['w1Rub','w1Rinse','w1Dry'].forEach(id=>$(id).click());$('balTare').click();$('w1On').click();$('recWire').value=$('balRead').textContent.replace(' g','');$('w1Rec').click();$('gog').click();$('w1Hood').click();
+    Exp2a.holdUntil('acidPour',()=>S.r1.cyl>=4,8);$('w1Acid').click();$('w1Curl').click();let n=0;while(S.r1.dis<1&&++n<60)$('w1Swirl').click();$('w1Water').click()});
+   await itemsDone(1);
+   const b7=await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.cur=2;Exp2a.render();
+    const o={step:(document.querySelector('.steps li.now')||{}).textContent||'',grp:$('station').textContent,drop:!!$('naohDrop'),hold:!!$('naohPour')&&$('naohPour').classList.contains('hold'),out:!!$('naohOut')};
+    Exp2a.holdUntil('naohPour',()=>Exp2a.bkMarks(S.r2.cyl)>=15,10);o.lab=$('scene').getAttribute('aria-label');o.v=S.r2.cyl;o.mk=Exp2a.bkMarks(S.r2.cyl);o.cal=S.env.bkMk;return o});
+   b7.sr=await js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('sr')||{}).textContent||''),200)));await ax('NaOH beaker bench');await A.reflow('NaOH beaker bench');await page.waitForTimeout(1600);   /* a click within 1.5 s of page load is ignored as a hold's echo (VoiceOver tap after that) */
+   Object.assign(b7,await js(o=>{const S=Exp2a.S,$=id=>document.getElementById(id);
+    $('naohPour').click();o.tap=S.r2.cyl-o.v;$('n2Slow').click();o.added=S.r2.added;o.rmk=S.r2.mk;
+    o.words=[3,10,15,15.2,22,49.5,60].map(v=>Exp2a.bkWords(v*S.env.bkMk));
+    o.tech=Exp2a.techniqueList().filter(t=>/NaOH by the beaker/.test(t[1]));o.html=document.documentElement.innerHTML;return o},b7));
+   if(!/clean beaker/.test(b7.step)||/cylinder/i.test(b7.step))fail('Reaction 2 step should say a clean beaker, not a cylinder: "'+b7.step+'"');
+   if(!/6 M NaOH: a clean 50-mL beaker/.test(b7.grp)||/6 M NaOH: a 25-mL graduated cylinder/.test(b7.grp))fail('NaOH controls are not labeled as a clean 50-mL beaker');
+   if(b7.drop)fail('the rough beaker measure still has a dropper button');if(!b7.hold||!b7.out)fail('NaOH beaker needs the hold-to-pour and pour-out controls');
+   if(!/Clean 50-mL beaker of 6 M NaOH, marked every 10 mL\. The liquid is (between the 10 and 20 mL marks|at the 20 mL mark)/.test(b7.lab)||verdict.test(b7.lab))fail('beaker words missing or judging: "'+b7.lab+'"');
+   if(/meniscus|close-up/i.test(b7.lab.split('Clean 50-mL beaker')[1]||''))fail('beaker words talk about a meniscus close-up: '+b7.lab);
+   if(!/between the 10 and 20 mL marks|at the 20 mL mark/.test(b7.sr))fail('letting go of the NaOH pour was not announced with the beaker words: "'+b7.sr+'"');
+   if(!(b7.tap>0.4&&b7.tap<1.1))fail('a short pour should add about 0.5–1 mL ('+b7.tap+')');
+   if(!(b7.cal>=0.95&&b7.cal<=1.05))fail('beaker mark error outside ±5 %: '+b7.cal);
+   if(Math.abs(b7.rmk-b7.added/b7.cal)>0.02)fail('the report volume should be what the marks said ('+b7.rmk+' vs '+b7.added/b7.cal+')');
+   const W=b7.words;if(!/below the 10 mL mark/.test(W[0])||!/at the 10 mL mark/.test(W[1])||!/between the 10 and 20 mL marks, about halfway/.test(W[2])||!/between the 10 and 20 mL marks/.test(W[3])||!/between the 20 and 30/.test(W[4])||!/at the 50 mL mark/.test(W[5])||!/above the 50 mL mark/.test(W[6]))fail('beaker words wrong: '+W.join(' | '));
+   W.forEach(w=>{if(verdict.test(w)||/\d+\.\d/.test(w))fail('beaker words give a verdict or a decimal: '+w)});
+   if(!b7.tech.length||!b7.tech[0][0])fail('a 15 mL beaker measure should pass the technique line: '+JSON.stringify(b7.tech));
+   if(/25-mL graduated cylinder|6 M NaOH in a clean graduated cylinder/.test(b7.html))fail('the page still mentions the NaOH cylinder');
+   /* the marks are rough: 13 and 17 mL by the marks pass, 12 and 18 do not */
+   const edge=await js(()=>[13,17,12,18].map(m=>{const S=Exp2a.S;S.r2.added=m*S.env.bkMk;S.r2.mk=m;return Exp2a.techniqueList().find(t=>/NaOH by the beaker/.test(t[1]))[0]}));
+   if(edge.join()!=='true,true,false,false')fail('NaOH technique tolerance by the marks should be ±2.5 mL: '+edge.join());
+   console.log(`Batch 7 NaOH in a clean 50-mL beaker by its marks (mark error ${b7.cal}, stopped at ${b7.mk.toFixed(1)} mL by the marks = ${b7.v.toFixed(1)} mL)${fails===f1?' OK':': see FAIL lines'}`)}
   console.log(`Batch 5 gestures (goggles, keyboard hold + tap pour, cylinder words, stir on the clock, quiet clock, ⏸, wash bottle, zinc balance, waste choice)${fails===f0?' OK':': see FAIL lines'}`)}
  await fresh();
  /* axe on the pre-lab and on each reaction mid-way is covered by the finished-lab pass below */

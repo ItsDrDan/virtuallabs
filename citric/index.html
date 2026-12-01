@@ -566,19 +566,22 @@ function pHof(t,x){const base=t.fl.water+(t.part===2?t.pip.vol:0)+t.fl.ind*0.05,
  const Ka=t.part===1?KA_OX:KA_CIT,C=(t.part===1?(t.w.solid-t.w.lost)/MM_OA:citOnly(t)/3)/V,Cc=t.part===2?t.pip.vol*t.pip.dil*(t.pip.co2||0)/1000/V:0;
  const ch=H=>{let pr=1,sm=1,w=0;for(let j=0;j<Ka.length;j++){pr*=Ka[j]/H;sm+=pr;w+=(j+1)*pr}return C*w/sm+(Cc?Cc*4.3e-7/(H+4.3e-7):0)};
  let lo=-14,hi=0;for(let i=0;i<60;i++){const m=(lo+hi)/2,H=10**m;(H+Na-Kw/H-ch(H)>0)?hi=m:lo=m}return -(lo+hi)/2}
-function curveSVG(t){const conc=t.conc||S.bur.conc,eqV=eqTotal(t)/conc*1000,stop=t.fl.trueMl,xm=Math.max(eqV*1.25,stop*1.08),W=320,H=196,L=34,R=10,T=20,B=26;
+/* Batch 7 (Dr. Dan, 2026-12-01): how far from the equivalence point you stopped is said only after Keep or Discard
+   (endTrial's status line, and a 📝 row in the technique summary). The curve picture stays on the bench. */
+function stopWhere(t){const conc=t.conc||S.bur.conc,eqV=eqTotal(t)/conc*1000,n=Math.round((t.fl.trueMl-eqV)/DROP);return Math.abs(n)<1?'right at':`about ${Math.abs(n)} drop${Math.abs(n)>1?'s':''} ${n>0?'past':'before'}`}
+function curveSVG(t,dot){   /* Batch 7: dot = the decision is made (Keep / Discard): show where you stopped. Before that, no dot and no marker. */
+const conc=t.conc||S.bur.conc,eqV=eqTotal(t)/conc*1000,stop=t.fl.trueMl,xm=Math.max(eqV*1.25,stop*1.08),W=320,H=196,L=34,R=10,T=20,B=26;
  const X=x=>L+(x/xm)*(W-L-R),Y=p=>T+(14-p)/14*(H-T-B);let d='';for(let i=0;i<=160;i++){const x=xm*i/160;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(pHof(t,x)).toFixed(1)}
- let s=`<svg class="curve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Titration curve: pH rises slowly, then jumps steeply at the equivalence point. A dot shows where you stopped."><rect x="${L}" y="${Y(10)}" width="${W-L-R}" height="${Y(8.2)-Y(10)}" fill="#fbcfe8" opacity=".6"/><text x="${L+4}" y="${Y(10)+11}" font-size="9" fill="#9d174d">phenolphthalein turns pink</text>`;
+ let s=`<svg class="curve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Titration curve: pH rises slowly, then jumps steeply at the equivalence point.${dot?' A dot shows where you stopped.':''}"><rect x="${L}" y="${Y(10)}" width="${W-L-R}" height="${Y(8.2)-Y(10)}" fill="#fbcfe8" opacity=".6"/><text x="${L+4}" y="${Y(10)+11}" font-size="9" fill="#9d174d">phenolphthalein turns pink</text>`;
  for(let p=0;p<=14;p+=2)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#eef2f6"/><text x="${L-5}" y="${Y(p)+3}" font-size="9" text-anchor="end" fill="#64748b">${p}</text>`;
  for(let v=0;v<=xm;v+=5)s+=`<text x="${X(v)}" y="${H-12}" font-size="9" text-anchor="middle" fill="#64748b">${v}</text>`;
  s+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="#94a3b8"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#94a3b8"/><text x="${(L+W)/2}" y="${H-1}" font-size="9.5" text-anchor="middle" fill="#334155">NaOH added (mL)</text><text x="${L-5}" y="11" font-size="9.5" font-weight="700" text-anchor="end" fill="#334155">pH</text>`;
  s+=`<path d="${d}" fill="none" stroke="#1f6fa8" stroke-width="2.2"/><line x1="${X(eqV)}" x2="${X(eqV)}" y1="${T}" y2="${H-B}" stroke="#334155" stroke-dasharray="4 3"/><text x="${X(eqV)-3}" y="${T-6}" font-size="9" text-anchor="end" fill="#334155">equivalence point</text>`;
- const ps=pHof(t,stop);s+=`<circle cx="${X(stop)}" cy="${Y(ps)}" r="5" fill="#ec4899" stroke="#fff" stroke-width="1.5"/><text x="${X(stop)>W-90?X(stop)-8:X(stop)+8}" y="${Y(ps)-8}" font-size="9.5" font-weight="700" text-anchor="${X(stop)>W-90?'end':'start'}" fill="#9d174d">you stopped</text></svg>`;
- const n=Math.round((stop-eqV)/DROP);const where=Math.abs(n)<1?'right at':`about ${Math.abs(n)} drop${Math.abs(n)>1?'s':''} ${n>0?'past':'before'}`;
- return `<details class="panel" open><summary><b>📈 Your titration curve</b></summary>${s}<p class="tip" style="margin:4px 0 0">You stopped <b>${where}</b> the equivalence point, where the NaOH exactly used up the acid. Near it the pH jumps steeply, so one drop takes the flask from colorless into phenolphthalein's pink range. ${t.part===1?'Oxalic acid gives up 2 H⁺ each, so it takes 2 NaOH.':'Citric acid gives up 3 H⁺ each, one after another, so it takes 3 NaOH. Its three steps blur together, so you see one jump, above pH 7.'}</p></details>`}
-/* OPEN CALL for Dr. Dan (Batch 1, 3, 5): true = after the final reading the status names the end color and says past/good endpoint.
+ const ps=pHof(t,stop);if(dot)s+=`<g class="stopdot"><circle cx="${X(stop)}" cy="${Y(ps)}" r="5" fill="#ec4899" stroke="#fff" stroke-width="1.5"/><text x="${X(stop)>W-90?X(stop)-8:X(stop)+8}" y="${Y(ps)-8}" font-size="9.5" font-weight="700" text-anchor="${X(stop)>W-90?'end':'start'}" fill="#9d174d">you stopped</text></g>`;s+='</svg>';
+ return `<details class="panel" open><summary><b>📈 Your titration curve${dot?` (${dot})`:''}</b></summary>${s}<p class="tip" style="margin:4px 0 0">${dot?`You stopped <b>${stopWhere(t)}</b> the equivalence point. `:''}The equivalence point is where the NaOH exactly used up the acid. Near it the pH jumps steeply, so one drop takes the flask from colorless into phenolphthalein's pink range. ${t.part===1?'Oxalic acid gives up 2 H⁺ each, so it takes 2 NaOH.':'Citric acid gives up 3 H⁺ each, one after another, so it takes 3 NaOH. Its three steps blur together, so you see one jump, above pH 7.'}</p></details>`}
+/* Batch 7 (Dr. Dan, 2026-12-01): false. true = after the final reading the status names the end color and says past/good endpoint.
    false = neutral line only; the color verdict then shows only in the report's technique summary (the Batch 5 pattern). */
-const SAY_END_COLOR=true;
+const SAY_END_COLOR=false;
 function finishMsg(t,par){const e=t.end;if(!SAY_END_COLOR){say((par?'Your eye was not level with the liquid for that reading (parallax). ':'')+'Final reading recorded. Keep this trial or discard it.',par?'warn':'');return}const pre=par?'Your eye was not level with the liquid for that reading (parallax). ':'';
  const m={'faint pink':['Final reading recorded. The flask is faint pink: a good endpoint.','ok'],'light pink':['Final reading recorded. The flask is light pink, a little past a faint pink endpoint. A darker pink means extra NaOH went in.','warn'],
   'pink':['Final reading recorded. The flask is pink, past the endpoint: more NaOH went in than the acid needed.','warn'],'hot pink':['Final reading recorded. The flask is hot pink, well past the endpoint.','bad'],
@@ -764,17 +767,13 @@ function pmDraw(cv,t){const c=cv.getContext('2d'),W=PM.W,H=PM.H;const dpr=cv.wid
   if(q.k==='NW')pmPill(c,'H₂O',q.x,q.y,`rgba(191,219,254,${(1-q.age/1.6).toFixed(2)})`,'#1e3a8a','rgba(59,130,246,.4)');
   if(q.k==='IN'){const on=lk.c>0;pmPill(c,on?'In²⁻':'HIn',q.x,q.y,on?'#ff2d95':'#ffffff',on?'#fff':'#64748b',on?'#be185d':'#cbd5e1')}}
  return {free}}
-function pmCaption(t,free){const p1=t.part===1,acid=p1?'oxalic acid (H₂C₂O₄)':'citric acid (H₃C₆H₅O₇, drawn as H₃Cit)';
- const left=PM.p.filter(q=>q.k==='HA').reduce((s,q)=>s+q.h,0),lock=pmLocked(t),lk=look(t);
+/* Batch 7 (Dr. Dan, 2026-12-01): no closeness cue. The caption explains the chemistry in the same words all titration long;
+   no H⁺-left / OH⁻-added / extra-OH⁻ counter and no "Equivalence point" stage line. The particles themselves are the view. */
+function pmCaption(t){const p1=t.part===1,acid=p1?'oxalic acid (H₂C₂O₄)':'citric acid (H₃C₆H₅O₇, drawn as H₃Cit)',lock=pmLocked(t);
  const eqn=p1?'H₂C₂O₄ + 2 OH⁻ → C₂O₄²⁻ + 2 H₂O':'H₃Cit + 3 OH⁻ → Cit³⁻ + 3 H₂O';
- const count=`<b>Acid H⁺ left:</b> ${left} · <b>OH⁻ added:</b> ${PM.spawned} · <b>extra OH⁻:</b> ${free}`;
- let msg;
- if(!PM.spawned)msg=`Your flask: ${acid} molecules in water. ${p1?'Each oxalic acid has <b>two</b> acidic H’s, so each one will use up <b>two</b> OH⁻.':'Each citric acid has <b>three</b> acidic H’s (Cit = C₆H₅O₇), so each one will use up <b>three</b> OH⁻. The sugar and flavor in the soda do not react.'}${!p1&&t.pip.co2?' This soda is fizzy: dissolved CO₂ is an acid too and will use up extra OH⁻.':''} ${t.fl.ind?'Phenolphthalein (HIn) is colorless while acid is around.':'No phenolphthalein yet.'}`;
- else if(left>0)msg=`Each drop of NaOH brings Na⁺ and OH⁻. Every OH⁻ grabs an H⁺ from an acid: <b>${eqn}</b>. Na⁺ just floats (a spectator ion). While acid is left, it uses up every OH⁻, so the flask stays colorless.`;
- else if(free===0)msg=`<b>Equivalence point:</b> the moles of OH⁻ added equal the moles of acid H⁺ you started with. The very next bit of OH⁻ has nothing to react with.`;
- else msg=t.fl.ind?`The extra OH⁻ has no acid left to react with, so it turns phenolphthalein pink (HIn → In²⁻). The more extra OH⁻, the darker the pink.`:`There is extra OH⁻ now, but with no phenolphthalein in the flask, nothing turns pink.`;
+ let msg=`Your flask: ${acid} molecules in water. ${p1?'Each oxalic acid has <b>two</b> acidic H’s, so each one will use up <b>two</b> OH⁻.':'Each citric acid has <b>three</b> acidic H’s (Cit = C₆H₅O₇), so each one will use up <b>three</b> OH⁻. The sugar and flavor in the soda do not react.'}${!p1&&t.pip.co2?' This soda is fizzy: dissolved CO₂ is an acid too and will use up extra OH⁻.':''} Each drop of NaOH brings Na⁺ and OH⁻. Every OH⁻ grabs an H⁺ from an acid: <b>${eqn}</b>. Na⁺ just floats (a spectator ion). Once no acid H⁺ is left, extra OH⁻ turns phenolphthalein pink (HIn → In²⁻).${t.fl.ind?'':' No phenolphthalein in this flask yet.'}`;
  if(lock)msg+=` <b>Some oxalic acid is still a solid crystal.</b> Those molecules cannot react until they dissolve, so pink can appear and then fade. Swirl until it dissolves.`;
- return `${msg}<br><small>${count}. Each particle stands for about 1/12 of the acid in your flask.</small>`}
+ return `${msg}<br><small>Each particle stands for about 1/12 of the acid in your flask.</small>`}
 function pmLoop(ts){const cv=$('pmcv'),det=$('pmBox'),t=cur();if(!cv||!det||!det.open||!['p1','p2'].includes(S.station)){PM.raf=0;return}
  const dt=pmPaused()?0:Math.min(0.05,PM.lastT?(ts-PM.lastT)/1000:0.016);PM.lastT=ts;
  if(!pmLive(t)){PM.key='';const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#eef6fd';c.fillRect(0,0,cv.width,cv.height);const cap=$('pmCap');if(cap&&cap.dataset.h!=='w'){cap.dataset.h='w';cap.innerHTML='The particle view starts once your flask has acid and water in it.'}PM.raf=pmPaused()?0:requestAnimationFrame(pmLoop);return}
@@ -782,7 +781,7 @@ function pmLoop(ts){const cv=$('pmcv'),det=$('pmBox'),t=cur();if(!cv||!det||!det
  const key=S.station+':'+S['p'+t.part].cur+':'+W;if(PM.key!==key){PM.key=key;PM.W=W;PM.H=H;pmInit(t)}
  const w=Math.round(W*Math.min(2,devicePixelRatio||1)),h=Math.round(w*H/W);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  if(pmPaused())for(let i=0;i<120;i++)pmStep(0.05,t);else pmStep(dt,t);const r=pmDraw(cv,t);   /* paused: settle the molecules (6 s) out of sight, then show one still frame */
- if(ts-PM.lastUI>400||pmPaused()){PM.lastUI=ts;const cap=$('pmCap'),hh=pmCaption(t,r.free);if(cap&&cap.dataset.h!==hh){cap.dataset.h=hh;cap.innerHTML=hh}}
+ if(ts-PM.lastUI>400||pmPaused()){PM.lastUI=ts;const cap=$('pmCap'),hh=pmCaption(t);if(cap&&cap.dataset.h!==hh){cap.dataset.h=hh;cap.innerHTML=hh}}
  PM.raf=pmPaused()?0:requestAnimationFrame(pmLoop)}   /* paused: this one still frame stays */
 function pmStart(){if(!PM.raf){PM.lastT=0;PM.raf=requestAnimationFrame(pmLoop)}}
 /* a11y kit v1 (#21, #22): the particle view starts paused when the device asks for reduced motion; ⏸/▶ button; the caption is plain
@@ -939,11 +938,13 @@ function renderBench(part){const st=$('station'),P=S['p'+part];const t=P.trials[
  const title=part===1?'⚖️ Standardize NaOH (Part 1)':'🥤 Titrate the soda (Part 2)';
  let body='';
  if(!t||t.status!=='active'){
-  if(done)body=fb(`✅ ${part===1?'Four good standardization trials.':'Four good soda trials.'} Copy them into your Lab Manual.`,'good')+(part===2?wasteHTML():'')+nextBtn(part===1?'p2':'calc',part===1?'Go to Titrate the soda (Part 2)':'Go to the calculations');
+  if(done)body=fb(`✅ ${part===1?'Four good standardization trials.':'Four good soda trials.'} Copy them into your Lab Manual.`,'good')+`<p class="tip">📈 Where you stopped on the curve: ${keptList(part).map((x,i)=>`trial ${i+1}, ${stopWhere(x)} the equivalence point`).join('; ')}.</p>`+(part===2?wasteHTML():'')+nextBtn(part===1?'p2':'calc',part===1?'Go to Titrate the soda (Part 2)':'Go to the calculations');
   else{const anyRec=P.trials.some(x=>!x.rough);
    body=`<div class="qbox">${part===1?'<p style="margin-top:0">Each trial:</p><ol class="trialsteps"><li>Weigh <b>0.100 to 0.125 g</b> of oxalic acid dihydrate into a clean 125-mL flask.</li><li>Add about 10 mL of DI water and 2 or 3 drops of phenolphthalein.</li><li>Titrate with NaOH until a faint pink stays for 15 seconds.</li></ol>':`<p style="margin-top:0">Your soda is lemon-lime <b>“6 Down”</b>. It has 10 times more citric acid than 7 Up®. Each trial:</p><ol class="trialsteps"><li>Pipet <b>10 mL</b> of soda into a clean 125-mL flask. No water is needed: the acid is already dissolved.</li><li>Add 2 or 3 drops of phenolphthalein.</li><li>Titrate with the same NaOH.</li></ol>`}
    <p class="tip">The Lab Manual suggests a quick <b>rough run</b> first to see about how much NaOH a trial takes. It is not reported. You need <b>4 good trials</b> (${nk}/4 so far).</p>
    <div class="newtrial">${!anyRec&&!P.rough?`<button class="btn lab" id="bRough">Start a rough run</button>`:''}<button class="btn dark" id="bNew">Start ${nk||P.trials.some(x=>!x.rough&&x.status==='discarded')?'the next trial':'Trial 1'} →</button></div></div>`}
+  /* Batch 7: after Keep or Discard, the last trial's curve comes back with its "you stopped" dot */
+  {const lt=P.trials[P.trials.length-1];if(lt&&lt.status!=='active'&&lt.final!=null)body+=curveSVG(lt,lt.rough?'rough run':lt.status==='discarded'?'discarded trial':'last kept trial')}
   body+=notebookHTML(part);
   st.innerHTML=`<div class="toprow"><h2>${title}</h2><span class="pill ${done?'good':''}">${nk}/4 trials</span></div>${body}`;
   if(part===2)wireWaste();
@@ -978,7 +979,7 @@ function renderBench(part){const st=$('station'),P=S['p'+part];const t=P.trials[
    <div class="grp">Stopcock (hold a button, or drag the stopcock in the picture)</div><div class="btnrow"><button class="btn lab hold" data-rate="${FAST}" id="hFast" ${pre?'disabled':''}>Hold: open wide</button><button class="btn lab hold" data-rate="${SLOW}" id="hSlow" ${pre?'disabled':''}>Hold: barely open</button></div>
    <div class="btnrow"><button class="btn lab" id="b1" ${pre?'disabled':''}>1 drop</button><button class="btn lab" id="bH" ${pre?'disabled':''}>½ drop</button><button class="btn lab" id="bW" ${pre||!f.added?'disabled':''}>Swirl & watch 15 s</button><button class="btn lab" id="bWash">🧴 Rinse the flask walls</button></div>
    ${t.ask&&!pre?`<div class="qbox epbox" id="epBox" role="group" aria-labelledby="epQ"><p id="epQ"><b>Is this your endpoint?</b> Look at the flask on the white paper.</p><div class="btnrow"><button class="btn lab" id="eYes">Yes: read the final volume</button><button class="btn lab" id="eNo">No: add more NaOH</button></div></div>`:''}`}
-  else ctl+=curveSVG(t)+`<div class="btnrow"><button class="btn check" id="kKeep">${t.rough?'Done with the rough run':'Keep this trial'}</button>${t.rough?'':`<button class="btn lab" id="kDisc">Discard this trial</button>`}</div>`}
+  else ctl+=curveSVG(t,'')+`<div class="btnrow"><button class="btn check" id="kKeep">${t.rough?'Done with the rough run':'Keep this trial'}</button>${t.rough?'':`<button class="btn lab" id="kDisc">Discard this trial</button>`}</div>`}
  st.innerHTML=`<div class="toprow"><h2>${title}</h2><span class="pill">${trialLabel(P,t)} · ${nk}/4 kept</span></div>
  <div class="benchgrid"><div class="scenecol"><div class="scene"><svg id="scene" viewBox="0 0 640 370" role="img"></svg></div>
  <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||'Follow the step marked ▶. Stuck? Tap 💡 Hint.'}</div></div>
@@ -1002,7 +1003,7 @@ function startTrial(part,rough){const P=S['p'+part];const t=newTrial(part,rough)
  OBS={msg:part===1?(rough?'Rough run: work quickly to see about how much NaOH it takes. ':'')+'Start at the balance: place a weigh paper and tare it.':(rough?'Rough run: work quickly to see about how much NaOH it takes. ':'')+(S.p2.soda?'Start at the pipet station.':'Start at the pipet station: get some soda first.'),cls:''};save();render()}
 function endTrial(t,status){const P=S['p'+t.part];t.status=status;if(t.rough)P.rough=true;P.cur=-1;
  if(status==='done'&&!t.rough&&t.part===1&&t.w.lost&&!t.w.back)t.notes.push('Weigh paper not rinsed into the flask.');
- OBS={msg:status==='discarded'?'Trial discarded. The flask went into your large waste beaker. Its numbers stay in 📓 Your data with a line through them.':t.rough?`Rough run done: it took about ${(+t.final-+t.initial).toFixed(1)} mL. Use that to know when to slow down.`:'Trial kept. The flask went into your large waste beaker.',cls:''};save();render()}
+ OBS={msg:status==='discarded'?'Trial discarded. The flask went into your large waste beaker. Its numbers stay in 📓 Your data with a line through them.':t.rough?`Rough run done: it took about ${(+t.final-+t.initial).toFixed(1)} mL. Use that to know when to slow down.`:'Trial kept. The flask went into your large waste beaker.',cls:''};if(t.final!=null)OBS.msg+=` On the curve, you stopped ${stopWhere(t)} the equivalence point.`;save();render()}
 /* a11y kit v1: a rejected reading marks its box invalid and points it at the #obs message (cleared when the student types) */
 const badRec=id=>{const e=$(id);A11Y.invalid(e,true,'obs');if(e)e.addEventListener('input',()=>e.removeAttribute('aria-invalid'),{once:true})};
 function wireBench(part,t){const w=t.w,f=t.fl,pp=t.pip,b=S.bur;const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
@@ -1323,10 +1324,17 @@ function techniqueList(){const a1=kept(1),a2=kept(2),all=[...a1,...a2],L=[],chk=
  const fp=n(t=>t.end==='faint pink');chk(fp===all.length,`All ${all.length} endpoints faint pink`,`${fp} of ${all.length} endpoints faint pink (others: ${all.filter(t=>t.end!=='faint pink').map(t=>t.end).join(', ')})`);
  const wa=n(t=>t.watched);chk(wa===all.length,'Waited 15 s for the color at every endpoint',`Waited 15 s at ${wa} of ${all.length} endpoints`);
  const ind=n(t=>t.fl.ind<2||t.fl.ind>3);chk(!ind,'Used 2 or 3 drops of indicator',`Indicator amount off in ${ind} trial(s)`);
+ /* Batch 7: the clean-up step (Lab Manual, end of Part II) is a habit too */
+ if(p2Done())chk(S.p2.waste===3,'Waste neutralized with citric acid, then poured down the sink',S.p2.waste?'Waste not finished: neutralize it with citric acid until colorless, then pour it down the sink':'Waste not cleaned up: the leftover NaOH and titrated flasks were not neutralized and poured out');
+ /* Batch 7: where each kept trial stopped on the curve (after Keep or Discard), shown but not scored */
+ if(all.length)L.push([null,`Where you stopped on the curve: ${[1,2].map(p=>kept(p).map((t,i)=>`Part ${p} trial ${i+1}, ${stopWhere(t)} the equivalence point`).join('; ')).filter(Boolean).join('; ')}`]);
+ /* Batch 7: the student's own "Is this your endpoint?" answers, shown but not scored (ok = null: 📝, left out of the n/m count) */
+ if(all.length){const ju=all.filter(t=>t.judged),by={};ju.forEach(t=>by[t.judged]=(by[t.judged]||0)+1);const no=all.reduce((a,t)=>a+(t.saidNo||0),0),skip=all.length-ju.length;
+  L.push([null,`Your endpoint calls (“Is this your endpoint?”): Yes at ${Object.keys(by).map(k=>`${k} in ${by[k]} trial${by[k]>1?'s':''}`).join(', ')||'no trial'}; No ${no} time${no===1?'':'s'} before that${skip?`; ${skip} final reading${skip>1?'s':''} taken without answering`:''}`])}
  return L}
-const techScore=()=>{const L=techniqueList();return L.filter(x=>x[0]).length+'/'+L.length};
+const techScore=()=>{const L=techniqueList().filter(x=>x[0]!==null);return L.filter(x=>x[0]).length+'/'+L.length};
 function techniqueHTML(){const L=techniqueList(),d=[1,2].reduce((a,p)=>a+S['p'+p].trials.filter(t=>t.status==='discarded').length,0),r=[1,2].filter(p=>S['p'+p].rough).length;
- return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Rough runs: ${r}. Discarded trials: ${d}. Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with the answer shown':''}.</small></p></section>`}
+ return `<section><h2>Technique summary: ${techScore()} good habits</h2><ul class="tech">${L.map(([ok,txt])=>`<li>${ok===null?'📝':ok?'✅':'⚠️'} ${esc(txt)}</li>`).join('')}</ul><p><small>Rough runs: ${r}. Discarded trials: ${d}. Pre-lab: ${PRE.length} questions${Object.keys(S.pre.as||{}).length?', '+Object.keys(S.pre.as).length+' with the answer shown':''}.</small></p></section>`}
 function helpNote(){const n=helpCount();const disc=[1,2].reduce((a,p)=>a+S['p'+p].trials.filter(t=>t.status==='discarded').length,0);
  return 'Help used: '+(n?n+' shown answer(s) or sample answer(s). Shown answers are marked “(shown)”.':'none.')+(disc?` Discarded trials: ${disc}.`:'')}
 const SA=k=>S.calc.as[k]?' <i>(shown)</i>':'';

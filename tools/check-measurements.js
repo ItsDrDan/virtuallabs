@@ -209,8 +209,16 @@ function a11yChecks(page,fail){
    if(!(b1.hang>0)||!/drop hangs/.test(b1.scene))fail('½ drop: no drop hanging on the tip ('+b1.hang+', "'+b1.scene+'")');
    await js(()=>document.getElementById('uTouch').click());b1=await bs();if(b1.hang!==0)fail('Touch the tip did not take the hanging drop off');
    /* A4: a parallax reading is kept (not refused) and flagged in the technique summary */
+   /* Batch 7: the reading tolerance is ± 0.03 mL (was ± 0.02). Eye level: 0.04 off is refused. Eye above: 0.037 off the parallax
+      reading is refused, 0.027 off it is kept (it was refused at ± 0.02), and it is far from the true level, so the parallax branch is what keeps it. */
+   const rdTry=v=>js(v=>{const L=Exp1a,$=id=>document.getElementById(id);const f=L.S.vol.fl.bEye,ph=L.S.vol.phase,st=L.S.vol.dev.step,fr=L.S.vol.dev.fRec;$('uRd').value=v;$('uRdB').click();
+    return {kept:L.S.vol.phase!==ph||L.S.vol.dev.step!==st||L.S.vol.dev.fRec!==fr||L.S.vol.fl.bEye!==f,inv:$('uRd')?$('uRd').getAttribute('aria-invalid'):null}},v);
+   await set("S.vol.eye='level';S.vol.fl.bEye=0;S.vol.bur.lvl=13.24;S.vol.bur.hang=0");
+   {const r=await rdTry('13.28');if(r.kept||r.inv!=='true')fail('eye level: a reading 0.04 mL off was not refused '+JSON.stringify(r))}
    await set("S.vol.eye='high';S.vol.fl.bEye=0;S.vol.bur.lvl=13.237;S.vol.bur.hang=0");
-   const par=await js(()=>{const L=Exp1a,$=id=>document.getElementById(id);$('uRd').value=L.burApp().toFixed(2);$('uRdB').click();return {ph:L.S.vol.phase,f:L.S.vol.fl.bEye,rec:L.S.vol.dev.fRec,obs:$('obs')?$('obs').textContent:'',app:L.burApp()}});
+   {const r=await rdTry('13.16');if(r.kept||r.inv!=='true')fail('eye above: a reading 0.037 mL off the parallax reading was not refused '+JSON.stringify(r))}
+   await set("S.vol.eye='high';S.vol.fl.bEye=0;S.vol.bur.lvl=13.237;S.vol.bur.hang=0");
+   const par=await js(()=>{const L=Exp1a,$=id=>document.getElementById(id);if(Math.abs(L.burApp()-13.197)>1e-9)throw new Error('parallax model changed: '+L.burApp());$('uRd').value='13.17';$('uRdB').click();return {ph:L.S.vol.phase,f:L.S.vol.fl.bEye,rec:L.S.vol.dev.fRec,obs:$('obs')?$('obs').textContent:'',app:L.burApp()}});
    if(par.ph!=='weigh'||par.f!==1)fail('a parallax buret reading was refused or not flagged: '+JSON.stringify(par));if(/parallax|eye|bend/i.test(par.obs))fail('the parallax reading got an instant verdict: "'+par.obs+'"');
    console.log('stopcock gestures (Space hold, click, slider, drag, ½ drop, touch) and parallax kept: checked')}
   /* Batch 5: phone, the sticky picture must not cover the bench buttons when a bench opens */

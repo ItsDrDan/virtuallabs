@@ -179,6 +179,9 @@ function a11yChecks(page,fail){
    if(/\d+\.\d/.test(c.lab))fail('cylinder picture words give a reading: "'+c.lab+'"');if(c.a!=='cylFill')fail('focus left the hold button ('+c.a+')');if(!c.slow)fail('no dropper (slow) hold button');
    const tch=await js(()=>{const b=document.getElementById('cylFill'),e=new TouchEvent('touchstart',{cancelable:true,bubbles:true,touches:[]});b.dispatchEvent(e);return e.defaultPrevented});if(!tch)fail('the hold button does not block the iOS long-press')}
   await js(()=>{Exp7b.cylFlow(2.4,'fast');Exp7b.render();Exp7b.doAct('addCold')});
+  /* Batch 7: the lab clock starts at 1× by default (fresh state and the pressed button) */
+  {const d=await js(()=>{const p=[...document.querySelectorAll('[data-spd]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.spd);return {spd:Exp7b.S.spd,pressed:p.join(','),fresh:Exp7b.fresh().spd}});
+   if(d.spd!==1||d.fresh!==1||d.pressed!=='1')fail('the lab clock does not start at 1× '+JSON.stringify(d))}
   /* Batch 5: the lab clock (no Wait taps): speed buttons keep focus, are announced, and the reading changes by itself */
   await A.keyFocus('[data-spd="4"]',{same:true});const sr1=await srNow();if(!/lab clock/i.test(sr1))fail('the clock speed was not announced: "'+sr1+'"');
   await A.keyFocus('[data-spd="1"]',{same:true});

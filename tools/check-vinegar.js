@@ -54,14 +54,27 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   /* Batch 5: careful = drops, then 2 partial drops at the very end (as a student would), rinsed down with one squirt of the wash bottle; Swirl & watch (the status
      line must not name the color), then the student's own call: "Is this your endpoint?" (No until the color lasts, then Yes).
      Sloppy = two partial drops left on the wall, then 12 drops, no watching. */
-  if(careful){let asked=false;for(let k=0;k<200&&!asked;k++){
+  if(careful){let asked=false;
+   /* Batch 7: one early "No" per Part 1 trial, so the endpoint-calls row has a No count to show */
+   if(t.part===1){await click('bW');await click('eNo')}
+   for(let k=0;k<200&&!asked;k++){
     if(t.flashD>13&&(t.halves||0)<2){await click('bH');await click('bH');await click('bWash')}else await click('b1');
     if(L.look(t).c>0){await click('bW');const o=$('obs').textContent;if(/pink|colorless|endpoint|lasted|faint/i.test(o))throw new Error('Swirl & watch names the color: '+o);
      const ep=$('epBox');if(!ep||ep.querySelector('.go'))throw new Error('no neutral "Is this your endpoint?" box');
      if(L.look(t).c>0){await click('eYes');asked=true}else await click('eNo')}}
    if(!asked)throw new Error('careful robot never saw a lasting color')}
   else{await click('bH');await click('bH');for(let k=0;k<12;k++)await click('b1')}
-  await readBuret('final');await click('kKeep')};
+  await readBuret('final');
+  /* Batch 7: SAY_END_COLOR=false: after the final reading the status line names no color and gives no endpoint verdict */
+  {const o=$('obs').textContent;if(!/Final reading recorded\. Keep this trial or discard it\./.test(o)||/pink|colorless|endpoint|past/i.test(o))throw new Error('final reading status is not neutral: '+o)}
+  /* Batch 7: the curve picture is on the bench, but how far from the equivalence point you stopped is said only after Keep or Discard */
+  if(!document.querySelector('#station svg.curve'))throw new Error('no titration curve picture before Keep');
+  {const c=document.querySelector('#station svg.curve');if(c.querySelector('.stopdot,circle')||/you stopped/i.test(c.textContent)||/dot/i.test(c.getAttribute('aria-label')))throw new Error('the curve shows the stopping point (dot or marker) before Keep or Discard')}
+  if(/You stopped (right at|about)|drops? (past|before) the|right at the equivalence/.test($('station').textContent))throw new Error('the curve says where you stopped before Keep or Discard');
+  await click('kKeep');
+  if(L.kept(t.part).length===4&&!/📈 Where you stopped on the curve: trial 1, /.test($('station').textContent))throw new Error('the done screen does not list where each trial stopped');
+  {const c=document.querySelector('#station svg.curve');if(!c||!c.querySelector('.stopdot circle')||!/you stopped/.test(c.textContent)||!/dot shows where you stopped/.test(c.getAttribute('aria-label')))throw new Error('after Keep the curve does not show the "you stopped" dot')}
+  if(!/On the curve, you stopped (right at|about \d+ drops? (past|before)) the equivalence point\./.test(OBS.msg))throw new Error('no "where you stopped" line after Keep: '+OBS.msg)};
  /* Part 1 */
  await go('p1');
  for(let n=0;n<4;n++){await click('bNew');const t=L.cur();noGo('balance');
@@ -96,7 +109,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  if(!document.querySelector('[data-go=report]'))throw new Error('discussion not done');
  await go('report');
  const tech=L.techniqueList();
- return {pct:+v.fa2,raw:L.g2().favg,known:L.known(),naoh:L.g1().favg,M:S().env.M,techBad:tech.filter(x=>!x[0]).map(x=>x[1]),taps:benchTaps};
+ return {pct:+v.fa2,raw:L.g2().favg,known:L.known(),naoh:L.g1().favg,M:S().env.M,techBad:tech.filter(x=>x[0]===false).map(x=>x[1]),info:tech.filter(x=>x[0]===null).map(x=>x[1]),said:[...L.kept(1),...L.kept(2)].map(t=>[t.judged,t.saidNo||0]),taps:benchTaps};
 },mode)}
 
 /* ==== a11y checks v1 (Batch 2, 2026-11-29). Same block in every tools/check-<lab>.js; call it with the page and a fail() ====
@@ -232,6 +245,12 @@ function a11yChecks(page,fail){
   await A.sceneAfterTap('#bWash');
   for(let i=0;i<3;i++)await A.sceneAfterTap('#b1');await A.sceneAfterTap('#bH');await A.sceneAfterTap('#hSlow');
   await A.reflow('buret bench');
+  /* Batch 7: the particle caption has no closeness cue: no H⁺-left / OH⁻-added / extra-OH⁻ counter, no "Equivalence point" stage line,
+     and the same words before and after the equivalence point */
+  {const cap=()=>js(()=>new Promise(r=>setTimeout(()=>r((document.getElementById('pmCap')||{}).textContent||''),700)));const c0=await cap();
+   await js(()=>{const L=Exp5f,t=L.cur(),eq=L.eqTotal(t)/L.S.bur.conc*1000;L.deliver(Math.max(0,eq+0.4-t.fl.added));L.render()});const c1=await cap();
+   if(!c0||/left:|added:|extra OH⁻:|Equivalence point/i.test(c0+c1))fail('particle caption still shows how close the titration is: "'+c0+'" / "'+c1+'"');
+   else if(c0!==c1)fail('particle caption changed as NaOH went in (a closeness cue): "'+c0+'" -> "'+c1+'"')}
   const capLive=await js(()=>{const c=document.getElementById('pmCap');return c?(c.getAttribute('aria-live')||'')+(c.getAttribute('role')||''):'none'});if(capLive)fail('particle caption must not be live ('+capLive+')');
   await A.quiet();
   /* particle view ⏸ / ▶ */
@@ -284,6 +303,12 @@ function a11yChecks(page,fail){
  runs.forEach(r=>{if(Math.abs(r.raw/r.known-1)>0.04)fail(`careful robot off by ${((r.raw/r.known-1)*100).toFixed(1)} % from the true percent`);
   if(Math.abs(r.naoh/r.M-1)>0.02)fail(`careful NaOH off by ${((r.naoh/r.M-1)*100).toFixed(1)} %`);
   if(r.techBad.length)fail('careful robot flagged: '+r.techBad.join(' / '))});
+ /* Batch 7: the student's own "Is this your endpoint?" answers are shown in the technique summary (📝, not scored) */
+ runs.forEach((r,i)=>{if(!r.info.some(x=>/^Where you stopped on the curve: Part 1 trial 1, (right at|about \d+ drops? (past|before)) the equivalence point/.test(x)))fail('run '+(i+1)+': no "Where you stopped on the curve" row in the technique summary')});   /* Batch 7 */
+ runs.forEach((r,i)=>{const row=r.info.find(x=>/^Your endpoint calls/.test(x));const no=r.said.reduce((a,x)=>a+x[1],0),yes=r.said.filter(x=>x[0]).length;
+  if(!row)fail('run '+(i+1)+': no endpoint-calls row in the technique summary');
+  else if(!new RegExp('Yes at .*'+(r.said.find(x=>x[0])||[''])[0]).test(row)||!new RegExp('No '+no+' time').test(row)||yes!==r.said.length)fail('run '+(i+1)+': endpoint-calls row does not match the answers '+JSON.stringify(r.said)+': '+row)});
+ console.log('endpoint calls (careful run 1): '+(runs[0].info.find(x=>/^Your endpoint calls/.test(x))||'none'));
  if(new Set(runs.map(r=>r.pct)).size<Math.min(3,runs.length))fail('careful robots all got the same answer (no scatter)');
  await fresh();const s=await robot(page,'sloppy');console.log(`sloppy: ${s.pct} % (${((s.raw/s.known-1)*100).toFixed(1)} % from true), ${s.techBad.length} habits flagged: ${s.techBad.join(' / ')}`);
  if(!s.techBad.some(x=>/Part of a drop left on the flask wall/.test(x)))fail('sloppy: partial drops left on the wall were not flagged');

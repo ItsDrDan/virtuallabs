@@ -819,9 +819,10 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
  on('uRdB',()=>{const raw=$('uRd').value.trim(),r=readNum(raw),bad=()=>A11Y.invalid($('uRd'),true,'obs');if(isNaN(r.v)){say(r.msg,'bad');bad();return}
   if(decs(r)!==2){say('Read a buret to <b>2 decimal places</b>: the lines are 0.1 mL apart, so estimate the hundredths.','bad');bad();return}
   /* Batch 5 (A4): read what you see. With the eye above the meniscus the zoom shows a parallax reading; it is kept as typed and
-     flagged in the technique summary, never refused. Tolerance ± 0.02 mL around the true or the parallax reading. */
-  const app=burApp();
-  if(Math.abs(r.v-bu.lvl)>0.02&&!(V.eye==='high'&&Math.abs(r.v-app)<=0.02)){say('Not quite. Find the last number above the meniscus, count the 0.1 lines down to the bottom of the meniscus, then estimate the hundredths.','bad');bad();return}
+     flagged in the technique summary, never refused. Tolerance ± RD_TOL mL around the true or the parallax reading.
+     Batch 7 (Dr. Dan, 2026-12-01): ± 0.03 mL (was ± 0.02), as the audit suggested: the buret's own Class A tolerance. */
+  const app=burApp(),RD_TOL=0.03+1e-9;
+  if(Math.abs(r.v-bu.lvl)>RD_TOL&&!(V.eye==='high'&&Math.abs(r.v-app)<=RD_TOL)){say('Not quite. Find the last number above the meniscus, count the 0.1 lines down to the bottom of the meniscus, then estimate the hundredths.','bad');bad();return}
   if(V.eye==='high')V.fl.bEye++;
   if(dv.step==='init'){dv.iRec=raw;dv.init=bu.lvl;dv.step='deliver';say(`Initial reading ${esc(raw)} mL recorded. Now let 10 mL out into the weighing beaker: stop when the reading is 10.00 mL more.`,'ok');act();return}
   if(bu.lvl-dv.init<5){say('Let out about 10 mL first.','warn');return}

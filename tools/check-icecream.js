@@ -49,8 +49,14 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  await click('iIce');
  if(careful){while(S().bag.W<30)await click('iWait')}else await click('iWait');
  await click('iOpen');await click(careful?'iTL':'iTC');
+ /* Batch 7: the 💡 hint says what to watch, never whether the column is moving now */
+ if(careful){await click('tHint');const h=$('obs').textContent;if(!/Watch the top of the column/.test(h)||/is still moving|still (falling|rising)/.test(h))throw new Error('reading hint judges the column: '+h)}
  if(careful){for(let k=0;k<12&&!L.steady();k++)await click('iSettle')}
+ else{S().th.Tr+=2;if(L.steady())throw new Error('could not make the column move')}   /* sloppy reads a moving column */
  $('iRec').value=read();await click('iRecB');if(!S().ice.recOK)throw new Error('ice reading not recorded: '+$('iFb').textContent);
+ /* Batch 7: no steadiness verdict right after recording (it goes to the technique summary and report notes) */
+ if(/still moving|still changing/i.test($('iFb').textContent+$('obs').textContent))throw new Error('recording judged the column: '+$('iFb').textContent+' | '+$('obs').textContent);
+ if(S().ice.steady!==careful)throw new Error('steadiness not stored with the reading ('+S().ice.steady+')');
  await click('iClose');
  L.S.station='salt';L.render();await tick();
  /* salt and rock */
@@ -171,6 +177,23 @@ function a11yChecks(page,fail){
   await js(()=>{document.getElementById('iRec').value='9.9';document.getElementById('iRecB').click()});
   const inv2=await js(()=>{const e=document.getElementById('iRec');return e.getAttribute('aria-invalid')+'/'+e.getAttribute('aria-describedby')});if(inv2!=='true/iFb')fail('a rejected reading does not mark its box: '+inv2);
   const sr2=await srNow();if(!/column ends|look again|sign/i.test(sr2))fail('a rejected reading was not announced: "'+sr2+'"');
+  /* Batch 7: ⏱ Wait 15 s gives no "stopped moving / still falling" line; 👀 Show answer points at the reading with an arrow and does not type it */
+  {const w=await js(()=>{document.getElementById('iSettle').click();return document.getElementById('obs').textContent});
+   if(/stopped|still (falling|rising)|moved (up|down)|steady/i.test(w))fail('Wait 15 s still judges the column: "'+w+'"');
+   const sh=await js(()=>{const $=id=>document.getElementById(id),L=Exp14b;for(let k=0;k<2;k++){$('iRec').value='9.9';$('iRecB').click()}
+    const b=$('iShow');if(!b)return {err:'no Show answer button after 3 tries'};b.focus();b.click();
+    const z=document.querySelector('#station svg.thz'),p=z&&z.querySelector('.thptr path'),t=L.thShown(),c=Math.round(t),x=20+(t-c+5)/10*320;
+    const m=p?/^M([\d.]+) /.exec(p.getAttribute('d')):null;
+    return {val:$('iRec').value,rec:L.S.ice.recOK,as:L.S.ice.as,arrow:!!p,dx:m?Math.abs(+m[1]-x):99,lab:z?z.getAttribute('aria-label'):'',show:!!$('iShow'),fb:$('iFb').textContent,foc:document.activeElement&&document.activeElement.id}});
+   if(sh.err)fail(sh.err);else{
+    if(sh.val!=='9.9'||sh.rec)fail('Show answer typed or recorded the reading (the box must keep what the student typed) '+JSON.stringify(sh));
+    if(!sh.as)fail('Show answer was not counted as help');
+    if(!sh.arrow||sh.dx>0.6)fail('Show answer did not point at the end of the red column '+JSON.stringify(sh));
+    if(!/arrow/.test(sh.lab))fail('the zoomed scale does not say an arrow points at the column end: "'+sh.lab+'"');
+    if(sh.show)fail('the Show answer button is still there after pointing');
+    if(!/arrow/.test(sh.fb)||/\d\.\d/.test(sh.fb))fail('Show answer feedback gives the number or no arrow words: "'+sh.fb+'"');
+    if(sh.foc!=='iRec')fail('after Show answer, focus should go to the reading box, not '+sh.foc)}
+   const sr7=await srNow();if(!/arrow/.test(sr7))fail('Show answer was not announced: "'+sr7+'"')}
   await A.reflow('ice reading bench');
   const pv=await js(()=>{const c=document.getElementById('pmcv'),b=document.getElementById('pmPause');return !!(c&&b&&c.getAttribute('aria-describedby')==='pmTxt')});if(!pv)fail('particle view has no ⏸ button or caption link');
   await A.quiet();                                           /* particle counts change every 0.5 s: the live region stays silent */
@@ -179,7 +202,9 @@ function a11yChecks(page,fail){
   const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
   const back=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!back)fail(`tour focus: in tour ${inTour}, back on the Tour button ${back}`);
   /* station 3: chips keep focus, rocking keeps the picture on screen */
-  await js(()=>{const L=Exp14b,$=id=>document.getElementById(id);$('iRec').value=(Math.round(L.thShown()*10)/10).toFixed(1);$('iRecB').click();$('iClose').click();L.S.station='salt';L.render();$('sOut').click()});
+  await js(()=>{const L=Exp14b,$=id=>document.getElementById(id);$('iRec').value=(Math.round(L.thShown()*10)/10).toFixed(1);$('iRecB').click()});
+  {const r=await js(()=>({ok:Exp14b.S.ice.recOK,as:Exp14b.S.ice.as,arrow:!!document.querySelector('#station .thptr')}));if(!r.ok||!r.as||r.arrow)fail('after Show answer the typed reading must record, stay marked as shown, and the arrow go away '+JSON.stringify(r))}
+  await js(()=>{const L=Exp14b,$=id=>document.getElementById(id);$('iClose').click();L.S.station='salt';L.render();$('sOut').click()});
   await A.keyFocus('#sCup125',{same:true});
   const prs=await js(()=>document.getElementById('sCup125').getAttribute('aria-pressed'));if(prs!=='true')fail('measuring-cup chip has no aria-pressed="true" after choosing it');
   await js(()=>{const $=id=>document.getElementById(id);['sScoop','sLevel','sPour','sSeal','sHoldSeal'].forEach(id=>$(id).click())});
@@ -225,6 +250,7 @@ function a11yChecks(page,fail){
  if(new Set(runs.map(r=>r.salt)).size<Math.min(3,runs.length))fail('careful robots all got the same reading (no scatter)');
  /* 4. sloppy robot */
  await fresh();const s=await robot(page,'sloppy');console.log('sloppy:',s.ice+' / '+s.salt+' °C, m '+s.m+', ice cream f '+s.f.toFixed(2)+(s.salty?' salty':'')+',',s.techBad.length+' habits flagged');
+ if(!s.techBad.some(t=>/Read the ice water while the thermometer was still changing/.test(t)))fail('sloppy: reading a moving column was not flagged in the technique summary');   /* Batch 7 */
  if(s.techBad.length<6)fail('sloppy robot only flagged '+s.techBad.length+' habits: '+s.techBad.join(' / '));
  if(!s.techBad.some(t=>/Mix: ⅓ cup heaping sugar, 1 tsp vanilla/.test(t)))fail('the heaping cup, wrong spoon and extra milk were not flagged: '+s.techBad.join(' / '));   /* Batch 5 (B12) */
  /* Batch 6 (2026-11-30): the privacy line sits right by 📨 Send a copy to Dr. Dan, in the lab's muted .tip style */

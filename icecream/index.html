@@ -560,12 +560,15 @@ function bagSVG(){const b=S.bag,I=S.ice,Sa=S.salt,R=prng(S.env.seed);let g='';co
 function sceneLabel(){const b=S.bag,M=S.mix;if(!S.ice.inBag)return 'The quart bag with the ice cream mix'+(!M.sugar&&M.sCup?`, and the ${M.sCup} dry measuring cup${M.sScoop==='heap'?', piled above the rim with sugar':M.sScoop==='level'?', filled with sugar flat to the rim':', empty'}`:M.sugar&&!M.van&&M.vSp?`, and the ${M.vSp} measuring spoon`:M.sugar&&M.van&&!M.milk?'. Beside it, a 2-cup liquid measure with a red line marked 1 cup. '+milkWords():'');
  return `Gallon bag with ${Math.round(b.I)} g of ice, ${b.W<12?'almost no':'some'} liquid at the bottom${b.U>1?', undissolved salt':''}, and the quart bag of mix (it ${lookWord(b.f)})`+(S.th.pos!=='out'?', thermometer '+(S.th.pos==='liquid'?'in the liquid':'among the cubes'):'')}
 /* zoomed thermometer scale: 1 °C marks, a label every 2 °C, read to 0.1 °C */
-function thZoom(){const t=thShown(),c=Math.round(t),lo=c-5,hi=c+5,W=360,H=96,L=20,R=20,X=v=>L+(v-lo)/(hi-lo)*(W-L-R);let g='';
+/* Batch 7 (Dr. Dan, 2026-12-01): 👀 Show answer no longer types the reading. ptr = draw an arrow under the scale at the end of the red column;
+   the student still reads the number there and types it in. */
+function thZoom(ptr){const t=thShown(),c=Math.round(t),lo=c-5,hi=c+5,W=360,H=96,L=20,R=20,X=v=>L+(v-lo)/(hi-lo)*(W-L-R);let g='';
  g+=`<rect x="${L-10}" y="40" width="${W-L-R+20}" height="18" rx="9" fill="#f8fafc" stroke="#94a3b8"/>`;
  g+=`<rect x="${L-10}" y="45" width="${Math.max(0,X(t)-L+10)}" height="8" rx="4" fill="#dc2626"/>`;
  for(let v=lo;v<=hi;v++){const x=X(v),big=v%2===0;g+=`<line x1="${x}" x2="${x}" y1="${big?24:30}" y2="40" stroke="#334155" stroke-width="${big?2:1.2}"/>`;if(big)g+=`<text x="${x}" y="18" font-size="14" text-anchor="middle" font-weight="700" fill="#1e293b">${neg(v)}</text>`}
  g+=`<text x="${W/2}" y="${H-10}" font-size="12" text-anchor="middle" fill="#475569">°C · read where the red column ends</text>`;
- return `<svg class="thz" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zoomed thermometer scale with 1 degree marks. The red column ends ${t<0?'below':'above'} zero, between ${neg(Math.floor(t))} and ${neg(Math.floor(t)+1)} degrees: ${thWhere(t)}.">${g}</svg>`}
+ if(ptr){const x=X(t).toFixed(1);g+=`<g class="thptr"><path d="M${x} 56 l-7 9 h4.5 v8 h5 v-8 h4.5 z" fill="#7c3aed" stroke="#fff" stroke-width="1"/></g>`}
+ return `<svg class="thz" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zoomed thermometer scale with 1 degree marks. The red column ends ${t<0?'below':'above'} zero, between ${neg(Math.floor(t))} and ${neg(Math.floor(t)+1)} degrees: ${thWhere(t)}.${ptr?' A purple arrow under the scale points at the end of the red column.':''}">${g}</svg>`}
 /* a11y kit v1: how far between the two marks the column ends, in words (measured from the mark nearer 0, the way a negative scale is read).
    Coarse on purpose ("about halfway"): the student still estimates the tenths. */
 function thWhere(t){const z=x=>Object.is(x,-0)?0:x,A=z(t<0?Math.ceil(t):Math.floor(t)),Bm=z(t<0?A-1:A+1),f=Math.abs(t-A),a=neg(A),b=neg(Bm);
@@ -665,10 +668,10 @@ function wireMix(){const M=S.mix;
 function readingCtl(R,pfx,what){/* thermometer placement, settle, read, record */
  const t=S.th;let h='';
  if(t.pos==='out')h+=`<p class="grp">Where does the thermometer go?</p><div class="btnrow">${B(pfx+'TL','🌡️ Into the '+what+' at the bottom')}${B(pfx+'TC','🌡️ Among the ice cubes')}</div>`;
- else{h+=`<p class="grp">Thermometer ${t.pos==='liquid'?'in the '+what+' at the bottom':'among the cubes'} · <span class="clock">${clock(S.bag.t)}</span></p>${thZoom()}
+ else{h+=`<p class="grp">Thermometer ${t.pos==='liquid'?'in the '+what+' at the bottom':'among the cubes'} · <span class="clock">${clock(S.bag.t)}</span></p>${thZoom(R.pt&&!R.recOK)}
   <div class="btnrow">${B(pfx+'Settle','⏱ Wait 15 s')}${B(pfx+'Move','↕ Move the thermometer')}</div>
   <label for="${pfx}Rec" style="font-weight:800;font-size:13.5px;display:block;margin-top:8px">Your reading (°C), to 0.1 °C <small style="font-weight:600;color:var(--muted)">(± makes it negative)</small></label><div class="recrow"><button type="button" class="btn lab" id="${pfx}Neg" aria-label="Change the sign of your reading" style="min-width:54px;padding:6px">±</button><input class="num ${R.recOK?'ok':''}" id="${pfx}Rec" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(R.rec)}" aria-describedby="${pfx}Fb"><button class="btn check" id="${pfx}RecB" aria-label="Record: ${what} reading">Record</button></div>
-  ${R.tries>=SHOW_AFTER&&!R.recOK?`<button class="btn show" id="${pfx}Show" aria-label="Show answer: ${what} reading" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}<div id="${pfx}Fb">${R.fb||''}</div>`}
+  ${R.tries>=SHOW_AFTER&&!R.recOK&&!R.pt?`<button class="btn show" id="${pfx}Show" aria-label="Show answer: ${what} reading" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}<div id="${pfx}Fb">${R.fb||''}</div>`}
  return h}
 function snap(R){const b=S.bag;R.steady=steady();R.pos=S.th.pos;R.W=b.W;if(R===S.salt)R.bathAtRead={T:b.T,D:b.D,W:b.W,U:b.U,I:b.I,t:b.t}}
 function recordReading(R,pfx){const el=$(pfx+'Rec');R.rec=el.value.trim();const r=readNum(R.rec);
@@ -677,7 +680,7 @@ function recordReading(R,pfx){const el=$(pfx+'Rec');R.rec=el.value.trim();const 
  const signOK=!(Math.abs(sh)>=0.15&&r.v!==0&&Math.sign(r.v)!==Math.sign(sh));
  if(Math.abs(r.v-sh)<=0.2&&decs(r)===1&&signOK){R.recOK=true;R.readT=sh;snap(R);const v=r.v,isIce=R===S.ice;
   const out=isIce?!(v>-5&&v<5):!(v>-18&&v<recV(S.ice));R.momOut=out;
-  R.fb=fb(`✅ Recorded <b>${neg(R.rec)} °C</b>.`+(R.steady?'':' (The column was still moving when you read it.)'),'good')+(out?fb(isIce?'⚠️ MyOpenMath only accepts a freezing point of ice between −5 and 5 °C. Ice and water together should read close to 0 °C. Check where the bulb is, let the reading settle, then record again.':`⚠️ MyOpenMath only accepts an ice/salt reading between −18 °C and your ice-water reading (${neg(S.ice.rec)} °C). Check where the bulb is and let the reading settle, then record again.`,'bad'):'');return true}
+  R.fb=fb(`✅ Recorded <b>${neg(R.rec)} °C</b>.`,'good')+(out?fb(isIce?'⚠️ MyOpenMath only accepts a freezing point of ice between −5 and 5 °C. Ice and water together should read close to 0 °C. Check where the bulb is, let the reading settle, then record again.':`⚠️ MyOpenMath only accepts an ice/salt reading between −18 °C and your ice-water reading (${neg(S.ice.rec)} °C). Check where the bulb is and let the reading settle, then record again.`,'bad'):'');return true}
  R.tries++;let m;
  if(!signOK)m='Check the sign: the column ends on the '+(sh<0?'<b>negative</b>':'positive')+' side of 0.';
  else if(Math.abs(r.v-sh)<=0.2)m='Good reading. Write it with <b>one decimal place</b> (marks are 1 °C apart, so estimate tenths).';
@@ -689,9 +692,11 @@ function wireReading(R,pfx){
  on(pfx+'TL',()=>{S.th.pos='liquid';advance(5,{});OBS={msg:'The bulb sits in the '+(S.bag.salted?'salt water':'water')+' at the bottom of the bag.'+(S.bag.W<12?' (There is hardly any liquid yet: the bulb is touching ice.)':''),cls:''};act()});
  on(pfx+'TC',()=>{S.th.pos='cubes';advance(5,{});OBS={msg:'The bulb is up among the ice cubes, with air pockets around it.',cls:''};act()});
  on(pfx+'Move',()=>{S.th.pos='out';OBS={msg:'Thermometer out. Choose where it goes.',cls:''};act()});
- on(pfx+'Settle',()=>{const a=thShown();advance(15,{});const d=thShown()-a;OBS={msg:Math.abs(d)<0.05?'15 s later: the column has stopped moving.':`15 s later: the column moved ${d<0?'down':'up'} ${Math.abs(d).toFixed(1)} °C. It is still ${d<0?'falling':'rising'}.`,cls:Math.abs(d)<0.05?'ok':'warn'};act()});
- on(pfx+'RecB',()=>{const was=steady(),ok=recordReading(R,pfx);if(ok){OBS={msg:was?'Reading recorded.':'Recorded, but the column was still moving.',cls:was?'ok':'warn'}}act();A11Y.say(R.fb);if(!ok)A11Y.invalid($(pfx+'Rec'),true,pfx+'Fb')});
- on(pfx+'Show',()=>{R.rec=f1(thShown());R.recOK=true;R.as=true;R.readT=thShown();snap(R);R.fb=fb(`👀 The reading is ${neg(R.rec)} °C. Your report will say you used Show answer.`,'info');act();A11Y.say(R.fb)});
+ /* Batch 7 (Dr. Dan, 2026-12-01): no line says whether the column stopped moving; the picture shows it */
+ on(pfx+'Settle',()=>{advance(15,{});OBS={msg:'You wait 15 s and watch the column.',cls:''};act()});
+ /* Batch 7: no steadiness verdict right after recording; R.steady (snap) feeds the technique summary and the report notes */
+ on(pfx+'RecB',()=>{const ok=recordReading(R,pfx);if(ok){OBS={msg:'Reading recorded.',cls:''}}act();A11Y.say(R.fb);if(!ok)A11Y.invalid($(pfx+'Rec'),true,pfx+'Fb')});
+ on(pfx+'Show',()=>{R.pt=true;R.as=true;R.fb=fb('👀 The purple arrow under the scale points at where the red column ends. Read the number there and type it in. Your report will say you used Show answer.','info');act();A11Y.say(R.fb);const e=$(pfx+'Rec');if(e)e.focus()});
  const ng=$(pfx+'Neg');if(ng){ng.addEventListener('pointerdown',e=>e.preventDefault());ng.addEventListener('mousedown',e=>e.preventDefault());ng.onclick=()=>{const el=$(pfx+'Rec');let v=el.value.trim().replace(/[−–]/g,'-');v=v.startsWith('-')?v.slice(1):'-'+v;el.value=v;R.rec=v;save();el.focus();try{el.setSelectionRange(v.length,v.length)}catch(_){}}}
  const el=$(pfx+'Rec');if(el){el.oninput=()=>{R.rec=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$(pfx+'RecB').click()}}}}
 function renderIce(){const st=$('station'),I=S.ice,b=S.bag;
@@ -716,8 +721,8 @@ function hintIce(){const I=S.ice,b=S.bag;
  if(!I.open&&!I.recOK)return b.W<25?'The Procedure says to wait until <b>some of the ice has melted</b>. A thermometer only reads the freezing point when ice and liquid water are together.':'There is melt water now. Open the bag to measure.';
  if(S.th.pos==='out')return 'You want the temperature of the ice <b>water</b>: where is the liquid?';
  if(S.th.pos==='cubes')return 'Up among the cubes the bulb sits in air pockets. Is that the ice water?';
- if(!steady())return 'The column is still moving. Wait until it stops before you read it.';
- if(!I.recOK)return 'Read where the red column ends. Marks are 1 °C apart: estimate tenths. Ice water near 0 °C can read a little above or below 0 on a real thermometer.';
+ /* Batch 7: the hint says what to watch, never whether the column is moving now */
+ if(!I.recOK)return 'Watch the top of the column for a few seconds. Read it only when it has stopped moving. Then read where the red column ends. Marks are 1 °C apart: estimate tenths. Ice water near 0 °C can read a little above or below 0 on a real thermometer.';
  return 'Recorded. Take the thermometer out and close the bag.'}
 
 /* =========================================================
@@ -782,7 +787,7 @@ function hintSalt(){const Sa=S.salt,b=S.bag;
  if(!Sa.sealed)return 'Put the quart bag back in the ice and seal the gallon bag.';
  if(!Sa.hold)return 'The Procedure warns that the bag gets cold enough to damage your skin. Where is it safe to hold?';
  if(!Sa.open&&!Sa.recOK)return Sa.hold==='bag'?'Your warm hands on the ice part hurt your skin and add heat to the bag. Hold it by the top seal.':'Rocking mixes the salt water and keeps fresh cold brine against the quart bag. The Procedure says 10–15 minutes, until the mix is ice cream. Squeeze the quart bag now and then. You decide when it is ice cream.';
- if(!Sa.recOK)return S.th.pos==='out'?'You want the temperature of the ice/salt <b>water</b>. Where is the liquid?':S.th.pos==='cubes'?'Among the cubes the bulb sits in air pockets, not in the salt water.':!steady()?'The column is still moving. Wait until it stops.':'Read where the red column ends, to 0.1 °C. It is below 0, so it is negative.';
+ if(!Sa.recOK)return S.th.pos==='out'?'You want the temperature of the ice/salt <b>water</b>. Where is the liquid?':S.th.pos==='cubes'?'Among the cubes the bulb sits in air pockets, not in the salt water.':'Watch the top of the column for a few seconds. Read it only when it has stopped moving. Then read where the red column ends, to 0.1 °C. It is below 0, so it is negative.';
  if(!Sa.opened)return 'The outside of the quart bag is covered in salt water. What happens to drips on the seal when you open it?';
  return 'Take the picture: it goes with your report.'}
 

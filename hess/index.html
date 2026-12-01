@@ -661,6 +661,7 @@ const recPill=R=>{const n=ROWS[R.k].filter(r=>has(R,r[0])).length,t=ROWS[R.k].le
 function thermoHTML(R){return `<div class="thermo" id="thRead"><span>🌡️ ${disp(R).toFixed(1)} °C</span><small>thermometer ${LOCNAME(R)}<br>lab clock <b id="labClock">${clock(R.t)}</b></small></div>`}
 /* Batch 5 (A6 pattern): the lab clock runs on its own. 1× is real time, 4× is faster, ⏸ stops it. It never slows down by itself. */
 const SPD_LAB={1:'▶ 1×',4:'⏩ 4×',0:'⏸ Pause'};
+/* Batch 7 (Dr. Dan, 2026-12-01): the lab clock starts at 1× (fresh() sets spd:1; old saves without spd get it from fresh()). */
 const clockRow=()=>`<div class="btnrow clockrow" role="group" aria-label="Lab clock speed">${[1,4,0].map(v=>`<button type="button" class="btn lab spd" data-spd="${v}" aria-pressed="${(S.spd??1)===v}">${SPD_LAB[v]}</button>`).join('')}</div>`;
 /* which 40. mL the graduated cylinder is for right now (null = none needed) */
 function cylNeed(R){if(R.at!=='plate'||R.tAdd!=null&&R.k!=='cal')return null;
