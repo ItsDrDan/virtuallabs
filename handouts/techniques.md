@@ -18,7 +18,7 @@ The student learns the basic glassware skills the rest of CHEM 1A uses:
 3. **Dispense volumes.** Four trials: about 2, 4, 6 and 8 mL from the buret into a 10-mL graduated cylinder. Record the initial and final buret readings and the cylinder reading for each.
 4. **Volumetric pipet.** A practice fill that must pass an instructor check. Then pipet 10.00 mL of water and weigh it.
 5. **Calculations.** Table 2: buret volume, difference, average and % difference for each trial.
-6. **Discussion.** Short written answers with a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea).
+6. **Discussion.** Short written answers with a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it). Each written answer must cover at least half its key ideas to finish. 💡 Hint names one idea per tap; once Hint has named every idea an answer still misses, the answer can finish without them.
 7. **MyOpenMath & PDFs.** What to type into MOM, PDF 1: Data Record, PDF 2: Calculations & Results, and 📨 Send a copy.
 
 ## 3. Skills practiced, and how each is judged

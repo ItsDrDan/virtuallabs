@@ -259,7 +259,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=4"></script>
+<script src="../shared/lab1a.js?v=5"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -335,7 +335,8 @@ const cdone=k=>!!S.calc.ok[k];
 const CALC_KEYS=()=>['mm',...[0,1,2,3].flatMap(i=>['n'+i,'L'+i,'M'+i]),'avg1','sd1','sus1','gc1','ge1','dec1','fa1','fs1','ua1',
  ...[0,1,2,3].flatMap(i=>['V'+i,'a'+i,'g'+i,'mv'+i,'p'+i]),'avg2','sd2','sus2','gc2','ge2','dec2','fa2','fs2','perr'];
 const calcDone=()=>CALC_KEYS().every(cdone);
-const discDone=()=>S.ans.every(a=>a.trim().length>=15);
+const ansOK=i=>{let q;try{q=QUESTIONS()[i]}catch(e){return false}return Lab1A.ideas.ok(q&&q.ideas,S.ans[i],(S.ideaRev||{})['q'+i])};   /* 15+ characters and half the key ideas, or every missing idea named by 💡 Hint (../shared/lab1a.js, 2026-12-02) */
+const discDone=()=>S.ans.every((a,i)=>ansOK(i));
 const STATIONS=[
  {id:'setup',icon:'🥽',title:'1. Pre-lab & buret',short:'Pre-lab check, goggles, clean, fill',mb:'#fff1ea',ma:'#e0897a',done:setupDone,open:()=>true},
  {id:'p1',icon:'⚖️',title:'2. Standardize NaOH',short:'Oxalic acid, 4 trials',mb:'#fff7df',ma:'#e0ad3a',done:p1Done,open:setupDone},
@@ -1150,7 +1151,7 @@ function detectiveHTML(){const row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<td>${x}
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);const human=/human error/i.test(a);
   return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
-  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul><div id="short${i}" aria-live="polite">${Lab1A.ideas.short(q.ideas,a,Lab1A.ideas.rev(S,'q'+i))}</div>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
  <p class="tip">Write each answer in your own words (pasting is off). The checklist under each box shows the ideas you have covered.</p>
@@ -1161,7 +1162,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  <div id="discNext">${discDone()?fb('✅ All four answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
  Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
-   $('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a)+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
+   $('short'+i).innerHTML=Lab1A.ideas.short(q.ideas,S.ans[i],Lab1A.ideas.rev(S,'q'+i));$('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a)+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ All four answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
  /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */

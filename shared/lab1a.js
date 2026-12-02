@@ -1,5 +1,5 @@
 /* CHEM 1A make-up labs: shared bench engine, phase 1 (2026-12-01). MIT (see ../LICENSE).
-   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=4"></script>
+   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=5"></script>
    It defines one global, window.Lab1A, and nothing else. It does nothing by itself: every piece runs only when a lab calls it,
    at the same point in the lab's script where the lab's own copy used to be, so timing and order are unchanged.
    Before this file each lab had its own copy of these pieces, and every fix had to be made 12 times.
@@ -21,8 +21,8 @@
      Lab1A.fmt.fmtBal, .mmss    balance display (0a, 1a, 2a, 3a, 5b); wait-clock words (2a, 3a)
    Student-eye fixes (2026-12-02): Lab1A.preWatch (pre-lab done → bench in view), Lab1A.unitless / num / cleanSaved / unitStrip
    (a unit typed with a number is stripped and the number is stored).
-   Key-idea checklist (2026-12-02): Lab1A.ideas (hits / rev / head / list / hint / count).
-   Bump the ?v= in every lab's <script src> when this file changes (now ?v=4). */
+   Key-idea checklist (2026-12-02): Lab1A.ideas (hits / rev / head / list / hint / count / need / ok / short).
+   Bump the ?v= in every lab's <script src> when this file changes (now ?v=5). */
 (function(){'use strict';
 const Lab1A={v:4};
 
@@ -376,7 +376,14 @@ Lab1A.preWatch=function(o){const st=document.getElementById('station');if(!st)re
      Lab1A.ideas.head(n)                the "Your answer should cover N key ideas." line
      Lab1A.ideas.list(hits,rev,text)    the <li> rows (none before typing unless a hint was taken)
      Lab1A.ideas.hint(S,key,hits)       a Hint tap: names the next missing idea, saves it; returns {html, said, named}
-     Lab1A.ideas.count(S,key)           how many ideas were named by hints for one question (for the report) */
+     Lab1A.ideas.count(S,key)           how many ideas were named by hints for one question (for the report)
+   Accept rule (his call, 2026-12-02: written answers are not accepted just for length). An answer finishes its box when it is
+   15+ characters AND covers at least half its key ideas, rounded up (1 of 1, 1 of 2, 2 of 3, 2 of 4, 3 of 5 ...). Escape so no one
+   is stuck: once 💡 Hint has named every idea the answer still misses, 15+ characters alone finishes it.
+     Lab1A.ideas.need(n)                how many of n ideas an answer must cover (half, rounded up)
+     Lab1A.ideas.ok(list,text,rev)      true when the answer finishes its box (list = the lab's [[label, RegExp], ...]; rev = saved reveals)
+     Lab1A.ideas.short(list,text,rev)   the "✍️ Cover at least N key ideas ..." line while an answer is 15+ characters but short of
+                                        ideas, else '' (names no idea) */
 {const plain=s=>String(s??'').replace(/<[^>]+>/g,'');
  const I={};
  I.hits=(list,text)=>(list||[]).map(([l,re])=>[l,!!(re&&re.test(String(text||'')))]);
@@ -391,6 +398,11 @@ Lab1A.preWatch=function(o){const st=document.getElementById('station');if(!st)re
   const m=left?'Every key idea you still need is named in the list. Put each one in your own words.':'You have covered every key idea.';
   return {named:false,html:`<p style="margin:6px 0 0">${m}</p>`,said:m}};
  I.count=(S,key)=>S&&S.ideaRev&&Array.isArray(S.ideaRev[key])?S.ideaRev[key].length:0;
+ I.need=n=>Math.ceil((+n||0)/2);
+ I.ok=(list,text,rev)=>{const t=String(text||'').trim();if(t.length<15)return false;const h=I.hits(list,t);if(!h.length)return true;
+  if(h.filter(([,x])=>x).length>=I.need(h.length))return true;const R=Array.isArray(rev)?rev:[];return h.every(([,x],k)=>x||R.includes(k))};
+ I.short=(list,text,rev)=>{const t=String(text||'').trim();if(t.length<15||I.ok(list,t,rev))return '';const n=I.need((list||[]).length);
+  return `<p class="tip ideashort" style="margin:6px 0 0">✍️ Cover at least <b>${n}</b> key idea${n===1?'':'s'} to finish this answer. 💡 Hint can help.</p>`};
  Lab1A.ideas=I}
 
 window.Lab1A=Lab1A;

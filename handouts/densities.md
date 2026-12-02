@@ -65,7 +65,7 @@ No class data set is built into this lab.
 - Unknown molarity = (unknown density − b) ÷ m, **4 sig figs.**
 - % error = (experimental − true) ÷ true × 100, **2 sig figs.** The true molarities of the four unknowns are in the comment at the top of `densities/index.html`, and the 🔍 Lab detective panel in the Discussion station shows what really happened in each flask. A box whose exact answer is 0 accepts 0.
 
-**Discussion.** Is the graph linear, where the unknown falls, the equation and R². Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea); 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Discussion.** Is the graph linear, where the unknown falls, the equation and R². Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it). Each written answer must cover at least half its key ideas to finish. 💡 Hint names one idea per tap; once Hint has named every idea an answer still misses, the answer can finish without them. 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

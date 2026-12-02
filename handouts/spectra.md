@@ -58,7 +58,7 @@ Lamp spectra use real visible lines (rounded NIST values). Each look at a line i
 - Known wavelengths: 1 decimal place. Measured: whole nm (3 sig figs).
 - For powers of ten the student taps ×10ⁿ; in MOM they type it as 1.097E7.
 
-**Discussion:** includes the wavelength for another hydrogen transition (MOM picks the levels), from 1/λ = R_H × (1/n_f² − 1/n_i²), 3 to 4 sig figs, ± 2 %, and whether it can be seen (380–700 nm). Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea); 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Discussion:** includes the wavelength for another hydrogen transition (MOM picks the levels), from 1/λ = R_H × (1/n_f² − 1/n_i²), 3 to 4 sig figs, ± 2 %, and whether it can be seen (380–700 nm). Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it). Each written answer must cover at least half its key ideas to finish. 💡 Hint names one idea per tap; once Hint has named every idea an answer still misses, the answer can finish without them. 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

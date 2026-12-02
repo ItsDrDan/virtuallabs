@@ -79,7 +79,7 @@ No class data set is built into this lab. Careful C cal runs a little above the 
 - Moles: 5 sig figs. % error: 2 sig figs.
 - MOM recomputes every box from the student's data without rounding along the way. Students should keep every digit in the calculator and round only what they type.
 
-**Discussion.** Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea); 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Discussion.** Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it). Each written answer must cover at least half its key ideas to finish. 💡 Hint names one idea per tap; once Hint has named every idea an answer still misses, the answer can finish without them. 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

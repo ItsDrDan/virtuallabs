@@ -248,7 +248,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=4"></script>
+<script src="../shared/lab1a.js?v=5"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -344,7 +344,8 @@ const waterDone=()=>!!(S.water.waste==='halo'&&S.water.fill&&S.water.recOK&&S.wa
 const cdone=k=>!!S.calc.ok[k];
 const CALC_KEYS=()=>['P','V','TK','m0','m1','m2','m3','n0','n1','n2','n3','M0','M1','M2','M3','avg','sd','sus','gcrit','gexp','dec','favg','fsd','perr'];
 const calcDone=()=>CALC_KEYS().every(cdone);
-const discDone=()=>S.ans.every(a=>a.trim().length>=15);
+const ansOK=i=>{let q;try{q=QUESTIONS()[i]}catch(e){return false}return Lab1A.ideas.ok(q&&q.ideas,S.ans[i],(S.ideaRev||{})['q'+i])};   /* 15+ characters and half the key ideas, or every missing idea named by 💡 Hint (../shared/lab1a.js, 2026-12-02) */
+const discDone=()=>S.ans.every((a,i)=>ansOK(i));
 const STATIONS=[
  {id:'setup',icon:'🔥',title:'1. Set up',short:'Hot plate, pressure, foil lid, empty flask',mb:'#fff1ea',ma:'#e0897a',done:setupDone,open:()=>true},
  {id:'trials',icon:'⚗️',title:'2. Run 4 trials',short:'Fill, boil off, cool, weigh',mb:'#fff7df',ma:'#e0ad3a',done:trialsDone,open:setupDone},
@@ -1001,7 +1002,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const obs=S.trials.map((t,i)=>t.notes.length?`<li><b>Trial ${i+1}:</b> ${t.notes.join(' ')}</li>`:`<li><b>Trial ${i+1}:</b> nothing unusual.</li>`).join('');
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);const human=/human error/i.test(a);
   return `<div class="qbox" id="qb${i}"><label for="ans${i}"><b>${q.q}</b></label><textarea id="ans${i}" aria-describedby="ideas${i}">${esc(a)}</textarea>
-  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul><div id="short${i}" aria-live="polite">${Lab1A.ideas.short(q.ideas,a,Lab1A.ideas.rev(S,'q'+i))}</div>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${i?'Conclusion':'Discussion'}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
  <p class="tip">Write in your own words (pasting is off). The checklist under each box shows the key ideas you covered.</p>
@@ -1011,7 +1012,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: where did the error come from?</b></summary>${detectiveHTML()}</details>
  <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
  [0,1].forEach(i=>{$('ans'+i).onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};$('ans'+i).ondrop=e=>e.preventDefault();$('ans'+i).oninput=()=>{S.ans[i]=$('ans'+i).value;save();const q=Q[i],a=S.ans[i];
-  $('ideas'+i).innerHTML=Lab1A.ideas.list(Lab1A.ideas.hits(q.ideas,a),Lab1A.ideas.rev(S,'q'+i),a)+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
+  $('short'+i).innerHTML=Lab1A.ideas.short(q.ideas,S.ans[i],Lab1A.ideas.rev(S,'q'+i));$('ideas'+i).innerHTML=Lab1A.ideas.list(Lab1A.ideas.hits(q.ideas,a),Lab1A.ideas.rev(S,'q'+i),a)+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
   const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);$('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
   $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
  /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */

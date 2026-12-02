@@ -100,7 +100,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  for(const k of ['mr','pr']){$('c_'+k).value=L.CALC[k].answer();await click(q(`[data-ck="${k}"]`));if(!S().calc.ok[k])throw new Error('calc '+k+' rejected '+$('c_'+k).value+' '+$('f_'+k).textContent)}
  /* Error analysis */
  L.S.station='disc';L.render();await tick();
- for(let i=0;i<7;i++){await click(q(`[data-ea="${i}"][data-v="${L.EA[i].want}"]`));await type('a'+i,'This error changes how much copper is weighed at the end, so the percent recovery changes in that direction.')}
+ for(let i=0;i<7;i++){await click(q(`[data-ea="${i}"][data-v="${L.EA[i].want}"]`));await type('a'+i,L.EA[i].sample)}   /* 2026-12-02 accept rule: each answer covers at least half its key ideas */
  await type('cm',`My percent recovery was ${S().calc.v.pr} %, which is below 100 % because a little copper was lost when decanting.`);
  L.S.station='report';L.render();await tick();
  const tech=L.techniqueList();
@@ -303,7 +303,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   await ax('acid cylinder bench');await A.reflow('acid cylinder bench');await A.sceneAfterTap('#acidDrop');await A.keyFocus('#acidDrop',{same:true});
   /* Reaction 3 on the clock: hold to stir, 4× runs, quiet, ⏸ stops */
   const itemsDone=n=>js(n=>{const S=Exp2a.S,K={1:['r1c','r1k','e1','o1'],2:['r2c','r2k','o2'],3:['e3','m3','o3'],4:['r4c','r4k','o4']}[n];
-   K.forEach(k=>{if(Exp2a.TX[k])S.tx[k]='The solution was observed closely and the color was recorded after each step.';else S.q[k]={ok:true,v:0,pick:[],tries:0,as:false,fb:''}});Exp2a.save()},n);
+   K.forEach(k=>{if(Exp2a.TX[k])S.tx[k]=Exp2a.TX[k].sample();   /* 2026-12-02 accept rule: the answer must cover half its key ideas, so use the lab's own sample */
+    else S.q[k]={ok:true,v:0,pick:[],tries:0,as:false,fb:''}});Exp2a.save()},n);
   await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);let n=0;while(S.r1.cyl<3.9&&++n<40)$('acidDrop').click();$('w1Acid').click();$('w1Curl').click();n=0;while(S.r1.dis<1&&++n<40)$('w1Swirl').click();$('w1Water').click()});
   await itemsDone(1);
   await js(()=>{const S=Exp2a.S,$=id=>document.getElementById(id);S.cur=2;Exp2a.render();Exp2a.holdUntil('naohPour',()=>Exp2a.bkMarks(S.r2.cyl)>=15,10);$('n2Slow').click();$('n2Settle').click()});

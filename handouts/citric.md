@@ -81,7 +81,7 @@ The NaOH model is the same as Exp 5f (calibrated to 75 CHEM 1A students). The ci
 - Final sₓ: 1 sig fig, and the final average stops at the same decimal place.
 - 7 Up molarity: 4 sig figs. Grams per can: 3 sig figs.
 
-**Discussion.** Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea); 👀 Sample answer opens after the key ideas are covered. Pasting is off. The 🔍 Lab detective panel in the Discussion station shows what really happened in each flask.
+**Discussion.** Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it). Each written answer must cover at least half its key ideas to finish. 💡 Hint names one idea per tap; once Hint has named every idea an answer still misses, the answer can finish without them. 👀 Sample answer opens after the key ideas are covered. Pasting is off. The 🔍 Lab detective panel in the Discussion station shows what really happened in each flask.
 
 ## 6. How to use it as a make-up
 

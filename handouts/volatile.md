@@ -71,7 +71,7 @@ There is no pre-lab quiz in this lab. The Set up station plays that role.
 
 The lab names common slips: mm Hg or in. Hg left unconverted, mL in place of L, °C in place of K, R = 8.314 with atm and L, and the flask mass used in place of the liquid mass.
 
-**Discussion.** Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea), and the prompts ask the student to name what happened, not "human error". 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Discussion.** Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it). Each written answer must cover at least half its key ideas to finish. 💡 Hint names one idea per tap; once Hint has named every idea an answer still misses, the answer can finish without them. The prompts ask the student to name what happened, not "human error". 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

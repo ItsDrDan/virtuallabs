@@ -306,7 +306,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 <script src="../shared/art.js"></script>
-<script src="../shared/lab1a.js?v=4"></script>
+<script src="../shared/lab1a.js?v=5"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -462,7 +462,8 @@ const knownDone=()=>['v','b','g','y'].every(k=>S.known.ok[k]);
 const hgDone=()=>rowsDone('Hg')&&knownDone();
 /* student-eye fix 2026-12-02 (blocker): a band lamp is finished only by the "Done with this lamp" button (l.bd), never by a keystroke
    or a pencil mark, so the observation box can no longer close mid-sentence. Lamps saved before this (no bd) keep the old rule. */
-const bandReady=id=>{const l=lamp(id);return skOK(id).ok&&wordCount(l.obs)>=8};
+/* 2026-12-02: the observation must also cover half its key ideas, or Hint has named every missing one (../shared/lab1a.js) */
+const bandReady=id=>{const l=lamp(id);return skOK(id).ok&&wordCount(l.obs)>=8&&Lab1A.ideas.ok(OBS_IDEAS[id],l.obs,(S.ideaRev||{})['obs_'+id])};
 const bandDone=id=>{const l=lamp(id);return bandReady(id)&&(l.bd===undefined||!!l.bd)};
 const lampDone=id=>LAMPS[id].band?bandDone(id):rowsDone(id);
 const lampsDone=()=>LAMP_IDS.every(lampDone);
@@ -475,9 +476,10 @@ const grDone=()=>S.gr.chart&&S.gr.trend&&GR_KEYS.every(cdone);
 const calcDone=()=>CALC_KEYS.every(cdone);
 /* student-eye fix 2026-12-02: while the discussion is not done, say what is left (the "Show your work" box was a silent gate) */
 const discNextHTML=()=>{if(discDone())return fb('✅ All answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs');const left=[];
- if(!cdone('dq'))left.push('get the wavelength right');if(![0,1,2,3].every(i=>(S.ans[i]||'').trim().length>=15))left.push('answer every question with at least a sentence');
+ if(!cdone('dq'))left.push('get the wavelength right');if(![0,1,2,3].every(i=>ansOK(i)))left.push('answer every question with at least a sentence that covers at least half its key ideas');
  if(wordCount(S.work)<3)left.push('type your work for the wavelength question (at least a few words)');return `<p class="tip"><b>To finish:</b> ${left.join(', ')}.</p>`};
-const discDone=()=>cdone('dq')&&[0,1,2,3].every(i=>(S.ans[i]||'').trim().length>=15)&&wordCount(S.work)>=3;
+const ansOK=i=>{let q;try{q=QUESTIONS()[i]}catch(e){return false}return Lab1A.ideas.ok(q&&q.ideas,S.ans[i],(S.ideaRev||{})['q'+i])};   /* 15+ characters and half the key ideas, or every missing idea named by 💡 Hint (../shared/lab1a.js, 2026-12-02) */
+const discDone=()=>cdone('dq')&&[0,1,2,3].every(i=>ansOK(i))&&wordCount(S.work)>=3;
 const STATIONS=[
  {id:'pre',icon:'📝',title:'1. Pre-lab',short:'The MyOpenMath pre-lab quiz',mb:'#fff1ea',ma:'#e0897a',done:()=>preDone(),open:()=>true},
  {id:'hg',icon:'🔦',title:'2. Mercury lamp',short:'Calibration lines, Table 1',mb:'#eef0ff',ma:'#6b74d6',done:hgDone,open:()=>preDone()},
@@ -782,10 +784,10 @@ function skHTML(id){const l=lamp(id),k=skOK(id),hits=OBS_IDEAS[id].map(([t,re])=
   <div class="btnrow"><button class="btn lab" id="skUndo" ${l.sk.length?'':'disabled'}>↶ Undo</button><button class="btn lab" id="skClear" ${l.sk.length?'':'disabled'}>Clear</button></div>
   <p class="tip" id="skNote">${skNoteTxt(id)}</p>
   <div class="qbox" style="margin-top:8px"><label for="obsTa"><b>Qualitative observations: ${esc(lname(id))}.</b> What does this spectrum look like? How is it like or unlike the line spectra you saw?</label><textarea id="obsTa" aria-describedby="obsFb">${esc(l.obs)}</textarea>
-  ${Lab1A.ideas.head(hits.length)}<p class="tip" style="margin:2px 2px 0">Pasting is off.</p><ul class="ideas" id="obsIdeas" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'obs_'+id),l.obs)}</ul>
+  ${Lab1A.ideas.head(hits.length)}<p class="tip" style="margin:2px 2px 0">Pasting is off.</p><ul class="ideas" id="obsIdeas" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'obs_'+id),l.obs)}</ul><div id="obsShort" aria-live="polite">${Lab1A.ideas.short(OBS_IDEAS[id],l.obs,Lab1A.ideas.rev(S,'obs_'+id))}</div>
   <div class="btnrow mini"><span></span><button class="btn hint" id="obsHint" aria-label="Hint: qualitative observations">💡 Hint</button><span id="obsS">${obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample" aria-label="Sample answer: qualitative observations">👀 Sample answer</button>':''}</span></div><div id="obsFb"></div></div>
   <div id="bdBox">${bdBoxHTML(id)}</div>`}
-const bdBoxHTML=id=>bandReady(id)?`<div class="btnrow"><button class="btn check" id="bdDone">Done with this lamp</button></div>`:'<p class="tip">To finish this lamp: mark at least 4 bands on the chart and write at least 8 words. Then tap “Done with this lamp”.</p>';
+const bdBoxHTML=id=>bandReady(id)?`<div class="btnrow"><button class="btn check" id="bdDone">Done with this lamp</button></div>`:'<p class="tip">To finish this lamp: mark at least 4 bands on the chart and write at least 8 words that cover at least half the key ideas. Then tap “Done with this lamp”.</p>';
 function bdBoxUpdate(id){const b=$('bdBox');if(!b)return;const h=bdBoxHTML(id),had=!!$('bdDone');if(had===bandReady(id))return;b.innerHTML=h;on('bdDone',()=>bdFinish(id))}
 function bdFinish(id){const l=lamp(id);if(!bandReady(id))return;l.bd=1;save();say(`${lname(id)} is in 📓 Your data.`,'ok');rer()}
 const obsSampleOpen=(id,hits)=>{const l=lamp(id);return !!(l.obsA||wordCount(l.obs)>=SAMPLE_WORDS||hits.every(h=>h[1]))};
@@ -804,7 +806,7 @@ function wireSk(id){const l=lamp(id),sv=$('skSvg');
  const ta=$('obsTa');ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ta.ondrop=e=>e.preventDefault();
  if(l.bd===undefined)l.bd=0;   /* an open sketch screen: only the Done button finishes it */
  on('bdDone',()=>bdFinish(id));
- ta.oninput=()=>{l.obs=ta.value;save();const hits=OBS_IDEAS[id].map(([t,re])=>[t,re.test(l.obs)]);$('obsIdeas').innerHTML=Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'obs_'+id),l.obs);
+ ta.oninput=()=>{l.obs=ta.value;save();const hits=OBS_IDEAS[id].map(([t,re])=>[t,re.test(l.obs)]);$('obsIdeas').innerHTML=Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'obs_'+id),l.obs);$('obsShort').innerHTML=Lab1A.ideas.short(OBS_IDEAS[id],l.obs,Lab1A.ideas.rev(S,'obs_'+id));
   $('obsS').innerHTML=obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample" aria-label="Sample answer: qualitative observations">👀 Sample answer</button>':'';wireSample();bdBoxUpdate(id)};
  /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
  on('obsHint',()=>{const H=Lab1A.ideas.hint(S,'obs_'+id,Lab1A.ideas.hits(OBS_IDEAS[id],l.obs));save();ta.dispatchEvent(new Event('input'));
@@ -1042,7 +1044,7 @@ function QUESTIONS(){const v=S.calc.v,dq=S.dq,lam=lamNm(dq.ni,dq.nf),reg=regionO
   hint:`Three things:<ol style="margin:4px 0 0;padding-left:22px"><li>The device: a simple, hand-held spectroscope, calibrated with mercury.</li><li>Your corrected hydrogen wavelengths: ${esc(v.H_v)}, ${esc(v.H_bg)} and ${esc(v.H_r)} nm.</li><li>Your average R<sub>H</sub> (${prettyNum(v.Ravg)} m⁻¹) and your ${esc(v.perr)} % error.</li></ol>`,
   ideas:[['The device: a spectroscope (calibrated with mercury)',/spectroscope|spectrometer/i],['Your corrected hydrogen wavelengths',new RegExp([v.H_v,v.H_bg,v.H_r].filter(Boolean).map(x=>String(x).split('.')[0]).join('|')||'zzz')],['Your Rydberg constant',/rydberg|r\s*_?h|10\^?7|e7|×\s*10/i],['Your percent error',/%|percent/i]],
   sample:`I used a simple hand-held spectroscope, calibrated with the mercury lamp, to measure the emission lines of hydrogen. My corrected hydrogen wavelengths were ${v.H_v} nm (violet), ${v.H_bg} nm (blue-green) and ${v.H_r} nm (red). From these, my average Rydberg constant was ${momNum(v.Ravg)} m⁻¹, a percent error of ${v.perr} %.`}]}
-const discWordsOK=i=>(S.ans[i]||'').trim().length>=15;
+const discWordsOK=i=>ansOK(i);
 const sampleOpen=(i,hits)=>!!(S.ansAssist[i]||wordCount(S.ans[i])>=SAMPLE_WORDS||hits.every(h=>h[1]));
 const sampleBtn=(i,hits)=>sampleOpen(i,hits)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${['Discussion 1','Discussion 2','Discussion 3','Conclusion'][i]}">👀 Sample answer</button>`:'';
 const sampleNote=(i,hits)=>sampleOpen(i,hits)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS}+ words).`;
@@ -1067,7 +1069,7 @@ function detectiveHTML(){const e=E(),row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<t
 function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
   return `<div class="qbox"><label for="ans${i}"><b>${q.t}</b></label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
-  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}</ul><div id="short${i}" aria-live="polite">${Lab1A.ideas.short(q.ideas,a,Lab1A.ideas.rev(S,'q'+i))}</div>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
  <p class="tip">Answer the three questions and the conclusion. Write in your own words. Pasting is off.</p>
@@ -1084,7 +1086,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
  const upd=()=>{const h=discNextHTML();if($('discNext').innerHTML!==h){$('discNext').innerHTML=h;wire()}buildModes()};
  Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
-   $('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a);
+   $('short'+i).innerHTML=Lab1A.ideas.short(q.ideas,S.ans[i],Lab1A.ideas.rev(S,'q'+i));$('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a);
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();upd()}});
  const wk=$('work');wk.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your work.')};wk.oninput=()=>{S.work=wk.value;save();upd()};
  /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */

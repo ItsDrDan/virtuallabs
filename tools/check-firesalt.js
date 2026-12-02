@@ -120,7 +120,9 @@ async function careful(page,first){
   await click(document.querySelector('[data-qh="1"]'));out.hint1=$('qfb1').textContent;
   out.pasteNote=/pasting is off/i.test($('station').textContent);
   const txt=['The flame heat excites an electron from the ground state to an excited state, and when it falls back it releases a photon; each ion has its own energy levels so its own color.',
-   'The ion with the shortest wavelength had the highest energy and the ion with the longest wavelength had the lowest, because E = hc/λ makes energy inversely related to wavelength.',
+   /* 2026-12-02 accept rule (half the key ideas): name the robot's own highest- and lowest-energy ions */
+   (()=>{const nm={NaCl:'sodium',KCl:'potassium',LiCl:'lithium',CaCl2:'calcium',SrCl2:'strontium',CuCl2:'copper',BaCl2:'barium'},x=extremes();
+    return `The ${nm[x.hi]} ion had the shortest wavelength and the highest energy, and the ${nm[x.lo]} ion had the longest wavelength and the lowest, because E = hc/λ makes energy inversely related to wavelength.`})(),
    'The chloride was in every solution, so the metal cation causes the color; I would test sodium nitrate next to sodium chloride.',null,
    'Leftover metal on the loop would contaminate the next test, and a limitation is that sodium can mask other colors in a mixture.',
    'The purpose was to identify metal ions with a flame test, and I saw red, violet, orange and green flames with energies between 170 and 300 kJ/mol.'];

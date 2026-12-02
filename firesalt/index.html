@@ -224,7 +224,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=4"></script>
+<script src="../shared/lab1a.js?v=5"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts. Paste the /exec URL of the Virtual Lab Reports Apps Script here.
@@ -324,7 +324,8 @@ const flameDone=()=>testedIds().length===SALTS.length&&SALTS.every(s=>S.obs[s.id
 const rowDone=id=>{const c=S.calc[id];return !!(c&&c.ok&&c.ok.nu&&c.ok.J&&c.ok.E)};
 const calcDone=()=>SALTS.every(s=>rowDone(s.id));
 const plotDone=()=>SALTS.every(s=>S.plot[s.id]&&S.plot[s.id].ok);
-const qDone=()=>[0,1,2,4,5].every(i=>S.ans[i].trim().length>=15)&&S.dq4.ok;
+const ansOK=i=>{let q;try{q=QUESTIONS()[i]}catch(e){return false}return Lab1A.ideas.ok(q&&q.ideas,S.ans[i],(S.ideaRev||{})['q'+i])};   /* 15+ characters and half the key ideas, or every missing idea named by 💡 Hint (../shared/lab1a.js, 2026-12-02) */
+const qDone=()=>[0,1,2,4,5].every(i=>ansOK(i))&&S.dq4.ok;
 
 const STATIONS=[
  {id:'prep',icon:'⚖️',title:'1. Make solutions',short:'Molar mass, grams, weigh, fill the flask',mb:'#fff1ea',ma:'#e0897a',done:prepDone,open:()=>true},
@@ -1019,13 +1020,13 @@ function QUESTIONS(){const ex=extremes();const hi=saltBy(ex.hi),lo=saltBy(ex.lo)
   ideas:[['Purpose and technique (identify metal ions from their emission in a flame)',/(identif|purpose|emission|emit|flame test)/i],['Summarizes several of your colors',/(red|violet|lilac|orange|yellow|green)[^]*(red|violet|lilac|orange|yellow|green)/i],['Names your highest- and lowest-energy ions with their energies (kJ/mol numbers)',new RegExp('(?=[^]*'+ION_RE[hi.id].source+')(?=[^]*'+ION_RE[lo.id].source+')(?=[^]*\\d{3})','i')]],
   sample:`The purpose of this experiment was to identify metal ions by the color of light they emit when heated. I used flame tests with a nichrome loop and a Bunsen burner, and converted each color into a frequency and an energy. I observed: ${SALTS.map(s=>`${s.ion} ${(S.obs[s.id]?.color||'').toLowerCase()}`).join(', ')}. ${hi.ion} emitted the highest-energy light (${EOf(lamOf(hi.id)).toFixed(1)} kJ/mol) and ${lo.ion} emitted the lowest-energy light (${EOf(lamOf(lo.id)).toFixed(1)} kJ/mol).`}]}
 /* student-eye fix 2026-12-02: the footer follows the work as it is typed (finishing with a typed answer used to leave no Go button) */
-const discEndHTML=()=>plotDone()&&qDone()?`<div class="fb good">Graph and discussion done!</div>${nextBtn('report','Go to MyOpenMath & PDFs')}`:'<p class="tip">To finish: plot every point, answer each question with at least a sentence, and get #4 right.</p>';
+const discEndHTML=()=>plotDone()&&qDone()?`<div class="fb good">Graph and discussion done!</div>${nextBtn('report','Go to MyOpenMath & PDFs')}`:'<p class="tip">To finish: plot every point, answer each question with at least a sentence that covers at least half its key ideas, and get #4 right.</p>';
 function discEndUpd(){const e=$('discEnd');if(!e)return;const h=discEndHTML();if(e.innerHTML!==h){e.innerHTML=h;wireGo()}}
 function renderGraph(){
  const st=$('station');const n=SALTS.filter(s=>S.plot[s.id]?.ok).length;const Q=QUESTIONS();
  if(!PSEL||S.plot[PSEL]?.ok)PSEL=(SALTS.find(s=>!S.plot[s.id]?.ok)||{}).id||null;
  const dq=S.dq4;const dqE=EOf(dq.lam);
- const qBlock=(i)=>{const q=Q[i],qn=i===5?'Conclusion':'question '+(i+1);return `<div class="qbox" id="qb${i}"><label for="ans${i}"><b>${i===5?'Conclusion':(i+1)+'.'} </b>${i===5?q.q.replace(/^Conclusion: /,''):q.q}</label>${Lab1A.ideas.head(q.ideas.length)}<textarea id="ans${i}" aria-describedby="qfb${i}">${esc(S.ans[i])}</textarea>
+ const qBlock=(i)=>{const q=Q[i],qn=i===5?'Conclusion':'question '+(i+1);return `<div class="qbox" id="qb${i}"><label for="ans${i}"><b>${i===5?'Conclusion':(i+1)+'.'} </b>${i===5?q.q.replace(/^Conclusion: /,''):q.q}</label>${Lab1A.ideas.head(q.ideas.length)}<textarea id="ans${i}" aria-describedby="qfb${i}">${esc(S.ans[i])}</textarea><div id="short${i}" aria-live="polite">${Lab1A.ideas.short(q.ideas,S.ans[i],Lab1A.ideas.rev(S,'q'+i))}</div>
   <div class="btnrow"><button class="btn check" data-qc="${i}" aria-label="Check: ${qn}">Check</button><button class="btn hint" data-qh="${i}" aria-label="Hint: ${qn}">💡 Hint</button>${sampleOpen(i)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${qn}">👀 Sample answer</button>`:''}</div><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>📈 Discussion</h2><span class="pill">${n}/${SALTS.length} points plotted</span></div>
  <div class="qbox"><b>Graph: plot wavelength (x) versus energy per mole of photons (y)</b>, as in the Lab Manual. Pick an ion, then tap the graph where its point goes. ${PSEL?`<br>Now plotting <b>${saltBy(PSEL).ion}</b>: λ = ${want(PSEL).lam} nm, E = ${want(PSEL).E.toFixed(1)} kJ/mol.`:''}</div>
@@ -1033,7 +1034,7 @@ function renderGraph(){
  <div class="graphwrap"><svg id="graph" viewBox="0 0 620 380" role="img" aria-label="Graph of energy versus wavelength with ${n} points plotted">${graphSVG()}</svg></div>
  <div id="gfb"></div>
  <div class="btnrow"><button class="btn hint" id="gHint">💡 Hint</button>${PSEL&&((S.plotMiss||{})[PSEL]||0)>=SHOW_AFTER?'<button class="btn show" id="gShow" aria-label="Show answer: plot ${saltBy(PSEL).ion}">👀 Show answer</button>':''}${plotDone()?`<button class="btn lab" id="gCurve">${SHOWCURVE?'Hide':'Show'} the E = hc/λ curve</button>`:''}</div>
- <h3 style="margin:22px 0 4px">Discussion questions (same as MyOpenMath)</h3><p class="tip">Answer in your own words. <b>Check</b> shows which key ideas you covered. It never blocks you. <b>Type your own answer (pasting is off).</b> Later you will copy these answers into MyOpenMath.</p>
+ <h3 style="margin:22px 0 4px">Discussion questions (same as MyOpenMath)</h3><p class="tip">Answer in your own words. <b>Check</b> shows which key ideas you covered. Each answer must cover at least half its key ideas to finish. <b>Type your own answer (pasting is off).</b> Later you will copy these answers into MyOpenMath.</p>
  ${qBlock(0)}${qBlock(1)}${qBlock(2)}
  <div class="qbox"><b>4.</b> A flame test produces light with a wavelength of <b>${dq.lam} nm</b>. Calculate the energy of this light in kJ per mole of photons.
   <p class="tip">Your MyOpenMath version may use a different wavelength. The steps are the same. MyOpenMath wants 3 or 4 significant figures.</p>
@@ -1047,7 +1048,7 @@ function renderGraph(){
  $('gHint').onclick=()=>{$('gfb').innerHTML=`<div class="hintbox">1. Find the wavelength on the bottom axis (gridlines every 50 nm).<br>2. Go straight up to the energy on the left axis (gridlines every 20 kJ/mol).<br>3. Tap there.${PSEL?`<br>For ${saltBy(PSEL).ion}: x = ${want(PSEL).lam} nm, y is about ${Math.round(want(PSEL).E)} kJ/mol.`:''}</div>`;A11Y.say($('gfb').innerHTML)};
  if($('gShow'))$('gShow').onclick=()=>{if(!PSEL)return;const w=want(PSEL);S.plot[PSEL]={x:w.lam,y:w.E,ok:true,assist:true};save();renderGraph();buildModes()};
  const gc=$('gCurve');if(gc)gc.onclick=()=>{SHOWCURVE=!SHOWCURVE;renderGraph()};
- [0,1,2,4,5].forEach(i=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();ta.oninput=()=>{const was=qDone();S.ans[i]=ta.value;save();if(qDone()!==was){buildModes();discEndUpd()}}});
+ [0,1,2,4,5].forEach(i=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();ta.oninput=()=>{const was=qDone();S.ans[i]=ta.value;save();$('short'+i).innerHTML=Lab1A.ideas.short(Q[i].ideas,S.ans[i],Lab1A.ideas.rev(S,'q'+i));if(qDone()!==was){buildModes();discEndUpd()}}});
  st.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qc,q=Q[i],t=S.ans[i]||'';
   if(t.trim().length<15){$('qfb'+i).innerHTML='<div class="fb bad">Write at least a full sentence first.</div>';return}
   const got=q.ideas.map(([d,re])=>[d,re.test(t)]);const all=got.every(g=>g[1]);
@@ -1057,7 +1058,7 @@ function renderGraph(){
   if(!wasOpen&&sampleOpen(i)){const y=scrollY;renderGraph();scrollTo(0,y)}
   $('qfb'+i).innerHTML=fb;A11Y.say(fb)});
  /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02) */
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,t=S.ans[i]||'',hh=Lab1A.ideas.hits(Q[i].ideas,t),H=Lab1A.ideas.hint(S,'q'+i,hh);save();
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,t=S.ans[i]||'',hh=Lab1A.ideas.hits(Q[i].ideas,t),was=qDone(),H=Lab1A.ideas.hint(S,'q'+i,hh);save();$('short'+i).innerHTML=Lab1A.ideas.short(Q[i].ideas,t,Lab1A.ideas.rev(S,'q'+i));if(qDone()!==was){buildModes();discEndUpd()}
   const L=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),t);$('qfb'+i).innerHTML=`<div class="hintbox">${Q[i].hint}${H.html}${L?`<ul class="ideas" aria-label="Key ideas">${L}</ul>`:''}</div>`;A11Y.say(Q[i].hint+' '+H.said)});
  st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();A11Y.say('Sample answer shown below the box.');$('qfb'+i).innerHTML=`<div class="fb info nocopy" oncopy="return false"><b>Sample answer.</b> Read it, then write it in <i>your own</i> words. Your report will say you viewed it.<br>${Q[i].sample}</div>`});
  if(!dq.ok){

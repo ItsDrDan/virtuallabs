@@ -103,9 +103,10 @@ async function robot(page,mode){return page.evaluate(async mode=>{
   await click(document.querySelector(`[data-ck="${k}"]`));if(!S().calc.ok[k])throw new Error('calc '+k+' rejected '+e.value+' '+($('f_'+k)||{}).textContent)}
  /* discussion: four written answers */
  await go('disc');const v=S().calc.v;
- const ans=['A high result can come from going past the endpoint, so extra NaOH volume was used for the same vinegar.',
-  'If the pipet was wet with water the vinegar was diluted, so less acid went in and the percent came out low.',
-  'If the buret was not conditioned, water diluted the NaOH, so more volume was needed and the molarity came out low.',
+ /* 2026-12-02 accept rule: each answer covers at least half its key ideas (the robot's own percent and % error) */
+ const ans=[`My vinegar was ${v.fa2} % acetic acid, which is reasonable for commercial vinegar. The trials were close together, so it is precise, and the ${v.perr} % error shows it is accurate. A high result can come from going past the endpoint.`,
+  'No. The water only dilutes the acid and does not change the moles of acid, so it is not in the calculation.',
+  'No. The vinegar volume is used in the calculation of the mass of vinegar, and a cylinder is less precise than a pipet.',
   `I standardized NaOH with oxalic acid and titrated 2-mL vinegar samples. The vinegar was ${v.fa2} ± ${v.fs2} % acetic acid.`];
  for(let i=0;i<4;i++){const t=$('ans'+i);if(!t)throw new Error('no answer box '+i);t.value=ans[i];t.dispatchEvent(new Event('input'))}
  if(!document.querySelector('[data-go=report]'))throw new Error('discussion not done');
