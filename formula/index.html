@@ -299,7 +299,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -1133,7 +1133,7 @@ function detectiveHTML(){const z=S.zn,i=S.zi,rx=S.rx,w=S.w;const row=(l,a,b)=>`<
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
   return `<div class="qbox"><label for="ans${i}"><b>${i+1}. ${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
-  <p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}" aria-label="Include">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}</ul>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  const v=S.calc.v;
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
@@ -1145,10 +1145,11 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  <div id="discNext">${discDone()?fb('✅ All five answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
  Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
-   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a);
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ All five answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,q=Q[i],H=Lab1A.ideas.hint(S,'q'+i,Lab1A.ideas.hits(q.ideas,S.ans[i]));save();const ta=$('ans'+i);if(ta)ta.dispatchEvent(new Event('input'));$('qfb'+i).innerHTML=`<div class="hintbox">${q.hint}${H.html}</div>`;A11Y.say(q.hint+' '+H.said)});
  function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report notes that you viewed it, and flags answers that match it.<br>'+esc(Q[i].sample),'info')+'</div>';A11Y.say('Sample answer: '+Q[i].sample)})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 
@@ -1217,7 +1218,7 @@ function calcResultsHTML(){return header('Calculations & Results')+techniqueHTML
  <table><tr><th>Table 3. Values for discussion of results</th><th></th></tr><tr><td>Theoretical empirical formula</td><td>${cv('theo')}${SA('theo')}</td></tr><tr><td>Mass of zinc iodide produced (g)</td><td>${cv('mZI')}</td></tr>
  <tr><td>Experimental mass percent zinc (%)</td><td>${cv('pExp')}</td></tr><tr><td>Theoretical mass percent zinc (%)</td><td>${cv('pTh')}</td></tr><tr><td>Percent error in mass % zinc</td><td>${cv('pErr')}</td></tr>
  <tr><td>Total mass of reactants (g)</td><td>${cv('mR')}</td></tr><tr><td>Total mass of products (g)</td><td>${cv('mP')}</td></tr><tr><td>Percent error for law of conservation of mass</td><td>${cv('cErr')}</td></tr></table></section>`}
-function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${Lab1A.ideas.count(S,'q'+i)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'q'+i)+')</i>':''}${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;
  const eqMom=esc(String(S.calc.v.eqn||'').replace(/→|⟶/g,'->').replace(/I2/g,'I_2').replace(/₂/g,'_2'));
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>

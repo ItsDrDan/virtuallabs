@@ -1,5 +1,5 @@
 /* CHEM 1A make-up labs: shared bench engine, phase 1 (2026-12-01). MIT (see ../LICENSE).
-   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=3"></script>
+   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=4"></script>
    It defines one global, window.Lab1A, and nothing else. It does nothing by itself: every piece runs only when a lab calls it,
    at the same point in the lab's script where the lab's own copy used to be, so timing and order are unchanged.
    Before this file each lab had its own copy of these pieces, and every fix had to be made 12 times.
@@ -21,9 +21,10 @@
      Lab1A.fmt.fmtBal, .mmss    balance display (0a, 1a, 2a, 3a, 5b); wait-clock words (2a, 3a)
    Student-eye fixes (2026-12-02): Lab1A.preWatch (pre-lab done → bench in view), Lab1A.unitless / num / cleanSaved / unitStrip
    (a unit typed with a number is stripped and the number is stored).
-   Bump the ?v= in every lab's <script src> when this file changes (now ?v=3). */
+   Key-idea checklist (2026-12-02): Lab1A.ideas (hits / rev / head / list / hint / count).
+   Bump the ?v= in every lab's <script src> when this file changes (now ?v=4). */
 (function(){'use strict';
-const Lab1A={v:3};
+const Lab1A={v:4};
 
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
    Each lab calls it once, where the block used to be:  const A11Y=Lab1A.a11yKit();
@@ -361,6 +362,36 @@ Lab1A.preWatch=function(o){const st=document.getElementById('station');if(!st)re
   document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],.chip');if(b)fix()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.matches&&e.target.matches(SEL))fix()},true);
   document.addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches(SEL))fix()},true)}}
+
+/* ==== key-idea checklist (his call, 2026-12-02: "try not to give away answers if possible only hints if needed") ====
+   Before, every written answer showed "Include:" with each key idea named, which handed over the answer. Now:
+     before typing        no idea names, only "Your answer should cover N key ideas."
+     while typing         a covered idea shows as "✅ <idea>" (it is already in the student's words); a missing one shows as
+                          "⬜ One more idea to find", with no name
+     💡 Hint (one per question)  each tap names the next missing idea ("💡 Think about: <idea>"); reveals are saved in S.ideaRev
+                          and show in the list as "⬜ 💡 Think about: <idea>" until the student covers it
+   The sample-answer rule, the "human error" and copy-the-sample warnings stay in each lab. Printed reports never list ideas.
+     Lab1A.ideas.hits(list,text)        [[label, covered]] for a lab's [[label, RegExp], ...] list
+     Lab1A.ideas.rev(S,key)             the saved reveal list for one question (an array of idea indexes), made if missing
+     Lab1A.ideas.head(n)                the "Your answer should cover N key ideas." line
+     Lab1A.ideas.list(hits,rev,text)    the <li> rows (none before typing unless a hint was taken)
+     Lab1A.ideas.hint(S,key,hits)       a Hint tap: names the next missing idea, saves it; returns {html, said, named}
+     Lab1A.ideas.count(S,key)           how many ideas were named by hints for one question (for the report) */
+{const plain=s=>String(s??'').replace(/<[^>]+>/g,'');
+ const I={};
+ I.hits=(list,text)=>(list||[]).map(([l,re])=>[l,!!(re&&re.test(String(text||'')))]);
+ I.rev=(S,key)=>{if(!S.ideaRev||typeof S.ideaRev!=='object'||Array.isArray(S.ideaRev))S.ideaRev={};const r=S.ideaRev[key];
+  if(!Array.isArray(r))S.ideaRev[key]=[];return S.ideaRev[key]};
+ I.head=n=>`<p class="tip ideahead" style="margin:6px 0 0">Your answer should cover <b>${n}</b> key idea${n===1?'':'s'}.</p>`;
+ I.list=(hits,rev,text)=>{const typed=String(text||'').trim().length>0,R=rev||[];if(!typed&&!R.length)return '';
+  return hits.map(([l,h],k)=>h?`<li>✅ ${l}</li>`:R.includes(k)?`<li>⬜ 💡 Think about: ${l}</li>`:'<li>⬜ One more idea to find</li>').join('')};
+ I.hint=(S,key,hits)=>{const R=I.rev(S,key);const k=hits.findIndex(([,h],j)=>!h&&!R.includes(j));
+  if(k>=0){R.push(k);const l=hits[k][0];return {named:true,html:`<p style="margin:6px 0 0"><b>💡 Think about:</b> ${l}</p>`,said:'Think about: '+plain(l)}}
+  const left=hits.filter(([,h])=>!h).length;
+  const m=left?'Every key idea you still need is named in the list. Put each one in your own words.':'You have covered every key idea.';
+  return {named:false,html:`<p style="margin:6px 0 0">${m}</p>`,said:m}};
+ I.count=(S,key)=>S&&S.ideaRev&&Array.isArray(S.ideaRev[key])?S.ideaRev[key].length:0;
+ Lab1A.ideas=I}
 
 window.Lab1A=Lab1A;
 })();

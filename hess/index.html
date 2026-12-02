@@ -284,7 +284,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -535,7 +535,7 @@ function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id];
  if(q.id==='pur')return `<p><b>What is the primary purpose for Exp 7b?</b></p>${radios('pre_p1',P.ord.p1,PUR1,ok,P.a.p1)}
   <fieldset class="multi" style="border:0;padding:0;margin:8px 0 0"><legend><b>How will that purpose be achieved? (select all that apply)</b></legend>${P.ord.p2.map(k=>`<label class="opt"><input type="checkbox" data-p2="${k}" ${(P.a.p2||[]).includes(k)?'checked':''} ${ok?'disabled':''}> ${esc(PUR2[k])}</label>`).join('')}</fieldset>
   <p><label for="prePur"><b>Using complete sentences, write the purpose for Exp 7b telling what will be determined and how that will be done. Include all the correct choices you identified above. You can start with “The purpose of Exp 7b is…”</b></label><textarea id="prePur" ${ok?'readonly':''}>${esc(P.purpose)}</textarea></p><p class="tip" id="purNote">${purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you are testing (Hess’s law) and how (calorimetry, the complete reaction and its two steps).'}</p>`;
- if(q.id==='haz')return `<p><label for="preHaz"><b>In your own words, using complete sentences, identify any significant hazards in this experiment. For each, tell why it is hazardous and how you should protect yourself.</b></label><textarea id="preHaz" ${ok?'readonly':''}>${esc(P.haz)}</textarea></p><ul class="ideas" id="hazIdeas">${hazHits().map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>`;
+ if(q.id==='haz')return `<p><label for="preHaz"><b>In your own words, using complete sentences, identify any significant hazards in this experiment. For each, tell why it is hazardous and how you should protect yourself.</b></label><textarea id="preHaz" ${ok?'readonly':''}>${esc(P.haz)}</textarea></p>${Lab1A.ideas.head(HAZ_IDEAS.length)}<ul class="ideas" id="hazIdeas" aria-label="Key ideas">${Lab1A.ideas.list(hazHits(),Lab1A.ideas.rev(S,'haz'),P.haz)}</ul>`;
  if(q.id==='hot')return `<p><b>If your solution from the “step 1 reaction” is too hot to use in the “step 2 reaction”, what should you do?</b></p>${radios('pre_hot',P.ord.hot,HOT,ok,P.a.hot)}`;
  if(q.id==='lid')return `<p><b>What is the primary purpose of the cardboard lid?</b></p>${radios('pre_lid',P.ord.lid,LID,ok,P.a.lid)}`;
  if(q.id==='cs')return `<p><label for="pre_cs"><b>When performing calculations, you should assume that the specific heat capacity of your CuSO₄ solution is ___ J/g °C.</b></label></p><input class="num ${ok?'ok':''}" id="pre_cs" inputmode="decimal" autocomplete="off" value="${esc(P.a.cs||'')}" ${ok?'readonly':''}>`;
@@ -558,7 +558,7 @@ function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
  if(id==='pur'){P.a.p1=pick('pre_p1');P.a.p2=[...document.querySelectorAll('[data-p2]')].filter(x=>x.checked).map(x=>+x.dataset.p2);typed=P.a.p1!=null;
   const p2ok=P.a.p2.length===3&&[0,1,3].every(k=>P.a.p2.includes(k));ok=typed&&P.a.p1===0&&p2ok&&purposeOK();
   if(typed&&!ok)msg=P.a.p1!==0?PUR1_WHY[P.a.p1]:!p2ok?(P.a.p2.includes(2)?'Mixing hot and cold water only calibrates the calorimeter (its heat capacity). It is not how Hess’s law is tested. ':'Your first answer is right. For “how”, there are three correct choices. '):'Now write the purpose in your own words (12+ words, naming Hess’s law and how you will test it).'}
- else if(id==='haz'){typed=wordCount(P.haz)>0;ok=hazOK();if(typed&&!ok)msg=wordCount(P.haz)<12?'Write at least 12 words.':'Cover every key idea in the checklist: the chemical, why it is dangerous, and how you protect yourself.'}
+ else if(id==='haz'){typed=wordCount(P.haz)>0;ok=hazOK();if(typed&&!ok)msg=wordCount(P.haz)<12?'Write at least 12 words.':'Cover every key idea: the chemical, why it is dangerous, and how you protect yourself. 💡 Hint names the next one.'}
  else if(id==='hot'||id==='lid'){const v=pick('pre_'+id);typed=v!=null;P.a[id]=v;ok=v===0;if(typed&&!ok)msg=(id==='hot'?HOT_WHY:LID_WHY)[v]}
  else if(id==='cs'){P.a.cs=$('pre_cs').value;const r=readNum(P.a.cs);typed=!isNaN(r.v);ok=typed&&Math.abs(r.v-3.82)<0.0051;if(typed&&!ok)msg=Math.abs(r.v-4.184)<0.01?'That is pure water. Your Lab Manual lists a different value for the copper(II) sulfate solution.':Math.abs(r.v-4.05)<0.01?'That one is for the copper(II) sulfate + ammonia solution.':'Look in the list of specific heats in your Lab Manual.'}
  else{['t0','t1','t2'].forEach(k=>P.a[k]=$('pre_'+k).value);typed=['t0','t1','t2'].every(k=>P.a[k]!=='');const d=P.v.dir;ok=typed&&['t0','t1','t2'].every(k=>+P.a[k]===d);
@@ -576,10 +576,14 @@ function renderPrelab(st){
  <div class="prelab">${PRE.map(preQ).join('')}</div>`;
  preAria(st);
  st.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>preCheck(b.dataset.pc));st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>preShow(b.dataset.ps));
- st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}</div>`;$('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id];A11Y.say(PRE_HINT[id])});
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const id=b.dataset.ph;
+  /* the hazard answer: each 💡 Hint tap also names the next missing key idea (Lab1A.ideas, 2026-12-02) */
+  const H=id==='haz'?Lab1A.ideas.hint(S,'haz',hazHits()):null;S.pre.fb[id]=`<div class="hintbox">${PRE_HINT[id]}${H?H.html:''}</div>`;save();
+  if(H){const hl=$('hazIdeas');if(hl)hl.innerHTML=Lab1A.ideas.list(hazHits(),Lab1A.ideas.rev(S,'haz'),S.pre.haz)}
+  $('preq_'+id).lastElementChild.innerHTML=S.pre.fb[id];A11Y.say(PRE_HINT[id]+(H?' '+H.said:''))});
  const nopaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};
  const pu=$('prePur');if(pu){pu.onpaste=nopaste;pu.oninput=()=>{S.pre.purpose=pu.value;save();$('purNote').textContent=purposeOK()?'✅ Purpose written.':'Write at least 12 words: what you are testing (Hess’s law) and how (calorimetry, the complete reaction and its two steps).'}}
- const hz=$('preHaz');if(hz){hz.onpaste=nopaste;hz.oninput=()=>{S.pre.haz=hz.value;save();$('hazIdeas').innerHTML=hazHits().map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}}}
+ const hz=$('preHaz');if(hz){hz.onpaste=nopaste;hz.oninput=()=>{S.pre.haz=hz.value;save();$('hazIdeas').innerHTML=Lab1A.ideas.list(hazHits(),Lab1A.ideas.rev(S,'haz'),S.pre.haz)}}}
 
 /* =========================================================
    STATIONS 1–3: the bench
@@ -1000,7 +1004,7 @@ function detectiveHTML(){const E=S.env,tr=k=>S.runs[k],perMol=hpg=>-(hpg/molPerG
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
   return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
-  <p class="tip" style="margin:6px 2px 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}</ul>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
  <p class="tip">Answer the discussion and the conclusion. Write in your own words. Pasting is off.</p>
@@ -1011,10 +1015,11 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
  Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
-   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a);
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,q=Q[i],H=Lab1A.ideas.hint(S,'q'+i,Lab1A.ideas.hits(q.ideas,S.ans[i]));save();const ta=$('ans'+i);if(ta)ta.dispatchEvent(new Event('input'));$('qfb'+i).innerHTML=`<div class="hintbox">${q.hint}${H.html}</div>`;A11Y.say(q.hint+' '+H.said)});
  function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report will say you viewed it, and it flags answers that match it.<br>'+esc(Q[i].sample),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 
@@ -1061,7 +1066,7 @@ function calcResultsHTML(){const c1=S.runs.cal.rec,cp=S.runs.comp.rec;return hea
  Moles of CuSO₄: ${esc(cp.mS)} g ÷ 159.61 g/mol = <b>${cv('compn')} mol</b>${SA('compn')} &nbsp; ΔH complete = ${cv('compqr')} kJ ÷ ${cv('compn')} mol = <b>${cv('compdH')} kJ/mol</b>${SA('compdH')}</p>
  <p><b>Hess’s law</b><br>% error = ((${cv('s1dH')}) + (${cv('s2dH')}) − (${cv('compdH')})) ÷ (${cv('compdH')}) × 100 = <b>${cv('perr')} %</b>${SA('perr')}</p></section>
  <section><h2>RESULTS</h2>${RES.map(resTable).join('<br>')}<br>${resTable(THEO)}</section>`}
-function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${Lab1A.ideas.count(S,'q'+i)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'q'+i)+')</i>':''}${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Values to type"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;
  const rc=(k,r)=>esc(S.runs[k].rec[r]||''),H=t=>`<tr><th colspan="2">${t}</th></tr>`;
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>

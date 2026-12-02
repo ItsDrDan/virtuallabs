@@ -76,7 +76,7 @@ Common slips the lab names: σₓ in place of sₓ, beaker + water in place of w
 - Glassware choices: pick the tool whose size and precision fit each volume.
 - Penny jar: the fewest pennies comes from the mass of pennies ÷ the heaviest (pre-1982) penny; the most comes from that mass ÷ the average post-1982 penny (MOM allows ± 1).
 
-Written answers use an "Include:" checklist. 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea). 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

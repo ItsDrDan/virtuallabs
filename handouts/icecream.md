@@ -61,7 +61,7 @@ No class data set is built into this lab.
 - i = 2 for NaCl.
 - Molality m = ΔTf ÷ (i × Kf), with Kf = 1.86 °C·kg/mol. **3 sig figs** (from Kf), or fewer if ΔTf has fewer. MOM gives a partial-credit message if i is left out.
 
-**Discussion.** Why the bag gets cold: salt slows freezing, melting keeps going and absorbs energy from the bag and the mix. The salt test bench is extra practice and does not gate the report. Written answers use an "Include:" checklist; 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Discussion.** Why the bag gets cold: salt slows freezing, melting keeps going and absorbs energy from the bag and the mix. The salt test bench is extra practice and does not gate the report. Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea); 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

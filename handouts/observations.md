@@ -64,7 +64,7 @@ Every gram of copper is tracked. The chemistry is real: 4.0 mL of 16 M HNO₃ le
 
 **Error analysis.** For each mistake, ask where the copper goes. If the mistake loses copper (for example, a spill), the recovery is low. If it leaves mass that is not copper in the beaker (for example, copper that is still wet), the recovery is high. If no copper is lost or added, it is not affected. The student explains each one; MOM grades the high/low/not-affected choice.
 
-Written answers use an "Include:" checklist. 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea). 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

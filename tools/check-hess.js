@@ -320,6 +320,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   console.log('credits card + metadata + PDF license line'+(fails===f0?' OK':': see FAIL lines'))}
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful',false))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'hess',url:URL,fail});
  const col=k=>runs.map(r=>r[k]);
  console.log('careful C cal (kJ/°C):',col('Ccal').join(', '));
  console.log('careful ΔH complete:',col('dHc').join(', '),'| step 1:',col('dH1').join(', '),'| step 2:',col('dH2').join(', '));

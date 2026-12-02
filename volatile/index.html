@@ -248,7 +248,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -1001,7 +1001,7 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const obs=S.trials.map((t,i)=>t.notes.length?`<li><b>Trial ${i+1}:</b> ${t.notes.join(' ')}</li>`:`<li><b>Trial ${i+1}:</b> nothing unusual.</li>`).join('');
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);const human=/human error/i.test(a);
   return `<div class="qbox" id="qb${i}"><label for="ans${i}"><b>${q.q}</b></label><textarea id="ans${i}" aria-describedby="ideas${i}">${esc(a)}</textarea>
-  <p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}${human?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':''}</ul>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${i?'Conclusion':'Discussion'}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
  <p class="tip">Write in your own words (pasting is off). The checklist under each box shows the key ideas you covered.</p>
@@ -1011,10 +1011,11 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  <details class="panel" ${S.detective?'open':''} id="det"><summary><b>🔍 Lab detective: where did the error come from?</b></summary>${detectiveHTML()}</details>
  <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
  [0,1].forEach(i=>{$('ans'+i).onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};$('ans'+i).ondrop=e=>e.preventDefault();$('ans'+i).oninput=()=>{S.ans[i]=$('ans'+i).value;save();const q=Q[i],a=S.ans[i];
-  $('ideas'+i).innerHTML=q.ideas.map(([l,re])=>`<li>${re.test(a)?'✅':'⬜'} ${l}</li>`).join('')+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
+  $('ideas'+i).innerHTML=Lab1A.ideas.list(Lab1A.ideas.hits(q.ideas,a),Lab1A.ideas.rev(S,'q'+i),a)+(/human error/i.test(a)?'<li>⚠️ The prompt says not to write “human error”: name what happened.</li>':'');
   const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);$('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
   $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,q=Q[i],H=Lab1A.ideas.hint(S,'q'+i,Lab1A.ideas.hits(q.ideas,S.ans[i]));save();const ta=$('ans'+i);if(ta)ta.dispatchEvent(new Event('input'));$('qfb'+i).innerHTML=`<div class="hintbox">${q.hint}${H.html}</div>`;A11Y.say(q.hint+' '+H.said)});
  function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();A11Y.say('Sample answer shown below the box.');$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report will say you viewed it, and it flags answers that match it.<br>'+esc(Q[i].sample),'info')+'</div>'})}
  wireSample();
  $('det').ontoggle=()=>{S.detective=$('det').open;save()};
@@ -1069,7 +1070,7 @@ function calcResultsHTML(){const d=data(),t=d.tr[0];
  Suspected outlier = ${cv('sus')}${SA('sus')} &nbsp; G<sub>crit</sub> = ${cv('gcrit')} &nbsp; G<sub>exp</sub> = ${cv('gexp')} → ${cv('dec')}<br>
  Final average molar mass = <b>${cv('favg')} g/mol</b>${SA('favg')} &nbsp; Final standard deviation = <b>${cv('fsd')}</b>${SA('fsd')}<br>
  % error for molar mass = <b>${cv('perr')} %</b>${SA('perr')}</p></section>`}
-function answersHTML(){const Q=['Discussion','Conclusion'];return `<section><h2>Discussion and conclusion</h2>${[0,1].map(i=>`<p><b>${Q[i]}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=['Discussion','Conclusion'];return `<section><h2>Discussion and conclusion</h2>${[0,1].map(i=>`<p><b>${Q[i]}</b>${Lab1A.ideas.count(S,'q'+i)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'q'+i)+')</i>':''}${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){const tr=S.trials;const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>
  <h3 style="margin:14px 0 6px">Question 2: Data</h3><div class="tablewrap" tabindex="0" role="region" aria-label="MyOpenMath data boxes"><table class="momtable">${row('Unknown ID (drop-down)',S.unk)}${row('Mass of empty flask and lid (g)',esc(S.empty_rec))}${row('Atmospheric pressure (in.Hg)',esc(S.P_rec))}</table></div>

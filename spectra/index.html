@@ -306,7 +306,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 <script src="../shared/art.js"></script>
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -782,7 +782,7 @@ function skHTML(id){const l=lamp(id),k=skOK(id),hits=OBS_IDEAS[id].map(([t,re])=
   <div class="btnrow"><button class="btn lab" id="skUndo" ${l.sk.length?'':'disabled'}>↶ Undo</button><button class="btn lab" id="skClear" ${l.sk.length?'':'disabled'}>Clear</button></div>
   <p class="tip" id="skNote">${skNoteTxt(id)}</p>
   <div class="qbox" style="margin-top:8px"><label for="obsTa"><b>Qualitative observations: ${esc(lname(id))}.</b> What does this spectrum look like? How is it like or unlike the line spectra you saw?</label><textarea id="obsTa" aria-describedby="obsFb">${esc(l.obs)}</textarea>
-  <p class="tip" style="margin:6px 2px 0"><b>Include:</b> (pasting is off)</p><ul class="ideas" id="obsIdeas">${hits.map(([t,h])=>`<li>${h?'✅':'⬜'} ${t}</li>`).join('')}</ul>
+  ${Lab1A.ideas.head(hits.length)}<p class="tip" style="margin:2px 2px 0">Pasting is off.</p><ul class="ideas" id="obsIdeas" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'obs_'+id),l.obs)}</ul>
   <div class="btnrow mini"><span></span><button class="btn hint" id="obsHint" aria-label="Hint: qualitative observations">💡 Hint</button><span id="obsS">${obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample" aria-label="Sample answer: qualitative observations">👀 Sample answer</button>':''}</span></div><div id="obsFb"></div></div>
   <div id="bdBox">${bdBoxHTML(id)}</div>`}
 const bdBoxHTML=id=>bandReady(id)?`<div class="btnrow"><button class="btn check" id="bdDone">Done with this lamp</button></div>`:'<p class="tip">To finish this lamp: mark at least 4 bands on the chart and write at least 8 words. Then tap “Done with this lamp”.</p>';
@@ -804,9 +804,11 @@ function wireSk(id){const l=lamp(id),sv=$('skSvg');
  const ta=$('obsTa');ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ta.ondrop=e=>e.preventDefault();
  if(l.bd===undefined)l.bd=0;   /* an open sketch screen: only the Done button finishes it */
  on('bdDone',()=>bdFinish(id));
- ta.oninput=()=>{l.obs=ta.value;save();const hits=OBS_IDEAS[id].map(([t,re])=>[t,re.test(l.obs)]);$('obsIdeas').innerHTML=hits.map(([t,h])=>`<li>${h?'✅':'⬜'} ${t}</li>`).join('');
+ ta.oninput=()=>{l.obs=ta.value;save();const hits=OBS_IDEAS[id].map(([t,re])=>[t,re.test(l.obs)]);$('obsIdeas').innerHTML=Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'obs_'+id),l.obs);
   $('obsS').innerHTML=obsSampleOpen(id,hits)?'<button class="btn show" id="obsSample" aria-label="Sample answer: qualitative observations">👀 Sample answer</button>':'';wireSample();bdBoxUpdate(id)};
- on('obsHint',()=>{$('obsFb').innerHTML=`<div class="hintbox">${id==='N'?'Describe the pattern (sharp lines or fuzzy bands?), and where the colors are on the scale.':'Compare it with your nitrogen spectrum: what is the same, and what is different (brightness, extra lines)? Air is about 78 % nitrogen.'}</div>`;A11Y.say($('obsFb').textContent)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ on('obsHint',()=>{const H=Lab1A.ideas.hint(S,'obs_'+id,Lab1A.ideas.hits(OBS_IDEAS[id],l.obs));save();ta.dispatchEvent(new Event('input'));
+  $('obsFb').innerHTML=`<div class="hintbox">${id==='N'?'Describe the pattern (sharp lines or fuzzy bands?), and where the colors are on the scale.':'Compare it with your nitrogen spectrum: what is the same, and what is different (brightness, extra lines)? Air is about 78 % nitrogen.'}${H.html}</div>`;A11Y.say($('obsFb').textContent)});
  function wireSample(){on('obsSample',()=>{l.obsA=1;save();$('obsFb').innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own. Your report will say you viewed it.<br>'+esc(OBS_SAMPLE[id]),'info')+'</div>'})}
  wireSample()}
 
@@ -1065,7 +1067,7 @@ function detectiveHTML(){const e=E(),row=(l,a)=>`<tr><td>${l}</td>${a.map(x=>`<t
 function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
   return `<div class="qbox"><label for="ans${i}"><b>${q.t}</b></label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
-  <p class="tip" style="margin:6px 2px 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}</ul>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
  <p class="tip">Answer the three questions and the conclusion. Write in your own words. Pasting is off.</p>
@@ -1082,10 +1084,11 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),dq=S.dq;
  const upd=()=>{const h=discNextHTML();if($('discNext').innerHTML!==h){$('discNext').innerHTML=h;wire()}buildModes()};
  Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
-   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a);
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();upd()}});
  const wk=$('work');wk.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your work.')};wk.oninput=()=>{S.work=wk.value;save();upd()};
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,q=Q[i],H=Lab1A.ideas.hint(S,'q'+i,Lab1A.ideas.hits(q.ideas,S.ans[i]));save();const ta=$('ans'+i);if(ta)ta.dispatchEvent(new Event('input'));$('qfb'+i).innerHTML=`<div class="hintbox">${q.hint}${H.html}</div>`;A11Y.say(q.hint+' '+H.said)});
  function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report will say you viewed it, and it flags answers that match it.<br>'+esc(Q[i].sample).replace(/&lt;(\/?)sub&gt;/g,'<$1sub>'),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wireCalc(st,renderDisc);wire()}
 
@@ -1122,7 +1125,7 @@ function dataRecordHTML(){const K=S.known;
  ${tbl('Table 3. Helium Data',['Lamp','Line Color','Measured Wavelength (nm)'],LAMPS.He.rows.map((r,i)=>[i?'':'He',r.c,rv('He',r.k)]))}
  ${tbl('Table 4. Neon Data',['Lamp','Line Color','Low End of Range (nm)','High End of Range (nm)'],['g','o','r'].map((g,i)=>[i?'':'Ne',{g:'Green',o:'Orange',r:'Red'}[g],rv('Ne',g+'L'),rv('Ne',g+'H')]))}
  <p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p></section>
- <section><h2>Qualitative Observations</h2><p><b>Nitrogen:</b>${lamp('N').obsA?' <i>(viewed sample)</i>':''} ${esc(lamp('N').obs)||'—'}</p><p><b>Air:</b>${lamp('air').obsA?' <i>(viewed sample)</i>':''} ${esc(lamp('air').obs)||'—'}</p>
+ <section><h2>Qualitative Observations</h2><p><b>Nitrogen:</b>${Lab1A.ideas.count(S,'obs_N')?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'obs_N')+')</i>':''}${lamp('N').obsA?' <i>(viewed sample)</i>':''} ${esc(lamp('N').obs)||'—'}</p><p><b>Air:</b>${Lab1A.ideas.count(S,'obs_air')?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'obs_air')+')</i>':''}${lamp('air').obsA?' <i>(viewed sample)</i>':''} ${esc(lamp('air').obs)||'—'}</p>
  <h3>Sketches of air and nitrogen spectra</h3><p>Nitrogen</p>${stripSVG(lamp('N').sk,'Nitrogen')}<p>Air</p>${stripSVG(lamp('air').sk,'Air')}</section>
  <section><h2>Lab notes</h2><ul>${allNotes()}</ul></section>`}
 function calcResultsHTML(){const v=S.calc.v;
@@ -1136,7 +1139,7 @@ function calcResultsHTML(){const v=S.calc.v;
  ${tbl('Table 6. Corrected Helium Wavelengths',['Lamp','Line Color','Corrected Wavelength (nm)'],LAMPS.He.rows.map((r,i)=>[i?'':'He',r.c,cv('He_'+r.k)+SA('He_'+r.k)]))}
  ${tbl('Table 7. Corrected Neon Wavelengths',['Lamp','Line Color','Low End of Range (nm)','High End of Range (nm)'],['g','o','r'].map((g,i)=>[i?'':'Ne',{g:'Green',o:'Orange',r:'Red'}[g],cv('Ne_'+g+'L')+SA('Ne_'+g+'L'),cv('Ne_'+g+'H')+SA('Ne_'+g+'H')]))}
  ${tbl('Table 8. Calculated Rydberg Constant Values',['','Violet','Blue-green','Red'],[['R<sub>H</sub> (m⁻¹)',cv('R_v')+SA('R_v'),cv('R_bg')+SA('R_bg'),cv('R_r')+SA('R_r')],['Average R<sub>H</sub>',cv('Ravg')+SA('Ravg'),'',''],['% Error',cv('perr')+SA('perr'),'','']])}</section>`}
-function answersHTML(){const Q=QUESTIONS(),A=i=>`<p><b>${esc(Q[i].t)}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`;
+function answersHTML(){const Q=QUESTIONS(),A=i=>`<p><b>${esc(Q[i].t)}</b>${Lab1A.ideas.count(S,'q'+i)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'q'+i)+')</i>':''}${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`;
  return `<section><h2>Discussion questions</h2>${A(0)}${A(1)}<p><b>3. Wavelength of the n = ${S.dq.ni} → n = ${S.dq.nf} line:</b> ${cv('dq')} nm${SA('dq')}<br><small>Work:</small> ${esc(S.work).replace(/\n/g,'<br>')||'—'}</p>${A(2)}</section><section><h2>Conclusion</h2>${A(3).replace('<b>Conclusion</b>','')}</section>`}
 function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const T=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="What to type"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;const K=S.known;
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record)</h3>

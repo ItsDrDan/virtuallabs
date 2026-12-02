@@ -373,6 +373,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   if(r.inBench)fail('credits card is on the bench or in How to use');if(!r.p1||!r.p2)fail('PDF HTML is missing the CC BY 4.0 line (PDF 1 '+r.p1+', PDF 2 '+r.p2+')');if(!r.meta)fail('head metadata (author, description, license) missing');
   console.log('credits card + PDF license line + metadata'+(r.card&&r.link&&r.cc&&!r.inBench&&r.p1&&r.p2&&r.meta?' OK':': see FAIL lines'))}
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'vinegar',url:URL,fail});
  console.log('careful % acetic:',runs.map(r=>r.pct).join(', '),'| vs true:',runs.map(r=>((r.raw/r.known-1)*100).toFixed(1)+'%').join(', '));
  console.log('careful NaOH (M):',runs.map(r=>r.naoh.toFixed(4)+' vs '+r.M.toFixed(4)).join(', '));
  runs.forEach(r=>{if(Math.abs(r.raw/r.known-1)>0.04)fail(`careful robot off by ${((r.raw/r.known-1)*100).toFixed(1)} % from the true percent`);

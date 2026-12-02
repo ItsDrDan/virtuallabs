@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Shared bench engine check (phase 1, 2026-12-01; phase 2, 2026-12-02). No browser needed.
    - shared/lab1a.js parses and defines window.Lab1A with every piece the labs call;
-   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=3 once, before its own script uses Lab1A;
+   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=4 once, before its own script uses Lab1A;
    - no lab still defines its own copy of a moved piece (so copies don't creep back and fixes are made once);
    - a few number-format spot checks on Lab1A.fmt, and phase 2 spot checks (stopcock rates and words, buret-reader words,
      pipet-neck words, the reader's accept / parallax rules) against the numbers the labs had before the move.
@@ -9,7 +9,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..');
 const LABS=['techniques','measurements','observations','formula','densities','vinegar','citric','volatile','hess','spectra','icecream','firesalt'];
-const TAG='<script src="../shared/lab1a.js?v=3"></script>';
+const TAG='<script src="../shared/lab1a.js?v=4"></script>';   /* v=4: Lab1A.ideas (2026-12-02) */
 let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 /* 1. the shared file */
@@ -57,6 +57,19 @@ else{
   ['16.8304','blue','3 drops','5 min','Zn + I2','216 pennies','2,5 g','abc g',''].forEach(a=>eq(U(a),null,'unitless leaves '+JSON.stringify(a)));
   eq(L.num(' 9.8956 g '),'9.8956','num with unit');eq(L.num('9.8956'),'9.8956','num without unit');eq(L.num('−12'),'-12','num typographic minus');eq(L.num('blue'),'blue','num keeps words');
   const o=L.cleanSaved({a:'0.1164 g',b:{c:['21.6 °C','blue'],d:'3 drops past'},e:5});eq(o.a,'0.1164','cleanSaved top');eq(o.b.c[0],'21.6','cleanSaved array');eq(o.b.c[1],'blue','cleanSaved keeps words');eq(o.b.d,'3 drops past','cleanSaved keeps notes')}
+ /* key-idea checklist (2026-12-02): no names before typing, a missing idea is never named, one idea per Hint tap */
+ if(!L.ideas||['hits','rev','head','list','hint','count'].some(k=>typeof L.ideas[k]!=='function'))fail('Lab1A.ideas needs hits, rev, head, list, hint and count');
+ else{const I=L.ideas,LIST=[['Alpha idea',/alpha/i],['Beta idea',/beta/i],['Gamma idea',/gamma/i]],St={};
+  eq(I.list(I.hits(LIST,''),I.rev(St,'q0'),''),'','ideas: no rows before typing');
+  if(/Alpha|Beta|Gamma/.test(I.head(3))||!/cover <b>3<\/b> key ideas/.test(I.head(3)))fail('ideas head: '+I.head(3));
+  const typed=I.list(I.hits(LIST,'it has beta'),I.rev(St,'q0'),'it has beta');
+  if(!/✅ Beta idea/.test(typed)||/Alpha|Gamma/.test(typed)||(typed.match(/One more idea to find/g)||[]).length!==2)fail('ideas while typing: '+typed);
+  const h1=I.hint(St,'q0',I.hits(LIST,'it has beta'));if(!h1.named||!/Alpha idea/.test(h1.html)||/Gamma/.test(h1.html))fail('ideas hint 1: '+h1.html);
+  const h2=I.hint(St,'q0',I.hits(LIST,'it has beta'));if(!h2.named||!/Gamma idea/.test(h2.html))fail('ideas hint 2: '+h2.html);
+  const h3=I.hint(St,'q0',I.hits(LIST,'it has beta'));if(h3.named)fail('ideas hint 3 should name nothing new');
+  eq(I.count(St,'q0'),2,'ideas count after 2 named');eq(JSON.stringify(St.ideaRev),'{"q0":[0,2]}','ideas reveals saved');
+  const shown=I.list(I.hits(LIST,''),I.rev(St,'q0'),'');if((shown.match(/Think about/g)||[]).length!==2||/Beta/.test(shown))fail('ideas: named hints should show before typing, others not: '+shown);
+  eq(I.count({},'q0'),0,'ideas count with no saves')}
  /* stats: once-per-device memory and first-try rule, with a fake localStorage and ddTrack */
  if(L.stats){const store={},sent=[];ctx.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)}};
   win.ddTrack=ev=>sent.push(ev);
@@ -113,6 +126,9 @@ for(const lab of LABS){const f=path.join(ROOT,lab,'index.html');const s=fs.readF
  for(const [what,re] of MOVED)if(re.test(js))fail(`${lab}: still has its own ${what} (moved to shared/lab1a.js)`);
  for(const [k,t] of Object.entries(SHARED_FMT))if(js.includes(t))fail(`${lab}: still has its own copy of the shared ${k} (use Lab1A.fmt)`);
  for(const re of USES[lab]||[])if(!re.test(js))fail(`${lab}: does not get ${re.source.replace(/\\/g,'')} from Lab1A (phase 2)`);
+ /* key-idea checklist (2026-12-02): the old "Include:" list named every idea before typing */
+ if(/<b>Include:<\/b>|>Include:<\/p>|'✅':'⬜'/.test(js))fail(`${lab}: still has an "Include:" list that names every key idea (use Lab1A.ideas)`);
+ if(!/Lab1A\.ideas\.head\(/.test(js)||!/Lab1A\.ideas\.hint\(/.test(js))fail(`${lab}: no Lab1A.ideas checklist / Hint`);
 }
 console.log(fails?`check-shared: ${fails} problem(s)`:`check-shared: OK (shared/lab1a.js + ${LABS.length} labs, no moved copies left)`);
 process.exit(fails?1:0);

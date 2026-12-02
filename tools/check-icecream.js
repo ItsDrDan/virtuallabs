@@ -312,6 +312,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  console.log('axe + 375 px: checked pre-lab, 6 stations and a reading screen');
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'icecream',url:URL,fail});
  console.log('careful ice/salt °C:',runs.map(r=>r.ice+' / '+r.salt).join(', '));
  console.log('careful ΔTf:',runs.map(r=>r.dT).join(', '),'| m:',runs.map(r=>r.m).join(', '),'| rocked s:',runs.map(r=>r.rock).join(', '));
  console.log('bench (0/30/125/375 mL):',JSON.stringify(runs[0].bench));

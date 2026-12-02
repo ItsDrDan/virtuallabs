@@ -303,7 +303,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 <dialog id="dlg" aria-labelledby="dlgTitle"><div id="dlgBody"></div></dialog>
 <script src="../shared/art.js"></script>
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 /* Equipment drawings copied from the CHEM 3A Virtual Lab Hub, Exp 0a (chem3alabs/labs/0a), unchanged. */
 const ART3A = [
@@ -1041,7 +1041,7 @@ function detectiveHTML(){const T=T4(),e=S.env;const row=(l,a)=>`<tr><td>${l}</td
 function renderDisc(){const st=$('station');const Q=QUESTIONS();
  const qBlock=i=>{const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
   return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
-  <p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+  ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}</ul>
   <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${q.t}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`};
  const v=S.calc.v;
  st.innerHTML=`<div class="toprow"><h2>💬 Discussion</h2></div>
@@ -1053,10 +1053,11 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS();
  <div id="discNext">${discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):''}</div>`;
  Q.forEach((q,i)=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
-   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a);
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ Both answers written.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,q=Q[i],H=Lab1A.ideas.hint(S,'q'+i,Lab1A.ideas.hits(q.ideas,S.ans[i]));save();const ta=$('ans'+i);if(ta)ta.dispatchEvent(new Event('input'));$('qfb'+i).innerHTML=`<div class="hintbox">${q.hint}${H.html}</div>`;A11Y.say(q.hint+' '+H.said)});
  function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report will say you viewed it, and it flags answers that match it.<br>'+Q[i].sample,'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 
@@ -1100,7 +1101,7 @@ function calcResultsHTML(){const T=T4();return header('Calculations & Results')+
  Percent difference: ${cv('df1')} mL ÷ ${cv('av1')} mL × 100 = <b>${cv('pd1')} %</b>${SA('pd1')}</p></section>
  <section><h2>RESULTS</h2><table><tr><th>Table 2</th><th>Volume dispensed from buret (mL)</th><th>Volume in cylinder (mL)</th><th>Difference (mL)</th><th>Average volume (mL)</th><th>% Difference</th></tr>
  ${[1,2,3,4].map(i=>`<tr><td>${i}</td><td>${cv('vb'+i)}${SA('vb'+i)}</td><td>${esc(T[i-1].cy)}</td><td>${cv('df'+i)}${SA('df'+i)}</td><td>${cv('av'+i)}${SA('av'+i)}</td><td>${cv('pd'+i)}${SA('pd'+i)}</td></tr>`).join('')}</table></section>`}
-function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${Q.map((q,i)=>`<p><b>${q.t}</b>${Lab1A.ideas.count(S,'q'+i)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'q'+i)+')</i>':''}${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){const row=(l,v)=>`<tr><td>${l}</td><td>${v}</td></tr>`;const Tb=rows=>`<div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="momtable" style="margin-top:6px">${rows}</table></div>`;const T=T4();
  return `<h3 style="margin:14px 0 6px">Question 1: upload PDF 1 (Data Record + lab-room sketch)</h3>
  <h3 style="margin:14px 0 6px">Question 2: Data</h3>${Tb(row('Water level in buret (mL)',esc(S.cls.rec)))}

@@ -349,6 +349,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  console.log('axe + 375 px: checked 7 stations, 5 mid-way views and the reader');
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh(i);runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'techniques',url:URL,fail});
  const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
  const ap=k=>runs.map(r=>Math.abs(r.pd[k]));
  console.log('careful |% diff| T1..T4 medians:',[0,1,2,3].map(k=>med(ap(k)).toFixed(2)).join(', '),'| differences T1..T4 medians:',[0,1,2,3].map(k=>med(runs.map(r=>r.df[k])).toFixed(2)).join(', '),'| masses:',runs.map(r=>r.mass.toFixed(4)).join(', '));

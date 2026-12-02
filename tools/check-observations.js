@@ -380,6 +380,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${s}${n||''} scrolls sideways at 375 px (${wide} px)`)}
  console.log('axe + 375 px: checked pre-lab + '+views.length+' views');
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'observations',url:URL,fail});
  console.log('bench taps, careful runs:',runs.map(r=>r.benchTaps).join(', '));const pr=runs.map(r=>r.pr).sort((a,b)=>a-b);console.log('careful % recovery:',pr.join(', '));
  if(runs.some(r=>r.pr<85||r.pr>100))fail('a careful robot landed outside 85–100 %');
  if(new Set(runs.map(r=>r.pr)).size<Math.min(3,runs.length))fail('careful robots all got the same answer (no scatter)');

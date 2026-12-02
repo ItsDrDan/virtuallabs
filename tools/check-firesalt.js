@@ -342,6 +342,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  const runs=[];
  var statRun;for(let i=0;i<RUNS;i++){if(i)await fresh();if(!i)await statsArm(page);runs.push(await careful(page,i===0));if(!i)statRun=await statsGrab(page)}
  const r0=runs[0];
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'firesalt',url:URL,fail});
  const flameSafety=await page.evaluate(()=>{window.__R.F.go('flame');return (document.querySelector('#station .safety')||{}).textContent||''});
  if(!/hair/i.test(flameSafety)||!/goggles/i.test(flameSafety))fail('flame station has no safety line');
  const A=a11yChecks(page,fail);

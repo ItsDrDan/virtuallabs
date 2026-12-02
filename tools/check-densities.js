@@ -324,6 +324,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  console.log('axe + 375 px: checked 6 stations');
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh(1+i%4);await page.addScriptTag({path:axePath});runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'densities',url:URL,fail});
  const pe=runs.map(r=>r.perr).sort((a,b)=>a-b),r2=runs.map(r=>r.r2);
  console.log('taps and gestures (standards + weighing), careful:',runs.map(r=>r.taps.join('+')).join(', '));
  console.log('careful % error:',pe.join(', '),'| R²:',r2.map(x=>x.toFixed(4)).join(', '));

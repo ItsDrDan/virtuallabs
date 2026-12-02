@@ -88,7 +88,7 @@ The NaOH is a random 0.0968–0.1013 M for each student. The stock vinegar has l
 
 The lab names common slips: mL versus L, grams used as moles, the 2 : 1 ratio left out, the wrong trial, and rounding too early.
 
-**Discussion.** Written answers use an "Include:" checklist. The prompts ask the student to name what happened, not "human error". 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Discussion.** Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea). The prompts ask the student to name what happened, not "human error". 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

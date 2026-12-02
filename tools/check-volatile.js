@@ -326,6 +326,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   console.log('credits card + metadata + PDF license line'+(fails===f0?' OK':': see FAIL lines'))}
  /* 3. careful robots, one per unknown at least */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh('ABC'[i%3]);runs.push(await robot(page,'careful',false))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'volatile',url:URL,fail});
  console.log('careful % error:',runs.map(r=>r.unk+' '+r.perr).join(', '));
  runs.forEach(r=>{if(Math.abs(r.perr)>10)fail(`careful % error over 10 % (unknown ${r.unk}): ${r.perr}`);
   if(r.notes.length)fail('careful robot got technique notes: '+r.notes.join(' / '));

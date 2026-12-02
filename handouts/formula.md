@@ -58,7 +58,7 @@ The flask (62–92 g), beaker (92–108 g) and weighing paper are random for eac
 - Conservation: reactants = zinc added + iodine; products = zinc iodide + unreacted zinc (4 decimals). % error = (products − reactants) ÷ reactants × 100, **2 sig figs.**
 - Balanced equation: Zn(s) + I₂(s) → ZnI₂(s).
 
-**Descriptions and discussion.** Four short descriptions of what the solids look like, then the discussion. Written answers use an "Include:" checklist. 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Descriptions and discussion.** Four short descriptions of what the solids look like, then the discussion. Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea). 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

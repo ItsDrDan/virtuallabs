@@ -286,6 +286,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  console.log('axe + 375 px: checked 7 stations and 6 bench views');
  /* 4. careful robots (both scale directions) */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh('&rev='+(i%2));runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'spectra',url:URL,fail});
  console.log('careful % error:',runs.map(r=>r.perr).join(', '),'| R²:',runs.map(r=>r.r2.toFixed(4)).join(', '),'| slope:',runs.map(r=>r.m.toFixed(3)).join(', '),'| b:',runs.map(r=>r.b.toFixed(1)).join(', '));
  console.log('careful H corrected:',runs.map(r=>r.H.join('/')).join('  '));
  if(runs.some(r=>Math.abs(r.perr)>2.5))fail('a careful robot was off by more than 2.5 %');

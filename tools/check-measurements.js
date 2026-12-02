@@ -351,6 +351,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  if(redo.axe.length)fail('axe on the rejected-mass screen: '+redo.axe.join(', '));if(redo.wide>376)fail('rejected-mass screen scrolls sideways');
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'measurements',url:URL,fail});
  const f=x=>x.toFixed(2);
  for(const d of ['G','P','B','K'])console.log(`careful ${d}: % error ${runs.map(r=>f(r.err[d])).join(', ')} | std dev ${runs.map(r=>r.sd[d].toFixed(4)).join(', ')}`);
  console.log('pennies: final avg',runs.map(r=>r.pFA).join(', '),'| Gexp',runs.map(r=>r.gexp).join(', '));

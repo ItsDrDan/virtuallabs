@@ -224,7 +224,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts. Paste the /exec URL of the Virtual Lab Reports Apps Script here.
@@ -1025,7 +1025,7 @@ function renderGraph(){
  const st=$('station');const n=SALTS.filter(s=>S.plot[s.id]?.ok).length;const Q=QUESTIONS();
  if(!PSEL||S.plot[PSEL]?.ok)PSEL=(SALTS.find(s=>!S.plot[s.id]?.ok)||{}).id||null;
  const dq=S.dq4;const dqE=EOf(dq.lam);
- const qBlock=(i)=>{const q=Q[i],qn=i===5?'Conclusion':'question '+(i+1);return `<div class="qbox" id="qb${i}"><label for="ans${i}"><b>${i===5?'Conclusion':(i+1)+'.'} </b>${i===5?q.q.replace(/^Conclusion: /,''):q.q}</label>${i===5?'<p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ol class="tip"><li>The purpose and the technique (flame test).</li><li>The flame color of each metal ion.</li><li>Which ion gave the highest-energy light and which gave the lowest, with their kJ/mol.</li></ol>':''}<textarea id="ans${i}" aria-describedby="qfb${i}">${esc(S.ans[i])}</textarea>
+ const qBlock=(i)=>{const q=Q[i],qn=i===5?'Conclusion':'question '+(i+1);return `<div class="qbox" id="qb${i}"><label for="ans${i}"><b>${i===5?'Conclusion':(i+1)+'.'} </b>${i===5?q.q.replace(/^Conclusion: /,''):q.q}</label>${Lab1A.ideas.head(q.ideas.length)}<textarea id="ans${i}" aria-describedby="qfb${i}">${esc(S.ans[i])}</textarea>
   <div class="btnrow"><button class="btn check" data-qc="${i}" aria-label="Check: ${qn}">Check</button><button class="btn hint" data-qh="${i}" aria-label="Hint: ${qn}">💡 Hint</button>${sampleOpen(i)?`<button class="btn show" data-qs="${i}" aria-label="Sample answer: ${qn}">👀 Sample answer</button>`:''}</div><div id="qfb${i}"></div></div>`};
  st.innerHTML=`<div class="toprow"><h2>📈 Discussion</h2><span class="pill">${n}/${SALTS.length} points plotted</span></div>
  <div class="qbox"><b>Graph: plot wavelength (x) versus energy per mole of photons (y)</b>, as in the Lab Manual. Pick an ion, then tap the graph where its point goes. ${PSEL?`<br>Now plotting <b>${saltBy(PSEL).ion}</b>: λ = ${want(PSEL).lam} nm, E = ${want(PSEL).E.toFixed(1)} kJ/mol.`:''}</div>
@@ -1053,10 +1053,12 @@ function renderGraph(){
   const got=q.ideas.map(([d,re])=>[d,re.test(t)]);const all=got.every(g=>g[1]);
   S.qTries=S.qTries||[];S.qAll=S.qAll||[];const wasOpen=sampleOpen(i);if(all)S.qAll[i]=1;else S.qTries[i]=(S.qTries[i]||0)+1;save();
   const copied=S.ansAssist[i]&&nearSample(i);
-  const fb=`<div class="fb ${all&&!copied?'good':'info'}">${copied?'⚠️ This is very close to the sample answer. Rewrite it in your own words: your report flags answers that match the sample.<br>':''}${all?'✅ You covered every key idea. Nice explanation!':'Good start. Key ideas to include:'}<ul class="ideas">${got.map(([d,ok])=>`<li>${ok?'✅':'⬜'} ${d}</li>`).join('')}</ul>${all?'':'<small>This check looks for key words, so it can miss a good answer. Dr. Dan reads the real thing.</small>'}${!wasOpen&&sampleOpen(i)?'<br><small>👀 Sample answer is open now, to compare with yours. Your report will say if you open it.</small>':''}</div>`;
+  const fb=`<div class="fb ${all&&!copied?'good':'info'}">${copied?'⚠️ This is very close to the sample answer. Rewrite it in your own words: your report flags answers that match the sample.<br>':''}${all?'✅ You covered every key idea. Nice explanation!':'Good start. Here is what the check found:'}<ul class="ideas" aria-label="Key ideas">${Lab1A.ideas.list(got,Lab1A.ideas.rev(S,'q'+i),t)}</ul>${all?'':'<small>Tap 💡 Hint to get the next idea named.</small><br>'}${all?'':'<small>This check looks for key words, so it can miss a good answer. Dr. Dan reads the real thing.</small>'}${!wasOpen&&sampleOpen(i)?'<br><small>👀 Sample answer is open now, to compare with yours. Your report will say if you open it.</small>':''}</div>`;
   if(!wasOpen&&sampleOpen(i)){const y=scrollY;renderGraph();scrollTo(0,y)}
   $('qfb'+i).innerHTML=fb;A11Y.say(fb)});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh;$('qfb'+i).innerHTML=`<div class="hintbox">${Q[i].hint}</div>`;A11Y.say(Q[i].hint)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02) */
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,t=S.ans[i]||'',hh=Lab1A.ideas.hits(Q[i].ideas,t),H=Lab1A.ideas.hint(S,'q'+i,hh);save();
+  const L=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),t);$('qfb'+i).innerHTML=`<div class="hintbox">${Q[i].hint}${H.html}${L?`<ul class="ideas" aria-label="Key ideas">${L}</ul>`:''}</div>`;A11Y.say(Q[i].hint+' '+H.said)});
  st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();A11Y.say('Sample answer shown below the box.');$('qfb'+i).innerHTML=`<div class="fb info nocopy" oncopy="return false"><b>Sample answer.</b> Read it, then write it in <i>your own</i> words. Your report will say you viewed it.<br>${Q[i].sample}</div>`});
  if(!dq.ok){
   $('dq4').oninput=()=>{dq.v=Lab1A.num($('dq4').value);save()};
@@ -1140,7 +1142,7 @@ function calcResultsHTML(){const mine=saltBy(S.mine),ms=S.sol[S.mine]||{};const 
  <p>Discussion #4 (λ = ${S.dq4.lam} nm): E = ${sci(JOf(S.dq4.lam),4)} J × 6.022×10²³ ÷ 1000 = <b>${esc(S.dq4.v)||'—'} kJ/mol</b>${SA(S.dq4.as)}</p></section>
  <section><h2>Graph: wavelength versus energy</h2><svg viewBox="0 0 620 380" style="width:100%;max-width:520px" role="img" aria-label="Graph of my data">${graphSVG(true)}</svg>
  ${SALTS.some(s=>(S.plot[s.id]||{}).assist)?'<p><small>Placed with 👀 Show answer (shown): '+SALTS.filter(s=>(S.plot[s.id]||{}).assist).map(s=>s.ion).join(', ')+'</small></p>':''}</section>`}
-function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${[0,1,2,4,5].map(i=>`<p><b>${i===5?'Conclusion':(i+1)+'.'}</b>${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
+function answersHTML(){const Q=QUESTIONS();return `<section><h2>Discussion and conclusion</h2>${[0,1,2,4,5].map(i=>`<p><b>${i===5?'Conclusion':(i+1)+'.'}</b>${Lab1A.ideas.count(S,'q'+i)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'q'+i)+')</i>':''}${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}</p>`).join('')}</section>`}
 function momSheet(){
  const row=(lab,vals)=>`<tr><td>${lab}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
  return `<h3 style="margin:14px 0 6px">Page 1: Data</h3><p class="tip">Upload 1 = your <b>Data Record PDF</b> (button above). Then Table 1:</p>

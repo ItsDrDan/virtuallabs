@@ -63,7 +63,7 @@ There is no pre-lab quiz in this lab.
 
 **Unknown:** compare its flame with the table of seven and name the ion.
 
-**Discussion.** Five questions and a conclusion. Written answers use an "Include:" checklist; 👀 Sample answer opens after the key ideas are covered. Pasting is off.
+**Discussion.** Five questions and a conclusion. Written answers use a key-idea checklist (it says how many ideas to cover and names each one only after the answer covers it; 💡 Hint names the next missing idea); 👀 Sample answer opens after the key ideas are covered. Pasting is off.
 
 ## 6. How to use it as a make-up
 

@@ -293,7 +293,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -994,7 +994,7 @@ function pickBox(k,opts,qtext,why,okList){const D=S.dsc,ok=D.ok[k],v=D.pick[k];
  ${ok?'':`<div class="btnrow mini"><button class="btn check" data-pkc="${k}" aria-label="Check: ${esc(qtext)}">Check</button><span></span><span>${(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-pks="${k}" aria-label="Show answer: ${esc(qtext)}">👀 Show answer</button>`:''}</span></div>`}<div id="pkfb_${k}">${D.fb[k]||''}</div></div>`}
 function essayBox(i,Q){const q=Q[i],a=S.ans[i];const hits=q.ideas.map(([l,re])=>[l,re.test(a)]);
  return `<div class="qbox"><label for="ans${i}"><b>${q.t}.</b> ${q.q}</label><textarea id="ans${i}" aria-describedby="qfb${i}">${esc(a)}</textarea>
- <p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ul class="ideas" id="ideas${i}">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul>
+ ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ideas${i}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'q'+i),a)}</ul>
  <div class="btnrow mini"><span></span><button class="btn hint" data-qh="${i}" aria-label="Hint: ${esc(q.t)}">💡 Hint</button><span id="qs${i}">${sampleBtn(i,hits)}</span></div><p class="tip" id="qsn${i}" style="margin:4px 0 0">${sampleNote(i,hits)}</p><div id="qfb${i}"></div></div>`}
 function jarBox(){const D=S.dsc;const box=(k,lab)=>`<div class="crow"><div><label for="j_${k}">${lab}${D.as[k]?' <i>(shown)</i>':''}</label><input class="num ${D.ok[k]?'ok':''}" id="j_${k}" inputmode="numeric" autocomplete="off" value="${esc(D.pick[k]||'')}" ${D.ok[k]?'readonly':''} aria-describedby="jfb_${k}"${!D.ok[k]&&/fb bad/.test(D.fb[k]||'')?' aria-invalid="true"':''}></div>
  ${D.ok[k]?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-jc="${k}" aria-label="Check: ${lab}">✓</button><button class="btn hint" data-jh="${k}" aria-label="Hint: ${lab}">💡</button>`}<div class="cfb" id="jfb_${k}">${D.fb[k]||''}${!D.ok[k]&&(D.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-js="${k}" aria-label="Show answer: ${lab}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`;
@@ -1025,10 +1025,11 @@ function renderDisc(){const st=$('station');const Q=QUESTIONS(),v=S.calc.v;
  st.querySelectorAll('[id^=j_]').forEach(el=>{el.oninput=()=>{D.pick[el.id.slice(2)]=el.value;save()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jarCheck(el.id.slice(2))}}});
  Q.forEach((q,i)=>{const ta=$('ans'+i);if(!ta)return;ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();
   ta.oninput=()=>{S.ans[i]=ta.value;save();const a=S.ans[i];const hh=q.ideas.map(([l,re])=>[l,re.test(a)]);
-   $('ideas'+i).innerHTML=hh.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('');
+   $('ideas'+i).innerHTML=Lab1A.ideas.list(hh,Lab1A.ideas.rev(S,'q'+i),a);
    $('qs'+i).innerHTML=sampleBtn(i,hh);$('qsn'+i).innerHTML=sampleNote(i,hh);wireSample();
    $('discNext').innerHTML=discDone()?fb('✅ Discussion done.','good')+nextBtn('report','Go to MyOpenMath & PDFs'):'';wire();buildModes()}});
- st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{$('qfb'+b.dataset.qh).innerHTML=`<div class="hintbox">${Q[b.dataset.qh].hint}</div>`;A11Y.say(Q[b.dataset.qh].hint)});
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh,q=Q[i],H=Lab1A.ideas.hint(S,'q'+i,Lab1A.ideas.hits(q.ideas,S.ans[i]));save();const ta=$('ans'+i);if(ta)ta.dispatchEvent(new Event('input'));$('qfb'+i).innerHTML=`<div class="hintbox">${q.hint}${H.html}</div>`;A11Y.say(q.hint+' '+H.said)});
  function wireSample(){st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();$('qfb'+i).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report will say you viewed it, and it flags answers that match it.<br>'+esc(Q[i].sample),'info')+'</div>'})}
  wireSample();$('det').ontoggle=()=>{S.detective=$('det').open;save()};wire()}
 function discAct(k){const y=scrollY;if(k&&S.dsc.fb[k])A11Y.say(S.dsc.fb[k]);save();renderDisc();buildModes();scrollTo(0,y)}
@@ -1087,7 +1088,7 @@ function calcResultsHTML(){const V=S.vol,r0=recRow('G',0);return header('Calcula
  <tr><td>Final average mass</td><td>${cv('pFA')}${SA('pFA')}</td></tr><tr><td>Final standard deviation</td><td>${cv('pFS')}${SA('pFS')}</td></tr></table></section>
  <section><h2>Appendix: average and standard deviation on my calculator</h2><p>${esc(S.appx).replace(/\n/g,'<br>')||'—'}</p></section>`}
 function answersHTML(){const Q=QUESTIONS(),D=S.dsc,nm=k=>D.pick[k]!=null?esc(Object.values(DNAME)[D.pick[k]]):'—',gn=k=>D.pick[k]!=null?esc(CH[D.pick[k]]):'—',as=k=>D.as[k]?' <i>(shown)</i>':'';
- const ans=i=>`${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}`;
+ const ans=i=>`${Lab1A.ideas.count(S,'q'+i)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'q'+i)+')</i>':''}${S.ansAssist[i]?' <i>(viewed sample answer'+(nearSample(i)?'; <b>answer closely matches the sample</b>':'')+')</i>':''}<br>${esc(S.ans[i]).replace(/\n/g,'<br>')||'—'}`;
  return `<section><h2>Discussion and conclusion</h2><p><b>Most precise:</b> ${nm('mp')}${as('mp')}<br><b>Least precise:</b> ${nm('lp')}${as('lp')}<br><b>Most accurate:</b> ${nm('ma')}${as('ma')}<br><b>Least accurate:</b> ${nm('la')}${as('la')}</p>
  <p><b>Are these the expected results?</b>${ans(0)}</p><p><b>Penny masses</b>${ans(1)}</p>
  ${GLASS.map((k,j)=>`<p><b>${esc(GLASS_DEF[k].q)}</b> ${gn(k)}${as(k)}${ans(2+j)}</p>`).join('')}

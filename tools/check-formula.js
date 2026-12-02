@@ -341,6 +341,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  console.log('axe + 375 px: checked 9 views');
  /* 3. careful robots */
  const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
+ /* key-idea checklist (2026-12-02): no idea names before typing, one per 💡 Hint tap (tools/ideas-case.js; saved state put back) */
+ await require('./ideas-case')(page,{lab:'formula',url:URL,fail});
  console.log('bench taps, careful runs:',runs.map(r=>r.benchTaps).join(', '));const f=(a,d)=>a.map(x=>x.toFixed(d)).join(', ');
  console.log('careful I:Zn',f(runs.map(r=>r.ratio),3),'| % Zn error',f(runs.map(r=>r.pErr),2),'| conservation',f(runs.map(r=>r.cErr),2),'| ZnI2 % of reacting mass',f(runs.map(r=>r.yld),1));
  if(runs.some(r=>r.ratio<1.9||r.ratio>2.06))fail('a careful robot got an I : Zn ratio outside 1.90–2.06');

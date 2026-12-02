@@ -300,7 +300,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=3"></script>
+<script src="../shared/lab1a.js?v=4"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -689,22 +689,24 @@ const txDone=id=>{const t=S.tx[id]||'',d=TX[id];return wordCount(t)>=MIN_WORDS&&
 const txName=id=>/^a\d$/.test(id)?'Explain '+String.fromCharCode(97+ +id[1]):TX[id].t.replace(/<[^>]+>/g,'').replace(/:$/,'');
 function txHTML(id){const d=TX[id],t=S.tx[id]||'',hits=d.ideas().map(([l,re])=>[l,re.test(t)]);
  return `<div class="qbox"><label for="tx_${id}"><b><span id="tk_${id}">${txDone(id)?'✅ ':''}</span>${d.t}</b> ${d.q}</label><textarea id="tx_${id}" data-tx="${id}" spellcheck="true" aria-describedby="ts_${id} tf_${id}">${esc(t)}</textarea>
- <p class="tip" style="margin:6px 0 0"><b>Include:</b></p><ul class="ideas" id="ti_${id}" aria-label="Include">${hits.map(([l,h])=>`<li>${h?'✅':'⬜'} ${l}</li>`).join('')}</ul><ul class="style" id="ts_${id}">${styleIssues(t,d.obs).map(x=>`<li>⚠️ ${x}</li>`).join('')}</ul>
+ ${Lab1A.ideas.head(hits.length)}<ul class="ideas" id="ti_${id}" aria-label="Key ideas">${Lab1A.ideas.list(hits,Lab1A.ideas.rev(S,'tx_'+id),t)}</ul><ul class="style" id="ts_${id}">${styleIssues(t,d.obs).map(x=>`<li>⚠️ ${x}</li>`).join('')}</ul>
  <div class="btnrow mini"><span></span><button class="btn hint" data-th="${id}" aria-label="Hint: ${esc(txName(id))}">💡 Hint</button><span id="tb_${id}">${txSampleOK(id)?`<button class="btn show" data-tsm="${id}" aria-label="Sample answer: ${esc(txName(id))}">👀 Sample answer</button>`:''}</span></div>
- <p class="tip" id="tn_${id}" style="margin:4px 0 0">${txSampleOK(id)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS} or more words, or every idea in the list).`}</p><div id="tf_${id}"></div></div>`}
+ <p class="tip" id="tn_${id}" style="margin:4px 0 0">${txSampleOK(id)?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS} or more words, or every key idea).`}</p><div id="tf_${id}"></div></div>`}
 function nearSample(id){const w=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9.]+/g,' ').trim().split(' ').filter(Boolean);
  const tri=a=>{const o=new Set();for(let k=0;k+2<a.length;k++)o.add(a[k]+' '+a[k+1]+' '+a[k+2]);return o};
  const A=tri(w(S.tx[id])),B2=tri(w(TX[id].sample()));if(A.size<5)return false;let n=0;A.forEach(x=>{if(B2.has(x))n++});return n/A.size>=0.5}
 function wireTx(root,after){
  root.querySelectorAll('[data-tx]').forEach(ta=>{const id=ta.dataset.tx,d=TX[id];ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type it in your own words.')};ta.ondrop=e=>e.preventDefault();
-  ta.oninput=()=>{const was=txDone(id);S.tx[id]=ta.value;save();const t=ta.value;$('ti_'+id).innerHTML=d.ideas().map(([l,re])=>`<li>${re.test(t)?'✅':'⬜'} ${l}</li>`).join('');
-   $('ts_'+id).innerHTML=styleIssues(t,d.obs).map(x=>`<li>⚠️ ${x}</li>`).join('');const so=txSampleOK(id);$('tb_'+id).innerHTML=so?`<button class="btn show" data-tsm="${id}" aria-label="Sample answer: ${esc(txName(id))}">👀 Sample answer</button>`:'';$('tn_'+id).innerHTML=so?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS} or more words, or every idea in the list).`;wireSmp(root);const tk=$('tk_'+id);if(tk)tk.textContent=txDone(id)?'✅ ':'';
+  ta.oninput=()=>{const was=txDone(id);S.tx[id]=ta.value;save();const t=ta.value;$('ti_'+id).innerHTML=Lab1A.ideas.list(Lab1A.ideas.hits(d.ideas(),t),Lab1A.ideas.rev(S,'tx_'+id),t);
+   $('ts_'+id).innerHTML=styleIssues(t,d.obs).map(x=>`<li>⚠️ ${x}</li>`).join('');const so=txSampleOK(id);$('tb_'+id).innerHTML=so?`<button class="btn show" data-tsm="${id}" aria-label="Sample answer: ${esc(txName(id))}">👀 Sample answer</button>`:'';$('tn_'+id).innerHTML=so?'':`👀 A sample answer opens after you write your own (${SAMPLE_WORDS} or more words, or every key idea).`;wireSmp(root);const tk=$('tk_'+id);if(tk)tk.textContent=txDone(id)?'✅ ':'';
    if(was!==txDone(id)&&after)after()}});
- root.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{$('tf_'+b.dataset.th).innerHTML=`<div class="hintbox">${TX[b.dataset.th].hint()}</div>`;A11Y.say(TX[b.dataset.th].hint())});wireSmp(root)}
+ /* 💡 Hint: the lab's hint, and each tap names the next missing key idea (Lab1A.ideas, 2026-12-02); the input event redraws the list */
+ root.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const id=b.dataset.th,H=Lab1A.ideas.hint(S,'tx_'+id,Lab1A.ideas.hits(TX[id].ideas(),S.tx[id]||''));save();
+  const ta=$('tx_'+id);if(ta)ta.dispatchEvent(new Event('input'));$('tf_'+id).innerHTML=`<div class="hintbox">${TX[id].hint()}${H.html}</div>`;A11Y.say(TX[id].hint()+' '+H.said)});wireSmp(root)}
 function wireSmp(root){root.querySelectorAll('[data-tsm]').forEach(b=>b.onclick=()=>{const id=b.dataset.tsm;S.txAs[id]=1;save();$('tf_'+id).innerHTML='<div class="nocopy" oncopy="return false">'+fb('<b>Sample answer.</b> Read it, then write your own version. Your report notes that you viewed it, and flags answers that match it.<br>'+esc(TX[id].sample()),'info')+'</div>';A11Y.say('Sample answer: '+TX[id].sample())})}
 
 const mWire=()=>S.recOK.wire?S.rec.wire:'0.4xxx';
-const OBS_HINT='Include: <br>1. What was done (amounts and names). <br>2. Colors and clarity. <br>3. Any gas, solid or temperature change. <br>4. How fast it happened. <br>Write in past tense, with no I, we or you, and no conclusions. Examples from your Lab Manual: “A flocculent pale pink precipitate quickly formed.” “Effervescence occurred.”';
+const OBS_HINT='A good observation tells: <br>1. What was done (amounts and names). <br>2. Colors and clarity. <br>3. Any gas, solid or temperature change. <br>4. How fast it happened. <br>Write in past tense, with no I, we or you, and no conclusions. Examples from your Lab Manual: “A flocculent pale pink precipitate quickly formed.” “Effervescence occurred.”';
 const TX={
  e1:{t:'Which observation showed that NO₂ gas formed?',q:'Write at least one complete sentence.',ideas:()=>[['The color of the gas',/brown|red|orange|amber/i],['That it was a gas (fumes, vapor) rising from the beaker',/gas|fume|vapou?r|smoke|cloud/i]],
   hint:()=>'Think about what you saw above the liquid while the wire dissolved. NO₂ is a colored gas.',sample:()=>'A reddish-brown gas rose out of the beaker and filled the space above the liquid while the copper wire dissolved in the nitric acid.'},
@@ -1158,7 +1160,7 @@ const cv=k=>esc(S.calc.v[k]||'');
 function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  return `<section><h1>Exp 2a – Introduction to Qualitative Observations: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
  <small>Completed with the Copper Cycle Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person experiment. ${helpNote()}</small></p></section>`}
-const txOut=id=>`${esc(S.tx[id]||'—').replace(/\n/g,'<br>')}${S.txAs[id]?' <i>(viewed sample answer'+(nearSample(id)?'; <b>closely matches the sample</b>':'')+')</i>':''}`;
+const txOut=id=>`${esc(S.tx[id]||'—').replace(/\n/g,'<br>')}${Lab1A.ideas.count(S,'tx_'+id)?' <i>(key-idea hints: '+Lab1A.ideas.count(S,'tx_'+id)+')</i>':''}${S.txAs[id]?' <i>(viewed sample answer'+(nearSample(id)?'; <b>closely matches the sample</b>':'')+')</i>':''}`;
 const sig=()=>`<p>Date: ${new Date().toLocaleDateString()} &nbsp; Signature: ${esc(S.name)||'__________'} (virtual lab)</p>`;
 function dataRecordHTML(){return header('Data Record')+`<section><h2>DATA</h2><p>Mass of copper wire (g): <b>${esc(S.rec.wire)}</b></p>
  <h2>Reaction #1${dwMark(1)}</h2><p>Color of Cu(NO₃)₂(aq): <b>${esc(qAns('r1c'))}, ${esc(qAns('r1k'))}</b>${SAq('r1c')}${SAq('r1k')}</p><p>What indicated NO₂ gas: ${txOut('e1')}</p><p>Observations: ${txOut('o1')}</p>
