@@ -48,6 +48,13 @@
 .fac{margin-top:30px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--red);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
 .fac h2{margin:0 0 4px}.fac p{margin:0;color:#3d4b57}
 a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;overflow:visible;z-index:1000;background:#fff;color:#0b3a6a;padding:10px 16px;border-radius:10px;border:3px solid #0b3a6a;font-weight:800;text-decoration:none}
+/* PDF check 2026-12-01: shared/lab.css hides .wrap>* in print (that rule is for the lab reports), so a printed home page was only the dark hero. Print the page itself, in black on white. */
+@media print{#main.wrap>*{display:block!important}#main.wrap>.how,#main.wrap>.grid,#main.wrap>.tips{display:grid!important}
+ html body .hero,html body .hero *,html body .hero .kick,html body .hero .facts span{background:#fff!important;color:#111!important}.hero .in{padding:0 0 12px;grid-template-columns:1fr}.hero:after,.hero .cta,.art{display:none!important}.hero .facts div{background:#fff!important;border-color:#bbb!important}
+ .how div,.lab,.tip,.fac{box-shadow:none!important;break-inside:avoid;page-break-inside:avoid}.how div:before{background:#fff!important;color:#111!important;border:1px solid #888}html body .lab .links a.main{background:#fff!important;color:#111!important;border:1px solid #999!important}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#main .sect{break-after:avoid;page-break-after:avoid}}
+/* PDF check 2026-12-01: keep the credit and CC BY 4.0 footer on a printed copy (shared/lab.css hides footer.site for the lab reports). */
+@media print{html body footer.site{display:block!important;break-inside:avoid;page-break-inside:avoid}}
 </style></head><body>
 <a class="sr" href="#labs">Skip to the experiments</a>
 <div class="fccstrip"><div class="in"><span>Fresno City College · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry Department</a></span><a href="https://www.fresnocitycollege.edu/">fresnocitycollege.edu</a></div></div>
@@ -62,7 +69,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;ov
  <div class="facts"><div><b id="nLabs">12</b><span>experiments</span></div><div><b>📝</b><span>same MyOpenMath report</span></div><div><b>📱</b><span>works on phones</span></div></div></div>
  <div class="art" aria-hidden="true" id="heroArt"></div></div></section>
 
-<main class="wrap">
+<main class="wrap" id="main">
  <div class="sect" id="how"><h2>How a make-up works</h2><p>Same procedure, data tables and questions as the CHEM 1A Lab Manual.</p></div>
  <div class="how"><div><b>Check with Dr. Dan</b><span>Make sure this is the make-up you were given.</span></div><div><b>Do the virtual lab</b><span>About 1 to 2½ hours, depending on the lab (see each card). Works on a phone or a computer, and it saves your progress.</span></div><div><b>Finish MyOpenMath</b><span>Type your numbers into the same report and upload the two PDFs the lab makes.</span></div><div><b>Send a copy</b><span>Tap “Send a copy to Dr. Dan” on the last station.</span></div></div>
 

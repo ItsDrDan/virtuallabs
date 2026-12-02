@@ -292,8 +292,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
    if(e1.v!==0||e1.e!==0)fail('eye rail: arrow keys did not bring the eye level');if(e1.z===z0)fail('eye rail: the zoom did not change when the eye moved');if(e1.f!=='eyeTrk')fail('eye rail: focus left the rail');
    for(const t of [eye0.txt,e1.txt])if(/\d|✓|good|perfect|right|correct|level|above the mark when|eye/i.test(t.replace(/meniscus is .*/,'')))fail('eye rail value text names the eye or a verdict: "'+t+'"');
    if(!/flat line/.test(e1.txt))fail('eye rail: level eye should read "flat line": "'+e1.txt+'"');
-   /* drag: press on the rail near the top raises the eye */
-   const tb=await page.locator('#eyeTrk').boundingBox();await page.mouse.move(tb.x+tb.width/2,tb.y+8);await page.mouse.down();await page.mouse.move(tb.x+tb.width/2,tb.y+12);await page.mouse.up();
+   /* drag: press on the rail near the top raises the eye (scroll it into view first: Firefox leaves the rail partly above the screen after focus) */
+   await js(()=>document.getElementById('eyeTrk').scrollIntoView({block:'center'}));const tb=await page.locator('#eyeTrk').boundingBox();await page.mouse.move(tb.x+tb.width/2,tb.y+8);await page.mouse.down();await page.mouse.move(tb.x+tb.width/2,tb.y+12);await page.mouse.up();
    const e2=await js(()=>Exp5b.S.mk.A.eye);if(!(e2<0))fail('eye rail: dragging near the top did not raise the eye ('+e2+')');
    await page.mouse.move(tb.x+tb.width/2,tb.y+tb.height*68/168);await page.mouse.down();await page.mouse.up();const e3=await js(()=>Exp5b.S.mk.A.eye);if(e3!==0)fail('eye rail: dragging to the mark height did not level the eye ('+e3+')');
    /* parallax shows in the picture: same level, different eye → different words */

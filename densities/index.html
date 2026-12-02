@@ -228,7 +228,13 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
-</style></head><body>
+</style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
+@media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
+<script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
+if(window.parent!==window)document.documentElement.classList.add('vl-embed')</script>
+<style>html.vl-embed .benchgrid .scene svg,html.vl-embed .benchgrid .scenecol .scene svg,html.vl-embed .benchgrid .scene svg.wide{height:clamp(230px,58vw,440px)!important;max-height:none!important}
+html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240px!important}html.vl-embed .zoom,html.vl-embed dialog .zoom{max-height:340px!important}html.vl-embed dialog{max-height:640px!important}</style>
+</head><body>
 <a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
@@ -393,7 +399,7 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);queueMicrotask(()=>clearSticky())}   /* Batch 6: after the redraw settles (the 🧭 Tour button goes into the top row from a MutationObserver) */
+function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);if(window.self!==window.top)try{parent.postMessage({subject:'lti.scrollToTop'},'*')}catch(e){};queueMicrotask(()=>clearSticky())}   /* Batch 6: after the redraw settles (the 🧭 Tour button goes into the top row from a MutationObserver) */
 /* Batch 6 (2026-11-30): on phones (900 px wide or less) the picture and status line (.scenecol) stick to the bottom of the
    screen. When a bench opens (a new station or a new step) and they cover the bench buttons, scroll just enough to show the
    buttons above the picture, never past the top of the controls. Copied from Exp 0a's clearSticky(). It does nothing on desktop

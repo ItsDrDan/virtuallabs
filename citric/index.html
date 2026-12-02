@@ -212,7 +212,13 @@ dialog .zoom{max-height:42vh;width:auto;max-width:100%}
 /* ==== end a11y kit v1 CSS ==== */
 /* Exp 5f/5l: 320 px + text spacing with the side panels open (long formulas like H₂C₂O₄·2H₂O must wrap, not widen the page) */
 @media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}.refcard{overflow-wrap:anywhere}
-</style></head><body>
+</style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
+@media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
+<script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
+if(window.parent!==window)document.documentElement.classList.add('vl-embed')</script>
+<style>html.vl-embed .benchgrid .scene svg,html.vl-embed .benchgrid .scenecol .scene svg,html.vl-embed .benchgrid .scene svg.wide{height:clamp(230px,58vw,440px)!important;max-height:none!important}
+html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240px!important}html.vl-embed .zoom,html.vl-embed dialog .zoom{max-height:340px!important}html.vl-embed dialog{max-height:640px!important}</style>
+</head><body>
 <a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
@@ -344,7 +350,7 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,5).filter(m=>m.done()).length;$('progBar').style.width=(n/5*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);queueMicrotask(()=>clearSticky())}   /* Batch 6: after the redraw settles (the 🧭 Tour button goes into the top row from a MutationObserver) */
+function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);if(window.self!==window.top)try{parent.postMessage({subject:'lti.scrollToTop'},'*')}catch(e){};queueMicrotask(()=>clearSticky())}   /* Batch 6: after the redraw settles (the 🧭 Tour button goes into the top row from a MutationObserver) */
 /* Batch 6 (2026-11-30): on phones (900 px wide or less) the picture and status line (.scenecol) stick to the bottom of the
    screen. When a bench opens (a new station or a new step) and they cover the bench buttons, scroll just enough to show the
    buttons above the picture, never past the top of the controls. Copied from Exp 0a's clearSticky(). It does nothing on desktop
@@ -368,6 +374,15 @@ let dlgFrom=null;
 function openDlg(html){const ae=document.activeElement;if(!$('dlg').open)dlgFrom=ae&&ae!==document.body?ae:null;$('dlgBody').innerHTML=html;const d=$('dlg');if(!d.open)d.showModal();const x=$('dlgX');if(x)x.onclick=closeDlg;
  if(!d.onclose)d.onclose=()=>{let f=dlgFrom;dlgFrom=null;if(f&&!f.isConnected&&f.id)f=$(f.id)||$('obs');if(f&&f.isConnected&&(document.activeElement===document.body||!document.activeElement))f.focus({preventScroll:true})}}
 function closeDlg(){const d=$('dlg');if(d.open)d.close()}
+/* Browser check 2026-12-01: in Canvas the frame is as tall as the lab, so a modal dialog centered on the frame opens far from the tap,
+   often off screen. Inside a frame, put it next to the last tap (or the focused control). Standalone pages are unchanged. */
+let vlTapY=null,vlTapT=0;   /* a tap wins over the focus moves a redraw makes right after it (the a11y kit refocuses controls) */
+addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('dialog'))){vlTapY=e.pageY;vlTapT=performance.now();vlDlgPlace(true)}},true);
+addEventListener('focusin',e=>{const t=e.target;if(performance.now()-vlTapT<1500)return;if(t&&t.getBoundingClientRect&&!(t.closest&&t.closest('dialog'))){vlTapY=t.getBoundingClientRect().top+scrollY;vlDlgPlace(true)}},true);
+function vlDlgPlace(pre){const d=document.getElementById('dlg');if(!d||window.parent===window||(pre?d.open:!d.open))return;   /* pre: placed before it opens, so its first focus does not scroll Canvas to the frame middle */
+ const y=vlTapY==null?0:vlTapY;d.style.position='absolute';d.style.margin='0 auto';d.style.bottom='auto';
+ const h=pre?(d.vlH||300):(d.vlH=d.offsetHeight),H=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);d.style.top=Math.max(8,Math.min(y-h/2,H-h-8))+'px'}
+{const vd=document.getElementById('dlg');if(vd&&window.parent!==window)new MutationObserver(()=>vlDlgPlace()).observe(vd,{attributes:true,attributeFilter:['open'],childList:true,subtree:true})}   /* re-placed when it opens or its content changes */
 function dlgSay(t){const e=$('dlgSay');if(!e)return;e.textContent='';setTimeout(()=>{e.textContent=A11Y.plain(t)},90)}
 
 /* =========================================================

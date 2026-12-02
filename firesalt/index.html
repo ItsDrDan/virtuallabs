@@ -168,7 +168,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
-</style></head><body>
+</style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
+@media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
+<script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
+if(window.parent!==window)document.documentElement.classList.add('vl-embed')</script>
+<style>html.vl-embed .benchgrid .scene svg,html.vl-embed .benchgrid .scenecol .scene svg,html.vl-embed .benchgrid .scene svg.wide{height:clamp(230px,58vw,440px)!important;max-height:none!important}
+html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240px!important}html.vl-embed .zoom,html.vl-embed dialog .zoom{max-height:340px!important}html.vl-embed dialog{max-height:640px!important}</style>
+</head><body>
 <a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
@@ -330,7 +336,7 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,4).filter(m=>m.done()).length;$('progBar').style.width=(n/4*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);clearSticky()}
+function go(id){S.station=id;save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);if(window.self!==window.top)try{parent.postMessage({subject:'lti.scrollToTop'},'*')}catch(e){};clearSticky()}
 /* Batch 6 (copied from Exp 0a/1a techniques): on phones the picture sticks to the bottom of the screen. When it covers the bench
    buttons (a new station, a redo), scroll just enough to show them above the picture, never past the top of the controls. */
 var clearSticky=Lab1A.clearSticky({sc:'#station .benchgrid .scenecol',ctl:'#station .benchgrid .ctl'});   /* ../shared/lab1a.js; var so the checks can switch it off */
@@ -1061,7 +1067,7 @@ function graphSVG(forPrint){
  g+=`<text x="${(G.x0+G.x1)/2}" y="${G.y1+44}" text-anchor="middle" font-size="18" font-weight="700" fill="#223">Wavelength (nm)</text>
  <text transform="translate(18 ${(G.y0+G.y1)/2}) rotate(-90)" text-anchor="middle" font-size="18" font-weight="700" fill="#223">Energy (kJ/mol of photons)</text>`;
  g+=COLORS.map(c=>`<rect x="${gx(c[1])}" y="${G.y1-6}" width="${gx(c[2])-gx(c[1])}" height="6" fill="${c[3]}"/>`).join('');
- if((SHOWCURVE||forPrint)&&plotDone()){let d='';for(let l=380;l<=700;l+=5){const e=119625/l;if(e>G.emax)continue;d+=(d?'L':'M')+gx(l).toFixed(1)+' '+gy(e).toFixed(1)}g+=`<path d="${d}" fill="none" stroke="#e0675a" stroke-width="2" stroke-dasharray="6 4"/><text x="${gx(470)}" y="${gy(119625/470)-16}" font-size="17" font-weight="700" fill="#c0503f">E = hc/λ</text>`}
+ if((SHOWCURVE||forPrint)&&plotDone()){let d='';for(let l=380;l<=700;l+=5){const e=119625/l;if(e>G.emax)continue;d+=(d?'L':'M')+gx(l).toFixed(1)+' '+gy(e).toFixed(1)}g+=`<path d="${d}" fill="none" stroke="#e0675a" stroke-width="2" stroke-dasharray="6 4"/><line x1="${G.x1-128}" y1="${G.y0+22}" x2="${G.x1-100}" y2="${G.y0+22}" stroke="#e0675a" stroke-width="2" stroke-dasharray="6 4"/><text x="${G.x1-94}" y="${G.y0+28}" font-size="17" font-weight="700" fill="#c0503f">E = hc/λ</text>`}   /* PDF check 2026-12-01: the curve's name sits in the empty top-right corner (long wavelength = low energy), so it never covers an ion's label (it covered Cu²⁺ at 468 nm) */
  const seen={};SALTS.forEach(s=>{const p=S.plot[s.id];if(!p)return;const key=p.ok?p.x+'_'+Math.round(p.y):'';const dup=p.ok?(seen[key]=(seen[key]||0)+1)-1:0;const col=colorInfo(S.obs[s.id].color)[3];
   g+=`<circle cx="${gx(p.x)}" cy="${gy(p.y)}" r="${p.ok?10:9}" fill="${p.ok?col:'none'}" stroke="${p.ok?'#223':'#d9776f'}" stroke-width="2" ${p.ok?'':'stroke-dasharray="3 2"'}/>`;
   if(p.ok)g+=`<text x="${gx(p.x)+(p.x>640?-12:12)}" y="${gy(p.y)-12+dup*36}" text-anchor="${p.x>640?'end':'start'}" font-size="17" font-weight="800" fill="#223" paint-order="stroke" stroke="#fff" stroke-width="4">${s.ion}</text>`});

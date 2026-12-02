@@ -255,7 +255,13 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
-</style></head><body>
+</style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
+@media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
+<script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
+if(window.parent!==window)document.documentElement.classList.add('vl-embed')</script>
+<style>html.vl-embed .benchgrid .scene svg,html.vl-embed .benchgrid .scenecol .scene svg,html.vl-embed .benchgrid .scene svg.wide{height:clamp(230px,58vw,440px)!important;max-height:none!important}
+html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240px!important}html.vl-embed .zoom,html.vl-embed dialog .zoom{max-height:340px!important}html.vl-embed dialog{max-height:640px!important}</style>
+</head><body>
 <a class="skip" href="#station">Skip to the lab station</a>
 <div class="app">
 <header class="hero">
@@ -435,7 +441,7 @@ function buildModes(){
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>go(b.dataset.m));
  const n=STATIONS.slice(0,6).filter(m=>m.done()).length;$('progBar').style.width=(n/6*100)+'%';$('prog').setAttribute('aria-valuenow',n);
 }
-function go(id){S.station=id;OBS={msg:'',cls:''};stopFlow();save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);clearSticky()}
+function go(id){S.station=id;OBS={msg:'',cls:''};stopFlow();save();render();VIDEO.pickFor(id);const top=$('station').getBoundingClientRect().top;if(top<0)window.scrollBy(0,top-10);if(window.self!==window.top)try{parent.postMessage({subject:'lti.scrollToTop'},'*')}catch(e){};clearSticky()}
 function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='start';buildModes();({start:renderStart,buret:renderBuret,disp:renderDisp,pip:renderPip,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]();tourBtn()}
 /* the 🧭 Tour button goes in during the redraw (not after it), so the page does not grow a moment later and move the buttons */
 function tourBtn(){const tr=document.querySelector('#station .toprow');if(tr&&!tr.querySelector('.tourbtn')){const b=document.createElement('button');b.type='button';b.className='tourbtn';b.textContent='🧭 Tour';b.title='A short tour of this station';b.onclick=()=>startTour(!(S.tours&&Object.keys(S.tours).length));tr.append(b)}}
@@ -701,6 +707,15 @@ function openDlg(html){const ae=document.activeElement;dlgFrom=ae&&ae.id&&ae.clo
 /* a11y kit v1: when the dialog closes, keyboard focus goes back to the button that opened it, or (if a Record redrew the station) to the status line */
 function closeDlg(){const d=$('dlg'),kb=d.contains(document.activeElement);if(d.open)d.close();$('dlgBody').innerHTML='';
  if(kb)setTimeout(()=>{const a=document.activeElement;if(a&&a!==document.body&&a.isConnected)return;const el=(dlgFrom&&$(dlgFrom))||$('obs')||document.querySelector('#station h2');if(el){if(!el.matches('button,input,[tabindex]'))el.tabIndex=-1;el.focus({preventScroll:true})}},0)}
+/* Browser check 2026-12-01: in Canvas the frame is as tall as the lab, so a modal dialog centered on the frame opens far from the tap,
+   often off screen. Inside a frame, put it next to the last tap (or the focused control). Standalone pages are unchanged. */
+let vlTapY=null,vlTapT=0;   /* a tap wins over the focus moves a redraw makes right after it (the a11y kit refocuses controls) */
+addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('dialog'))){vlTapY=e.pageY;vlTapT=performance.now();vlDlgPlace(true)}},true);
+addEventListener('focusin',e=>{const t=e.target;if(performance.now()-vlTapT<1500)return;if(t&&t.getBoundingClientRect&&!(t.closest&&t.closest('dialog'))){vlTapY=t.getBoundingClientRect().top+scrollY;vlDlgPlace(true)}},true);
+function vlDlgPlace(pre){const d=document.getElementById('dlg');if(!d||window.parent===window||(pre?d.open:!d.open))return;   /* pre: placed before it opens, so its first focus does not scroll Canvas to the frame middle */
+ const y=vlTapY==null?0:vlTapY;d.style.position='absolute';d.style.margin='0 auto';d.style.bottom='auto';
+ const h=pre?(d.vlH||300):(d.vlH=d.offsetHeight),H=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);d.style.top=Math.max(8,Math.min(y-h/2,H-h-8))+'px'}
+{const vd=document.getElementById('dlg');if(vd&&window.parent!==window)new MutationObserver(()=>vlDlgPlace()).observe(vd,{attributes:true,attributeFilter:['open'],childList:true,subtree:true})}   /* re-placed when it opens or its content changes */
 /* opts: kind 'bur'|'cyl', r = true reading, title, rec = label for the Record button (null = look only), note, onRecord(raw,val,par) */
 function openReader(o){const r=o.r;eye=o.eye!=null?o.eye:[-2,-1,-1,1,0][Math.floor(Math.random()*5)];
  openDlg(`<h3 style="margin-top:0" id="dlgTitle">🔍 ${esc(o.title)}</h3><p class="tip" style="font-size:15px">Get your eye <b>level with the liquid</b>: the ring lines look flat, not like ovals. Read the <b>bottom of the curved surface</b> (the meniscus). Small lines are 0.1 mL. Estimate one more digit.${o.kind==='bur'?' Buret numbers increase going <b>down</b>.':' Cylinder numbers increase going <b>up</b>.'}</p>
