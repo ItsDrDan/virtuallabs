@@ -5,14 +5,26 @@
    - keyboard focus, the one live region, shelf names, scale and meniscus words, 320 px + text spacing, phone picture (a11y kit v1),
    - careful robots must land in a realistic band (FA26 class data: |% difference| median 4.3 % in Trial 1 and 2.2 % in Trial 4,
      pipet mass 9.933–9.971 g), every MyOpenMath range must hold, and a sloppy robot must get flagged in the technique summary.
+     The careful robots are seeded students (2026-12-02): each run k draws its random numbers from a fixed seed, so the same
+     students come back every time and the band can stay at the class-data values without failing on a random tail.
    Run from github/:  ~/.local/node/bin/node run-checks.js virtuallabs
    (or from this repo: NODE_PATH=../node_modules node tools/check-techniques.js [careful runs]) */
 const path=require('path');
 const {chromium}=require('playwright');
 const axePath=require.resolve('axe-core/axe.min.js');
 const URL='file://'+path.resolve(__dirname,'..','techniques','index.html');
-const RUNS=+(process.argv[2]||6);
+const RUNS=+(process.argv[2]||12);   /* careful students 0..RUNS−1 (seeded); 12 so the Trial 1 vs Trial 4 medians are not a coin toss */
 let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
+/* 2026-12-02: the "realistic band" lines used to fail about 1 run in 6 with unchanged code. Each careful run was a new random
+   student (cylinder calibration, drop sizes, meniscus scatter), and a 2-in-100 student lands past 8 % in Trial 1 or 4 % in Trial 4.
+   Now careful run k is student k: Math.random is a seeded generator (mulberry32) on pages opened with ?seed=k, and it is
+   re-seeded when the robot reaches the dispensing station, so the time-based draws of the buret-basics holds (the valve loop runs
+   on a 50-ms clock) cannot shift the dispensing draws. The band stays at the class-data values. 60 unseeded careful runs on
+   2026-12-02 gave |% difference| medians 2.5 % (Trial 1) and 1.6 % (Trial 4), largest 7.7 % and 3.8 %: inside the band. */
+const SEEDED=page=>page.addInitScript(()=>{const m=/[?&]seed=(\d+)/.exec(location.search);if(!m)return;
+ let a=0;const seed=s=>{a=(Math.imul(s+1,2654435761)^0x5bd1e995)>>>0};seed(+m[1]);
+ Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+ window.__reseed=k=>seed(+m[1]*1000+k)});
 
 /* runs inside the page: one whole lab, careful (good technique) or sloppy */
 async function robot(page,mode){return page.evaluate(async mode=>{
@@ -55,6 +67,7 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  for(let k=0;k<4&&S().B.st==='half';k++)await hold(650);
  await click('bTouch');if(S().B.st!=='done')throw new Error('buret basics not done: '+S().B.st);
  /* ---- station 3: dispense 2, 4, 6, 8 mL ---- */
+ if(window.__reseed)window.__reseed(3);   /* seeded careful runs: the dispensing draws do not depend on the holds' timing */
  await click(document.querySelector('[data-go=disp]'));
  const D=()=>S().D,B=()=>S().B;let guard=0,skipped=false;
  while(L.S.D.trials.filter(t=>t.ok).length<4){if(++guard>40)throw new Error('dispensing never finished: '+D().ph);
@@ -152,7 +165,7 @@ async function statsArm(page){await page.evaluate(([nm,em])=>{localStorage.remov
 async function statsGrab(page){return page.evaluate(([nm,em])=>{const was=S.station;S.name=nm;S.email=em;S.station='report';render();const shown=S.station==='report';render();S.station=was;render();
  const typed=[];const walk=o=>{if(o==null)return;if(typeof o==='string'){if(o.length>=5&&/\d/.test(o))typed.push(o);return}if(typeof o==='object')Object.values(o).forEach(walk)};walk((S.pre||{}).a);walk((S.calc||{}).v);walk(S.ans);
  return {recs:window.__dd.slice(),boxes:VLStats.boxes(),tech:VLStats.tech(),key:KEY,state:JSON.stringify(S),shown,typed}},[STAT_NAME,STAT_EMAIL])}
-function statsPrivacy(recs,typed,where,fail){const ok=new Set(['game','course','mode','topic','correct','item','pick','key','ver']);
+function statsPrivacy(recs,typed,where,fail){const ok=new Set(['game','course','mode','topic','correct','item','pick','key','ver','slip']);
  recs.forEach(r=>{const bad=Object.keys(r).filter(k=>!ok.has(k));if(bad.length)fail(`stats ${where}: record has extra fields ${bad.join(', ')}`);
   const j=JSON.stringify(r);if(j.includes(STAT_NAME)||j.includes(STAT_EMAIL)||/Robotstudent|example\.edu/.test(j))fail(`stats ${where}: a record contains the name or email`);
   for(const v of typed||[])if(String(r.topic).includes(v)||String(r.item).includes(v))fail(`stats ${where}: a record contains a typed answer "${v}"`);
@@ -217,7 +230,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,hasTouch:true});
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  await page.route(/youtube|script\.google/,r=>r.abort());
- const fresh=async()=>{await page.goto(URL+'?reset=1');await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath})};
+ await SEEDED(page);
+ const fresh=async seed=>{const q=seed==null?'?reset=1':'?reset=1&seed='+seed;await page.goto(URL+q);await page.evaluate(()=>{localStorage.clear()});await page.goto(URL+q);await page.addScriptTag({path:axePath})};
  /* 1. self test */
  await fresh();const st=await page.evaluate(()=>selfTest());if(st!=='OK')fail('selfTest: '+JSON.stringify(st));else console.log('selfTest OK');
  {const a=await page.evaluate(()=>Exp0a.S.env.cls);await page.evaluate(()=>Exp0a.save());await page.goto(URL);const b=await page.evaluate(()=>Exp0a.S.env.cls);await page.goto(URL+'?reset=1');await page.addScriptTag({path:axePath});
@@ -317,8 +331,8 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   const inTour=await js(()=>!!document.activeElement.closest('#tourpop'));await page.keyboard.press('Escape');await page.waitForTimeout(80);
   const tb=await js(()=>document.activeElement.classList.contains('tourbtn'));if(!inTour||!tb)fail(`tour focus: in tour ${inTour}, back on the Tour button ${tb}`);
   console.log(`a11y: keyboard focus, live region, shelf names, scale + meniscus words, reader dialog, 320 px + text spacing, phone picture after taps${fails===f0?' OK':': see FAIL lines'}`)}
- await fresh();
- /* 2. axe + no sideways scroll on every station, plus the reader dialog, from a finished lab */
+ await fresh(0);
+ /* 2. axe + no sideways scroll on every station, plus the reader dialog, from a finished lab (careful student 0) */
  const r0=await robot(page,'careful');
  const axeRun=async label=>{const res=await page.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | '))});
   if(res.length)fail(`axe on ${label}: ${res.join('; ')}`);const wide=await page.evaluate(()=>document.documentElement.scrollWidth);if(wide>376)fail(`${label} scrolls sideways at 375 px (${wide} px)`)};
@@ -334,10 +348,11 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
  await page.evaluate(()=>{Exp0a.S.station='disp';Exp0a.render();Exp0a.openReader({kind:'bur',r:3.47,title:'Test',rec:'Record',onRecord:()=>{}})});await page.waitForTimeout(100);await axeRun('reader dialog');await page.evaluate(()=>Exp0a.closeDlg());
  console.log('axe + 375 px: checked 7 stations, 5 mid-way views and the reader');
  /* 3. careful robots */
- const runs=[r0];for(let i=1;i<RUNS;i++){await fresh();runs.push(await robot(page,'careful'))}
+ const runs=[r0];for(let i=1;i<RUNS;i++){await fresh(i);runs.push(await robot(page,'careful'))}
  const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
  const ap=k=>runs.map(r=>Math.abs(r.pd[k]));
  console.log('careful |% diff| T1..T4 medians:',[0,1,2,3].map(k=>med(ap(k)).toFixed(2)).join(', '),'| differences T1..T4 medians:',[0,1,2,3].map(k=>med(runs.map(r=>r.df[k])).toFixed(2)).join(', '),'| masses:',runs.map(r=>r.mass.toFixed(4)).join(', '));
+ console.log('careful students 0..'+(runs.length-1)+' (seeded), % diff T1 / T4:',runs.map(r=>r.pd[0]+' / '+r.pd[3]).join(', '));
  runs.forEach((r,j)=>{
   if(Math.abs(r.pd[0])>8)fail(`careful run ${j}: Trial 1 % difference ${r.pd[0]} is outside a realistic band (≤ 8 %)`);
   if(Math.abs(r.pd[3])>4)fail(`careful run ${j}: Trial 4 % difference ${r.pd[3]} is outside a realistic band (≤ 4 %)`);

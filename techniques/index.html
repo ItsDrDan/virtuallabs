@@ -302,7 +302,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 <dialog id="dlg" aria-labelledby="dlgTitle"><div id="dlgBody"></div></dialog>
 <script src="../shared/art.js"></script>
-<script src="../shared/lab1a.js?v=1"></script>
+<script src="../shared/lab1a.js?v=2"></script>
 <script>
 /* Equipment drawings copied from the CHEM 3A Virtual Lab Hub, Exp 0a (chem3alabs/labs/0a), unchanged. */
 const ART3A = [
@@ -614,10 +614,8 @@ function outflow(dv,fast){const b=S.B;let drop=dv,popped=false;
 function tipGrow(dv){const b=S.B;if(b.funnel&&b.dripArm&&!b.dripped){b.R-=b.drip;b.dripped=true}b.R+=dv/S.env.bk;b.tip+=dv}
 function tipIn(){const b=S.B;catchIt(b.tip);b.tip=0}
 let VALVE=0,VLOOP=0;
-const vRate=v=>{const p=v/100;if(p<0.06)return {k:'closed'};if(p<0.5)return {k:'drops',per:0.4+(p-0.06)/0.44*4.6};return {k:'stream',mL:0.8*(0.15+0.85*(p-0.5)/0.5)}};
-const vText=v=>{const R=vRate(v);return R.k==='closed'?'Closed':R.k==='drops'?`Dripping: about ${R.per<1?'one drop every '+(1/R.per).toFixed(1)+' s':(Math.round(R.per)===1?'one drop':Math.round(R.per)+' drops')+' each second'}`:R.mL>0.55?'Wide open: a fast stream':'Open: a steady stream'};
-const valveHTML=()=>`<div class="grp">Stopcock: turn it (drag the slider, or drag the stopcock in the picture)</div>
- <div class="valve"><small>Closed</small><input type="range" id="valve" min="0" max="100" step="1" value="${VALVE}" aria-label="Stopcock: how far it is turned open" aria-valuetext="${esc(vText(VALVE))}"><small>Wide open</small></div><p class="vtx" id="vtx">${esc(vText(VALVE))}</p>`;
+/* the stopcock slider: rate, words and HTML (../shared/lab1a.js; same in 1a) */
+const vRate=Lab1A.valve.rate,vText=Lab1A.valve.text,valveHTML=()=>Lab1A.valve.html(VALVE);
 function buretSVG(o={}){const b=S.B,k=Art.kit(),y=r=>30+r*7.6,R=o.R!=null?o.R:b.R,cls=o.cls;
  let s=k.room(420,340,330);
  s+=k.shadow(281,330,60,3)+k.rod(266,8,322,7)+k.base(226,320,110,10);
@@ -664,14 +662,8 @@ function wireValve(h){const vi=$('valve');if(!vi)return;
    else{if(S.B.tip>0)tipIn();const dv=R.mL*dt*rnd(0.95,1.05);const p=outflow(dv,true);if(h.onFlow)h.onFlow(dv,p)}
    redrawBuret();if(h.live)h.live()},50)};
  vi.oninput=()=>set(+vi.value);
- const sc=$('scn'),svg=sc&&sc.querySelector('svg');if(!svg)return;let hz=sc.querySelector('.scock');if(!hz){hz=document.createElement('div');hz.className='scock';hz.setAttribute('aria-hidden','true');hz.title='Drag sideways to turn the stopcock';sc.appendChild(hz)}
- const placeHz=()=>{const sv=sc.querySelector(':scope > svg');if(!sv)return;const R0=sv.getBoundingClientRect(),E=sc.getBoundingClientRect(),kk=Math.min(R0.width/420,R0.height/340),ox=R0.left-E.left+(R0.width-420*kk)/2,oy=R0.top-E.top+(R0.height-340*kk)/2;
-  Object.assign(hz.style,{left:(ox+206*kk-Math.max(44,44*kk)/2)+'px',top:(oy+232*kk-Math.max(44,32*kk)/2)+'px',width:Math.max(44,44*kk)+'px',height:Math.max(44,32*kk)+'px'})};
- placeHz();requestAnimationFrame(placeHz);
- let d0=null;hz.onpointerdown=ev=>{ev.preventDefault();try{hz.setPointerCapture(ev.pointerId)}catch(_){}d0={x:ev.clientX,v:VALVE};hz.classList.add('on')};
- hz.onpointermove=ev=>{if(d0)set(d0.v+(ev.clientX-d0.x)*0.8)};
- hz.onpointerup=hz.onpointercancel=()=>{d0=null;hz.classList.remove('on');save()};
- hz.addEventListener('touchstart',ev=>{if(ev.cancelable)ev.preventDefault()},{passive:false})}
+ const sc=$('scn'),svg=sc&&sc.querySelector('svg');if(!svg)return;/* drag the stopcock in the picture (../shared/lab1a.js; this picture is 420 × 340, the stopcock at 206, 232) */
+ Lab1A.stopcockDrag(sc,{pic:()=>sc.querySelector(':scope > svg'),w:420,h:340,x:206,y:232,get:()=>VALVE,set,up:()=>save()})}
 /* press-and-hold buttons (same as the CHEM 3A labs) */
 let HOLD=null;
 function stopHold(){if(!HOLD)return;const H0=HOLD,{btn,h,id}=H0;HOLD=null;clearInterval(id);btn.setAttribute('aria-pressed','false');h.stop()}
@@ -707,15 +699,8 @@ function openDlg(html){const ae=document.activeElement;dlgFrom=ae&&ae.id&&ae.clo
 /* a11y kit v1: when the dialog closes, keyboard focus goes back to the button that opened it, or (if a Record redrew the station) to the status line */
 function closeDlg(){const d=$('dlg'),kb=d.contains(document.activeElement);if(d.open)d.close();$('dlgBody').innerHTML='';
  if(kb)setTimeout(()=>{const a=document.activeElement;if(a&&a!==document.body&&a.isConnected)return;const el=(dlgFrom&&$(dlgFrom))||$('obs')||document.querySelector('#station h2');if(el){if(!el.matches('button,input,[tabindex]'))el.tabIndex=-1;el.focus({preventScroll:true})}},0)}
-/* Browser check 2026-12-01: in Canvas the frame is as tall as the lab, so a modal dialog centered on the frame opens far from the tap,
-   often off screen. Inside a frame, put it next to the last tap (or the focused control). Standalone pages are unchanged. */
-let vlTapY=null,vlTapT=0;   /* a tap wins over the focus moves a redraw makes right after it (the a11y kit refocuses controls) */
-addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('dialog'))){vlTapY=e.pageY;vlTapT=performance.now();vlDlgPlace(true)}},true);
-addEventListener('focusin',e=>{const t=e.target;if(performance.now()-vlTapT<1500)return;if(t&&t.getBoundingClientRect&&!(t.closest&&t.closest('dialog'))){vlTapY=t.getBoundingClientRect().top+scrollY;vlDlgPlace(true)}},true);
-function vlDlgPlace(pre){const d=document.getElementById('dlg');if(!d||window.parent===window||(pre?d.open:!d.open))return;   /* pre: placed before it opens, so its first focus does not scroll Canvas to the frame middle */
- const y=vlTapY==null?0:vlTapY;d.style.position='absolute';d.style.margin='0 auto';d.style.bottom='auto';
- const h=pre?(d.vlH||300):(d.vlH=d.offsetHeight),H=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);d.style.top=Math.max(8,Math.min(y-h/2,H-h-8))+'px'}
-{const vd=document.getElementById('dlg');if(vd&&window.parent!==window)new MutationObserver(()=>vlDlgPlace()).observe(vd,{attributes:true,attributeFilter:['open'],childList:true,subtree:true})}   /* re-placed when it opens or its content changes */
+/* Browser check 2026-12-01: inside a Canvas frame the dialog opens next to the last tap (../shared/lab1a.js) */
+const vlDlgPlace=Lab1A.dlgPlace();
 /* opts: kind 'bur'|'cyl', r = true reading, title, rec = label for the Record button (null = look only), note, onRecord(raw,val,par) */
 function openReader(o){const r=o.r;eye=o.eye!=null?o.eye:[-2,-1,-1,1,0][Math.floor(Math.random()*5)];
  openDlg(`<h3 style="margin-top:0" id="dlgTitle">🔍 ${esc(o.title)}</h3><p class="tip" style="font-size:15px">Get your eye <b>level with the liquid</b>: the ring lines look flat, not like ovals. Read the <b>bottom of the curved surface</b> (the meniscus). Small lines are 0.1 mL. Estimate one more digit.${o.kind==='bur'?' Buret numbers increase going <b>down</b>.':' Cylinder numbers increase going <b>up</b>.'}</p>
@@ -882,7 +867,7 @@ function balPic(){const rd=balRead(),P=S.P,onPan=P.load==='beaker';return `<g tr
  <rect x="84" y="72" width="28" height="18" rx="4" fill="#3f4f63"/><text x="98" y="84" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">TARE</text><ellipse cx="60" cy="58" rx="40" ry="5" fill="#c6d0db" stroke="#8c99aa"/>
  ${onPan?`<path d="M38 18 V52 Q38 56 42 56 H78 Q82 56 82 52 V18" fill="${P.inBk>0?'#bcdcf755':'#ffffff22'}" stroke="#5b7184" stroke-width="1.5"/><text x="60" y="12" font-size="8" text-anchor="middle" fill="#2a3a48" font-weight="700">50-mL beaker</text>`:''}</g>`}
 function pipDesc(){const P=S.P;return P.ps==='above'?'The 10-mL volumetric pipet with the bulb on top. '+pipWords(P.poff):P.ps==='set'?'The pipet, your finger on top, held over the '+(P.ph==='prac'?'Erlenmeyer flask':'50-mL beaker')+'.':P.load==='beaker'?'The 50-mL beaker on the analytical balance. The display reads '+fmtBal(balRead())+' g.':'The bench with a beaker of DI water, the pipet and the '+(P.ph==='prac'?'Erlenmeyer flask':'50-mL beaker')+'.'}
-const fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
+const fmtBal=Lab1A.fmt.fmtBal;   /* ../shared/lab1a.js */
 const balRead=()=>{const P=S.P;return r4((P.load==='beaker'?S.env.bkm+P.inBk*rhoW(S.env.T)+P.noise:0)-P.zero)};
 function pipZoom(){const P=S.P,H=200,line=120,px=80/(PW*1.4),yl=clamp(line-P.poff*px,6,H-6);
  return `<svg class="zoom pipzoom" viewBox="0 0 200 ${H}" role="img" aria-label="Close-up of the 10-mL pipet neck and its line. ${pipWords(P.poff)}"><rect x="80" y="0" width="40" height="${H}" fill="#f8fbff" stroke="#94a3b8" stroke-width="1.5"/>

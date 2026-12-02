@@ -1,5 +1,5 @@
 /* CHEM 1A make-up labs: shared bench engine, phase 1 (2026-12-01). MIT (see ../LICENSE).
-   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=1"></script>
+   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=2"></script>
    It defines one global, window.Lab1A, and nothing else. It does nothing by itself: every piece runs only when a lab calls it,
    at the same point in the lab's script where the lab's own copy used to be, so timing and order are unchanged.
    Before this file each lab had its own copy of these pieces, and every fix had to be made 12 times.
@@ -10,9 +10,18 @@
      Lab1A.stickyWatch(opts)    Batch 6: run clearSticky after a redraw that changed the step, right after a tap
      Lab1A.holdEvents(btn,o)    the press-and-hold button's pointer / key / blur listeners (start and tap stay in the lab)
      Lab1A.stats(...)           anonymous practice stats: once-per-device memory, scan, technique rows, track.js loader
-     Lab1A.fmt                  sfmt, sigFigs, decs, halfUnit (the forms most labs share; 0a/1a sfmt, 2a/7b sigFigs, 2a decs stay in the lab) */
+     Lab1A.fmt                  sfmt, sigFigs, decs, halfUnit (the forms most labs share; 0a/1a sfmt, 2a/7b sigFigs, 2a decs stay in the lab)
+   Phase 2 (2026-12-02), the bench parts that were the same (ENGINE-PHASE2.md in the audit folder):
+     Lab1A.dlgPlace()           inside a Canvas frame, the dialog opens next to the last tap (Browser check 2026-12-01; 0a, 5f, 5l)
+     Lab1A.dialog(A11Y)         the reader dialog's openDlg / closeDlg / dlgSay (5f, 5l)
+     Lab1A.buretReader(o)       the titration buret reader: close-up, words, eye buttons, reading checks (5f, 5l)
+     Lab1A.valve                the stopcock slider: rate, words, HTML (0a, 1a)
+     Lab1A.stopcockDrag(sc,o)   drag the stopcock in the picture (0a, 1a)
+     Lab1A.pipetNeck(o)         the pipet-neck close-up and its words (5f, 5l)
+     Lab1A.fmt.fmtBal, .mmss    balance display (0a, 1a, 2a, 3a, 5b); wait-clock words (2a, 3a)
+   Bump the ?v= in every lab's <script src> when this file changes (now ?v=2). */
 (function(){'use strict';
-const Lab1A={v:1};
+const Lab1A={v:2};
 
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
    Each lab calls it once, where the block used to be:  const A11Y=Lab1A.a11yKit();
@@ -150,7 +159,7 @@ Lab1A.stats=function(STAT,SEEN,boxes,tech,atReport){
  function scan(){let B;try{B=boxes()}catch(e){return}let L=log(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
   B.forEach(b=>{if(!b.ok){SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
    const miss=((b.k in SEEN)?SEEN[b.k]:b.n||0)>0;
-   send({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0})});
+   send(Object.assign({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0},b.as?{slip:'revealed'}:{}))});
   if(n||base)put(L)}
  function techSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=tech()}catch(e){return}const L=log()||{};let n=0;
   R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;send({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
@@ -170,6 +179,139 @@ Lab1A.fmt={
  sigFigs:function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length},
  decs:r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0},
  halfUnit:(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1)};
+
+/* ==================== phase 2 (2026-12-02): bench parts that were really the same ====================
+   Only pieces whose code was the same in the labs moved (numbers passed in where a drawing's scale differs between labs).
+   Everything that changes a number, a range, a flag, a hold rule or a message stays in the lab (see ENGINE-PHASE2.md). */
+
+/* ==== dialogs inside a Canvas frame (Browser check 2026-12-01; 0a, 5f, 5l) ====
+   In Canvas the frame is as tall as the lab, so a modal dialog centered on the frame opens far from the tap,
+   often off screen. Inside a frame, put it next to the last tap (or the focused control). Standalone pages are unchanged.
+   The lab calls it once, where the block used to be:  const vlDlgPlace=Lab1A.dlgPlace();
+   A tap wins over the focus moves a redraw makes right after it (the a11y kit refocuses controls). */
+Lab1A.dlgPlace=function(){let vlTapY=null,vlTapT=0;
+ addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('dialog'))){vlTapY=e.pageY;vlTapT=performance.now();vlDlgPlace(true)}},true);
+ addEventListener('focusin',e=>{const t=e.target;if(performance.now()-vlTapT<1500)return;if(t&&t.getBoundingClientRect&&!(t.closest&&t.closest('dialog'))){vlTapY=t.getBoundingClientRect().top+scrollY;vlDlgPlace(true)}},true);
+ function vlDlgPlace(pre){const d=document.getElementById('dlg');if(!d||window.parent===window||(pre?d.open:!d.open))return;   /* pre: placed before it opens, so its first focus does not scroll Canvas to the frame middle */
+  const y=vlTapY==null?0:vlTapY;d.style.position='absolute';d.style.margin='0 auto';d.style.bottom='auto';
+  const h=pre?(d.vlH||300):(d.vlH=d.offsetHeight),H=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);d.style.top=Math.max(8,Math.min(y-h/2,H-h-8))+'px'}
+ {const vd=document.getElementById('dlg');if(vd&&window.parent!==window)new MutationObserver(()=>vlDlgPlace()).observe(vd,{attributes:true,attributeFilter:['open'],childList:true,subtree:true})}   /* re-placed when it opens or its content changes */
+ return vlDlgPlace};
+
+/* ==== the reader dialog's open / close (5f, 5l; 0a keeps its own, which empties the dialog and refocuses by id) ====
+   a11y kit v1, lab part: the dialog remembers who opened it and gives focus back (the bench redraw then keeps it on the same id).
+   #sr sits outside the modal dialog, which makes it inert while the dialog is open, so the dialog has its own live line (#dlgSay).
+     const {openDlg,closeDlg,dlgSay}=Lab1A.dialog(A11Y); */
+Lab1A.dialog=function(A11Y){const $=id=>document.getElementById(id);let dlgFrom=null;
+ function openDlg(html){const ae=document.activeElement;if(!$('dlg').open)dlgFrom=ae&&ae!==document.body?ae:null;$('dlgBody').innerHTML=html;const d=$('dlg');if(!d.open)d.showModal();const x=$('dlgX');if(x)x.onclick=closeDlg;
+  if(!d.onclose)d.onclose=()=>{let f=dlgFrom;dlgFrom=null;if(f&&!f.isConnected&&f.id)f=$(f.id)||$('obs');if(f&&f.isConnected&&(document.activeElement===document.body||!document.activeElement))f.focus({preventScroll:true})}}
+ function closeDlg(){const d=$('dlg');if(d.open)d.close()}
+ function dlgSay(t){const e=$('dlgSay');if(!e)return;e.textContent='';setTimeout(()=>{e.textContent=A11Y.plain(t)},90)}
+ return {openDlg,closeDlg,dlgSay}};
+
+/* ==== buret reader for the titration labs (5f, 5l): eye level / parallax ====
+   0a and 1a keep their own readers (other words, a cylinder too, other parallax sizes).
+   The lab keeps `let eye` (the checks "see" the eye through it) and passes it in; it also keeps what a reading means for its
+   trial (which reading, the note, the flags): BR.open({r,which,note,onRecord(v,par)}).
+     const BR=Lab1A.buretReader({eye:()=>eye,setEye:v=>{eye=v},A11Y,fb,openDlg,dlgSay});
+   Numbers (unchanged from the labs): the drawn level moves 0.035 mL per eye step; a typed reading is accepted within 0.025 mL of
+   the true or the seen level; it counts as parallax when the eye is off level and it is more than 0.012 mL from the true level. */
+Lab1A.buretReader=function(o){const $=id=>document.getElementById(id),E=()=>o.eye();
+ /* what the ring lines look like (an observation of the picture, not where the eye is) */
+ const RING=['flat','like thin ovals','like wider ovals'];
+ /* a11y kit v1, lab part (#1): where the bottom of the meniscus is on the buret scale, in words, from the same number the drawing uses
+    (r + parallax). It names the two 0.1-mL marks it sits between and about how far: the student still estimates and types the
+    2nd decimal. The marks are printed on the picture, so naming them gives nothing away. No verdict. */
+ const TENTHS=['','one tenth','two tenths','three tenths','four tenths','','six tenths','seven tenths','eight tenths','nine tenths'];
+ /* the picture in words: the ovals' back edge shows above the front line when the eye is above the liquid, below when it is below */
+ const ringWords=()=>RING[Math.abs(E())]+(E()?`, with the back of each ring showing ${E()<0?'above':'below'} the front line`:'');
+ function buretWords(v){const k=Math.floor(v*10+1e-9),f=Math.round((v*10-k)*10),mk=x=>(x/10).toFixed(1);
+  if(v<0)return 'The bottom of the meniscus is above the 0 mL line, the top line of the scale.';
+  if(f===0||f===10)return `The bottom of the meniscus is right on the ${mk(f?k+1:k)} mL mark.`;
+  return `The bottom of the meniscus is between the ${mk(k)} and ${mk(k+1)} mL marks, ${f===5?'about halfway':'about '+TENTHS[f]+' of the way'} down from the ${mk(k)} mark.`}
+ function readerSVG(r){const eye=E(),lo=Math.max(-0.3,Math.floor((r-0.6)*10)/10),hi=lo+1.2,px=34,top=20,H=top*2+(hi-lo)*10*px;
+  const y=v=>top+(v-lo)*10*px,ry=Math.abs(eye)*5,off=eye*0.035;
+  const ring=(yy,front)=>{if(!ry)return front?`M100 ${yy} H190`:'';const sweep=(eye<0)===front?0:1;return `M100 ${yy} A45 ${ry} 0 0 ${sweep} 190 ${yy}`};
+  let s=`<svg class="zoom" viewBox="0 0 280 ${H}" role="img" aria-label="Close-up of the buret scale from ${Math.max(0,lo).toFixed(1)} to ${hi.toFixed(1)} mL: a numbered line every 1 mL and a small line every 0.1 mL. The ring lines look ${ringWords()}. ${buretWords(r+off)}"><rect x="100" y="0" width="90" height="${H}" fill="#f8fbff" stroke="#94a3b8"/>`;
+  for(let k=Math.ceil(lo*10);k<=Math.floor(hi*10);k++)if(k%5===0&&ry)s+=`<path d="${ring(y(k/10),false)}" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 3" fill="none"/>`;
+  const yl=y(r+off);
+  s+=`<path d="M100 ${yl-9} Q145 ${yl+9} 190 ${yl-9} L190 ${H} L100 ${H} Z" fill="#cfe8ff" opacity=".75"/><path d="M100 ${yl-9} Q145 ${yl+9} 190 ${yl-9}" stroke="#1e293b" stroke-width="2.6" fill="none"/>`;
+  if(ry)s+=`<ellipse cx="145" cy="${yl-3}" rx="45" ry="${ry*0.8}" fill="none" stroke="#475569" stroke-width="1" opacity=".6"/>`;
+  for(let k=Math.ceil(lo*10);k<=Math.floor(hi*10);k++){const v=k/10,yy=y(v),major=k%10===0,mid=k%5===0;
+   if(mid)s+=`<path d="${ring(yy,true)}" stroke="#111" stroke-width="${major?2.2:1.6}" fill="none"/>`;
+   else s+=`<line x1="100" x2="124" y1="${yy}" y2="${yy}" stroke="#111" stroke-width="1.3"/>`;
+   if(major&&v>=0)s+=`<text x="88" y="${yy+6}" text-anchor="end" font-size="20" font-weight="700" fill="#111">${v.toFixed(0)}</text>`}
+  return s+`<text x="200" y="16" font-size="13" fill="#475569">mL</text></svg>`}
+ /* p.r true level, p.which 'initial' / 'final' / null (look only), p.note the tip under the picture,
+    p.onRecord(v,par): the typed reading passed the checks; the lab records it (and closes the dialog) */
+ function open(p){const r=p.r,which=p.which,fb=o.fb,A11Y=o.A11Y;
+  const eyeRow=()=>`<button class="btn lab" id="eyeUp">▲ Raise eye</button><button class="btn lab" id="eyeDn">▼ Lower eye</button><span>The ring lines look <b>${RING[Math.abs(E())]}</b>.</span>`;
+  o.openDlg(`<h3 style="margin-top:0" id="dlgTitle">🔍 Read the buret</h3><p class="tip" style="font-size:15px">Small lines are 0.1 mL. Move your eye with ▲ and ▼, then type what you read.</p>
+  <div class="eye" id="eyeRow">${eyeRow()}</div><p class="sr" id="dlgSay" aria-live="polite" aria-atomic="true"></p>
+  <div class="inline"><div><label for="rd" style="font-weight:800;font-size:14px">📝 Reading (mL)</label><input id="rd" class="num" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="2 decimal places" aria-describedby="rdMsg"></div>
+  ${which?`<button class="btn check" id="rdRec">Record ${which}</button>`:''}</div><div id="rdMsg" role="status"></div><div id="rdSvg">${readerSVG(r)}</div>
+  <p class="tip">${p.note}</p>
+  <div class="btnrow"><button class="btn hint" id="rdHint" aria-label="Hint: reading the buret">💡 Hint</button><button class="btn lab" id="dlgX">Close</button></div>`);
+  $('rdHint').onclick=()=>{$('rdMsg').innerHTML=fb('Move your eye until the ring lines look flat, not like ovals: then your eye is level with the liquid. NaOH is clear, so read the <b>bottom of the curved surface</b> (the meniscus). Estimate one more digit past the 0.1-mL lines.','info')};
+  const wireE=()=>{$('eyeUp').onclick=()=>{o.setEye(Math.max(-2,E()-1));redraw('eyeUp')};$('eyeDn').onclick=()=>{o.setEye(Math.min(2,E()+1));redraw('eyeDn')}};
+  /* a11y kit v1 (#10): the ▲/▼ row is redrawn, so the pressed eye button gets focus back (keyboard only), and the new look is spoken */
+  const redraw=id=>{const kb=document.activeElement&&document.activeElement.id===id;$('rdSvg').innerHTML=readerSVG(r);$('eyeRow').innerHTML=eyeRow();wireE();
+   if(kb)$(id).focus({preventScroll:true});o.dlgSay(`The ring lines look ${ringWords()}. ${buretWords(r+E()*0.035)}`)};wireE();
+  $('rd').onkeydown=e=>{if(e.key==='Enter'&&which){e.preventDefault();$('rdRec').click()}};
+  $('rd').oninput=()=>$('rd').removeAttribute('aria-invalid');
+  if(which)$('rdRec').onclick=()=>{const v=$('rd').value.trim();const msg=m=>{$('rdMsg').innerHTML=fb(m,'bad');A11Y.invalid($('rd'),true,'rdMsg')};
+   if(!/^\d*\.?\d+$/.test(v)){msg('Type the reading as a number, like the scale shows.');return}
+   const d=(v.split('.')[1]||'').length,val=+v,eye=E(),app=r+eye*0.035;
+   if(d!==2){msg('Record buret readings to <b>2 decimal places</b>: the small lines are 0.1 mL, and you estimate the next digit.');return}
+   if(Math.abs(val-r)>0.025&&Math.abs(val-app)>0.025){msg('Look again. Find the last numbered line above the meniscus. Count the small lines (0.1 mL each) down to the bottom of the curve. Then estimate the second decimal.');return}
+   const par=eye!==0&&Math.abs(val-r)>0.012;
+   p.onRecord(v,par)}}
+ return {RING,TENTHS,ringWords,buretWords,readerSVG,open}};
+
+/* ==== the stopcock (0a, 1a): the slider's rate and words, its HTML, and dragging the stopcock in the picture ====
+   The valve loop (what the flow does to the buret) and the hold button stay in each lab: they differ (0a's outflow / drops and
+   save(); 1a's burStream / burDrip / burClosed).
+     const vRate=Lab1A.valve.rate,vText=Lab1A.valve.text,valveHTML=()=>Lab1A.valve.html(VALVE);
+   Slider 0–100: under 6 closed; 6–50 drops, 0.4 to 5 drops a second; 50–100 a stream, 0.12 to 0.8 mL a second. */
+{const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const vRate=v=>{const p=v/100;if(p<0.06)return {k:'closed'};if(p<0.5)return {k:'drops',per:0.4+(p-0.06)/0.44*4.6};return {k:'stream',mL:0.8*(0.15+0.85*(p-0.5)/0.5)}};
+ const vText=v=>{const R=vRate(v);return R.k==='closed'?'Closed':R.k==='drops'?`Dripping: about ${R.per<1?'one drop every '+(1/R.per).toFixed(1)+' s':(Math.round(R.per)===1?'one drop':Math.round(R.per)+' drops')+' each second'}`:R.mL>0.55?'Wide open: a fast stream':'Open: a steady stream'};
+ const html=v=>`<div class="grp">Stopcock: turn it (drag the slider, or drag the stopcock in the picture)</div>
+ <div class="valve"><small>Closed</small><input type="range" id="valve" min="0" max="100" step="1" value="${v}" aria-label="Stopcock: how far it is turned open" aria-valuetext="${esc(vText(v))}"><small>Wide open</small></div><p class="vtx" id="vtx">${esc(vText(v))}</p>`;
+ Lab1A.valve={rate:vRate,text:vText,html}}
+/* drag the stopcock in the picture (sideways): a 44-px (or larger) zone over the stopcock, 0.8 slider steps per px.
+   sc = the element that holds the picture; o.pic() = the picture's <svg>; o.w × o.h its viewBox; o.x, o.y the stopcock in it
+   (0a: 420 × 340, 206, 232; 1a: 400 × 300, 200, 233); o.get() / o.set(v) the slider value; o.up() after a drag (0a saves). */
+Lab1A.stopcockDrag=function(sc,o){let hz=sc.querySelector('.scock');if(!hz){hz=document.createElement('div');hz.className='scock';hz.setAttribute('aria-hidden','true');hz.title='Drag sideways to turn the stopcock';sc.appendChild(hz)}
+ const placeHz=()=>{const sv=o.pic();if(!sv)return;const R0=sv.getBoundingClientRect(),E=sc.getBoundingClientRect(),kk=Math.min(R0.width/o.w,R0.height/o.h),ox=R0.left-E.left+(R0.width-o.w*kk)/2,oy=R0.top-E.top+(R0.height-o.h*kk)/2;
+  Object.assign(hz.style,{left:(ox+o.x*kk-Math.max(44,44*kk)/2)+'px',top:(oy+o.y*kk-Math.max(44,32*kk)/2)+'px',width:Math.max(44,44*kk)+'px',height:Math.max(44,32*kk)+'px'})};
+ placeHz();requestAnimationFrame(placeHz);
+ let d0=null;hz.onpointerdown=ev=>{ev.preventDefault();try{hz.setPointerCapture(ev.pointerId)}catch(_){}d0={x:ev.clientX,v:o.get()};hz.classList.add('on')};
+ hz.onpointermove=ev=>{if(d0)o.set(d0.v+(ev.clientX-d0.x)*0.8)};
+ hz.onpointerup=hz.onpointercancel=()=>{d0=null;hz.classList.remove('on');if(o.up)o.up()};
+ hz.addEventListener('touchstart',ev=>{if(ev.cancelable)ev.preventDefault()},{passive:false});
+ return hz};
+
+/* ==== pipet neck close-up for the titration labs (5f 2-mL pipet, 5l 10-mL pipet) ====
+   lv = mL above (+) or below (−) the line. The drawing is the same; the lab passes its scale and colors:
+   5f px 1400 (per mL), fill '#fde68a', '2-mL pipet neck'; 5l px 900, '#d9f99d', '10-mL pipet neck'.
+   a11y kit v1, lab part (#2): words() says where the meniscus is, from the drawing's own numbers (line at y 160, the top of the
+   close-up 146 px above it). Position only: no digits, no verdict. 0a, 1a and 5b keep their own pipet drawings (other sizes).
+     const PN=Lab1A.pipetNeck({px:1400,fill:'#fde68a',label:'2-mL pipet neck',A11Y}),pipWords=PN.words,pipetSVG=PN.svg; */
+Lab1A.pipetNeck=function(o){const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const words=lv=>o.A11Y.meniscus(clamp(lv*o.px,-60,160),'line',146);
+ function svg(lv){const H=220,line=160,px=o.px,yl=Math.max(14,line-lv*px);
+  let s=`<svg class="zoom pipzoom" viewBox="0 0 200 ${H}" role="img" aria-label="Close-up of the pipet neck and its calibration line. ${words(lv)}"><rect x="80" y="0" width="40" height="${H}" fill="#f8fbff" stroke="#94a3b8" stroke-width="1.5"/>`;
+  s+=`<path d="M80 ${yl-7} Q100 ${yl+7} 120 ${yl-7} L120 ${H} L80 ${H} Z" fill="${o.fill}" opacity=".55"/><path d="M80 ${yl-7} Q100 ${yl+7} 120 ${yl-7}" stroke="#1e293b" stroke-width="2.2" fill="none"/>`;
+  s+=`<line x1="62" x2="138" y1="${line}" y2="${line}" stroke="#b91c1c" stroke-width="2"/><text x="142" y="${line+4}" font-size="11" fill="#b91c1c" font-weight="700">line</text>`;
+  return s+`<text x="6" y="16" font-size="11" fill="#475569">${o.label}</text></svg>`}
+ return {words,svg}};
+
+/* ==== balance display and clock words (phase 2) ====
+   fmtBal(v)  4 decimal places with a real minus sign (0a, 1a, 2a, 3a, 5b). Each lab keeps its own balRead / tare / record flow.
+   mmss(t)    t minutes as "3 min 05 s" (2a, 3a: the wait clock). */
+Lab1A.fmt.fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
+Lab1A.fmt.mmss=t=>{const s=Math.max(0,Math.round(t*60)),m=Math.floor(s/60),r=s%60;return m+' min'+(r?' '+String(r).padStart(2,'0')+' s':'')};
 
 window.Lab1A=Lab1A;
 })();

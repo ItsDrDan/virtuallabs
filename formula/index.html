@@ -298,7 +298,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=1"></script>
+<script src="../shared/lab1a.js?v=2"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -427,7 +427,7 @@ const hint=m=>say('💡 '+m,'warn');   /* the 💡 Hint key on each bench */
 const stepList=L=>{const nowI=L.findIndex(x=>!x[0]);return `<ol class="steps">${L.map(([ok,l],i)=>`<li class="${ok?'ok':i===nowI?'now':''}"${i===nowI?' aria-current="step"':''}>${ok?'<span class="sr">Done: </span>':''}${l}</li>`).join('')}</ol>`};
 const B=(id,label,dis)=>`<button type="button" class="btn lab" id="${id}" ${dis?'disabled':''}>${label}</button>`;
 const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
-const mmss=t=>{const s=Math.max(0,Math.round(t*60)),m=Math.floor(s/60),r=s%60;return m+' min'+(r?' '+String(r).padStart(2,'0')+' s':'')};
+const mmss=Lab1A.fmt.mmss;   /* ../shared/lab1a.js */
 
 /* =========================================================
    Batch 5: press-and-hold, the lab clock, waste containers
@@ -507,7 +507,7 @@ function panMass(){const L=S.bal.load,w=S.w;let m=w.spill;
  if(L==='flask')m+=flaskTrue();else if(L==='paper')m+=S.env.paper+(w.paper==='zn'?w.zn:w.paper==='io'?w.io:0);else if(L==='beaker')m+=beakerTrue();return m}
 function balRead(){let r=panMass()-S.bal.zero;const L=S.bal.load;
  if(L==='flask'&&S.station==='wash')r+=warmOff(S.zn.T);if(L==='beaker'&&S.station==='iso')r+=warmOff(S.zi.T);return r4(r)}
-const fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
+const fmtBal=Lab1A.fmt.fmtBal;   /* ../shared/lab1a.js */
 const readoutHTML=()=>{BALH.push({v:balRead(),t:performance.now()});return `<div class="readout" id="balRead" aria-label="Balance reading">${fmtBal(balRead())} g</div>`};
 
 /* =========================================================

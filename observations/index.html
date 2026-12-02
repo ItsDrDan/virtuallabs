@@ -299,7 +299,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=1"></script>
+<script src="../shared/lab1a.js?v=2"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -484,7 +484,7 @@ function panMass(){const L=S.bal.load,E=S.env;
  if(L==='wire')return E.wire+(S.r1.clean>=1?0:E.coat)+(S.r1.rinsed&&!S.r1.dried?E.wet:0);
  if(L==='bk')return E.bk;if(L==='bkcu')return finalMass();if(L==='zpap')return (E.wp||0.38)+(S.r5.znP||0);return 0}
 const balRead=()=>r4(panMass()-S.bal.zero);
-const fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
+const fmtBal=Lab1A.fmt.fmtBal;   /* ../shared/lab1a.js */
 const readoutHTML=()=>`<div class="readout" id="balRead" aria-label="Balance reading">${fmtBal(balRead())} g</div>`;
 
 /* =========================================================
@@ -944,7 +944,7 @@ const stirH={start(){STIR.on=true;paintScene()},tick(){},stop(){STIR.on=false;no
 const CLK={id:0};const clkSpeed=()=>S.clk==null?1:S.clk;
 const clockPhase=()=>S.station==='bench'&&preDone()&&S.cur===3&&S.r3.on&&!S.r3.removed?'h3':'';
 function clockText(){return '⏱ '+mmss(S.r3.t||0)}
-const mmss=t=>{const s=Math.max(0,Math.round(t*60)),m=Math.floor(s/60),r=s%60;return m+' min'+(r?' '+String(r).padStart(2,'0')+' s':'')};
+const mmss=Lab1A.fmt.mmss;   /* ../shared/lab1a.js */
 function clockChips(){const sp=clkSpeed();return `<div class="grp">Clock <span class="clock">${clockText()}</span></div><div class="chips clk" role="group" aria-label="Clock speed">${[[1,'▶ 1×'],[4,'⏩ 4×'],[0,'⏸ Pause']].map(([v,l])=>`<button type="button" class="chip ${sp===v?'on':''}" data-clk="${v}" aria-pressed="${sp===v}">${l}</button>`).join('')}</div>`}
 function clockTick(){const sp=clkSpeed();if(!clockPhase()||!sp||document.hidden){clockSync();return}
  BUMPED=false;heatRun(0.25*(sp===4?1:0.25));save();

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-/* Shared bench engine check (phase 1, 2026-12-01). No browser needed.
+/* Shared bench engine check (phase 1, 2026-12-01; phase 2, 2026-12-02). No browser needed.
    - shared/lab1a.js parses and defines window.Lab1A with every piece the labs call;
-   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=1 once, before its own script uses Lab1A;
+   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=2 once, before its own script uses Lab1A;
    - no lab still defines its own copy of a moved piece (so copies don't creep back and fixes are made once);
-   - a few number-format spot checks on Lab1A.fmt.
+   - a few number-format spot checks on Lab1A.fmt, and phase 2 spot checks (stopcock rates and words, buret-reader words,
+     pipet-neck words, the reader's accept / parallax rules) against the numbers the labs had before the move.
    Run from github/:  NODE_PATH=node_modules ~/.local/node/bin/node virtuallabs/tools/check-shared.js */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..');
 const LABS=['techniques','measurements','observations','formula','densities','vinegar','citric','volatile','hess','spectra','icecream','firesalt'];
-const TAG='<script src="../shared/lab1a.js?v=1"></script>';
+const TAG='<script src="../shared/lab1a.js?v=2"></script>';
 let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 /* 1. the shared file */
@@ -19,7 +20,9 @@ const L=win.Lab1A;
 if(!L)fail('window.Lab1A missing');
 else{
  for(const k of ['a11yKit','quickTap','clearSticky','stickyWatch','holdEvents','stats'])if(typeof L[k]!=='function')fail('Lab1A.'+k+' is not a function');
- for(const k of ['sfmt','sigFigs','decs','halfUnit'])if(typeof (L.fmt||{})[k]!=='function')fail('Lab1A.fmt.'+k+' is not a function');
+ for(const k of ['sfmt','sigFigs','decs','halfUnit','fmtBal','mmss'])if(typeof (L.fmt||{})[k]!=='function')fail('Lab1A.fmt.'+k+' is not a function');
+ for(const k of ['dlgPlace','dialog','buretReader','stopcockDrag','pipetNeck'])if(typeof L[k]!=='function')fail('Lab1A.'+k+' is not a function (phase 2)');
+ if(!L.valve||['rate','text','html'].some(k=>typeof L.valve[k]!=='function'))fail('Lab1A.valve needs rate, text and html (phase 2)');
  const keys=Object.keys(win);if(keys.length!==1)fail('shared file should define one global, defines: '+keys.join(', '));
  /* 4. number-format spot checks (the shared forms; 0a/1a keep their own sfmt with the "10." fix) */
  const F=L.fmt||{},eq=(got,want,what)=>{if(got!==want)fail(`${what}: got ${got}, want ${want}`)};
@@ -27,6 +30,23 @@ else{
  if(F.sigFigs){eq(F.sigFigs({v:0.012,mant:'0.0120'}),3,'sigFigs 0.0120');eq(F.sigFigs({v:1200,mant:'1200'}),2,'sigFigs 1200');eq(F.sigFigs({v:NaN}),0,'sigFigs NaN')}
  if(F.decs){eq(F.decs({mant:'12.50'}),2,'decs 12.50');eq(F.decs({mant:'12'}),0,'decs 12')}
  if(F.halfUnit)eq(+F.halfUnit(12.3,3).toFixed(6),0.05,'halfUnit 12.3 at 3 s.f.');
+ /* phase 2: the same outputs the lab copies gave before the move (values taken from the b32d4af/498a0b6 code) */
+ if(F.fmtBal){eq(F.fmtBal(-0.0012),'−0.0012','fmtBal −0.0012');eq(F.fmtBal(9.95),'9.9500','fmtBal 9.95')}
+ if(F.mmss){eq(F.mmss(185/60),'3 min 05 s','mmss 185 s');eq(F.mmss(2),'2 min','mmss 2 min');eq(F.mmss(-1),'0 min','mmss < 0')}
+ if(L.valve){const V=L.valve;eq(V.rate(5).k,'closed','valve 5 closed');eq(+V.rate(6).per.toFixed(3),0.4,'valve 6 = 0.4 drops/s');eq(+V.rate(49).per.toFixed(3),4.895,'valve 49 drops/s');
+  eq(+V.rate(50).mL.toFixed(3),0.12,'valve 50 = 0.12 mL/s');eq(+V.rate(100).mL.toFixed(3),0.8,'valve 100 = 0.8 mL/s');
+  eq(V.text(0),'Closed','valve words 0');eq(V.text(10),'Dripping: about one drop every 1.2 s','valve words 10');eq(V.text(30),'Dripping: about 3 drops each second','valve words 30');
+  eq(V.text(60),'Open: a steady stream','valve words 60');eq(V.text(90),'Wide open: a fast stream','valve words 90');
+  if(!/value="37"/.test(V.html(37))||!/aria-valuetext="Dripping: about 4 drops each second"/.test(V.html(37)))fail('valve html: value / valuetext')}
+ if(L.buretReader){let e=0;const B=L.buretReader({eye:()=>e,setEye:v=>{e=v}});
+  eq(B.buretWords(12.35),'The bottom of the meniscus is between the 12.3 and 12.4 mL marks, about halfway down from the 12.3 mark.','buretWords 12.35');
+  eq(B.buretWords(4.0),'The bottom of the meniscus is right on the 4.0 mL mark.','buretWords 4.0');eq(B.buretWords(-0.1),'The bottom of the meniscus is above the 0 mL line, the top line of the scale.','buretWords < 0');
+  eq(B.ringWords(),'flat','ringWords at eye level');e=-2;eq(B.ringWords(),'like wider ovals, with the back of each ring showing above the front line','ringWords eye −2');
+  /* the drawn level moves 0.035 mL per eye step (the reader's own aria-label says where it is) */
+  if(!/between the 12\.2 and 12\.3 mL marks/.test(B.readerSVG(12.35)))fail('readerSVG: eye −2 should show 12.35 − 0.07 = 12.28');e=0}
+ if(L.pipetNeck){const P=L.pipetNeck({px:1400,fill:'#fde68a',label:'2-mL pipet neck',A11Y:{meniscus:(d,w,edge)=>d+'|'+w+'|'+edge}});
+  eq(P.words(0.01),'14|line|146','pipetNeck words 0.01 mL at 1400 px/mL');eq(P.words(1),'160|line|146','pipetNeck words clamp');
+  if(!/fill="#fde68a"/.test(P.svg(0))||!/2-mL pipet neck/.test(P.svg(0)))fail('pipetNeck svg: fill / label')}
  /* stats: once-per-device memory and first-try rule, with a fake localStorage and ddTrack */
  if(L.stats){const store={},sent=[];ctx.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)}};
   win.ddTrack=ev=>sent.push(ev);
@@ -46,7 +66,15 @@ const SHARED_FMT={
  sfmt:"const sfmt=(v,n)=>{if(!isFinite(v))return '—';let s=Number(v).toPrecision(n);if(/e/.test(s))s=Number(s).toString();return s};",
  sigFigs:"function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length}",
  decs:"const decs=r=>{const m=(r.mant||'').split('.');return m.length>1?m[1].length:0};",
- halfUnit:"const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);"};
+ halfUnit:"const halfUnit=(w,n)=>0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(w)||1))-n+1);",
+ fmtBal:"const fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);",
+ mmss:"const mmss=t=>{const s=Math.max(0,Math.round(t*60)),m=Math.floor(s/60),r=s%60;return m+' min'+(r?' '+String(r).padStart(2,'0')+' s':'')};"};
+/* phase 2: the labs that must get each piece from Lab1A */
+const USES={techniques:[/const vlDlgPlace=Lab1A\.dlgPlace\(\);/,/Lab1A\.valve\.rate/,/Lab1A\.stopcockDrag\(/,/fmtBal=Lab1A\.fmt\.fmtBal/],
+ measurements:[/Lab1A\.valve\.rate/,/Lab1A\.stopcockDrag\(/,/fmtBal=Lab1A\.fmt\.fmtBal/],
+ observations:[/fmtBal=Lab1A\.fmt\.fmtBal/,/mmss=Lab1A\.fmt\.mmss/],formula:[/fmtBal=Lab1A\.fmt\.fmtBal/,/mmss=Lab1A\.fmt\.mmss/],densities:[/fmtBal=Lab1A\.fmt\.fmtBal/],
+ vinegar:[/const vlDlgPlace=Lab1A\.dlgPlace\(\);/,/Lab1A\.dialog\(A11Y\)/,/Lab1A\.buretReader\(/,/Lab1A\.pipetNeck\(\{px:1400,/],
+ citric:[/const vlDlgPlace=Lab1A\.dlgPlace\(\);/,/Lab1A\.dialog\(A11Y\)/,/Lab1A\.buretReader\(/,/Lab1A\.pipetNeck\(\{px:900,/]};
 const MOVED=[
  ['a11y kit',/const A11Y\s*=\s*\(\(\)\s*=>/],['a11y meniscus()',/function meniscus\s*\(/],['a11y invalid()',/function invalid\s*\(/],['a11y tourOpen()',/function tourOpen\s*\(/],
  ['quickTap',/function quickTap\s*\(|\bquickTap\s*=\s*(function|\()/],['quickTap lastTE',/\blastTE\b/],
@@ -54,7 +82,14 @@ const MOVED=[
  ['statLog',/function statLog\s*\(/],['statPut',/function statPut\s*\(/],['statSend',/function statSend\s*\(/],
  ['statScan',/function statScan\s*\(/],['statTechSend',/function statTechSend\s*\(/],['loadTrack',/function loadTrack\s*\(|\bloadTrack\s*=\s*(function|\()/],
  ['hold listeners',/\['pointerup','pointercancel','lostpointercapture'\]\.forEach\(t=>btn\.addEventListener/],
- ['hold long-press menu',/btn\.addEventListener\('contextmenu',e=>e\.preventDefault\(\)\)/]];
+ ['hold long-press menu',/btn\.addEventListener\('contextmenu',e=>e\.preventDefault\(\)\)/],
+ /* phase 2 (2026-12-02) */
+ ['frame dialog placement (vlDlgPlace)',/function vlDlgPlace\s*\(|\bvlTapY\b/],
+ ['5f/5l dialog open/close/say',/dlgFrom=ae&&ae!==document\.body\?ae:null|function dlgSay\s*\(/],
+ ['5f/5l buret reader',/function buretWords\s*\(|\bringWords\s*=|function readerSVG\s*\(r\)|const eyeRow\s*=|line above the meniscus\. Count the small lines/],
+ ['stopcock slider (vRate / vText / valveHTML)',/const vRate\s*=\s*v\s*=>|const vText\s*=\s*v\s*=>|const valveHTML\s*=\s*\(\)\s*=>\s*`/],
+ ['stopcock drag zone',/hz\.className='scock'|d0=\{x:ev\.clientX,v:VALVE\}/],
+ ['5f/5l pipet neck',/function pipetSVG\s*\(lv\)|const pipWords\s*=\s*lv\s*=>\s*A11Y\.meniscus/]];
 for(const lab of LABS){const f=path.join(ROOT,lab,'index.html');const s=fs.readFileSync(f,'utf8');
  const n=s.split(TAG).length-1;if(n!==1){fail(`${lab}: loads ../shared/lab1a.js ${n} times`);continue}
  const tagAt=s.indexOf(TAG),use=s.indexOf('Lab1A.');if(use<0)fail(lab+': never calls Lab1A');else if(use<tagAt)fail(lab+': uses Lab1A before loading it');
@@ -66,6 +101,7 @@ for(const lab of LABS){const f=path.join(ROOT,lab,'index.html');const s=fs.readF
  const js=[...s.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
  for(const [what,re] of MOVED)if(re.test(js))fail(`${lab}: still has its own ${what} (moved to shared/lab1a.js)`);
  for(const [k,t] of Object.entries(SHARED_FMT))if(js.includes(t))fail(`${lab}: still has its own copy of the shared ${k} (use Lab1A.fmt)`);
+ for(const re of USES[lab]||[])if(!re.test(js))fail(`${lab}: does not get ${re.source.replace(/\\/g,'')} from Lab1A (phase 2)`);
 }
 console.log(fails?`check-shared: ${fails} problem(s)`:`check-shared: OK (shared/lab1a.js + ${LABS.length} labs, no moved copies left)`);
 process.exit(fails?1:0);

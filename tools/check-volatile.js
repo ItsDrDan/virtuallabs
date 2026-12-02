@@ -36,7 +36,10 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
  /* real time is replaced by calls to the lab's own clock step (dt = real seconds) */
  const run=async(sec,dt=1)=>{for(let x=0;x<sec;x+=dt)L.clockStep(dt);await tick()};
  const weigh=async()=>{if(careful){await click('bZero');if($('bDoors')&&L.BAL.doors!=='closed')await click('bDoors')}
-  await click('bPan');for(let k=0;k<12;k++)L.balTick();$("balRec").value=L.balText();await click('bRec')};
+  await click('bPan');for(let k=0;k<12;k++)L.balTick();
+  /* copy the display, the way a student does (2026-12-02): L.balText() drew a new noisy value that the display never showed, so
+     with the doors open (±0.0006 g) about 3 open-door weighings in 100 (simulated) fell outside what the balance had shown and the robot was refused */
+  $("balRec").value=$('balRead').textContent.replace(/ g$/,'');await click('bRec')};
  const hold=async(id,done,max=15000)=>{const b=$(id);if(!b)throw new Error('no hold button '+id);b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,button:0}));
   const t0=Date.now();while(!done()&&Date.now()-t0<max)await new Promise(r=>setTimeout(r,25));b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,button:0}));await tick()};
  const verdicts=[];const noVerdict=w=>{const tx=$('station').textContent;const m=tx.match(/Careful: the bottom glass|Stirring keeps|Without stirring|Small and snug|Make a small cap|That’s the spot|Too much flask above|If water touches the foil|liquid still inside\. That liquid|Fill it to the very top|Yes, all the way/);if(m)verdicts.push(w+': '+m[0])};
@@ -143,7 +146,7 @@ async function statsArm(page){await page.evaluate(([nm,em])=>{localStorage.remov
 async function statsGrab(page){return page.evaluate(([nm,em])=>{const was=S.station;S.name=nm;S.email=em;S.station='report';render();const shown=S.station==='report';render();S.station=was;render();
  const typed=[];const walk=o=>{if(o==null)return;if(typeof o==='string'){if(o.length>=5&&/\d/.test(o))typed.push(o);return}if(typeof o==='object')Object.values(o).forEach(walk)};walk((S.pre||{}).a);walk((S.calc||{}).v);walk(S.ans);
  return {recs:window.__dd.slice(),boxes:VLStats.boxes(),tech:VLStats.tech(),key:KEY,state:JSON.stringify(S),shown,typed}},[STAT_NAME,STAT_EMAIL])}
-function statsPrivacy(recs,typed,where,fail){const ok=new Set(['game','course','mode','topic','correct','item','pick','key','ver']);
+function statsPrivacy(recs,typed,where,fail){const ok=new Set(['game','course','mode','topic','correct','item','pick','key','ver','slip']);
  recs.forEach(r=>{const bad=Object.keys(r).filter(k=>!ok.has(k));if(bad.length)fail(`stats ${where}: record has extra fields ${bad.join(', ')}`);
   const j=JSON.stringify(r);if(j.includes(STAT_NAME)||j.includes(STAT_EMAIL)||/Robotstudent|example\.edu/.test(j))fail(`stats ${where}: a record contains the name or email`);
   for(const v of typed||[])if(String(r.topic).includes(v)||String(r.item).includes(v))fail(`stats ${where}: a record contains a typed answer "${v}"`);
