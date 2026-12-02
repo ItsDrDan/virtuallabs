@@ -114,7 +114,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
 .pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
-@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
  .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
 @media(max-width:430px){.two{grid-template-columns:1fr}}
@@ -142,7 +142,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .crow .btn{min-height:50px;padding:6px}
 .cfb{grid-column:1/-1}
 .detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
-@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){.cgrid{grid-template-columns:1fr}}
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
@@ -182,7 +182,7 @@ dialog::backdrop{background:#0b1a2a88}
 .sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
 dialog .zoom{max-height:42vh;width:auto;max-width:100%}
-@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+@media(max-width:900px){.benchgrid{grid-template-columns:minmax(0,1fr)}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
 .tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
 .tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
 .tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
@@ -228,6 +228,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
+.bench>*,.benchgrid>*,.specbench>*{min-width:0} /* phone: a wide table scrolls in its own box, the bench never gets wider than the screen (student-eye fix 2026-12-02) */
 </style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
 @media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
 <script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
@@ -274,7 +275,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
 
-<script src="../shared/lab1a.js?v=2"></script>
+<script src="../shared/lab1a.js?v=3"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -334,7 +335,7 @@ const fresh=()=>{const u=+(qs.get('u')||0);return {v:1,station:'make',name:'',em
  dn:{i:0,rows:{},f:freshFill(),tareFlask:0},
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},gr:{sel:{},type:'',chart:false,trend:false,eq:false,r2:false,fb:''},
  ans:['',''],ansAssist:[0,0],detective:false,sent:null,tours:{}}};
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+let S;try{S=Object.assign(fresh(),Lab1A.cleanSaved(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=fresh()}Lab1A.unitStrip();   /* typed units: 0.1164 g is stored as 0.1164 (student-eye fix 2026-12-02) */
 if(qs.has('reset'))S=fresh();
 /* Batch 5: older saves kept a fill level only as off; the level now comes from the volume in the flask (A.water, o.wv, f.v) */
 (()=>{const mk=S.mk||{},A=mk.A,f=S.dn&&S.dn.f;if(A){if(A.off!=null)A.water=100+A.off;if(A.eye==null)A.eye=0}
@@ -350,7 +351,7 @@ function readNum(raw){
  const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
  s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
  s=s.replace(/(g\/mol|mol\/L|mol|mL|L|M|g|%)$/i,'');
- const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'Type only the number.'};
 }
 /* ---------- scientific-notation helper (×10ⁿ / ± buttons + live preview) ---------- */
 const sciParts=raw=>{const s=String(raw||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/);return m&&m[1]!==''?{m:m[1],e:m[2]}:null};
@@ -409,6 +410,7 @@ function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(i
 const STICKY={sc:'#station .benchgrid>.scenecol',ctl:'#station .benchgrid>.ctl'};
 var clearSticky=Lab1A.clearSticky({sc:STICKY.sc,ctl:STICKY.ctl,settle:true});   /* ../shared/lab1a.js; var so the checks can switch it off */
 Lab1A.stickyWatch({ctl:STICKY.ctl,station:()=>S.station,run:()=>clearSticky()});
+Lab1A.preWatch({done:()=>preDone(),say:m=>A11Y.say(m)});   /* student-eye fix 2026-12-02: the last pre-lab answer brings the bench into view */
 function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='make';buildModes();({make:renderMake,dens:renderDens,calc:renderCalc,graph:renderGraph,disc:renderDisc,report:renderReport})[S.station]()}
 function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -834,7 +836,7 @@ function wireDens(row){const f=S.dn.f,b=S.bal;const on=(id,fn)=>{const e=$(id);i
  wireHold('nOut',dropper(f,'v',10,-1,n=>{OBS={msg:'',cls:''};A11Y.say((n>1?n+' drops drawn out. ':'1 drop drawn out. ')+levelWords(f,'v',10));act()}));
  on('nStop',()=>{f.stop=true;f.eyeAt=f.eye||0;if(f.off==null)f.off=r4(f.v-10);say('Stoppered with the same stopper you weighed.','');act()});
  on('nDry',()=>{f.dried=true;f.wet=0;say('You wiped the outside of the flask with a paper towel.','');act()});
- on('nRecB',()=>{const R=S.dn.rows[row]=S.dn.rows[row]||{};R.rec=$('nRec').value.trim();const r=readNum(R.rec),rd=balRead(),d=(R.rec.split('.')[1]||'').length;
+ on('nRecB',()=>{const R=S.dn.rows[row]=S.dn.rows[row]||{};R.rec=Lab1A.num($('nRec').value);const r=readNum(R.rec),rd=balRead(),d=(R.rec.split('.')[1]||'').length;
   if(isNaN(r.v)){say(r.msg,'bad');badRec();save();return}if(!f.onBal){say('Put the flask on the balance first.','warn');save();return}
   if(row==='U'&&+S.dn.unkId!==S.unk){say(`Pick your unknown’s ID in 📓 Your data first. The bottle says Unknown ${S.unk}.`,'warn');save();return}
   if(d!==4||Math.abs(r.v-rd)>(f.wet>0.0005?0.0006:0.00005)){say(d!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');badRec();save();return}
@@ -943,7 +945,7 @@ function wantNote(def){const u=(def.lab.match(/\(([^)]+)\)\s*$/)||[])[1],p=def.d
  return (p?`This box wants ${u?(UNITW[u]||u)+', with ':''}${p}.`:'This box wants the number exactly as your chart shows it.')+' Check that you used your own numbers for this row. Tap 💡 Hint for the first step.'}
 const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
 function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''}
-function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=Lab1A.num(el.value);c.tried[k]=true;
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
  if(def.dec!=null){ok=Math.abs(r.v-w)<=0.5*10**-def.dec+1e-9;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: write it with <b>${def.dec} decimal places</b>, like your balance readings.`}}
@@ -959,7 +961,7 @@ function cInput(k,short){const c=S.calc,def=CALC[k],ok=c.ok[k],bad=!ok&&/fb bad/
  ${ok?'<span class="ok-dot" style="grid-column:span 2">✓<span class="sr"> correct</span></span>':`<button class="btn check" data-ck="${k}" aria-label="Check: ${esc(def.lab)}">✓</button><button class="btn hint" data-ch="${k}" aria-label="Hint: ${esc(def.lab)}">💡</button>`}
  <div class="cfb" id="f_${k}">${c.fb[k]||''}${!ok&&(c.tries[k]||0)>=SHOW_AFTER?`<button class="btn show" data-cs="${k}" aria-label="Show answer: ${esc(def.lab)}" style="margin-top:6px;min-height:44px">👀 Show answer</button>`:''}</div></div>`}
 const allOk=ks=>ks.every(cdone);
-function calcPhase(){return [cdone('mw'),cdone('dW'),allOk(['dW','dA','dB','dC','dD','dU']),cdone('mm'),cdone('MA'),allOk(['MB','MC','MD']),cdone('m')&&cdone('b')&&cdone('r2'),cdone('uM'),cdone('perr'),!!S.gr.chart,!!S.gr.trend].join()}
+function calcPhase(){return [cdone('mw'),cdone('dW'),allOk(['dW','dA','dB','dC','dD','dU']),cdone('mm'),cdone('MA'),allOk(['MB','MC','MD']),cdone('m')&&cdone('b')&&cdone('r2'),cdone('uM'),cdone('perr'),!!S.gr.chart,!!S.gr.trend,calcDone()].join()}
 function renderCalc(){const st=$('station');const n=CALC_KEYS.filter(cdone).length;
  let h=`<div class="toprow"><h2>🧮 Calculations</h2><span class="pill">${n}/${CALC_KEYS.length}</span></div>
  <p class="tip">Same boxes and rounding as the MyOpenMath Results page. Every value comes from <b>your</b> numbers in 📓 Your data.</p>

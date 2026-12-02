@@ -117,7 +117,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
 .pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
-@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
  .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
 @media(max-width:430px){.two{grid-template-columns:1fr}}
@@ -145,7 +145,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .crow .btn{min-height:50px;padding:6px}
 .cfb{grid-column:1/-1}
 .detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
-@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){.cgrid{grid-template-columns:1fr}}
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
@@ -180,7 +180,7 @@ dialog::backdrop{background:#0b1a2a88}
 .sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
 dialog .zoom{max-height:42vh;width:auto;max-width:100%}
-@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+@media(max-width:900px){.benchgrid{grid-template-columns:minmax(0,1fr)}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
 .tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
 .tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
 .tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
@@ -238,6 +238,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
+.bench>*,.benchgrid>*,.specbench>*{min-width:0} /* phone: a wide table scrolls in its own box, the bench never gets wider than the screen (student-eye fix 2026-12-02) */
 </style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
 @media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
 <script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
@@ -283,7 +284,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
-<script src="../shared/lab1a.js?v=2"></script>
+<script src="../shared/lab1a.js?v=3"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -317,7 +318,7 @@ const newRun=k=>({k,m:0,c:C_W,T:0,s:0,hpg:0,qP:0,tauP:3,lid:false,stir:false,loc
 const fresh=()=>({v:1,station:'cal',name:'',email:'',env:makeEnv(),started:new Date().toISOString(),pre:null,
  runs:{cal:newRun('cal'),comp:newRun('comp'),s1:newRun('s1'),s2:newRun('s2')},cur3:'s1',spd:1,thH:Math.floor(Math.random()*3),
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},ans:['',''],ansAssist:[0,0],detective:false,sent:null,tours:{}});
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+let S;try{S=Object.assign(fresh(),Lab1A.cleanSaved(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=fresh()}Lab1A.unitStrip();   /* typed units: 0.1164 g is stored as 0.1164 (student-eye fix 2026-12-02) */
 if(qs.has('reset'))S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
@@ -330,7 +331,7 @@ function readNum(raw){
  const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
  s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
  s=s.replace(/(kJ\/mol|kJ\/°C|kJ\/C|g\/mol|kJ|J|mol|°C|C|g|%)$/i,'');
- const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'Type only the number.'};
 }
 function sigFigs(r){if(!r||isNaN(r.v))return 0;let m=r.mant.replace(/^[-+]/,'');const dot=m.includes('.');m=m.replace('.','').replace(/^0+/,'');if(!dot)m=m.replace(/0+$/,'');return m.length||1}
 const {sfmt,decs,halfUnit}=Lab1A.fmt;   /* ../shared/lab1a.js */
@@ -427,6 +428,7 @@ function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(i
 const STICKY={sc:'#station .benchgrid>.scenecol',ctl:'#station .benchgrid>.ctl'};
 var clearSticky=Lab1A.clearSticky({sc:STICKY.sc,ctl:STICKY.ctl,settle:true});   /* ../shared/lab1a.js; var so the checks can switch it off */
 Lab1A.stickyWatch({ctl:STICKY.ctl,station:()=>S.station,run:()=>clearSticky()});
+Lab1A.preWatch({done:()=>preDone(),say:m=>A11Y.say(m)});   /* student-eye fix 2026-12-02: the last pre-lab answer brings the bench into view */
 function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='cal';buildModes();({cal:renderBench,comp:renderBench,steps:renderBench,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]()}
 function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -653,13 +655,17 @@ function ctlHTML(R){if(R.done)return fb(`✅ ${RUNNAME[R.k]}: done. ${R.k==='s2'
  if(rowReady(R,nextRow(R,['m'])))h+=`<div class="btnrow">${B('toBal','Move the calorimeter to the balance')}</div>`;
  return h}
 function notebookHTML(R){return `<div class="panel"><h3>📓 Your data: ${TABLE[R.k]}</h3><div class="tablewrap" tabindex="0" role="region" aria-label="${esc(TABLE[R.k])}"><table class="nb rowsheet">${ROWS[R.k].map(r=>`<tr><td>${r[2]}</td><td>${has(R,r[0])?esc(R.rec[r[0]]):''}</td></tr>`).join('')}</table></div><p class="tip" style="margin-bottom:0">Copy each value into your Lab Manual in ink as you record it.</p></div>`}
+/* student-eye fix 2026-12-02: one early tap on Record used to lock a run for good (the only redo was "Start the whole lab over").
+   A run can be started over once it has begun, unless a later run already uses it (Step 2 uses the Step 1 solution). */
+const runStarted=R=>!!R&&(R.m>0||Object.keys(R.rec||{}).length>0||R.wp&&R.wp.g>0);
+const runRedoOK=R=>runStarted(R)&&!(R.k==='s1'&&runStarted(S.runs.s2));
 function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!preDone()){renderPrelab(st);return}
  const R=curRun(),E=S.env;if(R.Tth==null)R.Tth=E.room;
  const scene=R.at==='bal'?topSVG(R):weighingNow(R)&&R.wp.on?anaSVG(R):R.cyl&&R.cyl.v>0.05&&cylNeed(R)?cylSVG(R):benchSVG(R);
  const nextSt=S.station==='cal'?['comp','Go to station 2: the complete reaction']:S.station==='comp'?['steps','Go to station 3: Step 1 + Step 2']:R.k==='s1'?null:['calc','Go to the calculations'];
  /* a11y kit v1: #obs moved under the picture (.scenecol) so it stays on screen with it on phones; not a live region (A11Y.say is) */
  st.innerHTML=benchHead()+`<div class="benchgrid"><div class="scenecol"><div class="scene">${scene}</div>
- <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||defaultObs(R)}</div></div><div class="ctl">${stepList(stepsFor(R))}${ctlHTML(R)}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button></div></div></div>
+ <div class="obs ${OBS.cls}" id="obs" tabindex="-1">${OBS.msg||defaultObs(R)}</div></div><div class="ctl">${stepList(stepsFor(R))}${ctlHTML(R)}<div class="btnrow"><button class="btn hint" id="tHint">💡 Hint</button>${runRedoOK(R)?'<button class="btn lab" id="runRedo" style="flex:0 1 auto">↺ Start this run over</button>':''}</div></div></div>
  ${graphPanel(R)}
  ${R.done&&nextSt?fb('✅ '+RUNNAME[R.k]+' is done. Copy '+TABLE[R.k].split('.')[0]+' into your Lab Manual.','good')+nextBtn(...nextSt):''}
  ${R.k==='s1'&&R.done?`<div class="btnrow"><button class="btn dark" data-run="s2">Go on to Step 2 →</button></div>`:''}
@@ -669,6 +675,8 @@ function renderBench(){const st=$('station');preInit();if(S.station==='cal'&&!pr
  const tb=$('tRecB');if(tb)tb.onclick=()=>doAct('recT');const mb=$('mRecB');if(mb)mb.onclick=()=>doAct('recM');const sb=$('sRecB');if(sb)sb.onclick=()=>doAct('recS');
  ['tRec','mRec','sRec'].forEach(id=>{const e=$(id);if(e)e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();doAct({tRec:'recT',mRec:'recM',sRec:'recS'}[id])}}});
  $('tHint').onclick=()=>say('💡 '+hintFor(R),'warn');wire();pmHook();
+ const rr=$('runRedo');if(rr)rr.onclick=()=>{if(!confirm(`Start ${RUNNAME[R.k]} over? Its readings and masses are erased and you make it again. Your other runs are kept.`))return;
+  const n=newRun(R.k);n.redo=(R.redo||0)+1;S.runs[R.k]=n;OBS={msg:`${RUNNAME[R.k]}: starting over with a clean, dry calorimeter.`,cls:''};save();render()};
  /* Batch 5: hold to fill the cylinder, the lab clock buttons, and what the display showed when you started typing */
  wireHold($('cylFill'),{tick(dt){cylFlow(R,dt,'fast');if(R.cyl&&R.cyl.v>=52)stopHold()},stop(){doAct('cylStop')}});
  wireHold($('cylSlow'),{tick(dt){cylFlow(R,dt,'slow');if(R.cyl&&R.cyl.v>=52)stopHold()},stop(){doAct('cylStop')}});
@@ -796,8 +804,11 @@ function recTemp(R){const row=nextRow(R,['ti','tw','tf']),el=$('tRec');if(!row||
   /* only the reading on the display NOW can be written down (a real thermometer has no memory): wait past the peak and the Tf you get is lower */
   if(!seenOK(R,r.v)){out(tr.some(p=>Math.abs(p[1]-r.v)<0.05)?'The thermometer showed that earlier, but it doesn’t show it now. You can only write down what the display shows at this moment.':'That is not what the display shows. Look again.','bad');return}
   const pk=Math.max(...tr.map(p=>p[1]),disp(R));if(slopeNow(R)>0.008)flag(R,'tfEarly');if(r.v<pk-0.15)flag(R,'tfLow');if(R.s>0.02)flag(R,'undis');
-  if(R.lidOff>20)flag(R,'lidOff');if(R.noStir>20)flag(R,'noStir');if(R.knock>20)flag(R,'knock');if(!tipWet(R))flag(R,'thAir');if(R.paperLeft>0.003)flag(R,'paper');R.peak=pk}
- R.rec[k]=raw;R.seen=null;out(`Recorded ${esc(raw)} °C. ${ty==='tf'?'Now weigh the calorimeter and its contents.':'Write it in your Lab Manual in ink.'}`,'ok')}
+  if(R.lidOff>20||!R.lid)flag(R,'lidOff');if(R.noStir>20||!R.stir)flag(R,'noStir');   /* student-eye fix 2026-12-02: off at the reading counts too (no false ✅) */if(R.knock>20)flag(R,'knock');if(!tipWet(R))flag(R,'thAir');if(R.paperLeft>0.003)flag(R,'paper');R.peak=pk}
+ R.rec[k]=Lab1A.num(raw);R.seen=null;
+ /* student-eye fix 2026-12-02: no ✅ on a final temperature that is not above the starting one */
+ const notUp=ty==='tf'&&ROWS[R.k].some(x=>x[1]==='ti'&&x[0]!==k&&has(R,x[0])&&r.v<=+R.rec[x[0]]);
+ out(`Recorded ${esc(R.rec[k])} °C. ${ty==='tf'?'Now weigh the calorimeter and its contents.':'Write it in your Lab Manual in ink.'}`,notUp?'':'ok')}
 function recMass(R){const row=nextRow(R,['m']),el=$('mRec');if(!row||!el)return;const raw=el.value.trim(),r=readNum(raw),out=(m,c)=>{OBS={msg:mk(m,c),cls:c||''}};const k=row[0],E=S.env;
  if(isNaN(r.v)){out(r.msg,'bad');return}if(R.at!=='bal'){out('Put the calorimeter on the balance first.','warn');return}
  if(decs(r)!==4){out('Record every digit the balance shows: 4 decimal places.','bad');return}
@@ -806,12 +817,12 @@ function recMass(R){const row=nextRow(R,['m']),el=$('mRec');if(!row||!el)return;
  if(k==='mC'&&!R.m){out('Pour in the cold water first.','warn');return}
  if((k==='mM'||k==='mT')&&!has(R,'Tf')){out('Record the highest temperature first, then weigh.','warn');return}
  if(R.lid)flag(R,'lidW');if(R.wet>0.0005)flag(R,'wet');
- R.rec[k]=raw;out(`Recorded ${esc(raw)} g.${R.lid?' (The lid was on the balance with it.)':''}`,'ok')}
+ R.rec[k]=Lab1A.num(raw);out(`Recorded ${esc(R.rec[k])} g.${R.lid?' (The lid was on the balance with it.)':''}`,R.lid?'warn':'ok')}
 function recSalt(R){const el=$('sRec');if(!el)return;const raw=el.value.trim(),r=readNum(raw),out=(m,c)=>{OBS={msg:mk(m,c),cls:c||''}};const rd=anaRead(R);
  if(isNaN(r.v)){out(r.msg,'bad');return}if(!R.wp.on||!R.wp.g){out('Weigh the CuSO₄ first.','warn');return}
  if(decs(r)!==4||Math.abs(r.v-rd)>0.00005){out(decs(r)!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again.','bad');return}
  if(rd<2.7||rd>3.3){out(`Your Lab Manual says about 3 g, and MyOpenMath accepts 2.7 to 3.3 g. ${rd<2.7?'Add':'Take out'} a little and record again.`,'warn');return}
- if(Math.abs(R.wp.zero-E_paper())>0.0005)flag(R,'tare');R.rec.mS=raw;out('Recorded. Now lift the lid and add it.','ok')}
+ if(Math.abs(R.wp.zero-E_paper())>0.0005)flag(R,'tare');R.rec.mS=Lab1A.num(raw);out('Recorded. Now lift the lid and add it.','ok')}
 const E_paper=()=>S.env.paper;
 
 /* =========================================================
@@ -905,7 +916,7 @@ const plainTxt=h=>String(h||'').replace(/<(?!\/?(sub|sup|b)>)[^>]+>/g,'').trim()
 const whyRight=k=>plainTxt(CALC[k].hints()[0]);
 function wantTxt(k){const def=CALC[k],m=/\(([^()]*)\)\s*$/.exec(def.lab||''),u=/^Moles/.test(def.lab)?'mol':k==='perr'?'a percent':m?m[1]:'';
  const r=def.dec!=null?`${def.dec} decimal place${def.dec>1?'s':''}`:`${def.sf()} significant figures`;return `Not quite. This box wants ${u?u+', with ':''}${r}. Tap 💡 Hint for the first step.`}
-function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=Lab1A.num(el.value);c.tried[k]=true;
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=X(k);let ok=false,msg='';
  if(def.dec!=null){ok=Math.abs(r.v-w)<=0.5*10**-def.dec+1e-9;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: write it with <b>${def.dec} decimal place${def.dec>1?'s':''}</b>, like your ${def.dec===1?'thermometer':'balance'} readings.`}}

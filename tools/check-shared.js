@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Shared bench engine check (phase 1, 2026-12-01; phase 2, 2026-12-02). No browser needed.
    - shared/lab1a.js parses and defines window.Lab1A with every piece the labs call;
-   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=2 once, before its own script uses Lab1A;
+   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=3 once, before its own script uses Lab1A;
    - no lab still defines its own copy of a moved piece (so copies don't creep back and fixes are made once);
    - a few number-format spot checks on Lab1A.fmt, and phase 2 spot checks (stopcock rates and words, buret-reader words,
      pipet-neck words, the reader's accept / parallax rules) against the numbers the labs had before the move.
@@ -9,7 +9,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..');
 const LABS=['techniques','measurements','observations','formula','densities','vinegar','citric','volatile','hess','spectra','icecream','firesalt'];
-const TAG='<script src="../shared/lab1a.js?v=2"></script>';
+const TAG='<script src="../shared/lab1a.js?v=3"></script>';
 let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 /* 1. the shared file */
@@ -22,6 +22,7 @@ else{
  for(const k of ['a11yKit','quickTap','clearSticky','stickyWatch','holdEvents','stats'])if(typeof L[k]!=='function')fail('Lab1A.'+k+' is not a function');
  for(const k of ['sfmt','sigFigs','decs','halfUnit','fmtBal','mmss'])if(typeof (L.fmt||{})[k]!=='function')fail('Lab1A.fmt.'+k+' is not a function');
  for(const k of ['dlgPlace','dialog','buretReader','stopcockDrag','pipetNeck'])if(typeof L[k]!=='function')fail('Lab1A.'+k+' is not a function (phase 2)');
+ for(const k of ['preWatch','unitless','num','cleanSaved','unitStrip'])if(typeof L[k]!=='function')fail('Lab1A.'+k+' is not a function (student-eye fixes)');
  if(!L.valve||['rate','text','html'].some(k=>typeof L.valve[k]!=='function'))fail('Lab1A.valve needs rate, text and html (phase 2)');
  const keys=Object.keys(win);if(keys.length!==1)fail('shared file should define one global, defines: '+keys.join(', '));
  /* 4. number-format spot checks (the shared forms; 0a/1a keep their own sfmt with the "10." fix) */
@@ -47,6 +48,15 @@ else{
  if(L.pipetNeck){const P=L.pipetNeck({px:1400,fill:'#fde68a',label:'2-mL pipet neck',A11Y:{meniscus:(d,w,edge)=>d+'|'+w+'|'+edge}});
   eq(P.words(0.01),'14|line|146','pipetNeck words 0.01 mL at 1400 px/mL');eq(P.words(1),'160|line|146','pipetNeck words clamp');
   if(!/fill="#fde68a"/.test(P.svg(0))||!/2-mL pipet neck/.test(P.svg(0)))fail('pipetNeck svg: fill / label')}
+ /* student-eye fix 2026-12-02: a unit the box already names is stripped; the student's digits are kept */
+ if(typeof L.unitless!=='function'||typeof L.num!=='function'||typeof L.cleanSaved!=='function'||typeof L.unitStrip!=='function')fail('Lab1A.unitless / num / cleanSaved / unitStrip missing');
+ else{const U=L.unitless;
+  [['16.8304 g','16.8304'],['0.1164 g','0.1164'],['21.6 °C','21.6'],['21.6 C','21.6'],['434.1 nm','434.1'],['723.7 mmHg','723.7'],['723.7 mm Hg','723.7'],['2.7 cm³','2.7'],
+   ['-2.0%','-2.0'],['.97%','.97'],['0.997948 g/mL','0.997948'],['1.143 g/ml','1.143'],['2.69076 M','2.69076'],['4.18 J/g C','4.18'],['−12 %','-12'],['1.91 m','1.91'],
+   ['265.8 kJ/mol','265.8'],['6.66E14 Hz','6.66E14'],['1.0996x10^7 m^-1','1.0996x10^7'],['10.00 mL','10.00'],['91.9 C','91.9'],['0.996 atm','0.996']].forEach(([a,b])=>eq(U(a),b,'unitless '+a));
+  ['16.8304','blue','3 drops','5 min','Zn + I2','216 pennies','2,5 g','abc g',''].forEach(a=>eq(U(a),null,'unitless leaves '+JSON.stringify(a)));
+  eq(L.num(' 9.8956 g '),'9.8956','num with unit');eq(L.num('9.8956'),'9.8956','num without unit');eq(L.num('−12'),'-12','num typographic minus');eq(L.num('blue'),'blue','num keeps words');
+  const o=L.cleanSaved({a:'0.1164 g',b:{c:['21.6 °C','blue'],d:'3 drops past'},e:5});eq(o.a,'0.1164','cleanSaved top');eq(o.b.c[0],'21.6','cleanSaved array');eq(o.b.c[1],'blue','cleanSaved keeps words');eq(o.b.d,'3 drops past','cleanSaved keeps notes')}
  /* stats: once-per-device memory and first-try rule, with a fake localStorage and ddTrack */
  if(L.stats){const store={},sent=[];ctx.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)}};
   win.ddTrack=ev=>sent.push(ev);
@@ -97,6 +107,7 @@ for(const lab of LABS){const f=path.join(ROOT,lab,'index.html');const s=fs.readF
  if(!/Lab1A\.quickTap\(/.test(s))fail(lab+': no Lab1A.quickTap');
  if(!/var clearSticky=Lab1A\.clearSticky\(/.test(s))fail(lab+': clearSticky does not come from Lab1A.clearSticky (as a var)');
  if(!/Lab1A\.stats\(/.test(s))fail(lab+': no Lab1A.stats');
+ if(!/Lab1A\.cleanSaved\(JSON\.parse\(localStorage/.test(s)||!/Lab1A\.unitStrip\(\);/.test(s))fail(lab+': saved state is not unit-cleaned or no Lab1A.unitStrip() (typed units)');
  /* only look inside scripts (the page text may mention these words) */
  const js=[...s.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
  for(const [what,re] of MOVED)if(re.test(js))fail(`${lab}: still has its own ${what} (moved to shared/lab1a.js)`);

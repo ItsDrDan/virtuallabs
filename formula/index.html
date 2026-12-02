@@ -118,7 +118,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
 .pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
-@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
  .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
 @media(max-width:430px){.two{grid-template-columns:1fr}}
@@ -146,7 +146,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .crow .btn{min-height:50px;padding:6px}
 .cfb{grid-column:1/-1}
 .detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
-@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){.cgrid{grid-template-columns:1fr}}
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
@@ -182,7 +182,7 @@ dialog::backdrop{background:#0b1a2a88}
 .sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
 dialog .zoom{max-height:42vh;width:auto;max-width:100%}
-@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+@media(max-width:900px){.benchgrid{grid-template-columns:minmax(0,1fr)}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
 .tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
 .tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
 .tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
@@ -252,6 +252,7 @@ ul.rl{margin:2px 0 6px;padding-left:20px}
 .lenswords{margin:6px 0 0;padding:7px 12px;border-radius:12px;background:#fff;border:2px dashed #9fb6c8;font-weight:600;font-size:15px;line-height:1.4}
 .hero>div:first-child{min-width:0}.hero h1,.hero .subtitle{overflow-wrap:break-word}   /* 320 px + text spacing: a long title word wraps instead of pushing the logo out */
 /* ==== end a11y kit v1 CSS ==== */
+.bench>*,.benchgrid>*,.specbench>*{min-width:0} /* phone: a wide table scrolls in its own box, the bench never gets wider than the screen (student-eye fix 2026-12-02) */
 </style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
 @media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
 <script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
@@ -298,7 +299,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=2"></script>
+<script src="../shared/lab1a.js?v=3"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -319,7 +320,7 @@ function readNum(raw){
  const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
  s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
  s=s.replace(/(g\/mol|mol\/L|mol|mL|L|M|g|%)$/i,'');
- const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'Type only the number.'};
 }
 /* ---------- scientific-notation helper (×10ⁿ / ± buttons + live preview) ---------- */
 const sciParts=raw=>{const s=String(raw||'').trim().replace(/[−–]/g,'-').replace(/\s+/g,'');const m=s.match(/^([-+]?\d*\.?\d*)(?:[eE]|(?:×|x|X|\*)10\^?)\(?([-+]?\d*)\)?$/);return m&&m[1]!==''?{m:m[1],e:m[2]}:null};
@@ -370,7 +371,7 @@ const fresh=()=>{const env=makeEnv();return {v:1,station:'weigh',name:'',email:'
  zi:{ph:'evap',heat:'off',t:0,V:0,s:0,dryAt:null,dryHeat:0,swirlT:-99,spat:0,decomp:0,smoke:0,T:22,coolT:0,moist:0,off:false,warmRead:null,hiMin:0,disposed:false},
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},
  ans:['','','','',''],ansAssist:[0,0,0,0,0],detective:false,sent:null,tours:{},lensW:{}}};
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+let S;try{S=Object.assign(fresh(),Lab1A.cleanSaved(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=fresh()}Lab1A.unitStrip();   /* typed units: 0.1164 g is stored as 0.1164 (student-eye fix 2026-12-02) */
 if(qs.has('reset'))S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
@@ -411,6 +412,7 @@ function go(id){S.station=id;OBS={msg:'',cls:''};save();render();VIDEO.pickFor(i
 const STICKY={sc:'#station .benchgrid>.scenecol',ctl:'#station .benchgrid>.ctl'};
 var clearSticky=Lab1A.clearSticky({sc:STICKY.sc,ctl:STICKY.ctl,settle:true});   /* ../shared/lab1a.js; var so the checks can switch it off */
 Lab1A.stickyWatch({ctl:STICKY.ctl,station:()=>S.station,run:()=>clearSticky()});
+Lab1A.preWatch({done:()=>preDone(),say:m=>A11Y.say(m)});   /* student-eye fix 2026-12-02: the last pre-lab answer brings the bench into view */
 function render(){if(!STATIONS.find(m=>m.id===S.station&&m.open()))S.station='weigh';buildModes();({weigh:renderWeigh,react:renderReact,wash:renderWash,iso:renderIso,calc:renderCalc,disc:renderDisc,report:renderReport})[S.station]();clockSync()}
 function nextBtn(id,label){const m=STATIONS.find(x=>x.id===id);return m.open()?`<div class="btnrow"><button class="btn dark" data-go="${id}">${label} →</button></div>`:''}
 function wire(){$('station').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -664,7 +666,9 @@ function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
    if(a.typed&&close(a.v,v.Zn2-v.left2+v.I2,0.0005))msg+='Reactants: use all of the zinc that went in, not just the part that reacted. ';else if(a.typed&&!a.val)msg+='Reactants: add the masses of everything you put in. ';
    if(a.val&&b.val)msg='Right values: give exactly <b>5 significant figures</b> in each box.'}}
  else{const e=$('pre_'+id);P.a[id]=e.value;const q=PRE.find(x=>x.id===id),r=preNumOK(id,e.value,q.sf);typed=r.typed;ok=typed&&r.val&&r.sfok;
+  const rn=readNum(e.value),wq=preWant[id]?preWant[id](P.v):NaN;   /* student-eye fix 2026-12-02: the right value rounded to other sig figs (0.526 for 0.5263) */
   if(typed&&r.val&&!r.sfok)msg=`Right value: give exactly <b>${q.sf} significant figures</b>.`;
+  else if(typed&&!r.val&&sigFigs(rn)!==q.sf&&Math.abs(rn.v-wq)<=halfUnit(wq,sigFigs(rn))*1.0001)msg=`Right value: give exactly <b>${q.sf} significant figures</b>.`;
   else if(typed&&!ok){const v=P.v;if(id==='mz'&&close(r.v,v.zi-v.I,0.002))msg='The mass of zinc iodide minus the mass of iodine would give the zinc that reacted only if you recovered 100 % of the product, which is unrealistic. Think of another way.';
    else if(id==='mz'&&close(r.v,v.left,0.002))msg='That is the zinc left over. You want the part that reacted.';else if(id==='mi'&&close(r.v,v.fzi-v.emp,0.0005))msg='That includes the zinc too. Subtract the flask <b>with zinc</b>.';
    else msg=id==='mz'?'Zinc cannot be created or destroyed in a chemical reaction. The zinc either reacted or it didn’t.':`This box wants grams with ${q.sf} significant figures. Tap 💡 Hint for the first step.`}}
@@ -694,11 +698,11 @@ function notebookHTML(){const cell=r=>recOK(r)?esc(S.rec[r].rec):'';
  ${DESC.filter(([k])=>descOpen(k)).map(([k,l])=>`<label for="d_${k}">${l}</label><textarea id="d_${k}" data-desc="${k}">${esc(S.desc[k])}</textarea>`).join('')}</div>
  <p class="tip" style="margin-bottom:0">Copy each value into your Lab Manual in ink as you record it.</p></div>`}
 function wireNotebook(){document.querySelectorAll('[data-desc]').forEach(t=>{t.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Describe what you see.')};
- t.oninput=()=>{const was=STATIONS.map(m=>m.open()).join();S.desc[t.dataset.desc]=t.value;save();if(STATIONS.map(m=>m.open()).join()!==was||STATIONS.find(m=>m.id===S.station).done()){buildModes();const nx=$('stNext');if(nx)nx.innerHTML=stationNext()}}})}
+ t.oninput=()=>{const was=STATIONS.map(m=>m.open()).join();S.desc[t.dataset.desc]=t.value;save();if(STATIONS.map(m=>m.open()).join()!==was||STATIONS.find(m=>m.id===S.station).done()){buildModes();const nx=$('stNext');if(nx){const h=stationNext();if(nx.innerHTML!==h){nx.innerHTML=h;wire()}}}}})}   /* student-eye fix 2026-12-02: the new Go button gets its click (it was dead) */
 function recBox(row,ok){const R=S.rec[row]||{};if(recOK(row))return `<p class="tip">✅ Recorded: <b>${esc(R.rec)} g</b></p>`;if(!ok)return '';
  return `<div class="inline" style="margin:4px 0 8px"><div><label for="nRec" style="font-weight:800;font-size:14px">📝 ${ROWLAB[row]} (g)</label><input class="num" id="nRec" inputmode="decimal" autocomplete="off" placeholder="all 4 decimals" value="${esc(R.rec||'')}"></div><button class="btn check" id="nRecB">Record</button></div>`}
 /* record a balance reading: must match the display, 4 decimals, and sit in MyOpenMath's range */
-function record(row,rangeFn){const R=S.rec[row]=S.rec[row]||{};R.rec=$('nRec').value.trim();const r=readNum(R.rec),rd=balRead(),d=(R.rec.split('.')[1]||'').length;
+function record(row,rangeFn){const R=S.rec[row]=S.rec[row]||{};R.rec=Lab1A.num($('nRec').value);const r=readNum(R.rec),rd=balRead(),d=(R.rec.split('.')[1]||'').length;
  const bad0=()=>A11Y.invalid($('nRec'),true,'obs');   /* a11y kit v1: a rejected reading marks the box */
  if(isNaN(r.v)){say(r.msg,'bad');bad0();save();return false}
  if(d!==4||Math.abs(r.v-rd)>0.00005&&!shownRecently(r.v)){bad0();say(d!==4?'Record every digit the balance shows: 4 decimal places.':'That is not what the display shows. Look again and copy all 4 decimals.','bad');save();return false}
@@ -1033,7 +1037,7 @@ const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
 const whyOK=def=>def.why||String(def.hints()[0]).split(/(?<=\.) /)[0];
 const wantTxt=def=>{const u=(def.lab.match(/\((g|mol|%)\)\s*$/)||[])[1];return `This box wants ${u==='g'?'grams':u==='mol'?'moles':u==='%'?'a percent':'a number'} with ${def.dec!=null?def.dec+' decimal places':sfOf(def)+' significant figures'}.`};
 function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''}
-function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=Lab1A.num(el.value);c.tried[k]=true;
  if(def.text){if(!c.v[k]){c.fb[k]=fb('Type your answer first.','bad');return}const m=def.check(c.v[k]);c.ok[k]=!m;c.fb[k]=m?fb('<b>Not quite.</b> '+m+tryNote(k,true),'bad'):fb('✅ Correct. '+whyOK(def),'good');return}
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
@@ -1160,7 +1164,7 @@ function techniqueList(){const w=S.w,rx=S.rx,z=S.zn,i=S.zi,L=[],chk=(ok,good,bad
  chk(rx.noFoilHeat===0,'Flask covered with crimped foil while heating','Heated without the foil cover (iodine and methanol vapor escaped)','foil');
  chk(rx.highMin===0,'Reaction heated on low, below boiling','Reaction boiled on high (vapor escaped)','lowHeat');
  chk(rx.swirls>=3,'Swirled during the reaction',`Swirled only ${rx.swirls} time(s) during the reaction`,'swirl');
- chk((rx.fAtOff??1)<=0.02,'Reaction ran until the iodine color was gone','Taken off the hot plate while iodine color remained','iodineGone');
+ chk((rx.fAtOff??1)<=0.04,'Reaction ran until the iodine color was gone','Taken off the hot plate while iodine color remained','iodineGone');
  chk(!z.unsettled,'Let the zinc settle before every decant',`Decanted before the zinc settled ${z.unsettled} time(s)`,'settle');
  chk(!z.fast,'Set the flask down when only drips ran (decanted down a stirring rod)',`Kept tilting after the liquid was out ${z.fast} time(s): zinc grains slid into the beaker`,'decant');
  chk(z.washes>=3,'Zinc washed 3 times with methanol',`Zinc washed only ${z.washes} time(s)`,'wash3');

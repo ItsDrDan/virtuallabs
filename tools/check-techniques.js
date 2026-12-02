@@ -390,6 +390,25 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   if(pv.txt!=='This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.')fail('privacy line by Send a copy missing or changed: "'+pv.txt+'"');
   if(!pv.near||!pv.tip)fail('privacy line must be a .tip right after the Send a copy button '+JSON.stringify(pv));
   console.log('Batch 6 privacy line by Send a copy'+(pv.txt&&pv.near&&pv.tip?' OK':': see FAIL lines'))}
+ /* student-eye fix 2026-12-02 (blocker): a Trial 1 redo goes back to the fill step (add water is there), and a Trial 4 redo with too
+    little water left refills for that trial only: the three good trials are kept and the lab finishes */
+ {const p=await browser.newPage({viewport:{width:375,height:812}});p.on('pageerror',e=>errs.push('redo page: '+e.message));
+  await p.goto(URL);await p.evaluate(()=>localStorage.clear());await p.goto(URL);await p.waitForTimeout(100);
+  const r=await p.evaluate(async()=>{const L=window.Exp0a,$=id=>document.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,30)),S=L.S,f2=v=>(Math.round(v*100)/100).toFixed(2);
+   try{['pur','err','glass','steps','bring'].forEach(k=>S.pre.ok[k]=true);S.B.st='done';S.tours=Object.assign(S.tours||{},{disp:1});S.station='disp';L.render();await tick();
+    const read=async(btn,r)=>{if(!$(btn))throw new Error('no '+btn+' at '+S.D.ph);$(btn).click();await tick();L.eye=0;$('rd').value=f2(r);$('rdRec').click();await tick();const open=$('dlg').open,m=($('rdMsg')||{}).textContent;if(open)L.closeDlg();L.render();await tick();if(open)throw new Error('reading refused at '+S.D.ph+': '+m)};
+    const trial=async(N,over)=>{const D=S.D,B=S.B;
+     if(D.ph==='level'){if(!$('dAdd'))throw new Error('fill step without an add-water button');while(B.R>2.5){$('dAdd').click();await tick();if(B.funnel){$('dFoff').click();await tick()}}if(B.funnel){$('dFoff').click();await tick()}while(B.R<1.2)L.outflow(0.2,true);L.render();await tick()}
+     await read('dRead',B.R);$('dPlace').click();await tick();const tg=+D.trials[D.trials.length-1].ti+N+over;while(B.R<tg)L.outflow(0.05,true);L.render();await tick();await read('dRead',B.R);
+     if(D.ph==='cyl'){await read('dRdCyl',L.cylTrue());if($('dEmpty')){$('dEmpty').click();await tick()}}};
+    await trial(2,0.9);if(S.D.ph!=='redo')throw new Error('Trial 1 overshoot did not ask for a redo');$('dEmpty').click();await tick();
+    if(S.D.ph!=='level'||!$('dAdd'))throw new Error('Trial 1 redo: no way to add water (phase '+S.D.ph+')');
+    const now1=(document.querySelector('#station .steps li.now')||{}).textContent||'';if(/cylinder/i.test(now1))throw new Error('▶ step after a redo: '+now1);
+    await trial(2,0);await trial(4,0);await trial(6,0);await trial(8,1.6);if(S.D.ph!=='redo')throw new Error('Trial 4 overshoot did not ask for a redo');
+    $('dEmpty').click();await tick();const kept=S.D.trials.filter(t=>t.ok).length;if(kept!==3)throw new Error('Trial 4 redo kept '+kept+' good trials, not 3');
+    await trial(8,0);return {good:S.D.trials.filter(t=>t.ok).length}}catch(e){return {err:e.message}}});
+  if(r.err||r.good!==4)fail('student-eye redo paths: '+(r.err||'finished with '+r.good+' good trials'));else console.log('student-eye: Trial 1 redo → fill step with add water; Trial 4 redo refills and keeps the 3 good trials: OK');
+  await p.close()}
  await statsCheck(browser,statRun,errs,fail);
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();

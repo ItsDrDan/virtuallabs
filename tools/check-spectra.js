@@ -58,7 +58,9 @@ async function robot(page,mode,stopAt){return page.evaluate(async([mode,stopAt])
   if(LAMPS_BAND[id]){const sv=$('skSvg');const marks=[[405,'violet'],[427,'violet'],[441,'blue'],[590,'orange'],[607,'orange'],[633,'red'],[655,'red']];
    for(const [v,c] of marks){await click(q(`[data-pen="${c}"]`));const s=$('skSvg'),r=s.getBoundingClientRect(),x=14+(v-380)*332/340;
     s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+x/360*r.width,clientY:r.top+r.height/3}));await tick()}
-   const ta=$('obsTa');ta.value=id==='N'?'Nitrogen shows fuzzy bands of many close lines in the violet and blue and again in the orange and red, with almost nothing in the green.':'Air looks the same as nitrogen with the same bands, but it is dimmer and has a few extra faint lines in the red.';ta.dispatchEvent(new Event('input'));await tick();void sv}
+   const ta=$('obsTa');ta.value=id==='N'?'Nitrogen shows fuzzy bands of many close lines in the violet and blue and again in the orange and red, with almost nothing in the green.':'Air looks the same as nitrogen with the same bands, but it is dimmer and has a few extra faint lines in the red.';ta.dispatchEvent(new Event('input'));await tick();
+   /* student-eye fix 2026-12-02: a band lamp is finished only by its Done button */
+   if(l().bd)throw new Error(id+': finished before Done with this lamp was tapped');await click('bdDone');void sv}
   return l()}
  const LAMPS_BAND={N:1,air:1};
  await go('hg');await doLamp('Hg');
@@ -317,6 +319,21 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
    if(off){if(r.cov)wo++;continue}seen.push(id+' ('+r.name+')');if(r.cov)bad.push(id+' ('+r.name+')')}
   await sp.close();if(bad.length)fail('phone 375 × 667: the sticky picture covers the first bench button when the bench opens: '+bad.join(', '));
   console.log('Batch 6 phone 375 × 667, first bench button clear of the picture: '+seen.join(', ')+' (covered with clearSticky off: '+wo+')')}
+ /* student-eye fix 2026-12-02 (blocker): typing an observation word by word (real keys) never closes the box mid-sentence; the lamp
+    finishes only on "Done with this lamp", and "Edit" opens it again with the whole text */
+ {const p=await browser.newPage({viewport:{width:375,height:812}});p.on('pageerror',e=>errs.push('band page: '+e.message));
+  await p.goto(URL);await p.evaluate(()=>localStorage.clear());await p.goto(URL);await p.waitForTimeout(100);
+  await p.evaluate(()=>{const X=Exp8a;X.S.pre.ok=Object.fromEntries(['pur','haz','r2','wl','fr','en','sp','tr'].map(k=>[k,true]));X.S.tours={pre:1,hg:1,lamp:1,band:1,lampsList:1,graph:1,calc:1,disc:1,report:1};
+   const l=X.S.lamps.air;l.on=1;l.lt='off';l.aim=0;l.aimed=1;l.look=1;l.sk=[{v:405,c:'violet'},{v:441,c:'blue'},{v:607,c:'orange'},{v:655,c:'red'},{v:633,c:'red'},{v:427,c:'violet'}];
+   X.S.lamps.Hg.rec={v:{raw:'400'},b:{raw:'440'},g:{raw:'540'},y:{raw:'580'}};X.S.known.ok={v:1,b:1,g:1,y:1};X.S.station='lamps';X.S.cur='air';X.render()});
+  const txt='The air lamp looks almost the same as nitrogen but it is dimmer and the bands are harder to see.';
+  await p.click('#obsTa');await p.keyboard.type(txt,{delay:2});await p.waitForTimeout(60);
+  const r=await p.evaluate(()=>({obs:Exp8a.S.lamps.air.obs,box:!!document.getElementById('obsTa'),done:!!document.getElementById('bdDone')}));
+  if(r.obs!==txt||!r.box||!r.done)fail('band lamp: typing closed the box or lost words '+JSON.stringify(r));
+  else{await p.click('#bdDone');await p.waitForTimeout(40);const d=await p.evaluate(()=>({bd:Exp8a.S.lamps.air.bd,edit:!!document.getElementById('bdEdit')}));
+   if(!d.bd||!d.edit)fail('band lamp: Done / Edit '+JSON.stringify(d));else{await p.click('#bdEdit');await p.waitForTimeout(40);const e=await p.evaluate(()=>document.getElementById('obsTa')&&document.getElementById('obsTa').value);
+    if(e!==txt)fail('band lamp: Edit did not reopen the text');else console.log('student-eye: band lamp observation typed key by key stays open; Done / Edit work: OK')}}
+  await p.close()}
  await statsCheck(browser,statRun,errs,fail);
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();

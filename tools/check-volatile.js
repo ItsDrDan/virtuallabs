@@ -39,7 +39,8 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
   await click('bPan');for(let k=0;k<12;k++)L.balTick();
   /* copy the display, the way a student does (2026-12-02): L.balText() drew a new noisy value that the display never showed, so
      with the doors open (±0.0006 g) about 3 open-door weighings in 100 (simulated) fell outside what the balance had shown and the robot was refused */
-  $("balRec").value=$('balRead').textContent.replace(/ g$/,'');await click('bRec')};
+  $("balRec").value=$('balRead').textContent.replace(/ g$/,'')+(careful?'':' g');await click('bRec');   /* student-eye blocker 2026-12-02: sloppy types the unit */
+  if(/[a-z]/i.test(String(S().empty_rec||''))||S().trials&&S().trials.some(x=>/[a-z]/i.test(String(x.massRec||''))))throw new Error('typed unit stored with a mass')};
  const hold=async(id,done,max=15000)=>{const b=$(id);if(!b)throw new Error('no hold button '+id);b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,button:0}));
   const t0=Date.now();while(!done()&&Date.now()-t0<max)await new Promise(r=>setTimeout(r,25));b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,button:0}));await tick()};
  const verdicts=[];const noVerdict=w=>{const tx=$('station').textContent;const m=tx.match(/Careful: the bottom glass|Stirring keeps|Without stirring|Small and snug|Make a small cap|That’s the spot|Too much flask above|If water touches the foil|liquid still inside\. That liquid|Fill it to the very top|Yes, all the way/);if(m)verdicts.push(w+': '+m[0])};
@@ -67,7 +68,7 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
    if(!/In the flask: /.test(name))throw new Error('picture has no liquid description: '+name);
    if(c0==null)c0=name;
    if(!t().Trec){const early=!careful&&/liquid/.test(obs),late=careful&&/one small drop|a few drops/.test(obs);
-    if(early||late){await tick();$('tRec').value=$('thermo2').textContent.replace(' °C','');await click('tBtn');if(!t().Trec)throw new Error('temperature not recorded: '+$('heatFb').textContent)}}
+    if(early||late){await tick();$('tRec').value=careful?$('thermo2').textContent.replace(' °C',''):$('thermo2').textContent;await click('tBtn');if(!t().Trec)throw new Error('temperature not recorded: '+$('heatFb').textContent);if(/[°C]/.test(t().Trec))throw new Error('typed unit stored with the temperature: '+t().Trec)}}
    if(careful&&/no liquid visible/.test(obs)&&t().Trec){await click('remove');break}
    if(!careful&&/a small puddle|a few drops|one small drop/.test(obs)&&t().Trec){
     if(i===0){await click('grab');if(t().step!=='heat'||!/Ouch/.test($('obs').textContent))throw new Error('a bare hand should get a burn warning and leave the flask in: '+$('obs').textContent)}

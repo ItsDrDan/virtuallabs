@@ -383,6 +383,20 @@ async function statsCheck(browser,run,errs,fail){let f0=0;const ff=m=>{f0++;fail
   if(pv.txt!=='This sends your name, email and lab record to Dr. Dan so he can check your make-up. Nothing is shared with anyone else.')fail('privacy line by Send a copy missing or changed: "'+pv.txt+'"');
   if(!pv.near||!pv.tip)fail('privacy line must be a .tip right after the Send a copy button '+JSON.stringify(pv));
   console.log('Batch 6 privacy line by Send a copy'+(pv.txt&&pv.near&&pv.tip?' OK':': see FAIL lines'))}
+ /* student-eye fix 2026-12-02 (blockers): on a real-tap 375-px phone, "21.6 °C" and "0.998 g/mL" with their units are stored as numbers
+    (no NaN later), and the density Record button sits on the screen next to the wide CRC table */
+ {const ctx=await browser.newContext({viewport:{width:375,height:812},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('units page: '+e.message));
+  await p.goto(URL);await p.evaluate(()=>localStorage.clear());await p.goto(URL);await p.waitForTimeout(100);
+  await p.evaluate(()=>{const L=window.Exp1a;['pur','ap','st','rd'].forEach(k=>L.S.pre.ok[k]=true);L.S.station='vol';L.S.vol.phase='temp';L.render()});
+  const Ts=await p.evaluate(()=>(Exp1a.S.env.T+Exp1a.S.env.toff).toFixed(1));
+  await p.fill('#tRd',Ts+' °C');await p.tap('#tRdB',{timeout:3000});await p.waitForTimeout(80);
+  const t=await p.evaluate(()=>Exp1a.S.vol.temp.rec);if(t!==Ts)fail(`units: "${Ts} °C" stored as "${t}"`);
+  const bx=await p.evaluate(()=>{const b=document.getElementById('dRhoB');if(!b)return null;const R=b.getBoundingClientRect();return {l:R.left,r:R.right,sw:document.documentElement.scrollWidth}});
+  if(!bx||bx.r>375||bx.l<0)fail('phone: density Record button off the screen '+JSON.stringify(bx));
+  else{const rho=await p.evaluate(()=>Exp1a.tableRho(+Exp1a.S.vol.temp.rec).toFixed(6));await p.fill('#dRho',rho+' g/mL');await p.tap('#dRhoB',{timeout:3000});await p.waitForTimeout(80);
+   const o=await p.evaluate(()=>({rec:Exp1a.S.vol.rho.rec,ok:Exp1a.S.vol.rho.ok,th:Exp1a.thW(),nan:/NaN/.test(document.body.innerText)}));
+   if(o.rec!==rho||!o.ok||!isFinite(o.th)||o.nan)fail('units: density "'+rho+' g/mL" → '+JSON.stringify(o));else console.log('student-eye: "°C" and "g/mL" typed with the number are stored as numbers; density Record on screen at 375 px: OK')}
+  await ctx.close()}
  await statsCheck(browser,statRun,errs,fail);
  if(errs.length)fail('page errors: '+[...new Set(errs)].slice(0,5).join(' | '));
  await browser.close();

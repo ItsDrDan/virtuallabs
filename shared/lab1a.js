@@ -1,5 +1,5 @@
 /* CHEM 1A make-up labs: shared bench engine, phase 1 (2026-12-01). MIT (see ../LICENSE).
-   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=2"></script>
+   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=3"></script>
    It defines one global, window.Lab1A, and nothing else. It does nothing by itself: every piece runs only when a lab calls it,
    at the same point in the lab's script where the lab's own copy used to be, so timing and order are unchanged.
    Before this file each lab had its own copy of these pieces, and every fix had to be made 12 times.
@@ -19,9 +19,11 @@
      Lab1A.stopcockDrag(sc,o)   drag the stopcock in the picture (0a, 1a)
      Lab1A.pipetNeck(o)         the pipet-neck close-up and its words (5f, 5l)
      Lab1A.fmt.fmtBal, .mmss    balance display (0a, 1a, 2a, 3a, 5b); wait-clock words (2a, 3a)
-   Bump the ?v= in every lab's <script src> when this file changes (now ?v=2). */
+   Student-eye fixes (2026-12-02): Lab1A.preWatch (pre-lab done → bench in view), Lab1A.unitless / num / cleanSaved / unitStrip
+   (a unit typed with a number is stripped and the number is stored).
+   Bump the ?v= in every lab's <script src> when this file changes (now ?v=3). */
 (function(){'use strict';
-const Lab1A={v:2};
+const Lab1A={v:3};
 
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
    Each lab calls it once, where the block used to be:  const A11Y=Lab1A.a11yKit();
@@ -312,6 +314,53 @@ Lab1A.pipetNeck=function(o){const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
    mmss(t)    t minutes as "3 min 05 s" (2a, 3a: the wait clock). */
 Lab1A.fmt.fmtBal=v=>(v<0?'−':'')+Math.abs(v).toFixed(4);
 Lab1A.fmt.mmss=t=>{const s=Math.max(0,Math.round(t*60)),m=Math.floor(s/60),r=s%60;return m+' min'+(r?' '+String(r).padStart(2,'0')+' s':'')};
+
+/* ==== pre-lab done → bench (student-eye fix, 2026-12-02) ====
+   In labs where the bench is drawn in place of the pre-lab (5f, 5l, 3a, 5b, 2a, 7b, 14b), the last right answer swapped the page
+   under the student, who was left looking at the videos or an empty table far below. When the pre-lab turns done right after a
+   tap or key, bring the top of the station into view (Canvas: ask it to scroll up) and say so (a green line at the top of the
+   station until the next redraw, and the screen reader line).
+     Lab1A.preWatch({done:()=>preDone(),say:m=>A11Y.say(m)}); */
+Lab1A.preWatch=function(o){const st=document.getElementById('station');if(!st)return;let was=null,t=0;
+ ['pointerdown','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{t=performance.now()},true));
+ queueMicrotask(()=>{try{was=!!o.done()}catch(e){}});
+ new MutationObserver(()=>{let d;try{d=!!o.done()}catch(e){return}
+  if(was===false&&d&&performance.now()-t<1500){const top=st.getBoundingClientRect().top;if(top<0||top>innerHeight*0.6)window.scrollBy(0,top-10);
+   if(window.parent!==window)try{parent.postMessage({subject:'lti.scrollToTop'},'*')}catch(e){}
+   const m='✅ Pre-lab done. The bench is open.';if(!document.getElementById('preDoneNote'))st.insertAdjacentHTML('afterbegin',`<div class="fb good" id="preDoneNote">${m}</div>`);try{if(o.say)o.say(m)}catch(e){}}
+  was=d}).observe(st,{childList:true})};
+
+/* ==== typed units (student-eye fix, 2026-12-02) ====
+   A unit the box already names is stripped and accepted: "0.1164 g", "21.6 °C", "434.1 nm", "723.7 mmHg", "2.7 cm³", "-2.0%".
+   Before this, a Record box took "0.1164 g" with a ✅, stored the text, and later math turned to NaN (the student-eye blocker).
+     Lab1A.unitless(s)    the number part of s when s is a number followed only by a unit (else null). Keeps the student's digits
+                          (sig figs and decimal places do not change); a typographic minus becomes "-"; ".97" stays ".97".
+     Lab1A.num(s)         unitless(s) if there was a unit, else s trimmed (a typographic minus becomes "-"): use it wherever a lab
+                          stores what was typed.
+     Lab1A.cleanSaved(o)  for a saved state: every string that is a number + unit becomes the number (labs saved the text before).
+     Lab1A.unitStrip()    once per lab: just before a tap on a button, Enter in a box, or a change, every text box whose value is
+                          a number + unit is rewritten to the number (an input event follows, so the lab's own copy updates).
+                          So every Record and Check handler, and everything they store, only ever sees the number. */
+{const UTOK='(?:°\\s?[CF]|°|mm\\s?Hg|in\\.?\\s?Hg|torr|atm|cm³|cm3|mL|ml|L|nm|mg|kg|g|mol|M|m(?:\\^?-1|⁻¹)?|kJ|J|K|C|Hz|s(?:\\^?-1|⁻¹)?|%|percent)';
+ const UNIT_RE=new RegExp('^'+UTOK+'(?:\\s*[\\/·*]?\\s*\\(?\\s*'+UTOK+'\\s*\\)?)*\\.?$');
+ const NUM_RE=/^([-+−–]?(?:\d+\.?\d*|\.\d+)(?:\s*(?:[eE][-+−]?\d+|(?:×|x|X|\*)\s*10\s*\^?\s*\(?[-+−]?\d+\)?))?)\s*(.*)$/;
+ function unitless(s){const t=String(s??'').trim(),m=t.match(NUM_RE);if(!m||!m[2])return null;let u=m[2].trim();if(u[0]==='/')u=u.slice(1).trim();
+  if(!u||!UNIT_RE.test(u))return null;return m[1].replace(/\s+/g,'').replace(/[−–]/g,'-')}
+ Lab1A.unitless=unitless;
+ /* a plain number typed with a typographic minus ("−12") gets a plain hyphen-minus, so the MyOpenMath list shows "-12" */
+ const tidy=s=>{const u=unitless(s);if(u!=null)return u;const t=String(s??'').trim(),m=t.match(NUM_RE);return m&&!m[2]&&/[−–]/.test(t)?m[1].replace(/\s+/g,'').replace(/[−–]/g,'-'):null};
+ Lab1A.num=s=>{const u=tidy(s);return u!=null?u:String(s??'').trim()};
+ Lab1A.cleanSaved=function(o){const walk=x=>{if(Array.isArray(x)){x.forEach((v,i)=>{if(typeof v==='string'){const u=unitless(v);if(u!=null)x[i]=u}else if(v&&typeof v==='object')walk(v)})}
+   else if(x&&typeof x==='object')for(const k of Object.keys(x)){const v=x[k];if(typeof v==='string'){const u=unitless(v);if(u!=null)x[k]=u}else if(v&&typeof v==='object')walk(v)}};
+  try{walk(o)}catch(e){}return o};
+ let on=false;
+ Lab1A.unitStrip=function(){if(on)return;on=true;
+  const SEL='input:not([type]),input[type=text],input[type=search],input[type=number]';
+  const fix=root=>{(root||document).querySelectorAll(SEL).forEach(el=>{if(el.readOnly||el.disabled)return;const u=tidy(el.value);if(u==null||u===el.value)return;
+   el.value=u;try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}})};
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],.chip');if(b)fix()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.matches&&e.target.matches(SEL))fix()},true);
+  document.addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches(SEL))fix()},true)}}
 
 window.Lab1A=Lab1A;
 })();

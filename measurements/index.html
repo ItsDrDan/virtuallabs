@@ -118,7 +118,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
 .pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
-@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
  .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
 @media(max-width:430px){.two{grid-template-columns:1fr}}
@@ -146,7 +146,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .crow .btn{min-height:50px;padding:6px}
 .cfb{grid-column:1/-1}
 .detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
-@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:1fr}}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}.bench{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){.cgrid{grid-template-columns:1fr}}
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
@@ -182,7 +182,7 @@ dialog::backdrop{background:#0b1a2a88}
 .sciprev{font-size:16px;font-weight:700;color:#1f3a52}.sciprev sup{font-size:.75em}.sciprev small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1f6fa8;outline-offset:2px}
 dialog .zoom{max-height:42vh;width:auto;max-width:100%}
-@media(max-width:900px){.benchgrid{grid-template-columns:1fr}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
+@media(max-width:900px){.benchgrid{grid-template-columns:minmax(0,1fr)}.benchgrid .scene svg{height:40vh}.ctl .steps li:not(.now){display:none}.pipzoom{max-height:30vh;width:auto}}
 .tourpop{position:absolute;z-index:60;width:min(340px,92vw);background:#1e1b4b;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:15px;line-height:1.45}
 .tourpop .row{display:flex;gap:8px;margin-top:10px;justify-content:space-between}.tourpop .n{font-size:12.5px;opacity:.75}
 .tourpop .tbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffff26;color:#fff;cursor:pointer;touch-action:manipulation}.tourpop .tbtn.go{background:#f59e0b;color:#1e1b4b}
@@ -246,6 +246,7 @@ body,.app,.main,#station,.card,.benchgrid,.ctl,.btnrow{touch-action:manipulation
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
+.bench>*,.benchgrid>*,.specbench>*{min-width:0} /* phone: a wide table scrolls in its own box, the bench never gets wider than the screen (student-eye fix 2026-12-02) */
 </style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
 @media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
 <script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
@@ -292,7 +293,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=2"></script>
+<script src="../shared/lab1a.js?v=3"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -343,7 +344,7 @@ const fresh=()=>({v:1,station:'pre',name:'',email:'',env:makeEnv(),started:new D
  pen:{init:false,sel:[],picked:false,pfb:'',ptries:0,i:0,rows:[],onPan:-1,notZero:0,zeroed:false},
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{},tries:{}},appx:'',
  dsc:{pick:{},ok:{},tries:{},as:{},fb:{}},ans:['','','','','',''],ansAssist:[0,0,0,0,0,0],detective:false,sent:null,tours:{}});
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+let S;try{S=Object.assign(fresh(),Lab1A.cleanSaved(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=fresh()}Lab1A.unitStrip();   /* typed units: 0.1164 g is stored as 0.1164 (student-eye fix 2026-12-02) */
 if(qs.has('reset'))S=fresh();
 if(S.bal&&S.bal.zero===0&&!S.vol.emptyOK&&S.vol.phase==='empty'&&!S.vol.zeroedFirst)S.bal.zero=S.env.zero0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
@@ -356,7 +357,7 @@ function readNum(raw){
  s=s.replace(/,(?=\d{3}(\D|$))/g,'').replace(/\s+/g,'').replace(/[−–]/g,'-');
  s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
  s=s.replace(/(g\/mL|g\/ml|°C|C|mL|g|%)$/i,'');
- const v=Number(s);return isFinite(v)&&s!==''?{v,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+ const v=Number(s);return isFinite(v)&&s!==''?{v,mant:s.split(/e/i)[0]}:{v:NaN,msg:'Type only the number.'};
 }
 const {sigFigs,decs,halfUnit}=Lab1A.fmt;   /* ../shared/lab1a.js */
 const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
@@ -773,17 +774,19 @@ function wireVol(){const V=S.vol,dv=V.dev,b=S.bal,on=(id,fn)=>{const e=$(id);if(
  on('kPour',()=>kAdd(rnd(3,6),'Poured in from the DI water beaker.'));on('kSq',()=>kAdd(rnd(0.45,1.0),'A little squirted in.'));on('kOut',()=>kAdd(-rnd(0.6,1.6),'A little poured out.'));
  on('kDone',()=>{deliver(Math.max(0,dv.V-rnd(0.08,0.2)),'You poured it into the weighing beaker. A little stays behind on the walls.');act()});
  /* temperature, density, citation */
- on('tRdB',()=>{const T=V.temp,raw=$('tRd').value.trim(),r=readNum(raw);T.rec=raw;if(isNaN(r.v)){T.fb=fb(r.msg,'bad');A11Y.say(T.fb);act();return}const Ts=S.env.T+S.env.toff;
+ on('tRdB',()=>{const T=V.temp,raw=$('tRd').value.trim(),r=readNum(raw);T.rec=Lab1A.num(raw);if(isNaN(r.v)){T.fb=fb(r.msg,'bad');A11Y.say(T.fb);act();return}const Ts=S.env.T+S.env.toff;
   if(decs(r)!==1){T.tries++;T.fb=fb('The thermometer has lines every 1 °C, so record <b>one</b> estimated digit past the lines (for example, between 21 and 22 you might read 21.6).','bad');A11Y.say(T.fb);act();return}
   if(Math.abs(r.v-Ts)>0.25){T.tries++;T.fb=fb(Math.abs(r.v-Ts)<1.2?'Close, but look again: estimate how far between the two lines the top of the red column is.':'That is not what the thermometer shows. Find the numbered lines above and below the top of the red column.','bad');A11Y.say(T.fb);act();return}
   T.ok=true;T.fb='';say('Temperature recorded. Now look up the density of water at that temperature.','ok');act()});
- on('dRhoB',()=>{const R=V.rho,raw=$('dRho').value.trim(),r=readNum(raw);R.rec=raw;if(isNaN(r.v)){R.fb=fb(r.msg,'bad');A11Y.say(R.fb);act();return}
+ on('dRhoB',()=>{const R=V.rho,raw=$('dRho').value.trim(),r=readNum(raw);R.rec=Lab1A.num(raw);if(isNaN(r.v)){R.fb=fb(r.msg,'bad');A11Y.say(R.fb);act();return}
   const T=+V.temp.rec,w=tableRho(T);
   if(Math.abs(r.v-w)<5e-7){R.ok=true;R.fb='';say('Density recorded. Last: write down where it came from.','ok');act();return}
   R.tries++;R.fb=fb(r.v>100?'Use g/mL (about 0.997), not kg/m³.':Math.abs(r.v-tableRho(Math.floor(T)))<5e-7&&T%1?'That is the whole-degree value. Use the column for your tenths too.':DW.some((_,i)=>Math.abs(r.v-tableRho(11+i/10))<5e-7)?`That is the density at a different temperature. Find row ${Math.floor(T)} and column .${Math.round((T%1)*10)}.`:'Copy all 6 decimals from the table for your temperature.','bad');A11Y.say(R.fb);act()});
  on('dCiteB',()=>{const C=V.cite;C.rec=$('dCite').value.trim();if(!/handbook|crc/i.test(C.rec)||wordCount(C.rec)<3){C.fb=fb('Name the book the table came from (its full title and edition).','bad');A11Y.say(C.fb);act();return}
   C.ok=true;C.fb='';V.phase='done';say('','');act()});
- on('tHint',()=>sayHint(hintVol(),'warn'))}
+ on('tHint',()=>sayHint(hintVol(),'warn'));
+ /* Enter in the temperature, density or citation box records it (student-eye fix 2026-12-02) */
+ ['tRd','dRho','dCite'].forEach(id=>{const e=$(id);if(e&&!e.onkeydown)e.onkeydown=ev=>{if(ev.key==='Enter'&&$(id+'B')){ev.preventDefault();$(id+'B').click()}}})}
 function hintVol(){const V=S.vol,b=S.bal,d=curD(),dv=V.dev;
  if(V.phase==='empty')return Math.abs(balRead())>0.00005&&!b.load?'With nothing on the pan, tap Tare (zero) so it reads 0.0000 g.':!b.load?'Place the dry beaker on the pan.':'Copy the display, all 4 decimals. Do not tare with the beaker on.';
  if(V.phase==='weigh')return !b.load?'Place the weighing beaker on the pan. Do not tare it: you want beaker + water.':V.rej?'If the water did not all go in, or you measured the wrong amount, the mass cannot be fixed on the balance. Pour it out, dry the beaker, and redo this trial.':'Copy the display, all 4 decimals.';
@@ -870,7 +873,7 @@ Object.assign(CALC,{
  pGe:{lab:'Gexp (3 decimals)',want:pGexpW,dec:3,tolAbs:0.002,hints:()=>['Gexp = |x(suspect) − average| ÷ standard deviation.','Use your unrounded average and std dev from above. Round Gexp to 3 decimals.'],wrong:v=>{const a=uV('pA',0),s=uV('pS',1),x=uV('pX',0);return Math.abs(v-(x-a))<0.002?'Divide by the standard deviation.':Math.abs(v-s/Math.abs(x-a))<0.002?'Flipped: |x − average| goes on top.':null}},
  pFS:{lab:'Final standard deviation (g)',want:()=>stdev(pFinal()),sdr:true,why:()=>'The final numbers use only the pennies that stayed in, rounded to 1 significant figure.',hints:()=>['If the suspect was rejected, use the other 8 pennies. If it was accepted, use all 9.','Round it to one significant figure.'],wrong:v=>Math.abs(v-round1sf(stdev(rejected()?pM():pRest())))<1e-12?(rejected()?'The outlier was rejected: leave it out of the final numbers.':'The suspect was accepted: keep all 9.'):Math.abs(v-round1sf(popsd(pFinal())))<1e-12?'That is σₓ. Use sₓ.':null},
  pFA:{lab:'Final average mass (g)',want:()=>mean(pFinal()),avg:()=>decOf(stdev(pFinal())),why:()=>'Same pennies as the final standard deviation, rounded to the same decimal place.',hints:()=>['Same pennies as the final standard deviation.','Your average ends at the same decimal place as your final standard deviation.'],wrong:v=>Math.abs(v-mean(rejected()?pM():pRest()))<0.01?(rejected()?'Leave the rejected penny out.':'Keep all 9 pennies.'):null}});
-function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value.trim();c.tried[k]=true;
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=Lab1A.num(el.value);c.tried[k]=true;
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
  if(def.dec!=null){const tol=def.tolAbs!=null?def.tolAbs:0.5*10**-def.dec;ok=Math.abs(r.v-w)<=tol+1e-9;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: write it with exactly <b>${def.dec} decimal places</b>.`}}

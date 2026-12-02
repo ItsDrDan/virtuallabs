@@ -118,7 +118,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 #loopG{transition:transform .6s ease}
 #report{display:none}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
-@media(max-width:760px){.bench{grid-template-columns:1fr}.calcgrid{grid-template-columns:1fr}}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
  .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
 @media(max-width:430px){.two{grid-template-columns:1fr}}
@@ -156,7 +156,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .cfb{grid-column:1/-1}
 .detect td:nth-child(n+2){font-family:ui-monospace,Menlo,Consolas,monospace}
 @media(max-width:760px){.cgrid{grid-template-columns:1fr 1fr}}
-@media(max-width:900px){.bench{grid-template-columns:1fr}}/* a11y kit v1: one column below 900 px, same as the kit's sticky picture */
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}/* a11y kit v1: one column below 900 px, same as the kit's sticky picture */
 @media(max-width:430px){.cgrid{grid-template-columns:1fr}}
 @media print{
  body{background:#fff}.app>*:not(#report){display:none!important}#report{display:block!important}
@@ -199,6 +199,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
+.bench>*,.benchgrid>*,.specbench>*{min-width:0} /* phone: a wide table scrolls in its own box, the bench never gets wider than the screen (student-eye fix 2026-12-02) */
 </style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
 @media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
 <script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
@@ -247,7 +248,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=2"></script>
+<script src="../shared/lab1a.js?v=3"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -280,7 +281,7 @@ const fresh=()=>{const env=makeEnv();const u=(qs.get('u')||'').toUpperCase();ret
  P_rec:'',unk_rec:'',foil:null,empty_rec:'',hole:false,trials:[],cur:0,restarts:0,
  water:{waste:null,fill:null,lid:false,dried:false,bal:null,rec:'',plate:null},
  calc:{v:{},ok:{},as:{},tried:{},fb:{},h:{}},ans:['',''],ansAssist:[0,0],detective:false,sent:null}};
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+let S;try{S=Object.assign(fresh(),Lab1A.cleanSaved(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=fresh()}Lab1A.unitStrip();   /* typed units: 0.1164 g is stored as 0.1164 (student-eye fix 2026-12-02) */
 if(qs.has('reset')){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
@@ -293,7 +294,7 @@ function readNum(raw){
  const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
  s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
  s=s.replace(/(g\/mol|mol|atm|inHg|in\.?Hg|mL|L|K|°C|C|g|%)$/i,'');
- const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number.'};
+ const v=Number(s);return isFinite(v)&&s!==''?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'Type only the number.'};
 }
 /* sig figs as typed (trailing zeros without a decimal point are not significant) */
 /* ---------- scientific-notation helper (×10ⁿ / ± buttons + live preview) ---------- */
@@ -489,12 +490,12 @@ function renderSetup(){
  if($('plateBtn'))$('plateBtn').onclick=()=>{if(S.plate.on){toast('Leave it on: you need the hot bath for the trials.');return}
   if(!S.therm||!S.stir){toast('Choose the thermometer spot and the stirrer first.');return}
   S.plate.on=true;S.plate.T0=bathT();S.plate.t0=S.clock;save();renderSetup();A11Y.say('The hot plate and stirrer are on. The bath is heating.')};
- if($('pBtn'))$('pBtn').onclick=()=>{const raw=$('pRec').value;const r=readNum(raw);S.P_rec=raw.trim();const no=m=>{put('pFb',fb(m,'bad'));A11Y.invalid($('pRec'),true,'pFb')};
+ if($('pBtn'))$('pBtn').onclick=()=>{const raw=$('pRec').value;const r=readNum(raw);S.P_rec=Lab1A.num(raw);const no=m=>{put('pFb',fb(m,'bad'));A11Y.invalid($('pRec'),true,'pFb')};
   if(isNaN(r.v)){no(r.msg);return}
   if(Math.abs(r.v-S.env.P)>0.001){no(Math.abs(r.v*25.4/760-1)<0.05&&r.v<2?'Record the reading in inches of mercury, exactly as the station shows it. You convert later.':'Copy the barometer reading exactly as the weather station shows it.');return}
   if(sigFigs(r)<4){no('Keep every digit the station shows (4 significant figures).');return}
   S.P_OK=true;save();render();A11Y.say('Pressure recorded. Next: make a foil lid.')};
- if(S.foil&&!S.empty_OK)wireBalance((raw,v)=>{S.empty_rec=raw;S.empty_OK=true;BAL.ctx=null;save();render();toast('Empty flask + lid recorded.');A11Y.say('Empty flask and lid recorded.')});
+ if(S.foil&&!S.empty_OK)wireBalance((raw,v)=>{S.empty_rec=Lab1A.num(raw);S.empty_OK=true;BAL.ctx=null;save();render();toast('Empty flask + lid recorded.');A11Y.say('Empty flask and lid recorded.')});
  wire();
 }
 
@@ -686,7 +687,7 @@ function renderTrials(){
   if(isNaN(r.v)){no(r.msg);return}
   if(decs(r)!==1){no('Record the temperature to the tenths place, the way the thermometer shows it (for example, 96.4).');return}
   if(!RECENT.temp.some(x=>Math.abs(x-r.v)<0.051)){no('That’s not what the thermometer shows right now. Copy the reading.');return}
-  t.Trec=raw.trim();t.TrecL=t.step==='heat'?t.L:0;save();renderTrials();if(t.step==='heat'&&t.L>1.5)toast('Recorded. Tip: the Lab Manual says to record it when the liquid is nearly gone.');say(`Temperature recorded: ${esc(t.Trec)} °C.`)};
+  t.Trec=Lab1A.num(raw);t.TrecL=t.step==='heat'?t.L:0;save();renderTrials();if(t.step==='heat'&&t.L>1.5)toast('Recorded. Tip: the Lab Manual says to record it when the liquid is nearly gone.');say(`Temperature recorded: ${esc(t.Trec)} °C.`)};
  if($('pause'))$('pause').onclick=()=>{PAUSED=!PAUSED;$('pause').textContent=PAUSED?'▶ Resume the clock':'⏸ Pause the clock';const sp=$('speed');if(sp)sp.textContent=speedText(t);lastTs=performance.now();
   say(PAUSED?`Paused. In the flask: ${liqWords(t.L)}. Bath ${(THERMO??thermoRead()).toFixed(1)} °C.`:'The clock is running again.')};
  /* Batch 5 (B7): out of the bath with the clamp. A bare hand gets a burn warning (safety) and the flask stays in; the clock keeps running.
@@ -852,7 +853,7 @@ function renderWater(){const st=$('station');const W=S.water;let body='';
  /* a11y kit v1: toggle buttons, not checkboxes (iOS quick taps miss checkboxes) */
  if($('lid'))$('lid').onclick=()=>{W.lid=!W.lid;save();renderWater();A11Y.say(W.lid?'The foil lid is back on.':'The foil lid is off.')};
  if($('wdry'))$('wdry').onclick=()=>{W.dried=!W.dried;W.trueM=null;save();const b=$('wdry');b.setAttribute('aria-pressed',W.dried);b.querySelector('.box').textContent=W.dried?'✓':'';A11Y.say(W.dried?'The outside of the flask is dry.':'Not dried.')};
- if(W.bal&&!W.recOK&&W.fill&&W.lid)wireBalance((raw)=>{W.rec=raw;W.recOK=true;BAL.ctx=null;save();render();toast('Mass with water recorded.');A11Y.say('Mass with water recorded. Next: clean up the hot plate.')});
+ if(W.bal&&!W.recOK&&W.fill&&W.lid)wireBalance((raw)=>{W.rec=Lab1A.num(raw);W.recOK=true;BAL.ctx=null;save();render();toast('Mass with water recorded.');A11Y.say('Mass with water recorded. Next: clean up the hot plate.')});
  wire();
 }
 
@@ -882,9 +883,9 @@ const CALC={
 [0,1,2,3].forEach(i=>{
  CALC['m'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].m,dec:4,hints:d=>[`Condensed liquid = (flask + lid + liquid) − (empty flask + lid)`,`${d.tr[i].mass.toFixed(4)} g − ${d.E.toFixed(4)} g = …  (4 decimal places)`],
   wrong:(v,d)=>close(v,d.tr[i].mass,0.001)?'Subtract the empty flask + lid mass.':close(v,-d.tr[i].m,0.001)?'Subtract the other way: (flask + liquid) − (empty).':null};
- CALC['n'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].n,sf:6,hints:d=>[`PV = nRT, so n = PV ÷ RT. Use P in atm, V in L, T in K, R = 0.08206 L·atm/(mol·K).`,`n = (${sfmt(d.atm,6)} atm × ${sfmt(d.V,6)} L) ÷ (0.08206 × ${d.tr[i].T.toFixed(2)} K)`,`Don’t round P or V before this step. Give 6 significant figures.`],
+ CALC['n'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].n,sf:6,hints:d=>[`PV = nRT, so n = PV ÷ RT. Use P in atm, V in L, T in K, R = 0.08206 L·atm/(mol·K).`,`n = (${cdone('P')?sfmt(d.atm,6)+' atm':'your P in atm'} × ${cdone('V')?sfmt(d.V,6)+' L':'your V in L'}) ÷ (0.08206 × ${i>0||cdone('TK')?d.tr[i].T.toFixed(2)+' K':'your T in K'})`,`Don’t round P or V before this step. Give 6 significant figures.`],
   wrong:(v,d)=>{const t=d.tr[i];return close(v,d.atm*d.V/(R*t.Tc),0.003)?'T must be in kelvin (°C + 273.15).':close(v,d.atm*d.V*1000/(R*t.T),0.003)?'V must be in liters.':close(v,d.atm*d.V/(8.314*t.T),0.003)?'Use R = 0.08206 L·atm/(mol·K) with atm and L.':close(v,R*t.T/(d.atm*d.V),0.003)?'Flipped: n = PV ÷ RT.':null}};
- CALC['M'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].M,sf:6,hints:d=>[`Molar mass = grams ÷ moles`,`${d.tr[i].m.toFixed(4)} g ÷ ${sfmt(d.tr[i].n,6)} mol = …  (6 significant figures)`],
+ CALC['M'+i]={lab:`Trial ${i+1}`,want:()=>data().tr[i].M,sf:6,hints:d=>[`Molar mass = grams ÷ moles`,`${cdone('m'+i)?d.tr[i].m.toFixed(4)+' g':'your liquid mass (g)'} ÷ ${cdone('n'+i)?sfmt(d.tr[i].n,6)+' mol':'your moles'} = …  (6 significant figures)`],
   wrong:(v,d)=>close(v,d.tr[i].n/d.tr[i].m,0.003)?'Flipped: grams ÷ moles.':close(v,d.tr[i].mass/d.tr[i].n,0.003)?'Use the condensed liquid mass, not the flask mass.':null}});
 Object.assign(CALC,{
  avg:{lab:'Average molar mass (g/mol)',want:()=>mean(stuM()),sf:6,hints:()=>[`Add your four molar masses and divide by 4.`,`(${stuM().map(x=>sfmt(x,6)).join(' + ')}) ÷ 4 = …  (6 significant figures)`],
@@ -896,9 +897,9 @@ Object.assign(CALC,{
  gcrit:{lab:'G_crit (4 values, 95 %)',want:()=>GCRIT,dec:3,hints:()=>[`Look up Table 2 (Critical Values for G) in the Lab Manual: 4 values.`],
   wrong:v=>Math.abs(v-GCRIT)<0.01?'Copy all 3 decimals from the table: 1.463.':[1.672,1.822,1.938,2.032,2.110,2.176].some(x=>Math.abs(v-x)<0.001)?'That’s the value for more trials. You have 4 values.':null},
  gexp:{lab:'G_exp',want:()=>{const s=stats();return Math.abs(s.sus-s.avg)/s.sd},dec:3,tol:0.0015,
-  hints:()=>{const s=stats();return [`G_exp = |x_suspect − average| ÷ sₓ`,`|${sfmt(s.sus,6)} − ${sfmt(s.avg,6)}| ÷ ${sfmt(s.sd,6)} = …  Round to 3 decimal places.`]},
+  hints:()=>{const s=stats();return [`G_exp = |x_suspect − average| ÷ sₓ`,`|${cdone('sus')?sfmt(s.sus,6):'x_suspect'} − ${cdone('avg')?sfmt(s.avg,6):'average'}| ÷ ${cdone('sd')?sfmt(s.sd,6):'sₓ'} = …  Round to 3 decimal places.`]},
   wrong:v=>{const s=stats(),top=Math.abs(s.sus-s.avg);return close(v,top,0.002)?'Divide by sₓ too.':close(v,top/popsd(stuM()),0.002)?'Use sₓ (÷ n − 1), not σₓ (÷ n).':null}},
- dec:{lab:'Accept or reject the outlier?',choice:true,hints:()=>{const s=stats();return [`If G_exp > G_crit, reject the outlier. If G_exp < G_crit, keep it.`,`Compare your G_exp with G_crit = 1.463.`]}},
+ dec:{lab:'Accept or reject the outlier?',choice:true,hints:()=>{const s=stats();return [`If G_exp > G_crit, reject the outlier. If G_exp < G_crit, keep it.`,`Compare your G_exp with ${cdone('gcrit')?'G_crit = 1.463':'your G_crit from Table 2'}.`]}},
  favg:{lab:'Final average molar mass (g/mol)',want:()=>stats().favg,tol:0.02,
   hints:()=>{const s=stats();return [s.rej?'You rejected the outlier: average only the other 3 values.':'You kept every value: the final average is the same average, just rounded.',`Round your final sₓ to 1 significant figure, then round the average to that same decimal place.`]}},
  fsd:{lab:'Final standard deviation, sₓ',want:()=>stats().fsd,sf1:true,hints:()=>{const s=stats();return [s.rej?'Recalculate sₓ with only the 3 values you kept.':'Same sₓ as before (no value rejected).',`Round it to 1 significant figure.`]},
@@ -911,7 +912,7 @@ const UNIT={P:'atm',V:'L',TK:'K',m:'g',n:'mol',M:'g/mol',avg:'g/mol',sd:'g/mol',
 function wants(k){const def=CALC[k],u=UNIT[k]||UNIT[k.replace(/\d$/,'')],parts=[];
  const n=def.sf1?'1 significant figure':def.sf?def.sf+' significant figures':def.dec!=null&&k!=='favg'?def.dec+' decimal places':k==='favg'?'the same decimal place as your final sₓ':'';
  return 'This box wants '+(u?u:'a number with no unit')+(n?', with '+n:'')+'.'}
-function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=el.value;c.tried[k]=true;const d=data();
+function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=Lab1A.num(el.value);c.tried[k]=true;const d=data();
  if(def.choice){c.ok[k]=c.v[k]===(stats().rej?'Rejected':'Accepted');c.fb[k]=c.ok[k]?fb(`✅ Correct: ${c.v[k]}. If G_exp is bigger than G_crit, reject. Otherwise accept.`,'good'):fb('Compare: if G_exp is bigger than G_crit, reject. Otherwise accept.'+tryNote(k,!!c.v[k]),'bad');return}
  const sp=sciParts(c.v[k]);if(sp&&(!sp.e||sp.e==='-')){c.fb[k]=fb('Type the exponent after ×10^ (tap ± for a negative exponent).','bad');return}
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
@@ -1183,7 +1184,7 @@ window.Exp6a={get S(){return S},set S(v){S=v},render,save,fresh,go,clockStep,cur
 const tourKey=()=>S.station;
 const TOURS={
  setup:[['#station .steps','Your setup steps. The one marked ▶ is next.'],['#station .panel','Work down the page one numbered box at a time. The next box opens when you finish one.'],['#plateBtn','Turn the hot plate on first, so the bath heats while you do the rest.'],['#thermo','The bath thermometer. The flask can go in once the bath is at least 85 °C.']],
- trials:[['#station .trialtabs','Four trials. Each tab is one trial, and you can come back to any of them.'],['#station .scene','The bench: the water bath, your flask, and the thermometer. The clock runs sped up while you wait.'],['#station .panel','The controls for the step you are on.'],['#pvBox','🔬 Particle view: air and vapor inside the flask versus the room. Tap its title to hide it.']],
+ trials:[['#station .trialtabs','Four trials, one after another. Each label is one trial: ✓ means it is done.'],['#station .scene','The bench: the water bath, your flask, and the thermometer. The clock runs sped up while you wait.'],['#station .panel','The controls for the step you are on.'],['#pvBox','🔬 Particle view: air and vapor inside the flask versus the room. Tap its title to hide it.']],
  water:[['#station .panel','Find the flask’s volume: fill it with water and weigh it. Then clean up.']],
  calc:[['#station .calcsec','The same boxes and rounding as the MyOpenMath Results page. Every value comes from 📓 Your data. Tap 💡 Hint for the next step.']],
  disc:[['#station .qbox','Answer each question in your own words (pasting is off). The checklist under each box shows the key ideas you covered.'],['#det','🔍 Lab detective: see what really happened in each trial.']],

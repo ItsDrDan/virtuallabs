@@ -121,7 +121,7 @@ textarea{width:100%;min-height:110px;border:2px solid #9fb6c8;border-radius:14px
 .pv>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.pv canvas{display:block;width:100%;height:auto;border-radius:12px;border:2px solid #d7e2ec;margin:6px 0}
 .pvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.pvleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "vid" "src"}}
-@media(max-width:900px){.bench{grid-template-columns:1fr}}/* a11y kit v1: one column below 900 px, same as the kit's sticky picture */
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}/* a11y kit v1: one column below 900 px, same as the kit's sticky picture */
 @media(max-width:760px){.calcgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.modes{grid-template-columns:1fr 1fr;gap:8px}.mode{grid-template-columns:34px 1fr;min-height:52px;padding:8px}.mode .ic{width:32px;height:32px;font-size:17px;border-radius:9px}.mode b{font-size:14.5px}.mode small{display:none}.mode small:has(.done){display:block}.mode small .sep,.mode small .desc{display:none}
  .app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:64px;flex-basis:64px}.toprow h2{font-size:22px}.prompt{font-size:17px}.readout{font-size:24px}}
@@ -168,6 +168,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pvbar{display:flex;justify-content:flex-end;margin-top:4px}
 .pvpause{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14.5px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
 /* ==== end a11y kit v1 CSS ==== */
+.bench>*,.benchgrid>*,.specbench>*{min-width:0} /* phone: a wide table scrolls in its own box, the bench never gets wider than the screen (student-eye fix 2026-12-02) */
 </style><style>/* PDF check 2026-12-01: printed text at least 9 pt (12 px) for the help-used note, pre-lab line and license line; the license line never starts a page by itself; a gap between tables that follow each other. Print only. */
 @media print{#report small{font-size:12px}#report .licline{font-size:12px!important;break-before:avoid;page-break-before:avoid}#report table+table{margin-top:10px}}</style>
 <script>/* Browser check 2026-12-01: inside Canvas the frame grows to the lab's full height, so "vh" means the whole lab (4,000+ px), not the screen. Mark the page so the pictures and dialogs below use fixed sizes there. Standalone pages are unchanged. */
@@ -223,7 +224,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=2"></script>
+<script src="../shared/lab1a.js?v=3"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts. Paste the /exec URL of the Virtual Lab Reports Apps Script here.
@@ -276,7 +277,7 @@ const fresh=()=>({station:'prep',name:'',email:'',mine:null,sol:{},loop:{residue
  unknown:{id:SALTS[Math.floor(Math.random()*SALTS.length)].id,guess:null,tries:0},calc:{},plot:{},
  ans:['','','','','',''],ansAssist:[0,0,0,0,0,0],dq4:{lam:DQ_LAMS[Math.floor(Math.random()*DQ_LAMS.length)],v:'',ok:false,as:false},
  started:new Date().toISOString(),flameNow:null,flameMix:null,sent:null});
-let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+let S;try{S=Object.assign(fresh(),Lab1A.cleanSaved(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){S=fresh()}Lab1A.unitStrip();   /* typed units: 0.1164 g is stored as 0.1164 (student-eye fix 2026-12-02) */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{statScan()}catch(e){}};   /* statScan: anonymous practice stats, below */
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
 
@@ -289,7 +290,7 @@ function readNum(raw){
  const sciForm=/[eE][+-]?\d|(×|x|X|\*)10/.test(s);
  s=s.replace(/(?:×|x|X|\*)10\^?\(?(-?\d+)\)?/,'e$1');
  s=s.replace(/(kJ\/mol|kj\/mol|g\/mol|Hz|hz|s-1|s\^-1|\/s|nm|J|g|M)$/,'');
- const v=Number(s);return isFinite(v)?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'I could not read that number. For powers of ten, tap ×10ⁿ and type the exponent (6.022 ×10ⁿ 23). In MyOpenMath, type it as 6.022E23.'};
+ const v=Number(s);return isFinite(v)?{v,sci:sciForm,mant:s.split(/e/i)[0]}:{v:NaN,msg:'Type only the number. For powers of ten, tap ×10ⁿ and type the exponent (6.022 ×10ⁿ 23). In MyOpenMath, type it as 6.022E23.'};
 }
 /* sig figs of what was typed (Dr. Dan's rule: trailing zeros without a decimal point are not significant) */
 /* ---------- scientific-notation helper (×10ⁿ / ± buttons + live preview) ---------- */
@@ -307,6 +308,9 @@ function wireSci(root){root.querySelectorAll('[data-sx],[data-sn]').forEach(b=>{
 const prettyNum=raw=>{const p=sciParts(raw);return p&&p.e?`${esc(p.m)} × 10<sup>${esc(supE(p.e))}</sup>`:esc(raw||'')};
 const momNum=raw=>{const p=sciParts(raw);return p&&p.e?esc(p.m+'E'+p.e.replace(/^\+/,'')):esc(raw||'')};
 const {sigFigs}=Lab1A.fmt;   /* ../shared/lab1a.js */
+/* student-eye fix 2026-12-02: "260" for 259.66 counts as 2 significant figures (Dr. Dan's rule), so say why */
+const zeroEnd=r=>!!r&&!r.sci&&/^[-+]?\d*[1-9]\d*0+$/.test(String(r.mant||''));
+const ZERO_END='A whole number that ends in 0 does not show its last significant figure. Give one more digit.';
 const sci=(v,sf=3)=>{const e=Math.floor(Math.log10(Math.abs(v)));const m=v/10**e;return m.toFixed(sf-1)+'×10<sup>'+e+'</sup>'};
 const eform=(v,sf=3)=>v.toExponential(sf-1).replace('e+','E').replace('e','E');
 const close=(a,b,tol)=>Math.abs(a-b)<=Math.abs(b)*tol;
@@ -446,7 +450,7 @@ function renderWeigh(){
   $('redo').onclick=()=>{delete o.M;delete o.mass;delete o.vol;delete o.salt;delete o.tare;delete o.boat;BAL=newBal();save();render();clearSticky()};wireGo();return;
  }
  const target=myGrams(s);const inRange=Math.abs(BAL.reading-target)<=0.05;
- const steps=[['Put a weigh boat on the balance',true],['Tare the balance',BAL.tared],[`Add ${s.f} until you are within 0.05 g of ${target.toFixed(2)} g`,BAL.step!=='weigh'],
+ const steps=[['Put a weigh boat on the balance',true],[BAL.step!=='weigh'&&!BAL.tared?'Tare the balance (skipped)':'Tare the balance',BAL.tared||BAL.step!=='weigh'],   /* student-eye fix 2026-12-02: past the balance, ▶ moves on */[`Add ${s.f} until you are within 0.05 g of ${target.toFixed(2)} g`,BAL.step!=='weigh'],
   ['Transfer to the 100 mL volumetric flask',BAL.step==='fill'],['Fill the flask to the mark',false],['Stopper it and mix',false]];
  const nowIdx=steps.findIndex(x=>!x[1]);
  area.innerHTML=`<div class="qbox"><b>Step B. Make your ${s.f} flask.</b> Weigh out <b>your</b> number: <b>${target.toFixed(2)} g</b> (from Step A) in 100.00 mL.</div>
@@ -473,7 +477,9 @@ function renderWeigh(){
   $('transfer').onclick=()=>{BAL.rec=BAL.reading;BAL.step='fill';BAL.water=0;BAL.hint=0;renderWeigh();clearSticky();A11Y.say('Transferred to the 100 mL volumetric flask. Now add water.')};
  }else{
   const ruin=msg=>{S.ruined=(S.ruined||0)+1;save();BAL=newBal();renderWeigh();
-   const f=$('weighArea').querySelector('.qbox');if(f)f.insertAdjacentHTML('afterend',`<div class="fb bad">${msg}</div>`);A11Y.say(msg)};
+   const f=$('weighArea').querySelector('.qbox');if(f)f.insertAdjacentHTML('afterend',`<div class="fb bad" id="ruinMsg">${msg}</div>`);A11Y.say(msg);
+   /* student-eye fix 2026-12-02: the reason was drawn above the top of a phone screen; bring it into view (no scrollIntoView: Canvas frame) */
+   const rm=$('ruinMsg');if(rm){const r=rm.getBoundingClientRect();if(r.top<8||r.bottom>innerHeight)window.scrollBy(0,r.top-12)}if(!/overflowed/.test(msg))toast('Too much water. Start again from the weighing.')};
   const fill=(add,what)=>{BAL.water=Math.round((BAL.water+add)*1000)/1000;BAL.dropped=add<1;
    if(BAL.water>104){toast('The flask overflowed.');ruin('⚠️ The flask overflowed. This solution is ruined: dump it in the aqueous waste and make it again, starting from the weighing.');return}
    renderWeigh();A11Y.say(`${what}. Flask: ${levelWords()}`)};
@@ -520,7 +526,9 @@ function balanceSVG(s){const pile=Math.min(1,BAL.added/s.grams);const crystal=s.
  <path d="M146 150 L254 150 L242 165 L158 165 Z" fill="#f7fafd" stroke="#9fb0c4" stroke-width="1.5" stroke-linejoin="round"/>
  ${pile>0?`<path d="M${200-18-pile*40} 151 Q200 ${148-pile*22} ${200+18+pile*40} 151 Z" fill="${crystal}" stroke="#c8ced8" stroke-width="1"/>`:''}
  <path d="M84 70 L110 70 L84 110 Z" fill="#fff" opacity=".12"/>
- <text x="200" y="30" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${s.f}</text></svg>`}
+ <text x="200" y="30" text-anchor="middle" fill="#cfe0ef" font-size="14" font-family="Inter,system-ui,sans-serif">${svgF(s.f)}</text></svg>`}
+/* student-eye fix 2026-12-02: HTML <sub> inside SVG <text> was thrown out ("CuCl" and a stray "2"); SVG uses a tspan */
+function svgF(f){return String(f).replace(/<sub>(\d+)<\/sub>/g,'<tspan baseline-shift="sub" font-size="10">$1</tspan>')}
 function flaskSVG(s){const f=Math.min(1.045,BAL.water/100);const tint=s.id==='CuCl2'?'#5fc2d6':'#a9d4ff';
  // volumetric flask: flat-bottomed pear bulb, long narrow neck, ring mark at y=74
  const shape='M188 34 L188 140 C188 152 176 158 162 168 C130 190 118 214 122 236 C126 256 146 266 200 266 C254 266 274 256 278 236 C282 214 270 190 238 168 C224 158 212 152 212 140 L212 34 Z';
@@ -589,7 +597,7 @@ function renderFlame(){
   <div class="status">${loopText()} <span class="pill ${S.loop.hot?'bad':'good'}">${S.loop.hot?'🔥 Loop is hot':'❄️ Loop is cool'}</span></div>
   <div class="btnrow"><button type="button" class="btn lab hold" id="bClean" aria-pressed="false">🔥 Clean: hold in the flame</button><button class="btn lab" id="bCool">💧 Cool in water</button></div>
   <p class="prompt" style="margin-top:12px">Pick a solution</p>
-  <div class="chips">${SALTS.map(s=>`<button class="chip ${SEL===s.id?'on':''} ${tested.includes(s.id)?'done':''}" data-sel="${s.id}" aria-pressed="${SEL===s.id}">${s.f}${tested.includes(s.id)?'<span class="sr"> (recorded)</span>':''}</button>`).join('')}
+  <div class="chips">${SALTS.map(s=>`<button class="chip ${SEL===s.id?'on':''} ${tested.includes(s.id)?'done':''}" data-sel="${s.id}" aria-pressed="${SEL===s.id}">${s.f}${tested.includes(s.id)?((S.obs[s.id]||{}).matched===false?' <small>(test again)</small>':'<span class="sr"> (recorded)</span>'):''}</button>`).join('')}
    <button class="chip ${SEL==='UNK'?'on':''} ${S.unknown.guess===S.unknown.id?'done':''}" data-sel="UNK" aria-pressed="${SEL==='UNK'}" ${all?'':'disabled'} title="${all?'':'Test all seven first'}">❓ Unknown${all?'':'<span class="sr"> (opens after all seven are recorded)</span>'}</button></div>
   <div class="btnrow"><button class="btn lab" id="bDip" ${SEL?'':'disabled'}>🧪 Dip loop</button><button class="btn check" id="bFlame">Into the flame 🔥</button></div>
   <div id="flameFb" data-obs tabindex="-1"></div>
@@ -749,6 +757,8 @@ function recordObs(id){
  const rf=okColor?`<div class="fb good">✅ Recorded <b>${c[0]}, ${r.v} nm</b> for ${s.f}. That matches what observers report.<br><small>${s.why}</small>
   <div class="class">👥 Classmates (${s.cls.n} reports): ${s.cls.c}; wavelengths ${s.cls.l} nm.</div></div>`:colorMissFb(s,c[0],S.obs[id].na);
  renderFlame();$('flameFb').innerHTML=rf+(testedIds().length===SALTS.length&&!S.unknown.guess?'<div class="fb info">All seven recorded! The <b>❓ Unknown</b> is now open. Your instructor prepared it from one of the seven salts.</div>':'');wireColorShow($('flameFb'));buildModes();A11Y.say($('flameFb').innerHTML);
+ /* student-eye fix 2026-12-02: on a phone the result (and what to do next) was drawn far above the screen: bring it into view */
+ {const e=$('flameFb'),r=e&&e.getBoundingClientRect();if(r&&(r.top<8||r.top>innerHeight*0.7))window.scrollBy(0,r.top-12)}
 }
 /* Batch 6: a color MyOpenMath won't accept gets a reason that points at WHAT TO LOOK AT, never at the expected color.
    The expected colors (and the classmates' line and the OpenStax "why", which name them) open only with 👀 Show answer after 3 misses. */
@@ -940,7 +950,7 @@ function want(id){const nm=lamOf(id);return {lam:nm,nu:nuOf(nm),J:JOf(nm),E:EOf(
 function checkRow(id){
  const c=S.calc[id];const w=want(id);c.tried=c.tried||{};const msgs=[];
  ['nu','J','E'].forEach(k=>{const el=$(k+'_'+id);if(el)c[k]=el.value});
- const sf=(r,k,label)=>{if(sigFigs(r)<3){msgs.push(`${label}: the value is right, but MyOpenMath wants at least 3 significant figures.`);return false}return true};
+ const sf=(r,k,label)=>{if(sigFigs(r)<3){msgs.push(`${label}: the value is right, but MyOpenMath wants at least 3 significant figures.${zeroEnd(r)?' '+ZERO_END:''}`);return false}return true};
  if(!c.ok.nu){const pn=sciParts(c.nu);if(!c.nu)msgs.push('ν: fill in the frequency.');else if(pn&&(!pn.e||pn.e==='-'))msgs.push('ν: type the exponent after ×10^.');else{const r=readNum(c.nu);c.tried.nu=true;
   if(isNaN(r.v))msgs.push('ν: '+r.msg);
   else if(close(r.v,w.nu,0.01)){if(!r.sci)msgs.push('ν: right value, but MyOpenMath needs scientific notation. Tap ×10ⁿ and type the exponent.');else if(sf(r,'nu','ν'))c.ok.nu=true}
@@ -1008,6 +1018,9 @@ function QUESTIONS(){const ex=extremes();const hi=saltBy(ex.hi),lo=saltBy(ex.lo)
   hint:'Look at your kJ/mol column. Which ion has the biggest number? Which has the smallest? Name both, with their numbers.',
   ideas:[['Purpose and technique (identify metal ions from their emission in a flame)',/(identif|purpose|emission|emit|flame test)/i],['Summarizes several of your colors',/(red|violet|lilac|orange|yellow|green)[^]*(red|violet|lilac|orange|yellow|green)/i],['Names your highest- and lowest-energy ions with their energies (kJ/mol numbers)',new RegExp('(?=[^]*'+ION_RE[hi.id].source+')(?=[^]*'+ION_RE[lo.id].source+')(?=[^]*\\d{3})','i')]],
   sample:`The purpose of this experiment was to identify metal ions by the color of light they emit when heated. I used flame tests with a nichrome loop and a Bunsen burner, and converted each color into a frequency and an energy. I observed: ${SALTS.map(s=>`${s.ion} ${(S.obs[s.id]?.color||'').toLowerCase()}`).join(', ')}. ${hi.ion} emitted the highest-energy light (${EOf(lamOf(hi.id)).toFixed(1)} kJ/mol) and ${lo.ion} emitted the lowest-energy light (${EOf(lamOf(lo.id)).toFixed(1)} kJ/mol).`}]}
+/* student-eye fix 2026-12-02: the footer follows the work as it is typed (finishing with a typed answer used to leave no Go button) */
+const discEndHTML=()=>plotDone()&&qDone()?`<div class="fb good">Graph and discussion done!</div>${nextBtn('report','Go to MyOpenMath & PDFs')}`:'<p class="tip">To finish: plot every point, answer each question with at least a sentence, and get #4 right.</p>';
+function discEndUpd(){const e=$('discEnd');if(!e)return;const h=discEndHTML();if(e.innerHTML!==h){e.innerHTML=h;wireGo()}}
 function renderGraph(){
  const st=$('station');const n=SALTS.filter(s=>S.plot[s.id]?.ok).length;const Q=QUESTIONS();
  if(!PSEL||S.plot[PSEL]?.ok)PSEL=(SALTS.find(s=>!S.plot[s.id]?.ok)||{}).id||null;
@@ -1028,13 +1041,13 @@ function renderGraph(){
   ${dq.ok?'':`<div class="btnrow mini"><button class="btn check" id="dq4c" aria-label="Check: question 4">Check</button><button class="btn hint" id="dq4h" aria-label="Hint: question 4">💡</button>${(dq.tries||0)>=SHOW_AFTER?`<button class="btn show" id="dq4s" aria-label="Show answer: question 4">👀 Show answer</button>`:''}</div>`}<div id="dq4fb">${dq.fb||''}</div></div>
  ${qBlock(4)}
  <h3 style="margin:22px 0 4px">Conclusion</h3>${qBlock(5)}
- ${plotDone()&&qDone()?`<div class="fb good">Graph and discussion done!</div>${nextBtn('report','Go to MyOpenMath & PDFs')}`:'<p class="tip">To finish: plot every point, answer each question with at least a sentence, and get #4 right.</p>'}`;
+ <div id="discEnd">${discEndHTML()}</div>`;
  st.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{PSEL=b.dataset.ps;renderGraph();const w=want(PSEL);A11Y.say(`Now plotting ${saltBy(PSEL).ion}: ${w.lam} nanometers, ${w.E.toFixed(1)} kilojoules per mole.`)});
  $('graph').addEventListener('click',plotTap);
  $('gHint').onclick=()=>{$('gfb').innerHTML=`<div class="hintbox">1. Find the wavelength on the bottom axis (gridlines every 50 nm).<br>2. Go straight up to the energy on the left axis (gridlines every 20 kJ/mol).<br>3. Tap there.${PSEL?`<br>For ${saltBy(PSEL).ion}: x = ${want(PSEL).lam} nm, y is about ${Math.round(want(PSEL).E)} kJ/mol.`:''}</div>`;A11Y.say($('gfb').innerHTML)};
  if($('gShow'))$('gShow').onclick=()=>{if(!PSEL)return;const w=want(PSEL);S.plot[PSEL]={x:w.lam,y:w.E,ok:true,assist:true};save();renderGraph();buildModes()};
  const gc=$('gCurve');if(gc)gc.onclick=()=>{SHOWCURVE=!SHOWCURVE;renderGraph()};
- [0,1,2,4,5].forEach(i=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();ta.oninput=()=>{const was=qDone();S.ans[i]=ta.value;save();if(qDone()!==was)buildModes()}});
+ [0,1,2,4,5].forEach(i=>{const ta=$('ans'+i);ta.onpaste=e=>{e.preventDefault();toast('Pasting is off here. Type your answer in your own words.')};ta.ondrop=e=>e.preventDefault();ta.oninput=()=>{const was=qDone();S.ans[i]=ta.value;save();if(qDone()!==was){buildModes();discEndUpd()}}});
  st.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qc,q=Q[i],t=S.ans[i]||'';
   if(t.trim().length<15){$('qfb'+i).innerHTML='<div class="fb bad">Write at least a full sentence first.</div>';return}
   const got=q.ideas.map(([d,re])=>[d,re.test(t)]);const all=got.every(g=>g[1]);
@@ -1046,10 +1059,10 @@ function renderGraph(){
  st.querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qh;$('qfb'+i).innerHTML=`<div class="hintbox">${Q[i].hint}</div>`;A11Y.say(Q[i].hint)});
  st.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qs;S.ansAssist[i]=1;save();A11Y.say('Sample answer shown below the box.');$('qfb'+i).innerHTML=`<div class="fb info nocopy" oncopy="return false"><b>Sample answer.</b> Read it, then write it in <i>your own</i> words. Your report will say you viewed it.<br>${Q[i].sample}</div>`});
  if(!dq.ok){
-  $('dq4').oninput=()=>{dq.v=$('dq4').value;save()};
-  $('dq4c').onclick=()=>{const r=readNum($('dq4').value);dq.v=$('dq4').value;
+  $('dq4').oninput=()=>{dq.v=Lab1A.num($('dq4').value);save()};
+  $('dq4c').onclick=()=>{const r=readNum($('dq4').value);dq.v=Lab1A.num($('dq4').value);
    if(isNaN(r.v))dq.fb=`<div class="fb bad">${r.msg}</div>`;
-   else if(close(r.v,dqE,0.02)){const f=sigFigs(r);if(f<3||f>4)dq.fb='<div class="fb bad">Right value, but MyOpenMath wants 3 or 4 significant figures.</div>';else{dq.ok=true;dq.fb=`<div class="fb good">✅ Correct. E = hc/λ for one photon (λ in meters), then × N<sub>A</sub> ÷ 1000. Use the same steps with the wavelength MyOpenMath gives you.</div>`}}
+   else if(close(r.v,dqE,0.02)){const f=sigFigs(r);if(f<3||f>4)dq.fb=`<div class="fb bad">Right value, but MyOpenMath wants 3 or 4 significant figures.${zeroEnd(r)?' '+ZERO_END:''}</div>`;else{dq.ok=true;dq.fb=`<div class="fb good">✅ Correct. E = hc/λ for one photon (λ in meters), then × N<sub>A</sub> ÷ 1000. Use the same steps with the wavelength MyOpenMath gives you.</div>`}}
    else if(close(r.v,JOf(dq.lam),0.02))dq.fb='<div class="fb bad">That is one photon in J. Multiply by 6.022×10²³ and divide by 1000.</div>';
    else if(close(r.v,dqE*1000,0.02))dq.fb='<div class="fb bad">That is J/mol. Divide by 1000.</div>';
    else dq.fb='<div class="fb bad">Not quite. This box wants kJ/mol, with 3 or 4 significant figures. Tap 💡 Hint for the first step.</div>';
@@ -1087,7 +1100,7 @@ function plotTap(ev){
 /* =========================================================
    STATION 5: MyOpenMath entry sheet, PDFs, copy to Dr. Dan
    ========================================================= */
-const typed=(raw,fallback,isSci)=>{const r=readNum(raw);const v=isFinite(r.v)?r.v:fallback;return isSci?eform(v,Math.min(4,Math.max(3,sigFigs(r)||3))):String(raw||'').trim()||v.toFixed(1)};
+const typed=(raw,fallback,isSci)=>{const r=readNum(raw);const v=isFinite(r.v)?r.v:fallback;return isSci?eform(v,Math.min(4,Math.max(3,sigFigs(r)||3))):Lab1A.num(raw||'')||v.toFixed(1)};
 function header(title){const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  return `<section><h1>Mini Experiment: Fire Salt Activity: ${title}</h1><p><b>Name:</b> ${esc(S.name)||'______________________'} &nbsp; <b>Course:</b> CHEM 1A &nbsp; <b>Date:</b> ${date}<br>
  <small>Completed with the Fire Salt Virtual Lab (ItsDrDan), approved by the instructor in place of the in-person activity. ${helpNote()}</small></p></section>`}

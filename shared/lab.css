@@ -92,7 +92,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin-bottom:3px}
 .art-flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .16s ease-in-out infinite alternate}
 .art-flame path+path{animation:flick2 .23s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(1,.96)}to{transform:scale(.985,1.04)}}@keyframes flick2{from{opacity:.92}to{opacity:1}}
-@media(max-width:900px){.bench{grid-template-columns:1fr}.scene svg{max-height:42vh}.ctl .steps li:not(.now){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.scene svg{max-height:42vh}.ctl .steps li:not(.now){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
 .readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;font-weight:700;background:#0d1b24;color:#7ef0b0;border-radius:10px;padding:6px 12px;text-align:right;letter-spacing:.02em}
 .status{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .panel{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
@@ -171,7 +171,7 @@ footer.site{max-width:1200px;margin:24px auto 30px;padding:0 18px;color:var(--mu
  .st{flex:0 0 auto;min-width:132px;min-height:48px;padding:7px 9px;scroll-snap-align:start}.st small{display:none}
  .card{padding:14px}
 }
-#station,.main>.side{min-width:0} /* keeps wide tables inside their .tablewrap on phones */
+#station,.main>.side,.bench>*,.benchgrid>*,.specbench>*{min-width:0} /* keeps wide tables inside their .tablewrap on phones (bench columns too: student-eye fix 2026-12-02, Exp 1a CRC table) */
 .sketches{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.sketches .sk{margin:4px 0;text-align:center;font-size:12.5px}.sketches .sk svg{display:block;margin:0 auto 4px;border:1px solid #d5dee6;border-radius:6px;background:#fff}
 .main>*,.side>*,.side .body{min-width:0}.side .ref{overflow-x:auto}
 .num.go{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.28)}

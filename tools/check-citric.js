@@ -75,7 +75,9 @@ async function robot(page,mode){return page.evaluate(async mode=>{
  for(let n=0;n<4;n++){await click('bNew');const t=L.cur();
   await click('wPaper');await click('wTare');while(L.balRead(t)<0.1)await click(L.balRead(t)<0.09?'wScoop':'wTap');while(L.balRead(t)>0.125)await click('wLess');
   if(L.balRead(t)<0.1){while(L.balRead(t)<0.1)await click('wTap')}
-  $('wRec').value=L.balRead(t).toFixed(4);await click('wRecB');if(!t.w.recOK)throw new Error('mass not recorded: '+$('obs').textContent);
+  $('wRec').value=L.balRead(t).toFixed(4)+(careful?'':' g');await click('wRecB');if(!t.w.recOK)throw new Error('mass not recorded: '+$('obs').textContent);
+  /* student-eye blocker 2026-12-02: the sloppy robot types the unit; the lab must store only the number */
+  if(!/^\d+\.\d{4}$/.test(String(t.w.rec)))throw new Error('typed unit stored with the mass: "'+t.w.rec+'"');
   await click('wPour');if(n===1){await click('wBack');if(!careful)await click('wTare');$('wBk').value=L.balRead(t).toFixed(4);await click('wBkB');if(t.w.back!==2)throw new Error('paper not weighed back: '+$('obs').textContent)}else if(careful)await click('fRinse');await click('fWater');if(careful)await click('fSwirl');
   for(let i=0;i<(careful?2:1);i++)await click('fInd');await click('fGo');await titrate(t)}
  if(L.kept(1).length<4)throw new Error('part 1 trials not kept');

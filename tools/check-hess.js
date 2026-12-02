@@ -21,8 +21,10 @@ async function robot(page,mode,axeAt){return page.evaluate(async([mode,axeAt])=>
   views.push([name,r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' | ')),document.documentElement.scrollWidth])};
  const th=()=>$('thRead').querySelector('span').textContent.replace('🌡️','').replace('°C','').trim();
  const typeRec=async(box,btn,val)=>{$(box).value=val;await click(btn)};
- const recT=async()=>{await typeRec('tRec','tRecB',th())};
- const recM=async()=>{await typeRec('mRec','mRecB',$('balRead').textContent.replace(' g','').trim())};
+ /* student-eye blocker 2026-12-02: the sloppy robot types the unit with the number; the lab must store only the number */
+ const noUnit=()=>{const bad=Object.values(S().runs).flatMap(R=>Object.values(R.rec||{})).find(v=>/[a-z°]/i.test(String(v)));if(bad)throw new Error('typed unit stored: '+bad)};
+ const recT=async()=>{await typeRec('tRec','tRecB',th()+(careful?'':' °C'));noUnit()};
+ const recM=async()=>{await typeRec('mRec','mRecB',$('balRead').textContent.replace(' g','').trim()+(careful?'':' g'));noUnit()};
  const R=()=>L.curRun(),q=s=>document.querySelector(s);
  /* Batch 5: the lab clock runs by itself; the robot pauses it (⏸) and moves time with clockStep, so runs are repeatable */
  const step=async s=>{L.clockStep(s);await tick()};
