@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Shared bench engine check (phase 1, 2026-12-01; phase 2, 2026-12-02). No browser needed.
    - shared/lab1a.js parses and defines window.Lab1A with every piece the labs call;
-   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=5 once, before its own script uses Lab1A;
+   - each of the 12 CHEM 1A labs loads ../shared/lab1a.js?v=6 once, before its own script uses Lab1A;
    - no lab still defines its own copy of a moved piece (so copies don't creep back and fixes are made once);
    - a few number-format spot checks on Lab1A.fmt, and phase 2 spot checks (stopcock rates and words, buret-reader words,
      pipet-neck words, the reader's accept / parallax rules) against the numbers the labs had before the move.
@@ -9,7 +9,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..');
 const LABS=['techniques','measurements','observations','formula','densities','vinegar','citric','volatile','hess','spectra','icecream','firesalt'];
-const TAG='<script src="../shared/lab1a.js?v=5"></script>';   /* v=5: Lab1A.ideas.ok accept rule (2026-12-02) */
+const TAG='<script src="../shared/lab1a.js?v=6"></script>';   /* v=5: Lab1A.ideas.ok accept rule (2026-12-02); v=6: cache bump (2026-12-03) */
 let fails=0;const fail=m=>{fails++;console.log('FAIL '+m)};
 
 /* 1. the shared file */

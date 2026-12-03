@@ -18,7 +18,7 @@
     },
     {
       "what": "Hub art, theme, badges, frame helper (1A copies)",
-      "where": "shared/art.js, fcc.css, badges.js, frame.js"
+      "where": "shared/art.js, shared/fcc.css, shared/badges.js, shared/frame.js"
     }
   ]
 }

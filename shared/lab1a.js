@@ -1,5 +1,5 @@
 /* CHEM 1A make-up labs: shared bench engine, phase 1 (2026-12-01). MIT (see ../LICENSE).
-   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=5"></script>
+   Each lab loads this file just before its own script:  <script src="../shared/lab1a.js?v=6"></script>
    It defines one global, window.Lab1A, and nothing else. It does nothing by itself: every piece runs only when a lab calls it,
    at the same point in the lab's script where the lab's own copy used to be, so timing and order are unchanged.
    Before this file each lab had its own copy of these pieces, and every fix had to be made 12 times.
