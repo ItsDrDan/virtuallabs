@@ -1,0 +1,24 @@
+{
+  "title": "CHEM 1A Make-up Experiments",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 1A",
+  "description": "Make-up virtual labs for CHEM 1A experiments.",
+  "version": "1.0",
+  "status": "working",
+  "display": false,
+  "kind": "not a study game: keep off the Study Hub and the FCC-Chem/tools catalog",
+  "provides": [
+    {
+      "what": "CHEM 1A lab bench engine",
+      "where": "shared/lab1a.js"
+    },
+    {
+      "what": "CHEM 1A lab badges",
+      "where": "shared/badges1a.js"
+    },
+    {
+      "what": "Hub art, theme, badges, frame helper (1A copies)",
+      "where": "shared/art.js, fcc.css, badges.js, frame.js"
+    }
+  ]
+}
