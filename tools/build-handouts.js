@@ -99,8 +99,8 @@ const page = `<!DOCTYPE html>
 <meta name="description" content="Instructor handouts for the 12 CHEM 1A Make-up Experiments: stations, skills, data ranges, answer methods and rounding, and how to use each lab as a make-up. CC BY 4.0.">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../shared/lab.css?v=18"><link rel="stylesheet" href="../shared/fcc.css?v=2">
-<script src="../shared/badges.js?v=1"></script>
+<link rel="stylesheet" href="../shared/lab.css?v=18"><link rel="stylesheet" href="../shared/fcc.css?v=3">
+<script src="../shared/badges.js?v=2"></script>
 <style>
 .doc{max-width:900px;margin:0 auto;padding:24px 18px 40px}
 .doc h1{font-size:clamp(28px,4vw,40px);margin:6px 0 8px;letter-spacing:-.02em}
@@ -173,7 +173,7 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('afterprint', () => { document.body.classList.remove('one'); document.querySelectorAll('.handout.only').forEach(x => x.classList.remove('only')); });
 </script>
-<script src="../shared/frame.js?v=1"></script>
+<script src="../shared/frame.js?v=2"></script>
 </body></html>
 `;
 fs.writeFileSync(path.join(DIR, 'index.html'), page);

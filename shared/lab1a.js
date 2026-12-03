@@ -167,7 +167,7 @@ Lab1A.stats=function(STAT,SEEN,boxes,tech,atReport){
  function techSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=tech()}catch(e){return}const L=log()||{};let n=0;
   R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;send({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
   if(n)put(L)}
- function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=1';s.defer=true;s.dataset.ddtrack='1';
+ function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=2';s.defer=true;s.dataset.ddtrack='1';
   s.onload=()=>{scan();if(STAT.report&&atReport())techSend()};document.head.appendChild(s)}
  return {log,put,send,scan,techSend,loadTrack}};
 
