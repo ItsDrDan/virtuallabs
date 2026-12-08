@@ -83,6 +83,8 @@
 
   window.ddTrack = function (ev) {
     if (ev && ev.game) keep(ev);
+    /* tell the page (only the page: nothing is sent) so shared pieces can react, e.g. party.v1.js's streak celebrations */
+    try { if (ev && ev.game) window.dispatchEvent(new CustomEvent('dd:answer', {detail: {game: String(ev.game), mode: String(ev.mode || ''), correct: !!ev.correct}})); } catch (e) {}
     if (off || !ev || !ev.game) return;
     try {
       queue.push({game: ev.game, course: String(ev.course || '').replace(/^CHEM\s+/i, ''),   /* 'CHEM 3A' -> '3A', like the other games, so the receiver keeps the course */ mode: ev.mode || '', topic: ev.topic || '',
