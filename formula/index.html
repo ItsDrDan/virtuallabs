@@ -1035,7 +1035,7 @@ const CALC={
  cErr:{lab:'% error, law of conservation of mass (%)',want:()=>(W.mP()-W.mR())/W.mR()*100,sf:2,tol:0.05,hints:()=>['Use your mass of reactants as the accepted value: (products − reactants) ÷ reactants × 100.','Keep the sign.'],wrong:v=>{const w=CALC.cErr.want();return close(-v,w,0.06)&&Math.abs(w)>0.02?'Check the sign: (products − reactants). Negative means you got back less mass.':close(v,(W.mP()-W.mR())/W.mP()*100,0.06)?'Divide by the mass of reactants (the accepted value).':null}}};
 const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
 /* Batch 3: a right answer gets one reason (the box's rule); a wrong answer with no specific reason says what the box wants */
-const whyOK=def=>def.why||String(def.hints()[0]).split(/(?<=\.) /)[0];
+const whyOK=def=>def.why||String(def.hints()[0]).replace(/\. [\s\S]*$/,'.');
 const wantTxt=def=>{const u=(def.lab.match(/\((g|mol|%)\)\s*$/)||[])[1];return `This box wants ${u==='g'?'grams':u==='mol'?'moles':u==='%'?'a percent':'a number'} with ${def.dec!=null?def.dec+' decimal places':sfOf(def)+' significant figures'}.`};
 function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''}
 function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=Lab1A.num(el.value);c.tried[k]=true;
