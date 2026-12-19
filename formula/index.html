@@ -299,7 +299,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=6"></script>
+<script src="../shared/lab1a.js?v=7"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -647,8 +647,8 @@ function preBody(q){const P=S.pre,v=P.v,ok=P.ok[q.id];
  if(q.id==='haz')return `<p>Select the type of hazard and the needed precaution for each.</p><p><b>Iodine (I₂)</b> is ${sel('pre_h0',HAZ[0].map((t,i)=>[i,t]),(P.a.h||[])[0],ok)} and can ${sel('pre_h1',HAZ[1].map((t,i)=>[i,t]),(P.a.h||[])[1],ok)} so ${sel('pre_h2',HAZ[2].map((t,i)=>[i,t]),(P.a.h||[])[2],ok)}.</p><p><b>Methanol</b> is ${sel('pre_h3',HAZ[3].map((t,i)=>[i,t]),(P.a.h||[])[3],ok)} so ${sel('pre_h4',HAZ[4].map((t,i)=>[i,t]),(P.a.h||[])[4],ok)}.</p>`;
  const box=(id,lab)=>`<div><label for="pre_${id}" style="font-weight:800;font-size:14px">${lab}</label><input class="num ${ok?'ok':''}" id="pre_${id}" inputmode="decimal" autocomplete="off" value="${esc(P.a[id]||'')}" ${ok?'readonly':''}></div>`;
  if(q.id==='mi')return `<p>When ${v.n1} carried out the experiment, they collected these data. What mass of iodine was added to the flask?</p><div class="tablewrap" tabindex="0" role="region" aria-label="Table"><table class="sheet"><tr><th>Item</th><th>Mass (g)</th></tr><tr><td>Empty flask</td><td>${v.emp.toFixed(4)}</td></tr><tr><td>Flask with zinc</td><td>${v.fz.toFixed(4)}</td></tr><tr><td>Flask with zinc and iodine</td><td>${v.fzi.toFixed(4)}</td></tr></table></div>${box('mi','Mass of iodine (g), 5 significant figures')}`;
- if(q.id==='mz')return `<p>${v.n2} added <b>${v.Zn} g</b> zinc and <b>${v.I} g</b> iodine to a flask. After the experiment, they recovered <b>${v.zi} g</b> of zinc iodide and <b>${v.left} g</b> of unreacted zinc. What mass of zinc reacted?</p>${box('mz','Mass of zinc reacted (g), 4 significant figures')}`;
- return `<p>${v.n3} added <b>${v.Zn2} g</b> zinc and <b>${v.I2} g</b> iodine to a flask. After the experiment, they recovered <b>${v.zi2} g</b> of zinc iodide and <b>${v.left2} g</b> of unreacted zinc.</p><div class="two">${box('cr','Total mass of reactants used (g), 5 significant figures')}${box('cp','Total mass of products collected (g), 5 significant figures')}</div>`}
+ if(q.id==='mz')return `<p>${v.n2} added <b>${(+v.Zn).toFixed(4)} g</b> zinc and <b>${(+v.I).toFixed(4)} g</b> iodine to a flask. After the experiment, they recovered <b>${(+v.zi).toFixed(4)} g</b> of zinc iodide and <b>${(+v.left).toFixed(4)} g</b> of unreacted zinc. What mass of zinc reacted?</p>${box('mz','Mass of zinc reacted (g), 4 significant figures')}`;
+ return `<p>${v.n3} added <b>${(+v.Zn2).toFixed(4)} g</b> zinc and <b>${(+v.I2).toFixed(4)} g</b> iodine to a flask. After the experiment, they recovered <b>${(+v.zi2).toFixed(4)} g</b> of zinc iodide and <b>${(+v.left2).toFixed(4)} g</b> of unreacted zinc.</p><div class="two">${box('cr','Total mass of reactants used (g), 5 significant figures')}${box('cp','Total mass of products collected (g), 5 significant figures')}</div>`}
 const preBad=id=>!S.pre.ok[id]&&/fb bad/.test(S.pre.fb[id]||'');   /* a11y kit v1: wrong answer → aria-invalid */
 function preQ(q){const P=S.pre,ok=P.ok[q.id],t=q.t;
  const body=preBody(q).replace(/<(select|input)\b/g,m=>`${m} aria-describedby="pfb_${q.id}"${preBad(q.id)?' aria-invalid="true"':''}`);

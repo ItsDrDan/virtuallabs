@@ -22,9 +22,14 @@
    Student-eye fixes (2026-12-02): Lab1A.preWatch (pre-lab done → bench in view), Lab1A.unitless / num / cleanSaved / unitStrip
    (a unit typed with a number is stripped and the number is stored).
    Key-idea checklist (2026-12-02): Lab1A.ideas (hits / rev / head / list / hint / count / need / ok / short).
-   Bump the ?v= in every lab's <script src> when this file changes (now ?v=5). */
+   Bump the ?v= in every lab's <script src> when this file changes (now ?v=7). */
 (function(){'use strict';
 const Lab1A={v:4};
+/* 2026-12-18: while a lab's selfTest() runs, Lab1A.stats sends nothing and marks nothing, so a self-test on the live site never adds
+   rows to Game Stats. The page's window.selfTest = function(){...} goes through this setter (this file loads before the lab's script). */
+let QUIET=0;
+try{let st;Object.defineProperty(window,'selfTest',{configurable:true,get:()=>st,set:f=>{st=typeof f==='function'?function(...a){QUIET++;let r;
+ try{r=f.apply(this,a)}catch(e){QUIET--;throw e}if(r&&typeof r.then==='function')return r.finally(()=>{QUIET--});QUIET--;return r}:f}})}catch(e){}
 
 /* ==== a11y kit v1 (Batch 2, 2026-11-29): JS. Same block in every CHEM 1A lab; it never changes answers or scoring. ====
    Each lab calls it once, where the block used to be:  const A11Y=Lab1A.a11yKit();
@@ -158,13 +163,13 @@ Lab1A.holdEvents=function(btn,o){const m=k=>{if(o.mark)o.mark(k)};
 Lab1A.stats=function(STAT,SEEN,boxes,tech,atReport){
  function log(){try{return JSON.parse(localStorage.getItem(STAT.key)||'null')}catch(e){return null}}
  function put(L){try{localStorage.setItem(STAT.key,JSON.stringify(L))}catch(e){}}
- function send(ev){try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
- function scan(){let B;try{B=boxes()}catch(e){return}let L=log(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
+ function send(ev){if(QUIET)return;try{window.ddTrack(Object.assign({game:'virtuallabs',course:'1A',mode:STAT.lab},ev))}catch(e){}}
+ function scan(){if(QUIET)return;let B;try{B=boxes()}catch(e){return}let L=log(),n=0;const base=!L,on=typeof window.ddTrack==='function';if(base)L={};
   B.forEach(b=>{if(!b.ok){SEEN[b.k]=b.n||0;return}if(L[b.k]||!base&&!on)return;L[b.k]=1;n++;if(base)return;
    const miss=((b.k in SEEN)?SEEN[b.k]:b.n||0)>0;
    send(Object.assign({topic:STAT.code+' · '+b.t,item:(STAT.lab+'.'+b.k).slice(0,40),correct:!b.as&&!miss,key:0,ver:'out1',pick:b.as?3:miss?1:0},b.as?{slip:'revealed'}:{}))});
   if(n||base)put(L)}
- function techSend(){if(typeof window.ddTrack!=='function')return;let R;try{R=tech()}catch(e){return}const L=log()||{};let n=0;
+ function techSend(){if(QUIET||typeof window.ddTrack!=='function')return;let R;try{R=tech()}catch(e){return}const L=log()||{};let n=0;
   R.forEach(r=>{const k='tech.'+r.k;if(L[k])return;L[k]=1;n++;send({topic:STAT.code+' · Technique: '+r.n,item:(STAT.lab+'.'+k).slice(0,40),correct:!!r.ok})});
   if(n)put(L)}
  function loadTrack(){if(window.ddTrack||document.querySelector('script[data-ddtrack]'))return;const s=document.createElement('script');s.src='../shared/track.js?v=2';s.defer=true;s.dataset.ddtrack='1';

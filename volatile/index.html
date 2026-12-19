@@ -248,7 +248,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=6"></script>
+<script src="../shared/lab1a.js?v=7"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -921,8 +921,10 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  if(def.sf1){ok=+sfmt(r.v,1)===+sfmt(w,1)&&sigFigs(r)===1;if(!ok&&+sfmt(r.v,1)===+sfmt(w,1))msg='Right value: round it to <b>1 significant figure</b>.'}
  else if(def.tolAbs){ok=Math.abs(r.v-w)<=def.tolAbs}
  else if(def.dec!=null&&k!=='favg'){const tol=def.tol?Math.abs(w)*def.tol:0.5*10**-def.dec+1e-9;ok=Math.abs(r.v-w)<=tol;if(ok&&decs(r)!==def.dec){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.dec} decimal places</b> here.`}}
- else if(k==='favg'){const s=stats();ok=close(r.v,w,0.02)&&decs(r)===s.place;if(close(r.v,w,0.02)&&!ok)msg=`Close: round to the same decimal place as your final sₓ rounded to 1 significant figure.`;
-  else if(!ok&&s.rej&&close(r.v,mean(s.a),0.005))msg='You rejected the outlier, so leave it out of the final average.'}
+ else if(k==='favg'){const s=stats(),all4=s.rej&&Math.abs(r.v-mean(s.a))<Math.abs(r.v-w);   /* 2026-12-18: the 4-value average no longer passes after a rejection */
+  const near=Math.abs(r.v-w)<=10**-s.place*1.000001;   /* the kept values are the student's own typed M values, so the average rounds to one answer (±1 in the last place, as vinegar) */
+  ok=near&&decs(r)===s.place&&!all4;if(all4)msg='You rejected the outlier, so leave it out of the final average. Average only the other 3 values.';
+  else if(close(r.v,w,0.02)&&!ok)msg=`Close: round to the same decimal place as your final sₓ rounded to 1 significant figure, and average only the values you kept.`}
  else{ok=close(r.v,w,def.tol||0.0005)||(!!def.sf&&sfOK(r,def.sf)&&+sfmt(r.v,def.sf)===+sfmt(w,def.sf)); /* the correctly rounded answer always counts (e.g. 1.75 % typed as 1.8) */if(ok&&def.sf&&!sfOK(r,def.sf)){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.sf} significant figures</b> in this box (yours has ${sigFigs(r)}). Don’t round in the middle. Round only the final answers.`}}
  if(!ok&&!msg){const why=def.wrong&&def.wrong(r.v,d);msg=why?'Not quite. '+why:'Not quite. '+wants(k)+' Tap 💡 Hint for the first step.'}
  c.ok[k]=ok;c.fb[k]=ok?fb('✅ Correct. '+def.hints(d)[0],'good'):fb(msg+tryNote(k,true),'bad')}

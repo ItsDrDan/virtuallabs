@@ -284,7 +284,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=6"></script>
+<script src="../shared/lab1a.js?v=7"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -531,7 +531,8 @@ const VH=[['NaCl',2],['CaCl₂',3],['C₁₂H₂₂O₁₁ (sugar)',1]];
 const PRE=[{id:'pur',t:'Purpose'},{id:'coll',t:'Colligative property'},{id:'vh',t:'Van’t Hoff factor'},{id:'heat',t:'Why the bag gets cold'},{id:'calc',t:'Molality from a freezing point',sf:3,unit:'m (mol/kg)'}];
 const sh=n=>[...Array(n).keys()].map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function preInit(){if(S.pre&&S.pre.v)return;
- S.pre={v:{fp:+rnd(-15.5,-6.0).toFixed(1)},a:{},ok:{},tries:{},as:{},fb:{},ord:{p1:sh(5),c:sh(4),h:sh(4)},purpose:''};save()}
+ S.pre={v:{fp:+rnd(-15.5,-10.0).toFixed(1)},   /* 2026-12-18: from −10.0, so ΔTf always has 3 sig figs and the 3-sig-fig answer is right */
+  a:{},ok:{},tries:{},as:{},fb:{},ord:{p1:sh(5),c:sh(4),h:sh(4)},purpose:''};save()}
 const preWant=v=>-v.fp/(KF*I_NACL);
 const purposeOK=()=>{const p=S.pre&&S.pre.purpose||'';return wordCount(p)>=12&&/freez/i.test(p)&&/molal/i.test(p)};
 const preDone=()=>!!(S.pre&&PRE.every(q=>S.pre.ok[q.id])&&purposeOK());
@@ -558,8 +559,8 @@ function preCheck(id){const P=S.pre;let typed=true,ok=false,msg='';
  else if(id==='vh'){P.a.vh=VH.map((_,k)=>$('pre_vh'+k).value);typed=P.a.vh.every(x=>x!=='');const bad=VH.filter(([n,w],k)=>+P.a.vh[k]!==w).map(([n])=>n);ok=typed&&!bad.length;
   if(typed&&!ok)msg='Check '+bad.join(' and ')+'. '+(bad.some(n=>n.startsWith('C₁₂'))?'Sugar is molecular: it dissolves as whole molecules. ':'')+(bad.some(n=>n==='NaCl'||n==='CaCl₂')?'Count the ions in one formula unit (Ca²⁺ plus two Cl⁻ is three particles).':'')}
  else{const e=$('pre_calc');P.a.calc=e.value;const r=readNum(e.value);typed=!isNaN(r.v);const w=preWant(P.v),q=PRE.find(x=>x.id==='calc');
-  const valOK=typed&&Math.abs(r.v-w)<=Math.max(0.002*w,halfUnit(w,3));ok=valOK&&sigFigs(r)===3;
-  if(valOK&&!ok)msg='Right value: give exactly <b>3 significant figures</b>.';
+  const n2=-P.v.fp<10,valOK=typed&&Math.abs(r.v-w)<=Math.max(0.002*w,halfUnit(w,Math.max(n2?2:3,sigFigs(r))));ok=valOK&&(sigFigs(r)===3||n2&&sigFigs(r)===2);   /* a saved older ΔTf under 10 °C has 2 sig figs: 2 is right too */
+  if(valOK&&!ok)msg='Right value: give <b>3 significant figures</b>'+(n2?' (or 2, since your ΔTf has 2)':'')+'.';
   else if(typed&&!ok){const dT=-P.v.fp;msg=r.v<0?'Molality can’t be negative. ΔTf is the size of the drop, a positive number.':close(r.v,dT/KF,0.01)?'You left out i. NaCl makes 2 particles (Na⁺ and Cl⁻), so i = 2.':close(r.v,dT*KF*2,0.01)?'Divide by i × Kf, don’t multiply: m = ΔTf ÷ (i × Kf).':close(r.v,dT/3,0.01)||close(r.v,dT/(KF*3),0.01)?'i is 2 for NaCl, not 3.':'This box wants the molality in m, with 3 significant figures. Tap 💡 Hint for the first step.'}}
  if(!typed)P.fb[id]=fb(id==='pur'?'Pick the purpose in the drop-down above your sentence.':'Answer every part first.','bad');
  else if(ok){P.ok[id]=true;P.fb[id]=fb({coll:'✅ Correct. That is why NaCl (2 particles) lowers it about twice as much as sugar at the same molality.',heat:'✅ Correct. The energy for melting comes from the bag and the ice cream mix, so they get cold.',vh:'✅ Correct. Ionic compounds split into ions. Molecules like sugar stay whole.',calc:'✅ Correct. m = ΔTf ÷ (i × Kf), with i = 2 for NaCl.',pur:'✅ Correct. The ice cream is a side benefit. The goal is the freezing point depression and the molality.'}[id],'good')}
@@ -789,7 +790,7 @@ const CALC={
  i:{lab:'Van’t Hoff factor for NaCl, i',want:()=>2,exact:true,hints:()=>['i is how many particles one formula unit of NaCl makes when it dissolves.','NaCl → Na⁺ + Cl⁻'],
   wrong:v=>v===1?'NaCl is ionic: each formula unit breaks into Na⁺ and Cl⁻.':v===3?'That would be CaCl₂ (Ca²⁺ + 2 Cl⁻). Count the ions in NaCl.':null},
  m:{lab:'Molality of salt water solution (m, mol/kg)',want:mW,sf:dTsf,sfOK:[2,3],tol:0.001,
-  hints:()=>['Solve ΔTf = i × Kf × m for m.',`m = ΔTf ÷ (i × Kf) = ${esc(S.calc.v.dT)} °C ÷ (2 × 1.86 °C/m).`,'Significant figures: Kf has 3 and i is exact, so give 3 (MyOpenMath also accepts 2).'],
+  hints:()=>['Solve ΔTf = i × Kf × m for m.',`m = ΔTf ÷ (i × Kf) = ${esc(S.calc.v.dT)} °C ÷ (2 × 1.86 °C/m).`,'Significant figures: i is exact and Kf has 3, so give as many as your ΔTf has (MyOpenMath accepts 2 or 3).'],
   wrong:v=>{const d=uV('dT',dTw());return v<0?'Molality can’t be negative. Use your positive ΔTf.':close(v,d/KF,0.01)?'You left out i. NaCl makes 2 particles, so divide by 2 × 1.86.':close(v,d*KF*2,0.01)?'Divide by i × Kf, don’t multiply.':close(v,d/KF*2,0.01)?'i goes in the bottom with Kf: m = ΔTf ÷ (i × Kf).':null}}};
 const sfOf=def=>typeof def.sf==='function'?def.sf():def.sf;
 function tryNote(k,typed){const c=S.calc;if(typed)c.tries[k]=(c.tries[k]||0)+1;return c.tries[k]>=SHOW_AFTER?'<br><small>Still stuck? Tap 👀 Show answer. Your report will say you used it.</small>':''}

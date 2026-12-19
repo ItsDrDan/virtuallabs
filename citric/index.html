@@ -259,7 +259,7 @@ html.vl-embed .scene svg{max-height:440px}html.vl-embed .pipzoom{max-height:240p
 <div class="toast" id="toast" role="status"></div>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div><!-- a11y kit v1: the one live region; only A11Y.say() writes here -->
 
-<script src="../shared/lab1a.js?v=6"></script>
+<script src="../shared/lab1a.js?v=7"></script>
 <script>
 'use strict';
 /* Where "Send a copy to Dr. Dan" posts (the Virtual Lab Reports Apps Script /exec URL). Empty = send box hidden. */
@@ -1085,9 +1085,10 @@ function checkKey(k){const c=S.calc,def=CALC[k];const el=$('c_'+k);if(el)c.v[k]=
  const r=readNum(c.v[k]);if(isNaN(r.v)){c.fb[k]=fb(r.msg,'bad');return}
  const w=def.want();let ok=false,msg='';
  if(def.sf1){ok=(+sfmt(r.v,1)===+sfmt(w,1)||close(r.v,w,0.02))&&sigFigs(r)===1;if(!ok&&+sfmt(r.v,1)===+sfmt(w,1))msg='Right value: round it to <b>1 significant figure</b>.'}
- else if(def.fin){const s=k==='fa1'?g1():g2();ok=decs(r)===s.place&&(r.v.toFixed(s.place)===w.toFixed(s.place)||close(r.v,w,0.02));
-  if(!ok&&close(r.v,w,0.02))msg='Close: round to the same decimal place as your final sₓ (rounded to 1 significant figure).';
-  else if(!ok&&s.rej&&close(r.v,s.avg,0.002))msg='You rejected the outlier, so leave it out of the final average.'}
+ else if(def.fin){const s=k==='fa1'?g1():g2(),all4=s.rej&&Math.abs(r.v-s.avg)<Math.abs(r.v-w);   /* 2026-12-18: the 4-value average no longer passes after a rejection */
+  ok=!all4&&decs(r)===s.place&&(r.v.toFixed(s.place)===w.toFixed(s.place)||close(r.v,w,0.02));
+  if(all4)msg='You rejected the outlier, so leave it out of the final average. Average only the other 3 values.';
+  else if(!ok&&close(r.v,w,0.02))msg='Close: round to the same decimal place as your final sₓ (rounded to 1 significant figure).'}
  else if(def.dec!=null){const tol=def.tolAbs!=null?def.tolAbs:0.5*10**-def.dec;ok=Math.abs(r.v-w)<=tol+1e-12;if((ok||Math.abs(r.v-w)<=0.5*10**-decs(r)+1e-12)&&decs(r)!==def.dec){ok=false;msg=`Right value: MyOpenMath wants exactly <b>${def.dec} decimal places</b> here.`}}
  else if(def.tolAbs!=null){ok=Math.abs(r.v-w)<=def.tolAbs}
  else{const want=[].concat(sfOf(def));const n=sigFigs(r);const valOK=Math.abs(r.v-w)<=Math.max((def.tol||0.0005)*Math.abs(w),halfUnit(w,Math.max(n,want[0]))*1.0001);
