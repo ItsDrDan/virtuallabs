@@ -412,5 +412,5 @@ Lab1A.preWatch=function(o){const st=document.getElementById('station');if(!st)re
 
 window.Lab1A=Lab1A;
 })();
-/* practice calculator: the shared ddCalc (games/brand/calc.v1.js) adds a Calculator button after each Hint button in a question's button row and near the top of the page */
-(function(){if(typeof document==='undefined'||typeof window==='undefined'||typeof document.querySelector!=='function'||!document.head||window.ddCalc||document.querySelector('script[src*="calc.v1.js"]'))return;window.ddCalcOpts={hint:'.btnrow > button.hint',top:'#tourSlot,header.hero'};var s=document.createElement('script');s.src='https://itsdrdan.github.io/games/brand/calc.v1.js';document.head.appendChild(s)})();
+/* practice calculator: the shared ddCalc (games/brand/calc.v2.js) adds a Calculator button after each Hint button in a question's button row and near the top of the page */
+(function(){if(typeof document==='undefined'||typeof window==='undefined'||typeof document.querySelector!=='function'||!document.head||window.ddCalc||document.querySelector('script[src*="brand/calc.v"]'))return;window.ddCalcOpts={hint:'.btnrow > button.hint',top:'#tourSlot,header.hero'};var s=document.createElement('script');s.src='https://itsdrdan.github.io/games/brand/calc.v2.js';document.head.appendChild(s)})();
